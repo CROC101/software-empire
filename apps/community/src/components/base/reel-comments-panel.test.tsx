@@ -21,7 +21,7 @@ const me = vi.hoisted(() => ({
   current: {
     id: "user-002",
     email: "student@core.local",
-    coreRole: "student",
+    coreRole: "member",
     subsystemRole: "GUEST",
   },
 }));
@@ -79,7 +79,7 @@ let top: ReelComment[] = [];
 let replies: ReelComment[] = [];
 
 beforeEach(() => {
-  me.current = { ...me.current, id: "user-002", coreRole: "student" };
+  me.current = { ...me.current, id: "user-002", coreRole: "member" };
   top = [];
   replies = [];
   apiList.mockReset();
@@ -311,7 +311,7 @@ describe("แผงความคิดเห็น", () => {
   });
 
   it("staff ลบความคิดเห็นของคนอื่นได้ (หลังบ้านยอม) จึงเห็น ⋯ ทุกแถว", async () => {
-    me.current = { ...me.current, id: "user-003", coreRole: "staff" };
+    me.current = { ...me.current, id: "user-003", coreRole: "admin" };
     top = [
       comment("a", { authorCoreUserId: "user-009" }),
       comment("b", { authorCoreUserId: "user-010" }),

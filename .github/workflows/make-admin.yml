@@ -26,11 +26,13 @@ jobs:
         run: |
           echo "::add-mask::$EMAIL"
           psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -v email="$EMAIL" -tA <<'SQL'
-          insert into cms.admins (user_id)
-            select id from auth.users where lower(email) = lower(:'email')
+          -- the first admin becomes the owner; later ones are plain admins (the owner promotes in /admin)
+          insert into cms.admins (user_id, role)
+            select id, case when exists (select 1 from cms.admins where role = 'owner') then 'admin' else 'owner' end
+            from auth.users where lower(email) = lower(:'email')
           on conflict do nothing;
           select case when exists (
             select 1 from cms.admins a join auth.users u on u.id = a.user_id
             where lower(u.email) = lower(:'email')
-          ) then 'admin: yes' else 'admin: NO - sign up at the hub first, then run again' end;
+          ) then 'admin: yes (' || (select a.role from cms.admins a join auth.users u on u.id = a.user_id where lower(u.email) = lower(:'email')) || ')' else 'admin: NO - sign up at the hub first, then run again' end;
           SQL

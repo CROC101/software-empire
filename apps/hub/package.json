@@ -11,6 +11,7 @@
     "typegen": "next typegen",
     "lint": "eslint .",
     "typecheck": "tsc -p .",
+    "test": "node --test \"src/**/*.test.ts\"",
     "smoke": "node --env-file=.env.local e2e/auth-smoke.ts",
     "contributions": "node scripts/contributions.mjs",
     "codebase": "node scripts/codebase.mjs",

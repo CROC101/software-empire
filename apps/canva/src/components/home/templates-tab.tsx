@@ -202,7 +202,7 @@ function AllTemplates({ title }: { title: string }) {
       ) : query.isError ? (
         <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />
       ) : query.data!.items.length === 0 ? (
-        <EmptyState title="ยังไม่มีเทมเพลต" description="อาจารย์และบุคลากรเผยแพร่เทมเพลตได้จากหน้าแก้ไข" />
+        <EmptyState title="ยังไม่มีเทมเพลต" description="ผู้ดูแลระบบเผยแพร่เทมเพลตได้จากหน้าแก้ไข" />
       ) : (
         <>
           <TemplateGrid templates={query.data!.items} onUse={use} />

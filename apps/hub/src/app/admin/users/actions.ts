@@ -46,8 +46,14 @@ export async function changeUser(_: UserActionState, form: FormData): Promise<Us
           ? await hub.rpc("admin_sign_out", { target })
           : await hub.rpc("admin_set_admin", { target, make: kind === "make_admin" });
   if (error) {
-    const self = error.message.includes("yourself") || error.message.includes("your own");
-    return { ok: false, message: self ? "ทำกับบัญชีตัวเองไม่ได้" : "ทำไม่สำเร็จ ลองใหม่อีกครั้ง" };
+    const m = error.message;
+    const message =
+      m.includes("yourself") || m.includes("your own")
+        ? "ทำกับบัญชีตัวเองไม่ได้"
+        : m.includes("owner")
+          ? "เฉพาะเจ้าของเว็บทำได้ และบัญชีเจ้าของเว็บแก้ได้ทาง SQL เท่านั้น"
+          : "ทำไม่สำเร็จ ลองใหม่อีกครั้ง";
+    return { ok: false, message };
   }
   revalidatePath("/admin/users");
   return { ok: true, message: DONE[kind] };

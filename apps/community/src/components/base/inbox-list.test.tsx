@@ -28,7 +28,7 @@ const api = vi.hoisted(() => ({ patch: vi.fn(), post: vi.fn(), del: vi.fn() }));
 
 vi.mock("@/lib/backend/api", () => ({ api }));
 vi.mock("@/lib/backend/session", () => ({
-  useMe: () => ({ id: "user-002", email: "s@x", coreRole: "student", subsystemRole: "GUEST" }),
+  useMe: () => ({ id: "user-002", email: "s@x", coreRole: "member", subsystemRole: "GUEST" }),
 }));
 
 const NAMES: Record<string, string> = {

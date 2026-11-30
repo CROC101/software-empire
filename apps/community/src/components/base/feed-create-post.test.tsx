@@ -21,7 +21,7 @@ vi.mock("@/lib/backend/upload", () => ({
   formatBytes: (n: number) => `${Math.round(n / 1024 / 1024)} MB`,
 }));
 vi.mock("@/lib/backend/session", () => ({
-  useMe: () => ({ id: "user-002", email: "x", coreRole: "student", subsystemRole: "GUEST" }),
+  useMe: () => ({ id: "user-002", email: "x", coreRole: "member", subsystemRole: "GUEST" }),
 }));
 vi.mock("@/components/base/user-name", () => ({
   Avatar: () => <span aria-hidden />,

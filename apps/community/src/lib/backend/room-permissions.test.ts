@@ -7,12 +7,11 @@ import { canInviteMembers, canRemoveMember } from "./room-permissions";
 const room = { kind: "GROUP" as const, myRole: "MEMBER" as const, createdByCoreUserId: "owner" };
 
 describe("canInviteMembers", () => {
-  it("ผู้ดูแลห้องและบุคลากรเชิญได้ · นักศึกษา/ศิษย์เก่าที่เป็นสมาชิกธรรมดาเชิญไม่ได้ · แชทส่วนตัวไม่ได้เลย", () => {
-    expect(canInviteMembers({ kind: "GROUP", myRole: "MODERATOR" }, "student")).toBe(true);
-    expect(canInviteMembers({ kind: "VOICE", myRole: "MEMBER" }, "lecturer")).toBe(true);
-    expect(canInviteMembers({ kind: "COURSE", myRole: "MEMBER" }, "staff")).toBe(true);
-    expect(canInviteMembers({ kind: "GROUP", myRole: "MEMBER" }, "student")).toBe(false);
-    expect(canInviteMembers({ kind: "GROUP", myRole: "MEMBER" }, "alumni")).toBe(false);
+  it("ผู้ดูแลห้องและผู้ดูแลระบบเชิญได้ · สมาชิกธรรมดาเชิญไม่ได้ · แชทส่วนตัวไม่ได้เลย", () => {
+    expect(canInviteMembers({ kind: "GROUP", myRole: "MODERATOR" }, "member")).toBe(true);
+    expect(canInviteMembers({ kind: "VOICE", myRole: "MEMBER" }, "admin")).toBe(true);
+    expect(canInviteMembers({ kind: "COURSE", myRole: "MEMBER" }, "admin")).toBe(true);
+    expect(canInviteMembers({ kind: "GROUP", myRole: "MEMBER" }, "member")).toBe(false);
     expect(canInviteMembers({ kind: "DM", myRole: "MODERATOR" }, "admin")).toBe(false);
   });
 });
@@ -25,16 +24,16 @@ describe("canRemoveMember", () => {
   it("ผู้ดูแลห้องนำสมาชิกธรรมดาออกได้ แต่ไม่ใช่ผู้ดูแลด้วยกันหรือผู้สร้าง", () => {
     const mod = { ...room, myRole: "MODERATOR" as const };
 
-    expect(canRemoveMember(mod, { id: "x", coreRole: "student" }, member)).toBe(true);
-    expect(canRemoveMember(mod, { id: "x", coreRole: "student" }, moderator)).toBe(false);
-    expect(canRemoveMember(mod, { id: "x", coreRole: "student" }, creator)).toBe(false);
+    expect(canRemoveMember(mod, { id: "x", coreRole: "member" }, member)).toBe(true);
+    expect(canRemoveMember(mod, { id: "x", coreRole: "member" }, moderator)).toBe(false);
+    expect(canRemoveMember(mod, { id: "x", coreRole: "member" }, creator)).toBe(false);
   });
 
   it("ผู้สร้างนำผู้ดูแลออกได้ · ผู้ดูแลระบบนำได้ทุกคนรวมผู้สร้าง · นำตัวเองออกไม่ได้", () => {
     expect(
       canRemoveMember(
         { ...room, myRole: "MODERATOR" },
-        { id: "owner", coreRole: "student" },
+        { id: "owner", coreRole: "member" },
         moderator,
       ),
     ).toBe(true);
@@ -42,9 +41,9 @@ describe("canRemoveMember", () => {
     expect(canRemoveMember(room, { id: "m", coreRole: "admin" }, member)).toBe(false);
   });
 
-  it("สมาชิกธรรมดาที่เป็นนักศึกษานำใครออกไม่ได้ · อาจารย์นำสมาชิกธรรมดาออกได้ · แชทส่วนตัวไม่ได้", () => {
-    expect(canRemoveMember(room, { id: "x", coreRole: "student" }, member)).toBe(false);
-    expect(canRemoveMember(room, { id: "x", coreRole: "lecturer" }, member)).toBe(true);
+  it("สมาชิกธรรมดานำใครออกไม่ได้ · ผู้ดูแลระบบนำสมาชิกธรรมดาออกได้ · แชทส่วนตัวไม่ได้", () => {
+    expect(canRemoveMember(room, { id: "x", coreRole: "member" }, member)).toBe(false);
+    expect(canRemoveMember(room, { id: "x", coreRole: "admin" }, member)).toBe(true);
     expect(canRemoveMember({ ...room, kind: "DM" }, { id: "x", coreRole: "admin" }, member)).toBe(
       false,
     );

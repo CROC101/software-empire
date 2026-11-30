@@ -111,7 +111,7 @@ select throws_ok($$insert into stream.comments (youtube_id, body) values ('dQw4w
   '54000', null, 'the 11th comment in a minute is refused');
 
 -- ── the admin moderates ──
-select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated","aal":"aal2"}', true);
 select lives_ok($$update stream.comments set pinned = true, hearted = true where id = 'aaaaaaaa-0000-0000-0000-000000000001'$$,
   'an admin pins and hearts');
 select throws_ok($$update stream.comments set body = 'x' where id = 'aaaaaaaa-0000-0000-0000-000000000001'$$,

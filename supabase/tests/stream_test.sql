@@ -15,7 +15,7 @@ select ok((select bool_and(relrowsecurity) from pg_class
 
 -- ── the admin fills a shelf ──
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated","aal":"aal2"}', true);
 select lives_ok($$insert into stream.featured (youtube_id, kind, title) values ('dQw4w9WgXcQ', 'music', 'เพลง')$$,
   'an admin adds to the shelves');
 

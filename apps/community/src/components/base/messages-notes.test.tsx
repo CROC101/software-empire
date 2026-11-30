@@ -18,7 +18,7 @@ const api = vi.hoisted(() => ({ get: vi.fn(), put: vi.fn(), del: vi.fn() }));
 
 vi.mock("@/lib/backend/api", () => ({ api }));
 vi.mock("@/lib/backend/session", () => ({
-  useMe: () => ({ id: "user-002", email: "s@x", coreRole: "student", subsystemRole: "GUEST" }),
+  useMe: () => ({ id: "user-002", email: "s@x", coreRole: "member", subsystemRole: "GUEST" }),
 }));
 vi.mock("@/components/base/emoji-picker", () => ({
   EmojiPopover: ({ open, onPick }: { open: boolean; onPick: (emoji: string) => void }) =>

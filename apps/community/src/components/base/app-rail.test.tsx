@@ -15,7 +15,7 @@ const me = vi.hoisted(() => ({
   current: {
     id: "user-002",
     email: "student@core.local",
-    coreRole: "student",
+    coreRole: "member",
     subsystemRole: "GUEST",
   },
 }));
@@ -73,7 +73,7 @@ const dm = (unread: number, peer: string) => ({
 beforeEach(() => {
   apiList.mockReset();
   apiList.mockResolvedValue({ items: [], meta: {} });
-  me.current = { ...me.current, coreRole: "student" };
+  me.current = { ...me.current, coreRole: "member" };
 });
 
 describe("แถบไอคอนซ้าย", () => {
@@ -131,7 +131,7 @@ describe("แถบไอคอนซ้าย", () => {
     expect(screen.queryByRole("link", { name: "แดชบอร์ด" })).not.toBeInTheDocument();
     unmount();
 
-    me.current = { ...me.current, coreRole: "staff" };
+    me.current = { ...me.current, coreRole: "admin" };
     renderRail();
 
     expect(screen.getByRole("link", { name: "แดชบอร์ด" })).toBeInTheDocument();

@@ -18,7 +18,7 @@ const me = vi.hoisted(() => ({
   current: {
     id: "user-002",
     email: "student@core.local",
-    coreRole: "student",
+    coreRole: "member",
     subsystemRole: "GUEST",
   },
 }));
@@ -50,7 +50,7 @@ beforeEach(() => {
   assetUrl.mockReset();
   play.mockClear();
   pause.mockClear();
-  me.current = { ...me.current, id: "user-002", coreRole: "student" };
+  me.current = { ...me.current, id: "user-002", coreRole: "member" };
   assetUrl.mockResolvedValue("http://files.local/clip.mp4?sig=1");
   apiList.mockResolvedValue({ items: [], meta: { total: 7, page: 1, limit: 1, totalPages: 7 } });
   apiGet.mockResolvedValue({ relation: { following: false, followedBy: false, mutual: false } });

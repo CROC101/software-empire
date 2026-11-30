@@ -16,14 +16,16 @@ const rows = z.array(
     visits_30d: z.number(),
     banned: z.boolean(),
     admin: z.boolean(),
+    role: z.enum(["owner", "admin"]).nullable(),
   }),
 );
 
 export default async function AdminUsersPage() {
   const supabase = await requireAdmin("/admin/users");
-  const [{ data }, { data: claims }] = await Promise.all([
+  const [{ data }, { data: claims }, { data: role }] = await Promise.all([
     supabase.schema("hub").rpc("admin_users"),
     supabase.auth.getClaims(),
+    supabase.schema("cms").rpc("admin_role"),
   ]);
   const parsed = rows.safeParse(data);
 
@@ -37,7 +39,7 @@ export default async function AdminUsersPage() {
         </p>
       </div>
       {parsed.success ? (
-        <UsersTable rows={parsed.data} me={claims?.claims.sub ?? ""} />
+        <UsersTable rows={parsed.data} me={claims?.claims.sub ?? ""} owner={role === "owner"} />
       ) : (
         <p className="text-destructive">โหลดรายชื่อไม่สำเร็จ</p>
       )}

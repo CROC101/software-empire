@@ -1,7 +1,7 @@
 -- Reports, moderation, member roles and quotas (community round 7) · run: pnpm db:test
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(20);
+select plan(21);
 
 insert into auth.users (id, email) values
   ('11111111-1111-1111-1111-111111111111', 'admin@test.local'),
@@ -71,6 +71,7 @@ select is((select action from community.audit_logs where action like 'report.%')
 select lives_ok($$select community.delete_post((select id from ids where name = 'post'))$$,
   'staff remove the reported post');
 select is((community.admin_overview() ->> 'openReportCount')::int, 2, 'the overview counts open reports');
+select is(community.admin_overview() -> 'defaultRoleMapping', '{"admin": "ADMIN", "member": "EDITOR"}'::jsonb, 'the role map lists only member and admin');
 
 -- ── members ──
 select lives_ok(

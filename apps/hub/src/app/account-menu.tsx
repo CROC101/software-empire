@@ -13,9 +13,10 @@ export async function AccountMenu() {
   const { data } = await supabase.auth.getClaims();
   if (!data) return null;
   const { claims } = data;
-  const [{ data: profile }, { data: admin }] = await Promise.all([
+  const [{ data: profile }, { data: role }] = await Promise.all([
     supabase.schema("hub").from("profiles").select("display_name").maybeSingle(),
-    supabase.schema("cms").rpc("is_admin"),
+    // the role, not is_admin(): before the TOTP step is_admin() is false, and the link leads there
+    supabase.schema("cms").rpc("admin_role"),
   ]);
   const meta = claims.user_metadata as { name?: unknown } | undefined;
   const name = profile?.display_name ?? (typeof meta?.name === "string" ? meta.name : "");
@@ -23,7 +24,7 @@ export async function AccountMenu() {
   const links = [
     { href: "/dashboard", label: "แดชบอร์ด", icon: <LayoutDashboard /> },
     { href: "/profile", label: "โปรไฟล์ของฉัน", icon: <UserRound /> },
-    ...(admin === true
+    ...(role
       ? [
           { href: "/admin/users", label: "จัดการผู้ใช้", icon: <Users /> },
           { href: "/admin/stats", label: "สถิติการเข้าใช้", icon: <Activity /> },
@@ -37,7 +38,7 @@ export async function AccountMenu() {
       <UserMenu
         name={name}
         email={claims.email ?? ""}
-        badge={admin === true ? "แอดมิน" : undefined}
+        badge={role === "owner" ? "เจ้าของเว็บ" : role ? "แอดมิน" : undefined}
         links={links}
         signOut={
           <form action={signOut}>
