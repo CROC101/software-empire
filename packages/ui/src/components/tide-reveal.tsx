@@ -16,6 +16,9 @@ const presetFor = (el: HTMLElement): FadeEffect => {
 const isRun = (el: HTMLElement) =>
   el.children.length >= 3 && (/^(UL|OL)$/.test(el.tagName) || el.classList.contains("grid"));
 
+/** Dispatch on window with an element as `detail` to arm the `data-tide` blocks mounted inside it. */
+export const TIDE_SCAN = "em-tide-scan";
+
 /**
  * Page-wide reveal, mounted once. Every direct child of an element marked `data-tide` comes into
  * view the first time it reaches the screen, with a preset chosen for what it is (lib/fade.ts):
@@ -44,35 +47,46 @@ export function TideReveal() {
       },
       { rootMargin: "0px 0px -10% 0px" },
     );
-    const vh = window.innerHeight;
     const armed: HTMLElement[] = [];
-    for (const group of document.querySelectorAll<HTMLElement>("[data-tide]")) {
-      let i = 0;
-      for (const el of group.children) {
-        if (!(el instanceof HTMLElement) || el.getBoundingClientRect().top < vh) continue;
-        const delay = Math.min(i++, 4) * 90;
-        if (isRun(el)) {
-          const items = Array.from(el.children).filter(
-            (c): c is HTMLElement => c instanceof HTMLElement,
-          );
-          items.forEach(arm);
-          armed.push(...items);
-          plan.set(el, () => {
-            items.forEach((item, k) => {
-              void playFade(item, presetFor(item), {
-                delay: delay + staggerDelay(Math.min(k, 8), Math.min(items.length, 9), 70, "start"),
+    const scan = (root: ParentNode) => {
+      const vh = window.innerHeight;
+      for (const group of root.querySelectorAll<HTMLElement>("[data-tide]")) {
+        let i = 0;
+        for (const el of group.children) {
+          if (!(el instanceof HTMLElement) || el.getBoundingClientRect().top < vh) continue;
+          const delay = Math.min(i++, 4) * 90;
+          if (isRun(el)) {
+            const items = Array.from(el.children).filter(
+              (c): c is HTMLElement => c instanceof HTMLElement,
+            );
+            items.forEach(arm);
+            armed.push(...items);
+            plan.set(el, () => {
+              items.forEach((item, k) => {
+                void playFade(item, presetFor(item), {
+                  delay:
+                    delay + staggerDelay(Math.min(k, 8), Math.min(items.length, 9), 70, "start"),
+                });
               });
             });
-          });
-        } else {
-          arm(el);
-          armed.push(el);
-          plan.set(el, () => void playFade(el, presetFor(el), { delay }));
+          } else {
+            arm(el);
+            armed.push(el);
+            plan.set(el, () => void playFade(el, presetFor(el), { delay }));
+          }
+          io.observe(el);
         }
-        io.observe(el);
       }
-    }
+    };
+    scan(document);
+    // a section that mounted late (hub Stage) brings new elements to arm
+    const onScan = (e: Event) => {
+      const root = (e as CustomEvent<unknown>).detail;
+      if (root instanceof HTMLElement) scan(root);
+    };
+    window.addEventListener(TIDE_SCAN, onScan);
     return () => {
+      window.removeEventListener(TIDE_SCAN, onScan);
       io.disconnect();
       for (const el of armed) {
         for (const a of el.getAnimations()) a.cancel();

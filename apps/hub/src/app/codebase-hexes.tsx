@@ -41,7 +41,8 @@ export function CodebaseHexes() {
           ไม่นับไฟล์ที่ระบบสร้างเอง โค้ดของ community และ canva ส่วนใหญ่ย้ายมาจากโปรเจกต์เดิมของผม
         </p>
       </div>
-      {blues && (
+      {/* laid out from the first paint so the section keeps its height, shown once the colours resolve */}
+      <div className={blues ? undefined : "invisible"}>
         <IsometricHexChart
           data={data}
           palette={{ light: [b1, b2, b3, b4], dark: [b4, b3, b2, b1] }}
@@ -63,7 +64,7 @@ export function CodebaseHexes() {
           }}
           footer={`นับจาก git ls-files · อัปเดตล่าสุด ${codebase.generated}`}
         />
-      )}
+      </div>
     </section>
   );
 }
