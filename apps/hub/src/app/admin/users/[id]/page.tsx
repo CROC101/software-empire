@@ -14,6 +14,7 @@ import { z } from "zod";
 import { appUrl } from "@/lib/apps";
 import { when } from "../../changes";
 import { requireAdmin } from "../../guard";
+import { RevealContact } from "./reveal-contact";
 import { describe, timeline, type Tone } from "./timeline";
 
 export const metadata: Metadata = { title: "ไทม์ไลน์ผู้ใช้ · หลังบ้าน" };
@@ -55,7 +56,7 @@ export default async function UserTimelinePage({ params }: { params: Promise<{ i
         <h1 className="mt-1 break-words font-heading text-3xl font-black">
           {user.name || user.email || "บัญชีนี้"}
         </h1>
-        <p className="mt-1 break-all text-muted-foreground">{user.email}</p>
+        <RevealContact target={user.id} masked={user.email} />
         <p className="mt-3 flex flex-wrap gap-2 text-sm">
           {user.banned && (
             <span className="flex items-center gap-1 rounded-md bg-destructive/10 px-2 py-0.5 font-semibold text-destructive">

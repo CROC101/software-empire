@@ -29,4 +29,6 @@ void test("reports and admin actions", () => {
   assert.deepEqual(ban, { title: "ถูกระงับบัญชี", detail: "โดย owner@x", tone: "bad" });
   // an action added later still shows, by its raw name
   assert.equal(describe(ev({ kind: "admin_new_thing" })).title, "admin_new_thing");
+  // a logged reveal of the email / phone (B7)
+  assert.equal(describe(ev({ kind: "admin_reveal" })).title, "แอดมินเปิดดูอีเมล/เบอร์โทร");
 });

@@ -88,3 +88,15 @@ export async function changeUsers(_: UserActionState, form: FormData): Promise<U
     message: `${DONE[kind]} ${String(done)} บัญชี${skipped ? ` · ข้าม ${String(skipped)} บัญชีที่ทำไม่ได้` : ""}`,
   };
 }
+
+const contact = z.object({ email: z.string().nullable(), phone: z.string().nullable() });
+
+/** The full email and phone of one account. hub.admin_reveal checks admin + TOTP and logs every call. */
+export async function revealContact(target: string): Promise<z.infer<typeof contact> | null> {
+  if (!z.uuid().safeParse(target).success) return null;
+  const hub = (await createClient()).schema("hub");
+  const { data, error } = await hub.rpc("admin_reveal", { target });
+  const parsed = contact.safeParse(data);
+  if (!error) revalidatePath(`/admin/users/${target}`); // the reveal shows on the timeline
+  return error || !parsed.success ? null : parsed.data;
+}
