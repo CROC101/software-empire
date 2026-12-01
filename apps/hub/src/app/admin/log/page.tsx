@@ -31,6 +31,7 @@ const ACTION: Record<string, string> = {
   remove_admin: "ถอดแอดมิน",
   suspend: "พัก",
   sign_out: "ออกทุกเครื่อง",
+  reveal: "เปิดดูอีเมล/เบอร์",
   insert: "เพิ่มเนื้อหา",
   update: "แก้เนื้อหา",
   delete: "ลบเนื้อหา",

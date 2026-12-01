@@ -28,7 +28,7 @@ select throws_ok($$select hub.admin_search('ploy')$$, '42501', null, 'an admin n
 select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated","aal":"aal2"}', true);
 select is(hub.admin_search('p'), '{"users":[],"orders":[]}'::jsonb, 'one letter returns nothing');
 select is((select u ->> 'email' from jsonb_array_elements(hub.admin_search('PLOY_1') -> 'users') u),
-  'ploy_100%@test.local', 'email match ignores case');
+  'pl•••@test.local', 'email match ignores case, shown masked');
 select is((select u ->> 'name' from jsonb_array_elements(hub.admin_search('จระเข้') -> 'users') u where u ->> 'email' like '%@test.local'),
   'ร้านจระเข้', 'profile names are searched');
 select is(jsonb_array_length(hub.admin_search('loy_1') -> 'users'), 1, 'an underscore is a letter');
@@ -36,7 +36,7 @@ select is(jsonb_array_length(hub.admin_search('0%@t') -> 'users'), 1, 'a percent
 select is((select o ->> 'title' from jsonb_array_elements(hub.admin_search('ABCDEF00') -> 'orders') o),
   'ออกแบบโลโก้', 'an order is found by the start of its id');
 select is((select o ->> 'buyer' from jsonb_array_elements(hub.admin_search('seller@test') -> 'orders') o),
-  'ploy_100%@test.local', 'an order is found by its seller and shows the buyer');
+  'pl•••@test.local', 'an order is found by its seller and shows the buyer, masked');
 
 select * from finish();
 rollback;

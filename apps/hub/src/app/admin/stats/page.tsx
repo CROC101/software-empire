@@ -36,6 +36,7 @@ const ACTION = {
   remove_admin: "ถอดแอดมิน",
   suspend: "พักบัญชี",
   sign_out: "ออกจากระบบทุกเครื่อง",
+  reveal: "เปิดดูอีเมล/เบอร์",
   settings: "ตั้งค่าเว็บ",
   app: "สวิตช์แอป",
 } as Record<string, string>;

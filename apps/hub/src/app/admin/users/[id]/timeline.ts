@@ -33,6 +33,7 @@ const ADMIN: Record<string, [string, Tone]> = {
   admin_sign_out: ["ถูกสั่งออกทุกเครื่อง", "warn"],
   admin_make_admin: ["ได้สิทธิ์แอดมิน", "blue"],
   admin_remove_admin: ["ถูกถอนสิทธิ์แอดมิน", "warn"],
+  admin_reveal: ["แอดมินเปิดดูอีเมล/เบอร์โทร", "plain"],
 };
 
 /** One line of the story: what happened (title) and the facts under it (detail). */

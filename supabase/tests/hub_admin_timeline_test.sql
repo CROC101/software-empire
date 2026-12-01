@@ -31,7 +31,7 @@ select throws_ok($$select hub.admin_timeline('33333333-3333-3333-3333-3333333333
 -- ── the admin ──
 select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated","aal":"aal2"}', true);
 select is(hub.admin_timeline('99999999-9999-9999-9999-999999999999'), null, 'an unknown account is null');
-select is(hub.admin_timeline('33333333-3333-3333-3333-333333333333') -> 'user' ->> 'email', 'seller@test.local', 'the account header is there');
+select is(hub.admin_timeline('33333333-3333-3333-3333-333333333333') -> 'user' ->> 'email', 'se•••@test.local', 'the account header is there, email masked');
 select is(
   (select array_agg(e ->> 'kind') from jsonb_array_elements(hub.admin_timeline('33333333-3333-3333-3333-333333333333') -> 'events') e),
   array['admin_ban', 'report_received', 'report_received', 'order_sell', 'signup'],
