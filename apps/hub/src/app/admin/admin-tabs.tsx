@@ -2,6 +2,7 @@
 
 import {
   Activity,
+  DatabaseBackup,
   History,
   LayoutDashboard,
   PenLine,
@@ -21,6 +22,7 @@ const ICONS: Record<string, LucideIcon> = {
   "/admin/stats": Activity,
   "/admin/system": Power,
   "/admin/jobs": Workflow,
+  "/admin/backups": DatabaseBackup,
   "/admin/log": History,
 };
 

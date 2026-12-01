@@ -1,6 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildAlerts, disputes, failedJobs, latestRuns, type Run, waited } from "./alerts.ts";
+import {
+  backupFiles,
+  buildAlerts,
+  disputes,
+  failedJobs,
+  latestRuns,
+  type Run,
+  staleBackup,
+  waited,
+} from "./alerts.ts";
 
 let id = 0;
 const run = (name: string, conclusion: string | null, status = "completed"): Run => ({
@@ -54,6 +63,7 @@ void test("alerts come worst first and each links to its fix", () => {
     disputes: d,
     commerceUrl: "https://market.example",
     jobs: [run("backup", "failure")],
+    backups: [],
     now: Date.parse("2026-12-01T00:00:00Z"),
   });
   assert.deepEqual(
@@ -61,12 +71,14 @@ void test("alerts come worst first and each links to its fix", () => {
     [
       ["critical", "/admin/system"],
       ["critical", "/admin/jobs"],
+      ["critical", "/admin/backups"],
       ["warning", "https://market.example/orders/o1"],
       ["warning", "https://market.example/orders"],
     ],
   );
-  assert.equal(a[2]?.detail, "฿1,500 · รอ 3 วัน");
-  assert.equal(a[3]?.title, "ข้อพิพาทอีก 2 เรื่อง");
+  assert.equal(a[2]?.detail, "ยังไม่มีไฟล์สำรองเลย");
+  assert.equal(a[3]?.detail, "฿1,500 · รอ 3 วัน");
+  assert.equal(a[4]?.title, "ข้อพิพาทอีก 2 เรื่อง");
 });
 
 void test("nothing wrong means no alerts, and a broken payload reads as none", () => {
@@ -76,8 +88,35 @@ void test("nothing wrong means no alerts, and a broken payload reads as none", (
       disputes: disputes.parse({}),
       commerceUrl: undefined,
       jobs: [],
+      backups: null, // GitHub did not answer: no backup alarm
       now: 0,
     }),
     [],
   );
+});
+
+const file = (name: string, created_at: string, expired = false) => ({
+  id: created_at.length,
+  name,
+  size_in_bytes: 1,
+  expired,
+  created_at,
+  expires_at: created_at,
+  workflow_run: null,
+});
+
+void test("only live backup files count, and older than 30 hours is stale", () => {
+  const list = [
+    file("backup-20261129-1941.tar.gz.enc", "2026-11-29T19:45:00Z"),
+    file("playwright-report", "2026-12-01T10:00:00Z"),
+    file("backup-20261130-1941.tar.gz.enc", "2026-11-30T19:45:00Z"),
+    file("backup-20261101-1941.tar.gz.enc", "2026-11-01T19:45:00Z", true),
+  ];
+  assert.deepEqual(
+    backupFiles(list).map((f) => f.name),
+    ["backup-20261130-1941.tar.gz.enc", "backup-20261129-1941.tar.gz.enc"],
+  );
+  assert.equal(staleBackup(list, Date.parse("2026-12-01T12:00:00Z")), false); // 16 h
+  assert.equal(staleBackup(list, Date.parse("2026-12-02T02:00:00Z")), true); // 30 h 15 m
+  assert.equal(staleBackup([], 0), true);
 });

@@ -39,6 +39,39 @@ const runs = z.object({
 });
 export type Run = z.infer<typeof runs>["workflow_runs"][number];
 
+const artifacts = z.object({
+  artifacts: z
+    .array(
+      z.object({
+        id: z.number(),
+        name: z.string(),
+        size_in_bytes: z.number(),
+        expired: z.boolean(),
+        created_at: z.string(),
+        expires_at: z.string(),
+        workflow_run: z.object({ id: z.number() }).nullable().catch(null),
+      }),
+    )
+    .catch([]),
+});
+export type Backup = z.infer<typeof artifacts>["artifacts"][number];
+
+/** backup.yml runs nightly; past this with no new file, a night was missed (failed or skipped). */
+export const BACKUP_MAX_AGE = 30 * 3_600_000;
+
+/** The encrypted dumps backup.yml uploads, newest first; other artifacts and expired ones dropped. */
+export function backupFiles(list: Backup[]): Backup[] {
+  return list
+    .filter((a) => a.name.startsWith("backup-") && !a.expired)
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
+}
+
+/** The newest backup is missing or too old. A green backup run is not proof: no secrets = no file. */
+export function staleBackup(list: Backup[], now: number): boolean {
+  const newest = backupFiles(list)[0];
+  return !newest || now - Date.parse(newest.created_at) > BACKUP_MAX_AGE;
+}
+
 export type Alert = {
   key: string;
   level: "critical" | "warning";
@@ -80,6 +113,8 @@ export function buildAlerts(input: {
   /** commerce app URL; unset = commerce not deployed, so link nowhere outside */
   commerceUrl: string | undefined;
   jobs: Run[];
+  /** null = GitHub did not answer, so say nothing rather than cry wolf */
+  backups: Backup[] | null;
   now: number;
 }): Alert[] {
   const out: Alert[] = input.down.map((d) => ({
@@ -99,6 +134,17 @@ export function buildAlerts(input: {
       href: "/admin/jobs",
       action: "ดูและรันใหม่",
     });
+  if (input.backups && staleBackup(input.backups, input.now)) {
+    const newest = backupFiles(input.backups)[0];
+    out.push({
+      key: "backup-stale",
+      level: "critical",
+      title: "ไม่มีข้อมูลสำรองใหม่เกิน 30 ชม.",
+      detail: newest ? `ไฟล์ล่าสุด ${newest.created_at.slice(0, 10)}` : "ยังไม่มีไฟล์สำรองเลย",
+      href: "/admin/backups",
+      action: "ดูและสำรองตอนนี้",
+    });
+  }
   const extra = input.disputes.disputes - input.disputes.oldest.length;
   for (const d of input.disputes.oldest)
     out.push({
@@ -147,6 +193,20 @@ export function github(token = process.env.GITHUB_ACTIONS_TOKEN): Record<string,
     "user-agent": "crocwork-hub",
     ...(token ? { authorization: `Bearer ${token}` } : {}),
   };
+}
+
+/** Backup files as GitHub lists them (newest 100 artifacts of the repo); null when it did not answer. */
+export async function recentBackups(repo: string): Promise<Backup[] | null> {
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repo}/actions/artifacts?per_page=100`, {
+      cache: "no-store",
+      headers: github(),
+      signal: AbortSignal.timeout(5000),
+    });
+    return res.ok ? backupFiles(artifacts.parse(await res.json()).artifacts) : null;
+  } catch {
+    return null;
+  }
 }
 
 /**
