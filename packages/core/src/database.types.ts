@@ -2932,6 +2932,8 @@ export type Database = {
       admin_history: { Args: { q?: string; source?: string; trash?: boolean }; Returns: Json };
       admin_log: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_restore: { Args: { id: number; source: string }; Returns: undefined };
+      admin_search: { Args: { q: string }; Returns: Json };
+      admin_timeline: { Args: { target: string }; Returns: Json };
       admin_set_admin: { Args: { make: boolean; target: string }; Returns: undefined };
       admin_set_app: {
         Args: { login: boolean; message: string; slug: string; status: string };
