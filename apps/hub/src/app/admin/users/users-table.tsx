@@ -36,8 +36,18 @@ function download(rows: UserRow[]) {
  * ban / unban / sign out. One row: suspend for days, ban, sign out, give or take admin.
  * The SQL decides who may; this only hides what would be refused (admin rights are the owner's, owners change in SQL).
  */
-export function UsersTable({ rows, me, owner }: { rows: UserRow[]; me: string; owner: boolean }) {
-  const [query, setQuery] = useState("");
+export function UsersTable({
+  rows,
+  me,
+  owner,
+  query: start = "",
+}: {
+  rows: UserRow[];
+  me: string;
+  owner: boolean;
+  query?: string;
+}) {
+  const [query, setQuery] = useState(start);
   const [filter, setFilter] = useState<Filter>("all");
   const [sort, setSort] = useState<{ by: Sort; desc: boolean }>({ by: "last_seen", desc: true });
   const [page, setPage] = useState(1);
