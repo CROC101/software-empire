@@ -8,7 +8,7 @@ import type { Channel } from "./types";
 /// แยกไฟล์ไว้ใต้ lib เพื่อให้ทั้งแผงสมาชิกและกล่องเชิญใช้ร่วมกันโดยไม่ import วนกัน
 
 /// ใครเชิญคนเข้าห้องได้ — ตรงกับ `canAdministerChannel` ของหลังบ้าน
-/// (backend/src/common/auth/member-role.ts) ผู้ดูแลห้อง หรืออาจารย์/เจ้าหน้าที่/ผู้ดูแลระบบ
+/// (backend/src/common/auth/member-role.ts) ผู้ดูแลห้อง หรือผู้ดูแลระบบ
 export function canInviteMembers(
   channel: Pick<Channel, "kind" | "myRole">,
   coreRole: CoreRole,

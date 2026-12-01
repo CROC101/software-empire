@@ -12,9 +12,7 @@ import { useMe, useSignOut } from "@/lib/backend/session";
 /// ตอนนี้เปลี่ยนตัวตนได้ทางเดียวคือออกจากระบบแล้วล็อกอินใหม่ที่ Core Hub
 
 const ROLE_LABEL: Record<string, string> = {
-  student: "นักศึกษา",
-  alumni: "ศิษย์เก่า",
-  staff: "บุคลากร",
+  member: "สมาชิก",
   admin: "ผู้ดูแลระบบ",
 };
 

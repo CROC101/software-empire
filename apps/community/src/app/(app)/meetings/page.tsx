@@ -251,7 +251,7 @@ function Scheduler({
       setAgenda("");
     } catch (caught) {
       // เช่น "นัดประชุมยาวสุด 8 ชั่วโมง" หรือ
-      // "เฉพาะผู้ดูแลห้องหรืออาจารย์เท่านั้นที่นัดประชุมได้"
+      // "เฉพาะผู้ดูแลห้องหรือผู้ดูแลระบบเท่านั้นที่นัดประชุมได้"
       setError(caught instanceof Error ? caught.message : "นัดไม่สำเร็จ");
     } finally {
       setBusy(false);

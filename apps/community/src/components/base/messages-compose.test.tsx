@@ -18,7 +18,7 @@ vi.mock("@/lib/backend/api", async (original) => ({
   api,
 }));
 vi.mock("@/lib/backend/session", () => ({
-  useMe: () => ({ id: "user-002", email: "s@x", coreRole: "student", subsystemRole: "GUEST" }),
+  useMe: () => ({ id: "user-002", email: "s@x", coreRole: "member", subsystemRole: "GUEST" }),
 }));
 vi.mock("@/components/base/profile-follow-list", () => ({
   useMyFollowing: () => ({ data: new Set(["user-004"]), isPending: false }),

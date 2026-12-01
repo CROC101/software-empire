@@ -18,7 +18,7 @@ select ok((select bool_and(relrowsecurity) from pg_class
 
 -- ── the admin builds the catalog ──
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated","aal":"aal2"}', true);
 select lives_ok($$insert into stream.titles (id, kind, name, synopsis, maturity, moods, trailer_id, published) values
   ('cccccccc-0000-0000-0000-000000000001', 'series', 'ซีรีส์ทดสอบ', 'a **twist** every week', 13, '{twist}', 'M7lc1UVf-VE', true),
   ('cccccccc-0000-0000-0000-000000000002', 'series', 'ร่าง', '', 0, '{}', null, false)$$,

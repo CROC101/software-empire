@@ -302,7 +302,7 @@ async function memberMe(): Promise<SubsystemMember & Me> {
   const quota = Number(member.storageQuotaBytes);
   return {
     ...member,
-    coreRole: "student",
+    coreRole: "member",
     // one decimal, like nexus; 0 when no quota is set
     storageUsedPercent: quota > 0 ? Math.round((used / quota) * 1000) / 10 : 0,
   };

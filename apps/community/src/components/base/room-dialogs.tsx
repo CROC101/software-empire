@@ -43,7 +43,7 @@ const KINDS: {
   {
     kind: "COURSE",
     label: "ห้องประจำวิชา",
-    hint: "ห้องทางการของรายวิชา — อาจารย์และบุคลากรสร้างได้",
+    hint: "ห้องทางการ ผู้ดูแลระบบสร้างได้",
     Icon: Hash,
   },
   {
@@ -86,7 +86,7 @@ export function CreateRoomDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // ห้องประจำวิชาสร้างได้เฉพาะบุคลากร อาจารย์ และ admin (ตรงกับ channels.service)
+  // ห้องทางการสร้างได้เฉพาะผู้ดูแลระบบ
   // บอกเหตุผลที่ตัวเลือกเลย ดีกว่าให้กรอกครบแล้วค่อยเจอ 403 ตอนกดสร้าง
   const courseLocked = !isStaffLike(me.coreRole);
 
@@ -194,7 +194,7 @@ export function CreateRoomDialog({
                     <span className="min-w-0 leading-tight">
                       <span className="block text-nx-label font-medium">{label}</span>
                       <span className="block text-nx-caption text-muted-foreground">
-                        {locked ? "ต้องเป็นอาจารย์หรือบุคลากร" : hint}
+                        {locked ? "เฉพาะผู้ดูแลระบบ" : hint}
                       </span>
                     </span>
                   </label>

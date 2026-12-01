@@ -176,7 +176,7 @@ export function DesignMenu({ design }: { design: DesignSummary }) {
   );
 }
 
-/// บันทึกดีไซน์เป็นเทมเพลตจากหน้าแรก/โปรเจกต์ (อาจารย์ บุคลากร ผู้ดูแล)
+/// บันทึกดีไซน์เป็นเทมเพลตจากหน้าแรก/โปรเจกต์ (ผู้ดูแลระบบ)
 function PublishFromDesignDialog({ design, onClose }: { design: DesignSummary; onClose: () => void }) {
   const [title, setTitle] = useState(design.title);
   const [category, setCategory] = useState<string>(TEMPLATE_CATEGORIES[0].key);

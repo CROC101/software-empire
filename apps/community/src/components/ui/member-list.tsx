@@ -10,7 +10,7 @@ import type { Layer2Role, ProfileSummary } from "@/lib/backend/types";
 /// รายชื่อสมาชิกของระบบย่อยสำหรับผู้ดูแล
 ///
 /// ต่อกับ GET /subsystem-members ที่คืนสิทธิ์และโควตาของทุกคน
-/// (บุคลากรดูได้ · เปลี่ยนสิทธิ์กับโควตาได้เฉพาะผู้ดูแลระดับองค์กร)
+/// (เปลี่ยนสิทธิ์กับโควตาได้เฉพาะผู้ดูแลระบบ)
 ///
 /// `layer2RoleExplicit` ที่หลังบ้านส่งมาสำคัญกว่าที่คิด: มันแยก
 /// "ผู้ดูแลตั้งค่านี้ด้วยมือ" ออกจาก "ค่านี้แปลงมาจากสิทธิ์องค์กรอัตโนมัติ"
@@ -28,7 +28,7 @@ interface MemberRow {
 
 const ROLE_LABEL: Record<Layer2Role, string> = {
   ADMIN: "ผู้ดูแล",
-  EDITOR: "อาจารย์/บุคลากร",
+  EDITOR: "ทีมงาน",
   GUEST: "สมาชิกทั่วไป",
 };
 
@@ -154,7 +154,7 @@ export default function MemberList() {
           </h2>
 
           <p className="text-xs text-muted-foreground">
-            ผู้ดูแล {summary.ADMIN} · อาจารย์ {summary.EDITOR} · ทั่วไป {summary.GUEST}
+            ผู้ดูแล {summary.ADMIN} · ทีมงาน {summary.EDITOR} · ทั่วไป {summary.GUEST}
           </p>
         </div>
 
@@ -177,7 +177,7 @@ export default function MemberList() {
           >
             <option value="">ทุกสิทธิ์</option>
             <option value="ADMIN">ผู้ดูแล</option>
-            <option value="EDITOR">อาจารย์/บุคลากร</option>
+            <option value="EDITOR">ทีมงาน</option>
             <option value="GUEST">สมาชิกทั่วไป</option>
           </select>
         </div>
@@ -266,7 +266,7 @@ export default function MemberList() {
                       className="rounded-lg border border-input bg-background px-2 py-1 text-xs"
                     >
                       <option value="GUEST">สมาชิกทั่วไป</option>
-                      <option value="EDITOR">อาจารย์/บุคลากร</option>
+                      <option value="EDITOR">ทีมงาน</option>
                       <option value="ADMIN">ผู้ดูแล</option>
                     </select>
                   ) : (

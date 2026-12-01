@@ -54,7 +54,10 @@ export async function saveSettings(_: SystemState, form: FormData): Promise<Syst
   )
     .schema("hub")
     .rpc("admin_set_settings", { ...rest, launch_at });
-  if (error) return FAILED;
+  if (error)
+    return error.message.includes("owner only")
+      ? { ok: false, message: "เฉพาะเจ้าของเว็บเปลี่ยนได้" }
+      : FAILED;
   updateTag(SITE_TAG);
   return {
     ok: true,

@@ -18,7 +18,7 @@ const me = vi.hoisted(() => ({
   current: {
     id: "user-002",
     email: "student@core.local",
-    coreRole: "student",
+    coreRole: "member",
     subsystemRole: "GUEST",
   },
 }));
@@ -62,7 +62,7 @@ beforeEach(() => {
   apiPost.mockReset();
   apiPatch.mockReset();
   apiDel.mockReset();
-  me.current = { ...me.current, coreRole: "student" };
+  me.current = { ...me.current, coreRole: "member" };
 });
 
 describe("สร้างห้อง", () => {
@@ -114,11 +114,11 @@ describe("สร้างห้อง", () => {
     await userEvent.click(screen.getByRole("button", { name: "สร้างห้อง" }));
 
     expect(screen.getByRole("radio", { name: /ห้องประจำวิชา/ })).toBeDisabled();
-    expect(screen.getByText("ต้องเป็นอาจารย์หรือบุคลากร")).toBeInTheDocument();
+    expect(screen.getByText("เฉพาะผู้ดูแลระบบ")).toBeInTheDocument();
   });
 
-  it("อาจารย์เลือกห้องประจำวิชาได้ พร้อมรหัสวิชา", async () => {
-    me.current = { ...me.current, coreRole: "staff" };
+  it("ผู้ดูแลระบบเลือกห้องประจำวิชาได้ พร้อมรหัสวิชา", async () => {
+    me.current = { ...me.current, coreRole: "admin" };
     apiPost.mockResolvedValue(room({ kind: "COURSE" }));
     render(<CreateRoomDialog onCreated={vi.fn()} />);
 

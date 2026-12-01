@@ -43,10 +43,11 @@ function changes(detail: Record<string, unknown> | null) {
 
 export default async function AdminSystemPage() {
   const supabase = await requireAdmin("/admin/system");
-  const [settings, apps, { data }] = await Promise.all([
+  const [settings, apps, { data }, { data: role }] = await Promise.all([
     getSettings(),
     getApps(),
     supabase.schema("hub").rpc("admin_log"),
+    supabase.schema("cms").rpc("admin_role"),
   ]);
   const entries = log.safeParse(data);
   const history = entries.success
@@ -64,12 +65,18 @@ export default async function AdminSystemPage() {
         </p>
       </div>
 
-      <SettingsForm
-        launchAt={thaiLocal(settings.launch_at)}
-        soonMessage={settings.soon_message}
-        announcement={settings.announcement}
-        open={open}
-      />
+      {role === "owner" ? (
+        <SettingsForm
+          launchAt={thaiLocal(settings.launch_at)}
+          soonMessage={settings.soon_message}
+          announcement={settings.announcement}
+          open={open}
+        />
+      ) : (
+        <p className="cw-glass rounded-2xl p-5 text-sm text-muted-foreground">
+          เวลาเปิดเว็บและประกาศ เปลี่ยนได้เฉพาะเจ้าของเว็บ
+        </p>
+      )}
 
       <section aria-labelledby="apps-title" className="grid gap-3">
         <h2 id="apps-title" className="font-heading text-xl font-bold">

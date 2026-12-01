@@ -24,7 +24,7 @@ const apiList = vi.fn(async (path: string) =>
 );
 const apiDel = vi.hoisted(() => vi.fn(async () => undefined));
 const me = vi.hoisted(() => ({
-  current: { id: "u1", email: "u1@core.local", coreRole: "student", subsystemRole: "GUEST" },
+  current: { id: "u1", email: "u1@core.local", coreRole: "member", subsystemRole: "GUEST" },
 }));
 
 vi.mock("@/lib/backend/api", () => ({
@@ -96,7 +96,7 @@ function renderList(props: Partial<Parameters<typeof MemberList>[0]> = {}) {
 describe("MemberList", () => {
   beforeEach(() => {
     apiDel.mockClear();
-    me.current = { id: "u1", email: "u1@core.local", coreRole: "student", subsystemRole: "GUEST" };
+    me.current = { id: "u1", email: "u1@core.local", coreRole: "member", subsystemRole: "GUEST" };
   });
 
   it('แยก "ออนไลน์ — n" กับ "ออฟไลน์ — n" ใช้ชื่อเล่นถ้ามี และคลิกแล้วเปิดโปรไฟล์', async () => {
@@ -143,7 +143,7 @@ describe("MemberList", () => {
   });
 
   it("สมาชิกธรรมดาที่เป็นนักศึกษาไม่เห็นปุ่มนำออก มีแค่ออกจากห้อง → ออกแล้วบอกผู้เรียก", async () => {
-    me.current = { id: "u3", email: "u3@core.local", coreRole: "student", subsystemRole: "GUEST" };
+    me.current = { id: "u3", email: "u3@core.local", coreRole: "member", subsystemRole: "GUEST" };
     const onLeft = vi.fn();
 
     renderList({ channel: room({ myRole: "MEMBER" }), onLeft });

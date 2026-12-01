@@ -20,7 +20,7 @@ vi.mock("@/lib/backend/api", () => ({
     `?${new URLSearchParams(Object.entries(values).filter(([, v]) => v !== undefined) as [string, string][])}`,
 }));
 vi.mock("@/lib/backend/session", () => ({
-  useMe: () => ({ id: "user-002", email: "x", coreRole: "student", subsystemRole: "GUEST" }),
+  useMe: () => ({ id: "user-002", email: "x", coreRole: "member", subsystemRole: "GUEST" }),
 }));
 vi.mock("@/components/base/user-name", () => ({
   Avatar: () => <span aria-hidden />,

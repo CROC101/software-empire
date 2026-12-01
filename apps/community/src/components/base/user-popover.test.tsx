@@ -29,7 +29,7 @@ vi.mock("@/lib/backend/api", () => {
 });
 
 vi.mock("@/lib/backend/session", () => ({
-  useMe: () => ({ id: "me", email: "me@core.local", coreRole: "student", subsystemRole: "GUEST" }),
+  useMe: () => ({ id: "me", email: "me@core.local", coreRole: "member", subsystemRole: "GUEST" }),
 }));
 
 vi.mock("@/components/base/user-badge", () => ({

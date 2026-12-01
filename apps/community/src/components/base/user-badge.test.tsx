@@ -220,17 +220,17 @@ describe("UserAvatar และ presence", () => {
     await waitFor(() => expect(screen.queryByText("ออนไลน์")).not.toBeInTheDocument());
   });
 
-  it("เครื่องหมายยืนยันแยกผู้ดูแลกับอาจารย์", async () => {
+  it("เครื่องหมายยืนยันแยกผู้ดูแลกับทีมงาน", async () => {
     const { VerifiedBadge } = await import("./user-badge");
 
     const { rerender } = render(<VerifiedBadge badge="ADMIN" />);
     expect(screen.getByLabelText("ผู้ดูแลระบบ")).toBeInTheDocument();
 
     rerender(<VerifiedBadge badge="STAFF" />);
-    expect(screen.getByLabelText("อาจารย์หรือบุคลากร")).toBeInTheDocument();
+    expect(screen.getByLabelText("ทีมงาน")).toBeInTheDocument();
 
     rerender(<VerifiedBadge badge={null} />);
-    expect(screen.queryByLabelText(/ผู้ดูแล|อาจารย์/)).toBeNull();
+    expect(screen.queryByLabelText(/ผู้ดูแล|ทีมงาน/)).toBeNull();
   });
 
   it("showOnline=false ปิดจุดได้ (สำหรับที่ที่ไม่ต้องการ)", async () => {

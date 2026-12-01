@@ -14,6 +14,7 @@ export type UserRow = {
   visits_30d: number;
   banned: boolean;
   admin: boolean;
+  role: "owner" | "admin" | null;
 };
 
 type Sort = "last_seen" | "created_at" | "visits_30d" | "email";
@@ -39,8 +40,11 @@ function compare(sort: Sort) {
   };
 }
 
-/** Every account: search, sort, suspend for days, ban / unban, sign out everywhere, give or take admin. The SQL decides who may. */
-export function UsersTable({ rows, me }: { rows: UserRow[]; me: string }) {
+/**
+ * Every account: search, sort, suspend for days, ban / unban, sign out everywhere, give or take admin.
+ * The SQL decides who may; this only hides what would be refused (admin rights are the owner's, owners change in SQL).
+ */
+export function UsersTable({ rows, me, owner }: { rows: UserRow[]; me: string; owner: boolean }) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<Sort>("last_seen");
   const [state, act, pending] = useActionState<UserActionState, FormData>(changeUser, null);
@@ -120,7 +124,9 @@ export function UsersTable({ rows, me }: { rows: UserRow[]; me: string }) {
                 </td>
                 <td className="px-4 py-3">
                   <span className="flex flex-wrap gap-1">
-                    {r.admin && <Tag tone="blue">แอดมิน</Tag>}
+                    {r.role && (
+                      <Tag tone="blue">{r.role === "owner" ? "เจ้าของเว็บ" : "แอดมิน"}</Tag>
+                    )}
                     {r.banned ? <Tag tone="red">ระงับ</Tag> : <Tag>ปกติ</Tag>}
                   </span>
                 </td>
@@ -130,9 +136,9 @@ export function UsersTable({ rows, me }: { rows: UserRow[]; me: string }) {
                 <td className="px-4 py-3 text-right tabular-nums">{r.visits_30d}</td>
                 <td className="whitespace-nowrap px-4 py-3">{show(r.created_at)}</td>
                 <td className="px-4 py-3">
-                  {r.id === me ? (
+                  {r.id === me || r.role === "owner" ? (
                     <span className="block text-right text-xs text-muted-foreground">
-                      บัญชีของคุณ
+                      {r.id === me ? "บัญชีของคุณ" : "เจ้าของเว็บ"}
                     </span>
                   ) : (
                     <form action={act} className="flex flex-wrap justify-end gap-1">
@@ -157,7 +163,9 @@ export function UsersTable({ rows, me }: { rows: UserRow[]; me: string }) {
                       )}
                       <Action kind={r.banned ? "unban" : "ban"} pending={pending} />
                       <Action kind="sign_out" pending={pending} />
-                      <Action kind={r.admin ? "remove_admin" : "make_admin"} pending={pending} />
+                      {owner && (
+                        <Action kind={r.admin ? "remove_admin" : "make_admin"} pending={pending} />
+                      )}
                     </form>
                   )}
                 </td>

@@ -60,7 +60,7 @@ export type MessageAction = "reply" | "edit" | "forward" | "copy" | "pin" | "unp
 ///
 /// ไม่ขึ้นรายการที่หลังบ้านจะปฏิเสธ — กดแล้วได้ 403 แย่กว่าไม่มีปุ่ม
 export interface MessageAbilities {
-  /// ปักหมุดได้ไหม (หลังบ้าน: ผู้ดูแลห้อง อาจารย์ หรือ admin)
+  /// ปักหมุดได้ไหม (หลังบ้าน: ผู้ดูแลห้อง หรือ admin)
   pin: boolean;
   /// ตอบกลับแบบอ้างอิงข้อความได้ไหม
   reply: boolean;

@@ -11,7 +11,7 @@ vi.mock("@/lib/backend/api", () => ({
   api: { get: vi.fn(() => new Promise(() => {})), list: vi.fn(), post: vi.fn() },
 }));
 vi.mock("@/lib/backend/session", () => ({
-  useMe: () => ({ id: "user-002", email: "x", coreRole: "student", subsystemRole: "GUEST" }),
+  useMe: () => ({ id: "user-002", email: "x", coreRole: "member", subsystemRole: "GUEST" }),
 }));
 vi.mock("@/components/base/user-name", () => ({
   Avatar: ({ coreUserId }: { coreUserId: string }) => <span>{coreUserId}</span>,
