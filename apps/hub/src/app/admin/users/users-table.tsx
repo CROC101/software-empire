@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Download, Search } from "lucide-react";
+import Link from "next/link";
 import { useActionState, useDeferredValue, useState } from "react";
 import { ConfirmButton } from "../confirm";
 import { Toast } from "../toast";
@@ -253,7 +254,12 @@ export function UsersTable({
                   )}
                 </td>
                 <td className="max-w-64 px-4 py-3">
-                  <span className="block truncate font-semibold">{r.name || "–"}</span>
+                  <Link
+                    href={`/admin/users/${r.id}`}
+                    className="block truncate font-semibold hover:underline"
+                  >
+                    {r.name || "–"}
+                  </Link>
                   <span className="block truncate text-xs text-muted-foreground">{r.email}</span>
                 </td>
                 <td className="px-4 py-3">
