@@ -117,3 +117,6 @@ select set_config('request.jwt.claims', '', false);
 -- the demo admin also edits CMS content at the hub's /admin (local only; the real owner is added
 -- by hand, see migration cms_content)
 insert into cms.admins (user_id, role) select id, 'owner' from auth.users where email = 'admin@empire.local';
+
+-- the real site opened on 2026-11-18; local starts open too, not on the migration's 2027 countdown
+update hub.settings set launch_at = '2026-11-18 08:44:00+07';
