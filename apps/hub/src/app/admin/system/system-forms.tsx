@@ -1,20 +1,11 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { ConfirmButton } from "../confirm";
+import { Toast } from "../toast";
 import { saveApp, saveSettings, type SystemState } from "./actions";
 
 const field = "cw-glass w-full rounded-xl bg-background px-3 py-2 text-base";
-
-function Status({ state }: { state: SystemState }) {
-  return (
-    <p
-      role="status"
-      className={state?.ok === false ? "text-sm text-destructive" : "text-sm text-muted-foreground"}
-    >
-      {state?.message}
-    </p>
-  );
-}
 
 /** The launch time, the countdown's message and the banner on every hub page. */
 export function SettingsForm(props: {
@@ -24,7 +15,6 @@ export function SettingsForm(props: {
   open: boolean;
 }) {
   const [state, act, pending] = useActionState<SystemState, FormData>(saveSettings, null);
-  const [armed, setArmed] = useState(false);
   return (
     <form action={act} className="cw-glass grid gap-4 rounded-2xl p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -79,34 +69,33 @@ export function SettingsForm(props: {
           บันทึก
         </button>
         {!props.open && (
-          <button
-            type="submit"
+          <ConfirmButton
             name="quick"
             value="now"
+            title="เปิดเว็บตอนนี้?"
+            body="ทุกคนจะเข้าเว็บได้ทันที หน้านับถอยหลังหายไป"
             disabled={pending}
-            onClick={(e) => {
-              // opening the site to everyone asks once
-              if (!armed) {
-                e.preventDefault();
-                setArmed(true);
-              }
-            }}
-            onBlur={() => setArmed(false)}
             className="min-h-11 rounded-lg border px-4 font-semibold hover:bg-accent disabled:opacity-50"
           >
-            {armed ? "กดอีกครั้งเพื่อเปิด" : "เปิดเว็บตอนนี้"}
-          </button>
+            เปิดเว็บตอนนี้
+          </ConfirmButton>
         )}
-        <button
-          type="submit"
+        <ConfirmButton
           name="quick"
           value="year"
+          typed={props.open}
+          title="เลื่อนเปิดไปอีก 1 ปี?"
+          body={
+            props.open
+              ? "เว็บที่เปิดอยู่จะกลับไปเป็นหน้านับถอยหลัง คนทั่วไปเข้าไม่ได้"
+              : "วันเปิดจะเลื่อนไปอีก 1 ปีนับจากวันนี้"
+          }
           disabled={pending}
           className="min-h-11 rounded-lg border px-4 font-semibold hover:bg-accent disabled:opacity-50"
         >
           เลื่อนไปอีก 1 ปี
-        </button>
-        <Status state={state} />
+        </ConfirmButton>
+        <Toast state={state} />
       </div>
     </form>
   );
@@ -127,6 +116,7 @@ export function AppForm(props: {
   login: boolean;
 }) {
   const [state, act, pending] = useActionState<SystemState, FormData>(saveApp, null);
+  const [status, setStatus] = useState(props.status);
   return (
     <form action={act} className="cw-glass grid gap-3 rounded-2xl p-4">
       <input type="hidden" name="slug" value={props.slug} />
@@ -147,6 +137,7 @@ export function AppForm(props: {
                 name="status"
                 value={value}
                 defaultChecked={props.status === value}
+                onChange={() => setStatus(value)}
               />
               {label}
             </label>
@@ -169,15 +160,18 @@ export function AppForm(props: {
           <input type="checkbox" name="login" defaultChecked={props.login} className="size-4" />
           ต้องล็อกอินก่อนเข้า
         </label>
-        <button
-          type="submit"
+        <ConfirmButton
+          ask={status === "off" && props.status !== "off"}
+          typed
+          title={`ปิด ${props.name}?`}
+          body="คนทั่วไปจะเข้าแอปนี้ไม่ได้จนกว่าจะเปิดใหม่ (แอดมินยังเข้าได้)"
           disabled={pending}
           className="ml-auto min-h-10 rounded-lg border px-4 text-sm font-semibold hover:bg-accent disabled:opacity-50"
         >
           บันทึก
-        </button>
+        </ConfirmButton>
       </div>
-      <Status state={state} />
+      <Toast state={state} />
     </form>
   );
 }
