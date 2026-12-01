@@ -36,7 +36,7 @@ export async function adminSearch(q: unknown): Promise<Item[]> {
       group: "user",
       label: u.name ?? u.email ?? u.id,
       hint: u.name ? (u.email ?? "") : "บัญชี",
-      href: `/admin/users?q=${encodeURIComponent(u.email ?? u.id)}`,
+      href: `/admin/users/${u.id}`,
     })),
     // commerce lets staff open any order; not deployed = nowhere to go, so leave orders out
     ...(shop

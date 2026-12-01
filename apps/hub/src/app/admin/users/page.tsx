@@ -25,7 +25,7 @@ export default async function AdminUsersPage({
 }: {
   searchParams: Promise<{ q?: string | string[] }>;
 }) {
-  // Ctrl+K sends /admin/users?q=<email>; key resets the table when q changes on the same page
+  // /admin/users?q=<email> opens the table filtered; key resets it when q changes on the same page
   const { q } = await searchParams;
   const query = typeof q === "string" ? q.slice(0, 80) : "";
   const supabase = await requireAdmin("/admin/users");
