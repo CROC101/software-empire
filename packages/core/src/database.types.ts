@@ -2929,6 +2929,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      admin_alerts: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_history: { Args: { q?: string; source?: string; trash?: boolean }; Returns: Json };
       admin_kpis: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_log: { Args: Record<PropertyKey, never>; Returns: Json };
