@@ -6,6 +6,7 @@ import { ArrowDown, ArrowUp } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useActionState, useState, useTransition } from "react";
 import { arrangeSection, imageUploadUrl, saveSection, type SaveState } from "./actions";
+import { Toast } from "./toast";
 
 export type FieldView = { name: string; field: CmsField; value: unknown };
 
@@ -123,18 +124,9 @@ export function SectionCard({
             >
               {saving ? "กำลังบันทึก…" : "บันทึกส่วนนี้"}
             </button>
-            {dirty ? (
-              <span className="text-sm text-warning">ยังไม่ได้บันทึก</span>
-            ) : state?.ok ? (
-              <span role="status" className="text-sm text-success">
-                {state.message}
-              </span>
-            ) : state ? (
-              <span role="alert" className="text-sm text-destructive">
-                {state.message}
-              </span>
-            ) : null}
+            {dirty && <span className="text-sm text-warning">ยังไม่ได้บันทึก</span>}
           </div>
+          <Toast state={state} />
         </form>
       )}
     </section>

@@ -2,6 +2,8 @@
 
 import { Search } from "lucide-react";
 import { useActionState, useDeferredValue, useState } from "react";
+import { ConfirmButton } from "../confirm";
+import { Toast } from "../toast";
 import { changeUser, type UserActionState } from "./actions";
 
 export type UserRow = {
@@ -81,15 +83,11 @@ export function UsersTable({ rows, me, owner }: { rows: UserRow[]; me: string; o
             ))}
           </select>
         </label>
-        <p
-          role="status"
-          className={
-            state?.ok === false ? "text-sm text-destructive" : "text-sm text-muted-foreground"
-          }
-        >
-          {state?.message ?? `${shown.length} จาก ${rows.length} บัญชี`}
+        <p className="text-sm text-muted-foreground">
+          {shown.length} จาก {rows.length} บัญชี
         </p>
       </div>
+      <Toast state={state} />
 
       <div className="cw-glass overflow-x-auto rounded-2xl">
         <table className="w-full min-w-[46rem] text-left text-sm">
@@ -158,13 +156,17 @@ export function UsersTable({ rows, me, owner }: { rows: UserRow[]; me: string; o
                             <option value="7">7 วัน</option>
                             <option value="30">30 วัน</option>
                           </select>
-                          <Action kind="suspend" pending={pending} />
+                          <Action kind="suspend" who={r.email} pending={pending} />
                         </>
                       )}
-                      <Action kind={r.banned ? "unban" : "ban"} pending={pending} />
-                      <Action kind="sign_out" pending={pending} />
+                      <Action kind={r.banned ? "unban" : "ban"} who={r.email} pending={pending} />
+                      <Action kind="sign_out" who={r.email} pending={pending} />
                       {owner && (
-                        <Action kind={r.admin ? "remove_admin" : "make_admin"} pending={pending} />
+                        <Action
+                          kind={r.admin ? "remove_admin" : "make_admin"}
+                          who={r.email}
+                          pending={pending}
+                        />
                       )}
                     </form>
                   )}
@@ -190,29 +192,44 @@ const LABEL = {
   sign_out: "ออกทุกเครื่อง",
 } as const;
 
-/** A ban ends their sessions and admin opens the whole back office, so those two ask once. */
-function Action({ kind, pending }: { kind: keyof typeof LABEL; pending: boolean }) {
-  const [armed, setArmed] = useState(false);
-  const risky = kind === "ban" || kind === "make_admin" || kind === "suspend";
+/** What each action does, said in the dialog; `typed` ones need DELETE (they lock someone out or hand over the back office). */
+const ASK: Record<keyof typeof LABEL, { body: string; typed?: boolean } | null> = {
+  ban: { body: "บัญชีนี้จะถูกออกจากระบบทุกเครื่องและเข้าใช้ไม่ได้จนกว่าจะปลด", typed: true },
+  unban: null,
+  make_admin: {
+    body: "บัญชีนี้จะเข้าหลังบ้านได้ทั้งหมด แก้เนื้อหาและจัดการผู้ใช้ได้",
+    typed: true,
+  },
+  remove_admin: { body: "บัญชีนี้จะเข้าหลังบ้านไม่ได้อีก", typed: true },
+  suspend: { body: "บัญชีนี้จะถูกออกจากระบบและเข้าใช้ไม่ได้ตามจำนวนวันที่เลือก" },
+  sign_out: { body: "บัญชีนี้จะต้องเข้าสู่ระบบใหม่ในทุกเครื่อง" },
+};
+
+function Action({
+  kind,
+  who,
+  pending,
+}: {
+  kind: keyof typeof LABEL;
+  who: string | null;
+  pending: boolean;
+}) {
+  const ask = ASK[kind];
   return (
-    <button
-      type="submit"
+    <ConfirmButton
       name="kind"
       value={kind}
+      ask={ask !== null}
+      typed={ask?.typed}
+      title={`${LABEL[kind]} ${who ?? "บัญชีนี้"}?`}
+      body={ask?.body ?? ""}
       disabled={pending}
-      onClick={(e) => {
-        if (risky && !armed) {
-          e.preventDefault();
-          setArmed(true);
-        }
-      }}
-      onBlur={() => setArmed(false)}
       className={`min-h-9 whitespace-nowrap rounded-lg border px-3 text-xs font-semibold hover:bg-accent disabled:opacity-50 ${
         kind === "ban" || kind === "suspend" ? "text-destructive" : ""
       }`}
     >
-      {armed ? "กดยืนยัน" : LABEL[kind]}
-    </button>
+      {LABEL[kind]}
+    </ConfirmButton>
   );
 }
 

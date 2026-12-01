@@ -2,6 +2,7 @@ import { subsystems } from "@empire/core/subsystems";
 import type { Metadata } from "next";
 import { z } from "zod";
 import { getApps, getSettings, passed } from "@/lib/site";
+import { changes, when } from "../changes";
 import { requireAdmin } from "../guard";
 import { AppForm, SettingsForm } from "./system-forms";
 
@@ -16,30 +17,12 @@ const log = z.array(
   }),
 );
 
-const when = new Intl.DateTimeFormat("th-TH", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "Asia/Bangkok",
-});
-
 /** Thai wall-clock time for <input type="datetime-local">. */
 const thaiLocal = (iso: string) =>
   new Date(Date.parse(iso) + 7 * 3_600_000).toISOString().slice(0, 16);
 
 const name = (slug: string) =>
   slug === "hub" ? "Hub (หน้าหลัก)" : (subsystems.find((s) => s.slug === slug)?.name ?? slug);
-
-const show = (value: unknown) =>
-  value == null ? "–" : typeof value === "string" ? value : JSON.stringify(value);
-
-/** What changed, field by field: "status: open → maintenance". */
-function changes(detail: Record<string, unknown> | null) {
-  const before = (detail?.old ?? {}) as Record<string, unknown>;
-  const after = (detail?.new ?? {}) as Record<string, unknown>;
-  return Object.keys(after)
-    .filter((key) => key !== "slug" && JSON.stringify(before[key]) !== JSON.stringify(after[key]))
-    .map((key) => `${key}: ${show(before[key])} → ${show(after[key])}`);
-}
 
 export default async function AdminSystemPage() {
   const supabase = await requireAdmin("/admin/system");
@@ -106,7 +89,7 @@ export default async function AdminSystemPage() {
                     {e.action === "settings" ? "ตั้งค่าเว็บ" : name(slug ?? "")}
                   </span>
                   <ul className="mt-1 break-words font-mono text-xs">
-                    {changes(e.detail).map((line) => (
+                    {changes(e.detail?.old, e.detail?.new).map((line) => (
                       <li key={line}>{line}</li>
                     ))}
                   </ul>
