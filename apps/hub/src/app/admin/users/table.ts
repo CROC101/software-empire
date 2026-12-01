@@ -15,6 +15,7 @@ export type Sort = "email" | "last_seen" | "visits_30d" | "created_at";
 export type Filter = "all" | "active" | "banned" | "admin";
 export const PAGE = 25;
 
+// shortcut: filter, sort and pages run in the browser on the whole admin_users() list; move to SQL when accounts reach thousands
 /** Search text and the status filter, both on what the table shows. */
 export function matches(r: UserRow, filter: Filter, q: string): boolean {
   if (filter === "active" && r.banned) return false;
