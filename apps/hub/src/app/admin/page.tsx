@@ -1,5 +1,14 @@
 import { RollingCounter } from "@empire/ui";
-import { ArrowUpRight, Flag, Scale, UserPlus, Wallet } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowUpRight,
+  CircleCheck,
+  Flag,
+  OctagonAlert,
+  Scale,
+  UserPlus,
+  Wallet,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -8,6 +17,7 @@ import { appUrl } from "@/lib/apps";
 import { CMS_PAGES } from "@/lib/cms";
 import { getApps } from "@/lib/site";
 import { subsystems } from "@/lib/subsystems";
+import { buildAlerts, disputes, probe, recentRuns } from "./alerts";
 import { requireAdmin } from "./guard";
 import { compare, kpis } from "./kpis";
 import { Trend } from "./trend";
@@ -119,16 +129,34 @@ function Stat({
  */
 export default async function AdminOverview() {
   const supabase = await requireAdmin("/admin");
-  const [{ data, error }, k, switches] = await Promise.all([
+  const switches = await getApps();
+  const status = new Map(switches.map((a) => [a.slug, a.status]));
+  // only apps the owner left open should answer; a closed or maintenance app is down on purpose
+  const probed = subsystems.flatMap((s) => {
+    const url = appUrl(s.slug);
+    return url && !url.startsWith("/") && (status.get(s.slug) ?? "open") === "open"
+      ? [{ ...s, url }]
+      : [];
+  });
+  const [{ data, error }, k, al, jobs, down] = await Promise.all([
     supabase.schema("cms").rpc("admin_overview"),
     supabase.schema("hub").rpc("admin_kpis"),
-    getApps(),
+    supabase.schema("hub").rpc("admin_alerts"),
+    recentRuns("CROC101/software-empire"),
+    Promise.all(probed.map(async (s) => ({ slug: s.slug, name: s.name, why: await probe(s.url) }))),
   ]);
   const o = overview.parse(error ? {} : (data ?? {}));
   const kpi = kpis.parse(k.error ? {} : (k.data ?? {}));
   const baht = (satang: number) => Math.round(satang / 100);
   const thb = (satang: number) => `฿${baht(satang).toLocaleString("th-TH")}`;
-  const status = new Map(switches.map((a) => [a.slug, a.status]));
+  const alerts = buildAlerts({
+    down: down.flatMap((d) => (d.why ? [{ ...d, why: d.why }] : [])),
+    disputes: disputes.parse(al.error ? {} : (al.data ?? {})),
+    commerceUrl: appUrl("commerce"),
+    jobs: jobs.runs,
+    // eslint-disable-next-line react-hooks/purity -- a server component renders once per request
+    now: Date.now(),
+  });
   const users = o.users ?? { total: 0, week: 0 };
   const community = o.community ?? { members: 0, posts: 0, reels: 0, messages: 0, open_reports: 0 };
   const commerce = o.commerce ?? { sellers: 0, services: 0, orders: 0, open_orders: 0 };
@@ -145,12 +173,55 @@ export default async function AdminOverview() {
         <p className="mt-2 max-w-xl text-muted-foreground">
           ตัวเลขทุกตัวดึงจากฐานข้อมูลจริงตอนเปิดหน้านี้
         </p>
-        {(error || k.error) && (
+        {(error || k.error || al.error) && (
           <p role="alert" className="mt-3 text-sm text-destructive">
             โหลดตัวเลขไม่สำเร็จ ลองรีเฟรชอีกครั้ง
           </p>
         )}
       </div>
+
+      <section aria-labelledby="ov-alerts" className="cw-glass rounded-xl p-5">
+        <h2 id="ov-alerts" className="text-xl font-black">
+          ต้องจัดการตอนนี้
+        </h2>
+        {alerts.length ? (
+          <ul className="mt-4 divide-y">
+            {alerts.map((a) => (
+              <li key={a.key} className="flex items-center gap-3 py-3">
+                <span
+                  aria-hidden
+                  className={`[&_svg]:size-5 ${a.level === "critical" ? "text-destructive" : "text-warning"}`}
+                >
+                  {a.level === "critical" ? <OctagonAlert /> : <AlertTriangle />}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-bold">
+                    <span className="sr-only">{a.level === "critical" ? "ด่วน: " : "รอดู: "}</span>
+                    {a.title}
+                  </p>
+                  <p className="truncate text-xs text-muted-foreground">{a.detail}</p>
+                </div>
+                <a
+                  href={a.href}
+                  className="flex shrink-0 items-center gap-1 text-sm font-bold cw-blue hover:underline"
+                >
+                  {a.action} <ArrowUpRight aria-hidden className="size-4" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
+            <CircleCheck aria-hidden className="size-4 text-success" />
+            ไม่มีอะไรค้าง ทุกระบบตอบ ไม่มีข้อพิพาท งานอัตโนมัติรอบล่าสุดผ่านหมด
+          </p>
+        )}
+        {!jobs.ok && (
+          <p className="mt-3 text-xs text-muted-foreground">
+            อ่านสถานะงานอัตโนมัติจาก GitHub ไม่ได้ตอนนี้ (อาจโดนจำกัดจำนวนครั้ง)
+          </p>
+        )}
+      </section>
 
       <section aria-label="ตัวเลขหลัก" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat
