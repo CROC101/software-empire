@@ -58,3 +58,33 @@ export async function changeUser(_: UserActionState, form: FormData): Promise<Us
   revalidatePath("/admin/users");
   return { ok: true, message: DONE[kind] };
 }
+
+const bulk = z.object({
+  targets: z.array(z.uuid()).min(1).max(100),
+  kind: z.enum(["ban", "unban", "sign_out"]),
+});
+
+/**
+ * The same SQL functions as changeUser, once per account (each checks and logs itself). Accounts the
+ * SQL refuses (yours, the owner's) are counted as skipped instead of stopping the rest.
+ */
+export async function changeUsers(_: UserActionState, form: FormData): Promise<UserActionState> {
+  const parsed = bulk.safeParse({ targets: form.getAll("targets"), kind: form.get("kind") });
+  if (!parsed.success) return { ok: false, message: "เลือกบัญชีก่อน (ครั้งละไม่เกิน 100)" };
+  const { targets, kind } = parsed.data;
+  const hub = (await createClient()).schema("hub");
+  let done = 0;
+  for (const target of targets) {
+    const { error } =
+      kind === "sign_out"
+        ? await hub.rpc("admin_sign_out", { target })
+        : await hub.rpc("admin_set_banned", { target, banned: kind === "ban" });
+    if (!error) done++;
+  }
+  revalidatePath("/admin/users");
+  const skipped = targets.length - done;
+  return {
+    ok: done > 0,
+    message: `${DONE[kind]} ${String(done)} บัญชี${skipped ? ` · ข้าม ${String(skipped)} บัญชีที่ทำไม่ได้` : ""}`,
+  };
+}
