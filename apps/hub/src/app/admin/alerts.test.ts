@@ -1,9 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildAlerts, disputes, failedJobs, type Run, waited } from "./alerts.ts";
+import { buildAlerts, disputes, failedJobs, latestRuns, type Run, waited } from "./alerts.ts";
 
+let id = 0;
 const run = (name: string, conclusion: string | null, status = "completed"): Run => ({
+  id: ++id,
   name,
+  path: name.startsWith("npm")
+    ? "dynamic/dependabot/dependabot-updates"
+    : `.github/workflows/${name}.yml`,
   status,
   conclusion,
   html_url: `https://github.com/x/y/actions/runs/${name}-${String(conclusion)}`,
@@ -19,10 +24,16 @@ void test("only the newest finished run of a watched workflow decides", () => {
     run("backup", "failure"), // older failure, already fixed
     run("ci", "failure"), // not watched
     run("keep-alive", "timed_out"),
+    run("npm_and_yarn in / for vite", "failure"), // Dependabot's own run, not a workflow of ours
   ];
   assert.deepEqual(
     failedJobs(list).map((r) => r.name),
     ["deploy", "keep-alive"],
+  );
+  assert.deepEqual(
+    latestRuns(list).map((r) => `${r.name}:${String(r.conclusion)}`),
+    ["deploy:failure", "backup:success", "ci:failure", "keep-alive:timed_out"],
+    "every workflow, newest finished run only",
   );
 });
 
@@ -49,7 +60,7 @@ void test("alerts come worst first and each links to its fix", () => {
     a.map((x) => [x.level, x.href]),
     [
       ["critical", "/admin/system"],
-      ["critical", "https://github.com/x/y/actions/runs/backup-failure"],
+      ["critical", "/admin/jobs"],
       ["warning", "https://market.example/orders/o1"],
       ["warning", "https://market.example/orders"],
     ],

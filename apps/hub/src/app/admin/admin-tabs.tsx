@@ -7,6 +7,7 @@ import {
   PenLine,
   Power,
   Users,
+  Workflow,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -19,6 +20,7 @@ const ICONS: Record<string, LucideIcon> = {
   "/admin/users": Users,
   "/admin/stats": Activity,
   "/admin/system": Power,
+  "/admin/jobs": Workflow,
   "/admin/log": History,
 };
 
