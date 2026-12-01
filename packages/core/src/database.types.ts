@@ -200,6 +200,37 @@ export type Database = {
         };
         Relationships: [];
       };
+      drafts: {
+        Row: {
+          app: string;
+          key: string;
+          kind: string;
+          page: string;
+          updated_at: string;
+          updated_by: string | null;
+          value: Json | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          app: string;
+          key: string;
+          kind: string;
+          page: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          value?: Json | null;
+        };
+        Update: {
+          app?: string;
+          key?: string;
+          kind?: string;
+          page?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          value?: Json | null;
+        };
+        Relationships: [];
+      };
       entries: {
         Row: {
           app: string;
@@ -231,6 +262,48 @@ export type Database = {
         };
         Relationships: [];
       };
+      releases: {
+        Row: {
+          actor: string | null;
+          app: string;
+          at: string;
+          id: number;
+          kind: string;
+          page: string;
+          rollback_of: number | null;
+          snapshot: NonNullable<Json>;
+        };
+        ComputedFields: never;
+        Insert: {
+          actor?: string | null;
+          app: string;
+          at?: string;
+          id?: never;
+          kind: string;
+          page: string;
+          rollback_of?: number | null;
+          snapshot: NonNullable<Json>;
+        };
+        Update: {
+          actor?: string | null;
+          app?: string;
+          at?: string;
+          id?: never;
+          kind?: string;
+          page?: string;
+          rollback_of?: number | null;
+          snapshot?: NonNullable<Json>;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "releases_rollback_of_fkey";
+            columns: ["rollback_of"];
+            isOneToOne: false;
+            referencedRelation: "releases";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -239,6 +312,9 @@ export type Database = {
       admin_overview: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_role: { Args: Record<PropertyKey, never>; Returns: string };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      publish_page: { Args: { app: string; page: string }; Returns: number };
+      restore_release: { Args: { id: number }; Returns: number };
+      valid_value: { Args: { kind: string; value: Json }; Returns: boolean };
     };
     Enums: {
       [_ in never]: never;

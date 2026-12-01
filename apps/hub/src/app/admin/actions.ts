@@ -1,16 +1,18 @@
 "use server";
 
 import { cmsValue, resolveCms, type CmsField, type CmsRow } from "@empire/core/cms";
-import { updateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { CMS_PAGES, CMS_TAG } from "@/lib/cms";
 import { createClient } from "@/lib/supabase/server";
+import { plan, withDraft } from "./draft";
 
 export type SaveState = { ok: boolean; message: string } | null;
 
 /**
  * Every action re-checks: a server action is a public POST endpoint, the proxy only knows that
- * someone is signed in. RLS on cms.entries enforces the same rule a second time.
+ * someone is signed in. RLS on cms.entries / cms.drafts enforces the same rule a second time.
+ * Edits land in cms.drafts; the public site changes only on publish (cms.publish_page).
  */
 async function adminClient() {
   const supabase = await createClient();
@@ -18,6 +20,42 @@ async function adminClient() {
   if (!claims) return null;
   const { data } = await supabase.schema("cms").rpc("is_admin");
   return data === true ? supabase : null;
+}
+
+type Admin = NonNullable<Awaited<ReturnType<typeof adminClient>>>;
+type Wanted = {
+  key: string;
+  kind: CmsField["kind"] | "section";
+  value: Record<string, string | number | boolean> | null;
+};
+
+/** Puts wanted values in the page's draft; a value equal to what is live leaves the draft instead. */
+async function stage(supabase: Admin, app: string, page: string, wanted: Wanted[]) {
+  const cms = supabase.schema("cms");
+  const keys = wanted.map((w) => w.key);
+  const { data: live, error } = await cms
+    .from("entries")
+    .select("key, kind, value")
+    .eq("app", app)
+    .eq("page", page)
+    .in("key", keys);
+  if (error) return false;
+  const { keep, drop } = plan(live, wanted);
+  if (keep.length) {
+    const { error } = await cms.from("drafts").upsert(keep.map((w) => ({ app, page, ...w })));
+    if (error) return false;
+  }
+  if (drop.length) {
+    const { error } = await cms
+      .from("drafts")
+      .delete()
+      .eq("app", app)
+      .eq("page", page)
+      .in("key", drop);
+    if (error) return false;
+  }
+  revalidatePath("/admin/content");
+  return true;
 }
 
 const ids = z.object({
@@ -72,14 +110,7 @@ export async function saveSection(_: SaveState, form: FormData): Promise<SaveSta
   const fields = pageOf(app, page)?.sections.find((s) => s.key === section)?.fields;
   if (!fields) return { ok: false, message: "ไม่รู้จักส่วนนี้" };
 
-  const upserts: {
-    app: string;
-    page: string;
-    key: string;
-    kind: CmsField["kind"];
-    value: Record<string, string | number>;
-  }[] = [];
-  const back: string[] = [];
+  const wanted: Wanted[] = [];
   for (const [name, f] of Object.entries(fields)) {
     const key = `${section}.${name}`;
     const parsed = readField(f, key, form);
@@ -88,26 +119,18 @@ export async function saveSection(_: SaveState, form: FormData): Promise<SaveSta
         ok: false,
         message: `${f.label}: ${parsed.error.issues[0]?.message ?? "ไม่ถูกต้อง"}`,
       };
-    // back to the default: drop the row, so a later change of the default in code shows through
-    if (JSON.stringify(parsed.data) === JSON.stringify(defaultOf(f))) back.push(key);
-    else upserts.push({ app, page, key, kind: f.kind, value: parsed.data });
+    // back to the default: null drops the row on publish, so a later change of the default in code shows through
+    const isDefault = JSON.stringify(parsed.data) === JSON.stringify(defaultOf(f));
+    wanted.push({ key, kind: f.kind, value: isDefault ? null : parsed.data });
   }
 
-  const entries = supabase.schema("cms").from("entries");
-  if (upserts.length) {
-    const { error } = await entries.upsert(upserts);
-    if (error) return { ok: false, message: "บันทึกไม่สำเร็จ ลองอีกครั้ง" };
-  }
-  if (back.length) {
-    const { error } = await entries.delete().eq("app", app).eq("page", page).in("key", back);
-    if (error) return { ok: false, message: "บันทึกไม่สำเร็จ ลองอีกครั้ง" };
-  }
-  updateTag(CMS_TAG);
+  if (!(await stage(supabase, app, page, wanted)))
+    return { ok: false, message: "บันทึกไม่สำเร็จ ลองอีกครั้ง" };
   const at = new Intl.DateTimeFormat("th-TH", {
     timeStyle: "short",
     timeZone: "Asia/Bangkok",
   }).format(new Date());
-  return { ok: true, message: `บันทึกแล้ว เวลา ${at}` };
+  return { ok: true, message: `บันทึกร่างแล้ว เวลา ${at} กดเผยแพร่เมื่อพร้อม` };
 }
 
 const arrangeInput = ids.extend({
@@ -127,17 +150,22 @@ export async function arrangeSection(input: z.input<typeof arrangeInput>): Promi
     return { ok: false, message: "ส่วนนี้ย้ายหรือซ่อนไม่ได้" };
   }
 
-  const { data, error } = await supabase
-    .schema("cms")
-    .from("entries")
-    .select("key, kind, value")
-    .eq("app", app)
-    .eq("page", page)
-    .eq("kind", "section");
-  if (error) return { ok: false, message: "โหลดลำดับไม่สำเร็จ ลองอีกครั้ง" };
+  // the order as the draft has it, so two moves in a row both count
+  const cms = supabase.schema("cms");
+  const [live, draft] = await Promise.all(
+    (["entries", "drafts"] as const).map((table) =>
+      cms
+        .from(table)
+        .select("key, kind, value")
+        .eq("app", app)
+        .eq("page", page)
+        .eq("kind", "section"),
+    ),
+  );
+  if (!live?.data || !draft?.data) return { ok: false, message: "โหลดลำดับไม่สำเร็จ ลองอีกครั้ง" };
 
   const movable = new Set(def.sections.filter((s) => s.movable !== false).map((s) => s.key));
-  const list = resolveCms(def, data as CmsRow[])
+  const list = resolveCms(def, withDraft(live.data, draft.data) as CmsRow[])
     .sections()
     .filter((s) => movable.has(s.key));
   const at = list.findIndex((s) => s.key === section);
@@ -150,16 +178,64 @@ export async function arrangeSection(input: z.input<typeof arrangeInput>): Promi
   list.splice(to, 0, item);
 
   const rows = list.map((s, order) => ({
-    app,
-    page,
     key: s.key,
     kind: "section" as const,
     value: { visible: s.visible, order },
   }));
-  const { error: saveError } = await supabase.schema("cms").from("entries").upsert(rows);
-  if (saveError) return { ok: false, message: "บันทึกไม่สำเร็จ ลองอีกครั้ง" };
-  updateTag(CMS_TAG);
+  if (!(await stage(supabase, app, page, rows)))
+    return { ok: false, message: "บันทึกไม่สำเร็จ ลองอีกครั้ง" };
   return { ok: true, message: "" };
+}
+
+const releaseInput = z.object({
+  app: ids.shape.app,
+  page: ids.shape.page,
+  intent: z.union([
+    z.literal("publish"),
+    z.literal("discard"),
+    z.string().regex(/^restore:[1-9][0-9]{0,17}$/),
+  ]),
+});
+
+/** Publish the page's draft, throw it away, or put the page back as an earlier release left it. */
+export async function releaseAction(_: SaveState, form: FormData): Promise<SaveState> {
+  const parsed = releaseInput.safeParse({
+    app: form.get("app"),
+    page: form.get("page"),
+    intent: form.get("intent"),
+  });
+  if (!parsed.success) return { ok: false, message: "ไม่รู้จักคำสั่งนี้" };
+  const { app, page, intent } = parsed.data;
+  const supabase = await adminClient();
+  if (!supabase) return { ok: false, message: "บัญชีนี้แก้เนื้อหาไม่ได้ ลองเข้าสู่ระบบใหม่" };
+  const cms = supabase.schema("cms");
+
+  if (intent === "discard") {
+    const { error } = await cms.from("drafts").delete().eq("app", app).eq("page", page);
+    if (error) return { ok: false, message: "ทิ้งร่างไม่สำเร็จ ลองอีกครั้ง" };
+    revalidatePath("/admin/content");
+    return { ok: true, message: "ทิ้งร่างแล้ว หน้าเว็บยังเป็นแบบเดิม" };
+  }
+  const { error } =
+    intent === "publish"
+      ? await cms.rpc("publish_page", { app, page })
+      : await cms.rpc("restore_release", { id: Number(intent.slice("restore:".length)) });
+  if (error)
+    return {
+      ok: false,
+      message: error.message.includes("nothing to publish")
+        ? "ไม่มีอะไรในร่างให้เผยแพร่"
+        : "ทำไม่สำเร็จ ลองอีกครั้ง",
+    };
+  updateTag(CMS_TAG);
+  revalidatePath("/admin/content");
+  return {
+    ok: true,
+    message:
+      intent === "publish"
+        ? "เผยแพร่แล้ว หน้าเว็บเปลี่ยนแล้ว"
+        : "ย้อนกลับแล้ว หน้าเว็บเป็นแบบฉบับนั้น",
+  };
 }
 
 const IMAGE_TYPES = {
