@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { BrandIcon, Elias, type EliasBook } from "@empire/ui";
 import { contactEmail, contacts } from "@empire/core/subsystems";
-import { ContactSection, SiteFooter } from "../sections";
+import { ContactSection, SiteFooter, StudioBadge } from "../sections";
 
 export const metadata: Metadata = {
   title: "Sarawut Phusee · CrocByte",
@@ -116,36 +116,40 @@ export default function CrocbytePage() {
       <section
         id="channels"
         aria-labelledby="channels-title"
-        className="mx-auto max-w-6xl scroll-mt-16 px-4 py-24 sm:px-6"
+        className="mx-auto grid max-w-6xl scroll-mt-16 gap-12 px-4 py-24 sm:px-6 lg:grid-cols-[1.5fr_1fr]"
       >
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary">contact</p>
-        <h2 id="channels-title" className="mt-3 text-4xl font-black leading-tight sm:text-6xl">
-          ทักผมได้ <span className="text-primary">ทุกช่องทาง</span>
-        </h2>
-        <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {contacts.map((c) => {
-            const href = c.icon === "gmail" ? `mailto:${email}` : c.href;
-            return (
-              <li key={c.label}>
-                <a
-                  href={href}
-                  {...(href.startsWith("https:") ? { target: "_blank", rel: "noreferrer" } : {})}
-                  className="flex items-center gap-4 rounded-xl border bg-card p-5 transition-colors hover:border-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                >
-                  <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary [&_svg]:size-5">
-                    <BrandIcon name={c.icon} />
-                  </span>
-                  <span className="flex min-w-0 flex-col">
-                    <span className="font-semibold">{c.label}</span>
-                    <span className="truncate text-sm text-muted-foreground">
-                      {href.replace(/^(mailto:|https:\/\/(www\.)?)/, "").replace(/\/$/, "")}
+        <div>
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary">contact</p>
+          <h2 id="channels-title" className="mt-3 text-4xl font-black leading-tight sm:text-6xl">
+            ทักผมได้ <span className="text-primary">ทุกช่องทาง</span>
+          </h2>
+          <ul className="mt-10 grid gap-3 sm:grid-cols-2">
+            {contacts.map((c) => {
+              const href = c.icon === "gmail" ? `mailto:${email}` : c.href;
+              return (
+                <li key={c.label}>
+                  <a
+                    href={href}
+                    {...(href.startsWith("https:") ? { target: "_blank", rel: "noreferrer" } : {})}
+                    className="flex items-center gap-4 rounded-xl border bg-card p-5 transition-colors hover:border-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  >
+                    <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary [&_svg]:size-5">
+                      <BrandIcon name={c.icon} />
                     </span>
-                  </span>
-                </a>
-              </li>
-            );
-          })}
-        </ul>
+                    <span className="flex min-w-0 flex-col">
+                      <span className="font-semibold">{c.label}</span>
+                      <span className="truncate text-sm text-muted-foreground">
+                        {href.replace(/^(mailto:|https:\/\/(www\.)?)/, "").replace(/\/$/, "")}
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+        {/* my ID card hangs beside the ways to reach me: tap to flip, drag to swing */}
+        <StudioBadge className="lg:-mt-8" />
       </section>
 
       <ContactSection cta={{ href: `mailto:${email}`, label: "ส่งอีเมลหาผม" }} />
