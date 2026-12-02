@@ -704,6 +704,10 @@ a.sw-app:focus-visible .sw-tile {
 .cw-guide-hole[data-empty] {
   border-radius: 50%;
 }
+.cw-guide-card.cw-glass {
+  /* the page shows through plain glass; the step text has to stay readable over any section */
+  background: color-mix(in oklab, var(--background) 94%, transparent);
+}
 .cw-guide-hole::after {
   content: "";
   position: absolute;

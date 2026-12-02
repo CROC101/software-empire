@@ -70,7 +70,10 @@ function find(target?: string[]): Element | null {
 
 const onScreen = (el: Element) => {
   const r = el.getBoundingClientRect();
-  return r.top >= 64 && r.bottom <= innerHeight - 16;
+  // 64 keeps page targets clear of the sticky header; the header's own buttons never scroll
+  const top = r.top >= (el.closest("header") ? 0 : 64);
+  // a section taller than the screen is in view once its top is in the upper half
+  return top && (r.bottom <= innerHeight - 16 || r.top <= innerHeight / 2);
 };
 
 const box = (el: Element): Box => {
@@ -101,7 +104,8 @@ const BUSY = ["em-intro", "em-touring"];
 export function SiteGuide() {
   const [steps, setSteps] = useState<Step[]>([]);
   const [i, setI] = useState(-1);
-  const [rect, setRect] = useState<Box | null>(null);
+  // tagged with its step, so the old target's hole never lingers while the page scrolls on
+  const [rect, setRect] = useState<{ at: number; box: Box | null }>({ at: -1, box: null });
   const [anim, setAnim] = useState(false);
   const [cardH, setCardH] = useState(200);
   const [vw, setVw] = useState(0);
@@ -171,10 +175,30 @@ export function SiteGuide() {
     if (i < 0) return;
     const run = { cancelled: false };
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    current.current = null;
     void (async () => {
       let el = find(steps[i]?.target);
-      for (let tries = 0; el && !onScreen(el) && tries < 2; tries++) {
-        el.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
+      const first = steps[i]?.target?.[0];
+      let waited = false;
+      for (let tries = 0; el && tries < 4; tries++) {
+        if (onScreen(el)) {
+          // the section is here but its heading mounts a beat after arrival: wait once, aim at it
+          if (waited || !first || el.matches(first)) break;
+          waited = true;
+          await new Promise((done) => setTimeout(done, 400));
+          el = find(steps[i]?.target);
+          continue;
+        }
+        const r = el.getBoundingClientRect();
+        // a long smooth ride (the pinned scenes make the page ~30 screens tall) never settles: jump
+        const far = Math.abs(r.top) > innerHeight * 3;
+        el.scrollIntoView({
+          // a whole section is taller than the screen: show its top, where the heading wakes
+          block: r.height > innerHeight * 0.8 ? "start" : "center",
+          // a retry means the page shifted under a smooth ride (lazy sections mounting): jump
+          // "instant", not "auto": auto follows the page's CSS scroll-behavior: smooth
+          behavior: still || far || tries > 0 ? "instant" : "smooth",
+        });
         await settled();
         // a sleeping section wakes on arrival and its heading appears: aim at that instead
         el = find(steps[i]?.target);
@@ -184,7 +208,7 @@ export function SiteGuide() {
       setVw(innerWidth);
       setVh(innerHeight);
       setAnim(!still);
-      setRect(el ? box(el) : null);
+      setRect({ at: i, box: el ? box(el) : null });
       next.current?.focus({ preventScroll: true });
     })();
     const t = window.setTimeout(() => {
@@ -205,7 +229,8 @@ export function SiteGuide() {
       frame = requestAnimationFrame(() => {
         setVw(innerWidth);
         setVh(innerHeight);
-        if (current.current) setRect(box(current.current));
+        const el = current.current;
+        if (el) setRect((r) => ({ at: r.at, box: box(el) }));
       });
     };
     addEventListener("scroll", follow, { passive: true });
@@ -245,7 +270,9 @@ export function SiteGuide() {
 
   if (i < 0 || !steps[i]) return null;
   const step = steps[i];
-  const lit = rect && vw ? hole(rect, vw, vh) : null;
+  const cut = rect.at === i && rect.box && vw ? hole(rect.box, vw, vh) : null;
+  // target scrolled fully away: no hole, the card waits in the middle
+  const lit = cut && cut.w > 0 && cut.h > 0 ? cut : null;
   const cardW = Math.min(352, (vw || 390) - 32);
   const at = placeCard(lit, { w: cardW, h: cardH }, vw || 390, vh || 844);
 
@@ -260,8 +287,9 @@ export function SiteGuide() {
         data-empty={!lit || undefined}
         style={{
           translate: lit ? `${String(lit.x)}px ${String(lit.y)}px` : "50vw 50vh",
-          width: lit?.w ?? 0,
-          height: lit?.h ?? 0,
+          // a 0x0 box paints no spread shadow, so the centred step keeps a 2px dot to dim the page
+          width: lit?.w ?? 2,
+          height: lit?.h ?? 2,
         }}
       />
       <div
