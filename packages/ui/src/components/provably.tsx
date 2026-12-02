@@ -314,6 +314,18 @@ const DEFAULT_PULSES = {
 };
 const DEFAULT_AUTOPLAY = { verifyAfter: 2.6, cycleAfter: 4.2, cycleEvery: 2.6 };
 
+/**
+ * The entrance of one piece (class `cv-in`): a CSS animation, so the hero shows in the server's
+ * HTML and hydration starts no animations. `from` is the transform it rises from (dropped under
+ * reduced motion, the fade stays), `seconds` its length.
+ */
+const enter = (delay: number, from?: string, seconds?: number) =>
+  ({
+    "--cv-d": `${String(delay)}s`,
+    "--cv-from": from,
+    "--cv-t": seconds === undefined ? undefined : `${String(seconds)}s`,
+  }) as CSSProperties;
+
 const DEFAULT_ENTRANCE = {
   nav: 0.05,
   eyebrow: 0.1,
@@ -1147,7 +1159,33 @@ const PROVABLY_CSS = `
   }
 }
 
+@keyframes cv-in {
+  from {
+    opacity: 0;
+    transform: var(--cv-from, none);
+  }
+}
+
+/* backwards only: once in, hover and press transforms are the element's own again */
+.cv-in {
+  animation: cv-in var(--cv-t, 0.5s) cubic-bezier(0.22, 1, 0.36, 1) var(--cv-d, 0s) backwards;
+}
+
+/* stands in for a spring: a short overshoot */
+.cv-in-spring {
+  animation-duration: 0.6s;
+  animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.cv-hero[data-reduce] .cv-in {
+  --cv-from: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .cv-in {
+    --cv-from: none !important;
+  }
+
   .cv-toggle-knob,
   .cv-sweep,
   .cv-sweep-arrow,
@@ -2254,14 +2292,9 @@ const VerifyToggle = () => {
   };
 
   return (
-    <motion.span
-      className="cv-enter relative inline-block"
-      initial={{ opacity: 0, transform: "scale(0.72)" }}
-      animate={{ opacity: 1, transform: "scale(1)" }}
-      transition={{
-        opacity: { duration: 0.25, delay: ENTRANCE.toggle },
-        transform: { type: "spring", stiffness: 320, damping: 17, delay: ENTRANCE.toggle },
-      }}
+    <span
+      className="cv-in cv-in-spring relative inline-block"
+      style={enter(ENTRANCE.toggle, "scale(0.72)")}
     >
       <button
         ref={toggleRef}
@@ -2338,7 +2371,7 @@ const VerifyToggle = () => {
           </motion.span>
         )}
       </AnimatePresence>
-    </motion.span>
+    </span>
   );
 };
 
@@ -2521,12 +2554,10 @@ const GridLines = () => {
 
   return (
     <>
-      <motion.div
+      <div
         ref={gridRef}
-        className="cv-grid cv-enter"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.9, delay: ENTRANCE.grid, ease: [0.22, 1, 0.36, 1] }}
+        className="cv-grid cv-in"
+        style={enter(ENTRANCE.grid, undefined, 0.9)}
         aria-hidden
       />
       <div ref={glintsRef} className="cv-glints" aria-hidden>
@@ -2613,12 +2644,9 @@ const StatsCard = () => {
   }, [REDUCE, STATS.value, ENTRANCE.sideCards]);
 
   return (
-    <motion.div
-      className="cv-float cv-enter"
-      style={position}
-      initial={{ opacity: 0, transform: "translateX(-20px)" }}
-      animate={{ opacity: 1, transform: "translateX(0px)" }}
-      transition={{ duration: 0.6, delay: ENTRANCE.sideCards, ease: [0.22, 1, 0.36, 1] }}
+    <div
+      className="cv-float cv-in"
+      style={{ ...position, ...enter(ENTRANCE.sideCards, "translateX(-20px)", 0.6) }}
     >
       <div
         ref={cardRef}
@@ -2659,7 +2687,7 @@ const StatsCard = () => {
           </span>
         </span>
       </div>
-    </motion.div>
+    </div>
   );
 };
 
@@ -3107,12 +3135,9 @@ const CertificateCard = () => {
   if (COUNT === 0) return null;
 
   return (
-    <motion.div
-      className="cv-float cv-enter"
-      style={position}
-      initial={{ opacity: 0, transform: "translateX(20px)" }}
-      animate={{ opacity: 1, transform: "translateX(0px)" }}
-      transition={{ duration: 0.6, delay: ENTRANCE.sideCards + 0.08, ease: [0.22, 1, 0.36, 1] }}
+    <div
+      className="cv-float cv-in"
+      style={{ ...position, ...enter(ENTRANCE.sideCards + 0.08, "translateX(20px)", 0.6) }}
     >
       <div ref={wrapRef} className="cv-cert-wrap relative h-[8.9em] w-[15em]">
         {CREDENTIALS.map((credential, index) => {
@@ -3189,7 +3214,7 @@ const CertificateCard = () => {
           );
         })}
       </div>
-    </motion.div>
+    </div>
   );
 };
 
@@ -3580,12 +3605,10 @@ const StatusBadge = () => {
   };
 
   return (
-    <motion.div
+    <div
       ref={badgeRef}
-      className="cv-badge cv-enter hidden lg:block"
-      initial={{ opacity: 0, transform: "scale(0.9)" }}
-      animate={{ opacity: 1, transform: "scale(1)" }}
-      transition={{ duration: 0.6, delay: ENTRANCE.trust + 0.1, ease: [0.22, 1, 0.36, 1] }}
+      className="cv-badge cv-in hidden lg:block"
+      style={enter(ENTRANCE.trust + 0.1, "scale(0.9)", 0.6)}
     >
       {/* Picked up: lifts and turns a little on hover, and grows toward the page so its reverse is readable */}
       <motion.div
@@ -3694,7 +3717,7 @@ const StatusBadge = () => {
           </motion.span>
         )}
       </AnimatePresence>
-    </motion.div>
+    </div>
   );
 };
 
@@ -3718,29 +3741,21 @@ const TrustStrip = () => {
   return (
     <div className="cv-container relative z-10 flex flex-col items-center pb-8 lg:pb-[max(28px,calc(46*var(--cv-u)))]">
       <div className="cv-copy-halo cv-copy-halo-trust" aria-hidden />
-      <motion.p
-        className="cv-enter text-cv-muted text-[10.5px] font-semibold tracking-[0.28em] uppercase lg:text-[max(10.5px,calc(11*var(--cv-u)))]"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.5, delay: ENTRANCE.trust }}
+      <p
+        className="cv-in text-cv-muted text-[10.5px] font-semibold tracking-[0.28em] uppercase lg:text-[max(10.5px,calc(11*var(--cv-u)))]"
+        style={enter(ENTRANCE.trust)}
       >
         {TRUST.label}
-      </motion.p>
+      </p>
       <ul className="cv-trust-logos mt-5 flex max-w-[340px] flex-wrap items-center justify-center sm:max-w-none sm:flex-nowrap lg:mt-[max(16px,calc(24*var(--cv-u)))]">
         {TRUST.logos.map((key, index) => {
           const { label, height, Mark } = LOGOS[key];
 
           return (
-            <motion.li
+            <li
               key={key}
-              className="cv-enter text-[#8e909c]"
-              initial={{ opacity: 0, transform: "translateY(8px)" }}
-              animate={{ opacity: 1, transform: "translateY(0px)" }}
-              transition={{
-                duration: 0.45,
-                delay: ENTRANCE.trust + 0.08 + index * 0.06,
-                ease: [0.22, 1, 0.36, 1],
-              }}
+              className="cv-in text-[#8e909c]"
+              style={enter(ENTRANCE.trust + 0.08 + index * 0.06, "translateY(8px)", 0.45)}
             >
               <Mark
                 className="cv-trust-logo w-auto"
@@ -3749,7 +3764,7 @@ const TrustStrip = () => {
                 role="img"
                 aria-label={label}
               />
-            </motion.li>
+            </li>
           );
         })}
       </ul>
@@ -3813,12 +3828,7 @@ const HeroNavbar = () => {
   if (!BRAND.name && NAV_LINKS.length === 0) return null;
 
   return (
-    <motion.header
-      className="cv-enter relative z-30"
-      initial={{ opacity: 0, transform: "translateY(-10px)" }}
-      animate={{ opacity: 1, transform: "translateY(0px)" }}
-      transition={{ duration: 0.45, delay: ENTRANCE.nav, ease: [0.22, 1, 0.36, 1] }}
-    >
+    <header className="cv-in relative z-30" style={enter(ENTRANCE.nav, "translateY(-10px)", 0.45)}>
       <nav
         aria-label="Main"
         className="cv-container grid h-16 grid-cols-[1fr_auto_1fr] items-center lg:h-[max(64px,calc(76*var(--cv-u)))] lg:pt-[calc(24*var(--cv-u))]"
@@ -3895,29 +3905,17 @@ const HeroNavbar = () => {
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.header>
+    </header>
   );
 };
 
 /* ---- hero-copy ---- */
-const EASE = [0.22, 1, 0.36, 1] as const;
-
 // Each headline line rises a little and fades in, one after the other; no blur, so the LCP text paints sharp early
 const lineReveal = (ENTRANCE: { headline: number; headlineStep: number }, index: number) => ({
-  initial: { opacity: 0, transform: "translateY(0.28em)" },
-  animate: { opacity: 1, transform: "translateY(0em)" },
-  transition: {
-    duration: 0.5,
-    delay: ENTRANCE.headline + index * ENTRANCE.headlineStep,
-    ease: EASE,
-  },
+  style: enter(ENTRANCE.headline + index * ENTRANCE.headlineStep, "translateY(0.28em)"),
 });
 
-const fadeUp = (delay: number) => ({
-  initial: { opacity: 0, transform: "translateY(12px)" },
-  animate: { opacity: 1, transform: "translateY(0px)" },
-  transition: { duration: 0.5, delay, ease: EASE },
-});
+const fadeUp = (delay: number) => ({ style: enter(delay, "translateY(12px)") });
 
 const HeroCopy = () => {
   const { COPY, ENTRANCE, LINKS } = useConfig();
@@ -3925,8 +3923,8 @@ const HeroCopy = () => {
   return (
     <div className="cv-container relative z-10 flex flex-col items-center text-center">
       <div className="cv-copy-halo" aria-hidden />
-      <motion.p
-        className="cv-enter cv-eyebrow text-cv-violet-deep inline-flex items-center gap-2 rounded-full border border-[#e5e3fd] bg-[#f4f3fe] py-1.5 pr-3.5 pl-1.5 text-[10.5px] font-semibold tracking-[0.24em] uppercase lg:text-[max(10.5px,calc(11.5*var(--cv-u)))]"
+      <p
+        className="cv-in cv-eyebrow text-cv-violet-deep inline-flex items-center gap-2 rounded-full border border-[#e5e3fd] bg-[#f4f3fe] py-1.5 pr-3.5 pl-1.5 text-[10.5px] font-semibold tracking-[0.24em] uppercase lg:text-[max(10.5px,calc(11.5*var(--cv-u)))]"
         {...fadeUp(ENTRANCE.eyebrow)}
       >
         <span className="text-cv-violet relative block size-[18px]" aria-hidden>
@@ -3934,65 +3932,58 @@ const HeroCopy = () => {
           <CredentialTick drawn className="absolute inset-0 size-full text-white" />
         </span>
         {COPY.eyebrow}
-      </motion.p>
+      </p>
       <h1 id="cv-hero-title" className="cv-headline font-bold">
-        <motion.span className="cv-enter block" {...lineReveal(ENTRANCE, 0)}>
+        <span className="cv-in block" {...lineReveal(ENTRANCE, 0)}>
           <KineticText text={COPY.lines[0]} />
-        </motion.span>
-        <motion.span className="cv-enter block" {...lineReveal(ENTRANCE, 1)}>
+        </span>
+        <span className="cv-in block" {...lineReveal(ENTRANCE, 1)}>
           <span className="relative inline-block">
             <KineticText text={COPY.lines[1]} />
-            <motion.a
+            <a
               href={LINKS.explore.href}
               aria-label={LINKS.explore.label}
-              className="cv-arrow cv-sweep cv-solid cv-enter"
-              initial={{ opacity: 0, transform: "scale(0.6)" }}
-              animate={{ opacity: 1, transform: "scale(1)" }}
-              transition={{
-                type: "spring",
-                stiffness: 360,
-                damping: 20,
-                delay: ENTRANCE.toggle + 0.1,
-              }}
+              className="cv-arrow cv-sweep cv-solid cv-in cv-in-spring"
+              style={enter(ENTRANCE.toggle + 0.1, "scale(0.6)")}
             >
               <ArrowUpRightIcon
                 className="cv-sweep-arrow cv-sweep-arrow-up"
                 strokeWidth={2.3}
                 aria-hidden
               />
-            </motion.a>
+            </a>
           </span>
-        </motion.span>
-        <motion.span className="cv-enter cv-headline-last block" {...lineReveal(ENTRANCE, 2)}>
+        </span>
+        <span className="cv-in cv-headline-last block" {...lineReveal(ENTRANCE, 2)}>
           {/* Read as a whole word; the switch and the visible "fficial." follow it */}
           <span className="sr-only">{COPY.lastWord}</span>
           <VerifyToggle />
           <span aria-hidden>{COPY.lastWord.slice(1)}</span>
-        </motion.span>
+        </span>
       </h1>
-      <motion.p
-        className="cv-enter cv-subtext text-cv-body max-w-[25.2em] text-pretty"
+      <p
+        className="cv-in cv-subtext text-cv-body max-w-[25.2em] text-pretty"
         {...fadeUp(ENTRANCE.copy)}
       >
         {COPY.subtext}
-      </motion.p>
+      </p>
       <div className="cv-actions flex flex-col items-center gap-3 sm:flex-row sm:gap-5">
-        <motion.a
+        <a
           href={LINKS.explore.href}
-          className="cv-sweep cv-solid cv-enter h-14 gap-2.5 pr-6 pl-7 text-[15.5px] font-semibold sm:h-[58px] sm:pr-[26px] sm:pl-[30px]"
+          className="cv-sweep cv-solid cv-in h-14 gap-2.5 pr-6 pl-7 text-[15.5px] font-semibold sm:h-[58px] sm:pr-[26px] sm:pl-[30px]"
           {...fadeUp(ENTRANCE.copy + 0.1)}
         >
           <span className="cv-label">{LINKS.explore.label}</span>
           <ArrowRightIcon className="cv-sweep-arrow size-[18px]" strokeWidth={2.3} aria-hidden />
-        </motion.a>
-        <motion.a
+        </a>
+        <a
           href={LINKS.howItWorks.href}
-          className="cv-sweep cv-outline cv-enter h-14 gap-2.5 pr-7 pl-6 text-[15.5px] font-semibold sm:h-[58px] sm:pr-[30px] sm:pl-[26px]"
+          className="cv-sweep cv-outline cv-in h-14 gap-2.5 pr-7 pl-6 text-[15.5px] font-semibold sm:h-[58px] sm:pr-[30px] sm:pl-[26px]"
           {...fadeUp(ENTRANCE.copy + 0.2)}
         >
           <PlayIcon className="size-[18px] fill-current" strokeWidth={0} aria-hidden />
           <span className="cv-label">{LINKS.howItWorks.label}</span>
-        </motion.a>
+        </a>
       </div>
     </div>
   );
@@ -4002,12 +3993,14 @@ const HeroCopy = () => {
 const HeroLayout = ({ className }: { className?: string }) => {
   // Hooks
   const { rootRef } = useVerification();
+  const { REDUCE } = useConfig();
 
   return (
     <div
       id="top"
       ref={rootRef}
       data-slot="provably"
+      data-reduce={REDUCE || undefined}
       style={{ width: "100%" }}
       className={cn("cv-hero font-cv-sans text-cv-ink antialiased", className)}
     >
