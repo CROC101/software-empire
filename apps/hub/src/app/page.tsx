@@ -42,6 +42,7 @@ import { jsonLd, siteJsonLd } from "@/lib/seo";
 import { Banners } from "./banners";
 import { ClientWork } from "./client-work";
 import { MobileMenu } from "./mobile-menu";
+import { GuideButton, SiteGuide } from "./site-guide";
 import { BackToTop } from "./nav-spy";
 import { DepthSection } from "./depth-section";
 import { Stage } from "./stage";
@@ -292,6 +293,7 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: jsonLd(siteJsonLd()) }}
       />
       <BuildTour skipLabel="ข้ามการสร้าง" />
+      <SiteGuide />
       <header data-tour-root className="vt-top sticky top-0 z-40 border-b bg-background/95">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link
@@ -316,7 +318,7 @@ export default async function HomePage() {
             <span className="site-nav hidden lg:block">
               <SiteNav launcher={LAUNCHER} />
             </span>
-            <span className="hidden items-center gap-2 lg:flex">
+            <span data-guide="theme" className="hidden items-center gap-2 lg:flex">
               <AmbienceButton cookieDomain={process.env.NEXT_PUBLIC_COOKIE_DOMAIN} />
               <LiquidThemeToggle cookieDomain={process.env.NEXT_PUBLIC_COOKIE_DOMAIN} />
             </span>
@@ -330,6 +332,7 @@ export default async function HomePage() {
             <span className="lg:hidden">
               <AppLauncher {...LAUNCHER} />
             </span>
+            <GuideButton />
             <MobileMenu items={NAV} cta={cta} />
           </div>
         </div>
