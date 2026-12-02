@@ -1,24 +1,9 @@
 import { subsystems } from "@empire/core/subsystems";
 import { GraduationCap, Layers, ListChecks, Wrench } from "lucide-react";
-import { PGTAP_TESTS } from "@/lib/facts";
+import { HABITS, REPO_URL, SKILL_GROUPS } from "@/lib/profile";
 import { OWNER } from "@/lib/seo";
 
 const EYEBROW = "font-mono text-xs uppercase tracking-[0.2em]";
-
-const SKILLS = [
-  { group: "หน้าเว็บ", items: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Vite"] },
-  { group: "หลังบ้านและข้อมูล", items: ["Supabase", "PostgreSQL", "Row Level Security", "pgTAP"] },
-  { group: "ขึ้นระบบ", items: ["Cloudflare Workers", "GitHub Actions", "pnpm + Turborepo"] },
-  { group: "ออกแบบ", items: ["Figma", "UX/UI", "กราฟิก โปสเตอร์ แบนเนอร์"] },
-  { group: "ภาษาอื่น", items: ["Java", "Luau (Roblox)"] },
-];
-
-const HABITS = [
-  "ทุกงานผ่าน lint, typecheck, test และ build ใน CI ก่อน merge",
-  `เขียนเทสต์ฐานข้อมูลไว้ ${String(PGTAP_TESTS)} ข้อ ตรวจว่าใครเห็นข้อมูลอะไร`,
-  "ทำงานผ่าน branch และ pull request ทุกครั้ง แม้ทำคนเดียว",
-  "เขียนคู่มือและบันทึกการเปลี่ยนแปลงทุกรอบ ให้คนถัดไปทำต่อได้",
-];
 
 /** The résumé block for recruiters and internship supervisors: who, what I can do, the proof. */
 export function ForCompanies({ email }: { email: string }) {
@@ -51,7 +36,9 @@ export function ForCompanies({ email }: { email: string }) {
               การศึกษา
             </h3>
             <p className="mt-3 font-semibold">{OWNER.major}</p>
-            <p className="text-sm text-[var(--em-ink-300)]">{OWNER.school}</p>
+            <p className="text-sm text-[var(--em-ink-300)]">
+              {OWNER.faculty} {OWNER.school} · ปี {OWNER.year}
+            </p>
             <p className="mt-4 text-sm text-[var(--em-ink-300)]">
               สนใจฝึกงานหรือทำงานด้าน Frontend, Full-stack และ UX/UI
             </p>
@@ -63,7 +50,7 @@ export function ForCompanies({ email }: { email: string }) {
               ทักษะที่ใช้งานจริง
             </h3>
             <dl className="mt-4 grid gap-4 sm:grid-cols-2">
-              {SKILLS.map((s) => (
+              {SKILL_GROUPS.map((s) => (
                 <div key={s.group}>
                   <dt className="text-sm font-bold text-[var(--em-ink-300)]">{s.group}</dt>
                   <dd className="mt-2 flex flex-wrap gap-1.5">
@@ -115,13 +102,19 @@ export function ForCompanies({ email }: { email: string }) {
             </ul>
             <div className="mt-auto flex flex-wrap gap-2 pt-6">
               <a
-                href={`mailto:${email}?subject=${encodeURIComponent("ติดต่อเรื่องฝึกงาน/งาน")}`}
+                href="/crocbyte/resume"
                 className="cw-btn-blue inline-flex items-center rounded-md px-5 py-2.5 text-sm font-bold"
+              >
+                ประวัติย่อ (PDF)
+              </a>
+              <a
+                href={`mailto:${email}?subject=${encodeURIComponent("ติดต่อเรื่องฝึกงาน/งาน")}`}
+                className="inline-flex items-center rounded-md border border-white/25 px-5 py-2.5 text-sm font-bold hover:bg-white/10"
               >
                 ส่งอีเมลหาผม
               </a>
               <a
-                href="https://github.com/CROC101/software-empire"
+                href={REPO_URL}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center rounded-md border border-white/25 px-5 py-2.5 text-sm font-bold hover:bg-white/10"

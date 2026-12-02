@@ -1457,7 +1457,7 @@ export function SiteFooter() {
   const year = new Date().getFullYear();
   return (
     <StringTieFooter
-      meta={["crocwork.studio", `2569–${String(year + 543)}`, "Bangkok"]}
+      meta={["crocwork.studio", `2569–${String(year + 543)}`, "Chiang Mai"]}
       title="Thank"
       titleAccent="You"
       tapes={["ขอบคุณที่แวะมา", "มีงานไหน เล่าให้ผมฟัง"]}

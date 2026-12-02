@@ -194,7 +194,7 @@ export const HUB_CROCBYTE: CmsPage = {
       movable: false,
       fields: {
         status: { kind: "text", label: "ป้ายสถานะ", default: "Open for work" },
-        place: { kind: "text", label: "เมือง", default: "Bangkok" },
+        place: { kind: "text", label: "เมือง", default: "Chiang Mai" },
         headline: {
           kind: "text",
           label: "หัวข้อ (บรรทัดละท่อน)",

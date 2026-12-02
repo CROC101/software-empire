@@ -1,0 +1,17 @@
+{
+  "generated": "2026-12-02",
+  "first": "2026-10-15",
+  "commits": 387,
+  "pullRequests": 173,
+  "apps": [
+    { "slug": "canva", "since": "2026-10-15" },
+    { "slug": "community", "since": "2026-10-15" },
+    { "slug": "hub", "since": "2026-10-15" },
+    { "slug": "toolboxes", "since": "2026-10-15" },
+    { "slug": "commerce", "since": "2026-10-24" },
+    { "slug": "crocbyte", "since": "2026-10-24" },
+    { "slug": "tarot", "since": "2026-11-06" },
+    { "slug": "stream", "since": "2026-11-18" },
+    { "slug": "design", "since": "2026-11-19" }
+  ]
+}

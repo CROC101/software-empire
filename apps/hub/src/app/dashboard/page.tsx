@@ -37,7 +37,7 @@ export default async function DashboardPage() {
               เข้าสู่ระบบเป็น <span className="font-medium text-white">{claims.email}</span>
             </p>
           </section>
-          <GlassClock brand="crocwork" place="Bangkok" className="mx-auto w-56 lg:w-full" />
+          <GlassClock brand="crocwork" place="Chiang Mai" className="mx-auto w-56 lg:w-full" />
         </div>
         <SubsystemGrid />
       </main>
