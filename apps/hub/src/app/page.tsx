@@ -30,7 +30,7 @@ import {
   User,
   Users,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { appUrl } from "@/lib/apps";
@@ -40,15 +40,18 @@ import { MobileMenu } from "./mobile-menu";
 import { BackToTop } from "./nav-spy";
 import { DepthSection } from "./depth-section";
 import { Stage } from "./stage";
-import { ActivitySkyline } from "./activity-skyline";
-import { RhythmRing } from "./rhythm-ring";
-import { WhereSection } from "./where-section";
-import { CodebaseHexes } from "./codebase-hexes";
-import { PocketSection } from "./pocket-section";
-import { SignOff } from "./sign-off";
+import {
+  ActivitySkyline,
+  CodebaseHexes,
+  HiddenWork,
+  PocketSection,
+  RhythmRing,
+  SignOff,
+  StackCard,
+  Wardrobe,
+  WhereSection,
+} from "./lazy";
 import { SiteNav } from "./site-nav";
-import { Wardrobe } from "./wardrobe";
-import { HiddenWork } from "./hidden-work";
 import { LensSection } from "./lens-section";
 import {
   AboutSection,
@@ -67,7 +70,6 @@ import {
   WorkSection,
   WorkTunnel,
 } from "./sections";
-import { StackCard } from "./stack-card";
 import { EdgeNav } from "./edge-nav";
 
 // three subsystems on the hero's sample cards; accents are their palette tokens
@@ -374,7 +376,10 @@ export default async function HomePage() {
       />
       <BackToTop />
       <div data-tour-root>
-        <SiteFooter />
+        {/* its own boundary: the footer's code loads and hydrates after the hero, not with it */}
+        <Suspense>
+          <SiteFooter />
+        </Suspense>
       </div>
     </div>
   );

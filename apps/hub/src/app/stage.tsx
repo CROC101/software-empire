@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  startTransition,
   useEffect,
   useRef,
   useState,
@@ -28,8 +29,15 @@ function followAnchors(): () => void {
     stop();
     let tries = 0;
     let timer = 0;
+    let quiet = 0;
     const settle = () => {
       clearTimeout(timer);
+      clearTimeout(quiet);
+      // a section's code can arrive after the target is reached (lazy.tsx) and push it away:
+      // keep watching the page's height until it has been still for a while
+      quiet = window.setTimeout(() => {
+        stop();
+      }, 2000);
       timer = window.setTimeout(() => {
         const el = document.getElementById(id);
         if (!el) return;
@@ -37,21 +45,24 @@ function followAnchors(): () => void {
           el.getBoundingClientRect().top -
           px(getComputedStyle(el).scrollMarginTop) -
           px(getComputedStyle(document.documentElement).scrollPaddingTop);
-        if (Math.abs(off) > 8 && tries++ < 3) el.scrollIntoView();
-        else stop();
+        if (Math.abs(off) > 8 && tries++ < 5) el.scrollIntoView();
       }, 200);
     };
     const cancel = () => {
       stop();
     };
+    const ro = new ResizeObserver(settle);
     stop = () => {
       clearTimeout(timer);
+      clearTimeout(quiet);
+      ro.disconnect();
       window.removeEventListener("scroll", settle);
       for (const e of ["wheel", "touchstart", "keydown", "pointerdown"])
         window.removeEventListener(e, cancel);
       stop = () => {};
     };
     window.addEventListener("scroll", settle, { passive: true });
+    ro.observe(document.body);
     for (const e of ["wheel", "touchstart", "keydown", "pointerdown"])
       window.addEventListener(e, cancel, { passive: true });
     settle();
@@ -141,15 +152,19 @@ export function Stage({
         const entry = entries.at(-1);
         if (!entry) return;
         if (entry.isIntersecting) {
-          if (!isLive) {
-            isLive = true;
-            setLive(true);
-          }
-          if (!isAwake) {
-            isAwake = true;
-            setFading(true);
-            setAwake(true);
-          }
+          // its parts' code may load now (lazy.tsx): a transition keeps the HTML or the box on
+          // screen until it is here (there is no Suspense fallback to flash)
+          startTransition(() => {
+            if (!isLive) {
+              isLive = true;
+              setLive(true);
+            }
+            if (!isAwake) {
+              isAwake = true;
+              setFading(true);
+              setAwake(true);
+            }
+          });
         } else if (canSleep && isAwake) {
           // the server's HTML sleeps too: a smaller page is cheaper to restyle while the intro
           // and the hero animate. It comes back as a real mount.
