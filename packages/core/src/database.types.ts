@@ -2906,6 +2906,31 @@ export type Database = {
         };
         Relationships: [];
       };
+      flags: {
+        Row: {
+          key: string;
+          note: string;
+          rollout: string;
+          testers: string[];
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          key: string;
+          note?: string;
+          rollout?: string;
+          testers?: string[];
+          updated_at?: string;
+        };
+        Update: {
+          key?: string;
+          note?: string;
+          rollout?: string;
+          testers?: string[];
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       online: {
         Row: {
           app: string;
@@ -3006,28 +3031,37 @@ export type Database = {
     };
     Functions: {
       admin_alerts: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_delete_flag: { Args: { key: string }; Returns: undefined };
+      admin_flags: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_history: { Args: { q?: string; source?: string; trash?: boolean }; Returns: Json };
       admin_kpis: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_log: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_restore: { Args: { id: number; source: string }; Returns: undefined };
       admin_reveal: { Args: { target: string }; Returns: Json };
       admin_search: { Args: { q: string }; Returns: Json };
-      admin_timeline: { Args: { target: string }; Returns: Json };
       admin_set_admin: { Args: { make: boolean; target: string }; Returns: undefined };
       admin_set_app: {
         Args: { login: boolean; message: string; slug: string; status: string };
         Returns: undefined;
       };
       admin_set_banned: { Args: { banned: boolean; target: string }; Returns: undefined };
+      admin_set_flag: {
+        Args: { key: string; note: string; rollout: string; testers: string[] };
+        Returns: undefined;
+      };
       admin_set_settings: {
         Args: { announcement: string; launch_at: string; soon_message: string };
         Returns: undefined;
       };
       admin_sign_out: { Args: { target: string }; Returns: undefined };
       admin_suspend: { Args: { target: string; until: string }; Returns: undefined };
+      admin_timeline: { Args: { target: string }; Returns: Json };
       admin_users: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_visits: { Args: { days?: number }; Returns: Json };
       gate: { Args: { app: string }; Returns: Json };
+      mask_email: { Args: { e: string }; Returns: string };
+      mask_phone: { Args: { p: string }; Returns: string };
+      my_flags: { Args: Record<PropertyKey, never>; Returns: string[] };
       require_admin: { Args: Record<PropertyKey, never>; Returns: undefined };
       require_not_owner: { Args: { target: string }; Returns: undefined };
       require_owner: { Args: Record<PropertyKey, never>; Returns: undefined };
