@@ -3,6 +3,7 @@
 import { motion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
 import { useRef, type ReactNode } from "react";
 import { cn } from "../lib/cn";
+import { graphemes } from "../lib/graphemes";
 import { useReducedMotionAfterMount } from "../lib/use-reduced-motion";
 
 /**
@@ -13,17 +14,6 @@ import { useReducedMotionAfterMount } from "../lib/use-reduced-motion";
  */
 
 const ASSEMBLED = 0.55; // share of the pinned scroll spent assembling; the rest holds the shot
-
-/** Grapheme clusters, so Thai vowels and tone marks stay on their consonant. */
-function graphemes(text: string): string[] {
-  if (typeof Intl !== "undefined" && "Segmenter" in Intl) {
-    return Array.from(
-      new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text),
-      (s) => s.segment,
-    );
-  }
-  return Array.from(text);
-}
 
 function Letter({
   char,

@@ -1,4 +1,4 @@
-import { CurvedLens } from "@empire/ui";
+import { CurvedLens } from "./lazy";
 import { appUrl } from "@/lib/apps";
 import { subsystems } from "@/lib/subsystems";
 
