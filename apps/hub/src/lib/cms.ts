@@ -87,8 +87,67 @@ export const HUB_SUBSYSTEMS: CmsPage = {
   })),
 };
 
+// multiline fields marked "one per line" are split on newlines by the page
+export const HUB_CROCBYTE: CmsPage = {
+  app: "hub",
+  page: "crocbyte",
+  label: "CrocByte (พอร์ตโฟลิโอ)",
+  sections: [
+    {
+      key: "intro",
+      label: "ส่วนบนสุด",
+      movable: false,
+      fields: {
+        status: { kind: "text", label: "ป้ายสถานะ", default: "Open for work" },
+        place: { kind: "text", label: "เมือง", default: "Bangkok" },
+        headline: {
+          kind: "text",
+          label: "หัวข้อ (บรรทัดละท่อน)",
+          multiline: true,
+          default: "ออกแบบเป็น\nเขียนโค้ดได้\nแล้วส่งงานจนมีคนใช้",
+        },
+        description: {
+          kind: "text",
+          label: "คำอธิบาย",
+          multiline: true,
+          default:
+            "ผมทำ crocwork คนเดียวทั้งระบบ ตั้งแต่หน้าจอ ฐานข้อมูล ไปจนถึงขึ้นระบบจริง หนังสือข้าง ๆ คือระบบย่อยที่เปิดใช้อยู่",
+        },
+      },
+    },
+    {
+      key: "letter",
+      label: "จดหมายถึงลูกค้า",
+      movable: false,
+      fields: {
+        greeting: { kind: "text", label: "คำขึ้นต้น", default: "ถึงคุณที่กำลังจะจ้างผม" },
+        messages: {
+          kind: "text",
+          label: "คำสัญญา (บรรทัดละข้อ)",
+          multiline: true,
+          default: [
+            "ผมจะตอบข้อความภายใน 1 วันทำการ",
+            "ผมจะบอกว่าควรเริ่มตรงไหนให้พอกับงบ",
+            "ทุกงานผ่าน lint typecheck test และ build ก่อนถึงมือคุณ",
+            "คุยกับผมได้ทั้งไทยและ English",
+          ].join("\n"),
+        },
+      },
+    },
+    {
+      key: "channels",
+      label: "ช่องทางติดต่อ",
+      movable: false,
+      fields: {
+        title1: { kind: "text", label: "หัวข้อ", default: "ทักผมได้" },
+        title2: { kind: "text", label: "หัวข้อ (สีฟ้า)", default: "ทุกช่องทาง" },
+      },
+    },
+  ],
+};
+
 /** Every page the admin can edit; a subsystem lists its pages in @empire/core/cms-pages. */
-export const CMS_PAGES: CmsPage[] = [HUB_HOME, HUB_SUBSYSTEMS, ...SUBSYSTEM_PAGES];
+export const CMS_PAGES: CmsPage[] = [HUB_HOME, HUB_SUBSYSTEMS, HUB_CROCBYTE, ...SUBSYSTEM_PAGES];
 
 /** One page's content: cached until the admin saves; defaults when the database is down. */
 export async function getContent(page: CmsPage) {
