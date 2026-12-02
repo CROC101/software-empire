@@ -19,6 +19,10 @@
 
 @import "@empire/ui/palette.css";
 @import "tailwindcss";
+@import "@empire/ui/launcher.css";
+/* shared components' own utility classes live in packages/ui, outside this app's scan */
+@source "../../../../packages/ui/src/components/app-launcher.tsx";
+@source "../../../../packages/ui/src/components/phone-scroll-hero.tsx";
 
 /* UI fonts (OFL, files in public/fonts) — replaces next/font/local from csmju-nexus */
 @font-face {
@@ -689,9 +693,7 @@
  *
  * ผู้ใช้ที่มีอาการเวียนศีรษะจากการเคลื่อนไหว (vestibular disorder) ตั้งค่านี้
  * ไว้ที่ระบบ แล้วคาดหวังว่าทุกเว็บจะเคารพมัน — ก่อนหน้านี้ทั้งโปรเจกต์ไม่มี
- * จุดไหนเคารพเลย ทั้งตัวชี้ที่เลื่อนในแถบเข้าสู่ระบบ จุดกะพริบของสายเรียกเข้า
- * และแถบความคืบหน้าของสตอรี่ (ตัวชี้ของแถบเข้าสู่ระบบยังเช็กเองซ้ำอีกชั้นใน
- * auth-switch.tsx เพื่อไม่ให้ขยับแม้แต่เฟรมเดียว)
+ * จุดไหนเคารพเลย ทั้งจุดกะพริบของสายเรียกเข้าและแถบความคืบหน้าของสตอรี่
  *
  * ไม่ตั้งเป็น 0s เพราะ transitionend/animationend จะไม่ยิง แล้วโค้ดที่รอ
  * event นั้นอยู่จะค้าง — 0.01ms สั้นจนมองไม่เห็นแต่ยังยิง event ตามปกติ

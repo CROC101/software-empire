@@ -20,6 +20,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { CORE_HOME, CREATE_ITEMS, isActivePath, useDirectUnread } from "@/components/base/app-rail";
+import { CommunityLauncher } from "@/components/base/community-launcher";
 import { NotificationBell } from "@/components/base/notification-bell";
 import { SessionCard } from "@/components/base/session-card";
 import { useThemeChoice } from "@/components/base/theme-toggle";
@@ -153,6 +154,8 @@ export function MobileTopBar() {
       >
         <Camera aria-hidden className="size-6" strokeWidth={1.9} />
       </Link>
+
+      <CommunityLauncher className="shrink-0" />
 
       <NotificationBell />
 
