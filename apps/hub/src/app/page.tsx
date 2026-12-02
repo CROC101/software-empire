@@ -161,6 +161,41 @@ const LAUNCHER = {
   }),
 };
 
+/** Sections whose HTML the server sends; the rest arrive as empty boxes and mount on approach. */
+const SERVER_SECTIONS = 4;
+
+/**
+ * Anchor id and height (px at 390 x 844 / 1440 x 900, measured live) of each section, for the empty
+ * box that stands in for it until it mounts. Close is enough: the box only sets the scrollbar and
+ * where `#links` land before the section arrives. A section missing here is always sent.
+ */
+const DEFER: Record<string, { id?: string; height: readonly [number, number] }> = {
+  lens: { id: "lens", height: [768, 768] },
+  status: { id: "status", height: [1212, 770] },
+  depth: { height: [675, 720] },
+  croc: { height: [1371, 1466] },
+  about: { id: "about", height: [1986, 1120] },
+  "work-reel": { height: [1857, 1980] },
+  work: { id: "subsystems", height: [6854, 4882] },
+  "work-tunnel": { id: "fly", height: [2701, 2880] },
+  shots: { id: "screens", height: [1732, 2018] },
+  laptop: { id: "laptop", height: [1857, 1980] },
+  pocket: { id: "pocket", height: [1688, 1800] },
+  "hidden-work": { height: [675, 720] },
+  skills: { id: "skills", height: [1467, 867] },
+  activity: { id: "activity", height: [866, 946] },
+  rhythm: { id: "rhythm", height: [894, 920] },
+  codebase: { id: "codebase", height: [814, 948] },
+  services: { id: "services", height: [2658, 1708] },
+  how: { id: "how", height: [2315, 1710] },
+  team: { id: "team", height: [2008, 673] },
+  wardrobe: { id: "wardrobe", height: [694, 776] },
+  faq: { id: "faq", height: [949, 521] },
+  where: { id: "where", height: [773, 593] },
+  contact: { id: "contact", height: [776, 828] },
+  "sign-off": { height: [660, 660] },
+};
+
 export default async function HomePage() {
   // No cookies or session here: the page is built once at deploy and served as a file, because
   // rendering it per visit costs more CPU than the Workers Free plan allows (error 1102).
@@ -325,8 +360,10 @@ export default async function HomePage() {
         {home
           .sections()
           .filter((x) => x.visible)
-          .map((x) => (
-            <Stage key={x.key}>{SECTIONS[x.key]}</Stage>
+          .map((x, i) => (
+            <Stage key={x.key} defer={i < SERVER_SECTIONS ? undefined : DEFER[x.key]}>
+              {SECTIONS[x.key]}
+            </Stage>
           ))}
       </main>
       <TideReveal />

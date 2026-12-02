@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { TIDE_SCAN } from "@empire/ui";
 
 /** Sections within half a screen of the view stay live; the rest are put to sleep. */
@@ -60,6 +67,8 @@ function followAnchors(): () => void {
   };
   window.addEventListener("hashchange", onHash);
   document.addEventListener("click", onClick);
+  // a page opened at `/#faq` lands on a stand-in box whose neighbours then mount and resize
+  onHash();
   return () => {
     stop();
     window.removeEventListener("hashchange", onHash);
@@ -81,8 +90,19 @@ let unfollow = () => {};
  * (each starting its WebGL, images and scroll maths, most of them only to be put to sleep a
  * second later) blocked a phone's main thread for seconds. While asleep the wrapper keeps the
  * section's height (no scroll jump) and borrows its id, so `#about` links still land.
+ *
+ * With `defer` the server does not send the section's HTML at all, only an empty box of its
+ * measured height (phone / desktop) carrying its anchor id. A phone lays out every chunk of
+ * streamed HTML across the whole page, and the full 38,000 px page cost over a second of it.
  */
-export function Stage({ children }: { children: ReactNode }) {
+export function Stage({
+  children,
+  defer,
+}: {
+  children: ReactNode;
+  /** the section's anchor id and its height in px below and from the `lg` breakpoint */
+  defer?: { id?: string; height: readonly [phone: number, desktop: number] };
+}) {
   const ref = useRef<HTMLDivElement>(null);
   // true on the server and while hydrating; a section mounted later (client navigation) is live
   const hydrating = useSyncExternalStore(
@@ -136,7 +156,7 @@ export function Stage({ children }: { children: ReactNode }) {
           isAwake = false;
           isLive = true;
           setLive(true);
-          setSleep({ height, id: el.querySelector("[id]")?.id });
+          setSleep({ height, id: el.querySelector("[id]")?.id ?? (el.id || undefined) });
           setAwake(false);
         }
       },
@@ -170,17 +190,28 @@ export function Stage({ children }: { children: ReactNode }) {
     window.dispatchEvent(new CustomEvent(TIDE_SCAN, { detail: ref.current }));
   }, [live]);
 
+  const empty = !live && defer;
   return (
     <div
       ref={ref}
-      id={awake ? undefined : sleep?.id}
-      style={awake ? undefined : { height: sleep?.height }}
-      className={fading ? "em-stage-wake" : undefined}
+      id={awake ? (empty ? defer.id : undefined) : sleep?.id}
+      style={
+        !awake
+          ? { height: sleep?.height }
+          : empty
+            ? ({
+                "--stage-h": `${String(defer.height[0])}px`,
+                "--stage-h-lg": `${String(defer.height[1])}px`,
+              } as CSSProperties)
+            : undefined
+      }
+      className={fading ? "em-stage-wake" : empty ? "em-stage-defer" : undefined}
       onAnimationEnd={(e) => {
         if (e.target === e.currentTarget) setFading(false);
       }}
     >
       {awake &&
+        !empty &&
         (live ? (
           <div key="live" className="contents">
             {children}
