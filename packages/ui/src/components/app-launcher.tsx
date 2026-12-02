@@ -1,5 +1,13 @@
 "use client";
 
+import {
+  complete,
+  emptyMemory,
+  learn,
+  parseMemory,
+  rank,
+  type SuggestItem,
+} from "@empire/core/suggest";
 import { Grip, Search } from "lucide-react";
 import * as React from "react";
 import { cn } from "../lib/cn";
@@ -10,6 +18,11 @@ import { useSectionSpy } from "../lib/use-section-spy";
  * A search box on top filters everything at once; below it, jump links to every part of the page
  * (in page order), the studio's apps (open ones link, others show dimmed) and a few useful links.
  * Ctrl/⌘ K or "/" opens it from anywhere; Enter takes the first match.
+ *
+ * The search learns from the person using it, on their device only (localStorage, no server):
+ * results are ranked by text match + what they open often + what they opened after typing
+ * something like this before; grey ghost text completes the query (Tab or → takes it), and with
+ * nothing typed a "used often" row shows their usual places. Engine: @empire/core/suggest.
  *
  * It follows the reader: the section crossing the middle of the screen is "now" (one
  * IntersectionObserver, no scroll handlers). The closed button fills with water to that point of
@@ -39,8 +52,41 @@ export type LauncherLink = {
   keywords?: string;
 };
 
-const match = (q: string, ...text: (string | undefined)[]) =>
-  !q || text.some((t) => t?.toLowerCase().includes(q));
+const toItem = (l: LauncherLink): SuggestItem & { link: LauncherLink } => ({
+  id: l.href,
+  text: [l.label, l.keywords, l.href],
+  link: l,
+});
+
+/** This device's search memory, kept per launcher key; private browsing just starts empty. */
+function useSuggestMemory(key: string) {
+  const [memory, setMemory] = React.useState(emptyMemory);
+  React.useEffect(() => {
+    try {
+      setMemory(parseMemory(localStorage.getItem(key)));
+    } catch {
+      /* storage blocked */
+    }
+  }, [key]);
+  const remember = React.useCallback(
+    (id: string, query: string) => {
+      setMemory((m) => {
+        let next = learn(m, id, query);
+        try {
+          // the other launcher on the page (desktop/phone header) may have learned too
+          const stored = localStorage.getItem(key);
+          if (stored) next = learn(parseMemory(stored), id, query);
+          localStorage.setItem(key, JSON.stringify(next));
+        } catch {
+          /* storage blocked or full: still learns for this visit */
+        }
+        return next;
+      });
+    },
+    [key],
+  );
+  return [memory, remember] as const;
+}
 
 export function AppLauncher({
   apps,
@@ -49,6 +95,7 @@ export function AppLauncher({
   label,
   soonLabel,
   labels = {},
+  memoryKey = "em-suggest",
   className,
 }: {
   apps: readonly LauncherApp[];
@@ -67,7 +114,11 @@ export function AppLauncher({
     empty?: string;
     /** Before the current section's name, e.g. "ตอนนี้อยู่ที่". */
     now?: string;
+    /** The row of places this person opens most, e.g. "ใช้บ่อย". */
+    often?: string;
   };
+  /** localStorage key for what the search has learned; one per site. */
+  memoryKey?: string;
   className?: string;
 }) {
   const id = `lgn-apps-${React.useId().replace(/:/g, "")}`;
@@ -76,6 +127,7 @@ export function AppLauncher({
   const [q, setQ] = React.useState("");
   const [now, setNow] = React.useState<string>();
   const query = q.trim().toLowerCase();
+  const [memory, remember] = useSuggestMemory(memoryKey);
 
   // the section crossing the middle of the screen is the one being read
   const ids = sections.flatMap((s) => (s.href.startsWith("#") ? [s.href.slice(1)] : []));
@@ -118,10 +170,26 @@ export function AppLauncher({
   }, [id]);
 
   const close = () => panel.current?.hidePopover();
-  const shownSections = sections.filter((s) => match(query, s.label, s.keywords, s.href));
-  const shownApps = apps.filter((a) => match(query, a.name, a.slug));
-  const shownLinks = links.filter((l) => match(query, l.label, l.keywords));
+  // what was typed when something is opened is the training example
+  const opened = (href: string) => {
+    remember(href, q);
+    close();
+  };
+
+  const sectionItems = sections.map(toItem);
+  const linkItems = links.map(toItem);
+  const appItems = apps.map((a) => ({ id: a.href, text: [a.name, a.slug], app: a }));
+  // nothing typed: page order; typing: best first
+  const shownSections = query ? rank(sectionItems, q, memory).map((r) => r.item.link) : sections;
+  const shownApps = query ? rank(appItems, q, memory).map((r) => r.item.app) : apps;
+  const shownLinks = query ? rank(linkItems, q, memory).map((r) => r.item.link) : links;
   const none = !shownSections.length && !shownApps.length && !shownLinks.length;
+  const ghost = complete(q, [...sectionItems, ...appItems, ...linkItems], memory);
+  const often = query
+    ? []
+    : rank([...sectionItems, ...linkItems], "", memory)
+        .slice(0, 4)
+        .map((r) => r.item.link);
   const at = sections.findIndex((s) => s.href === `#${now ?? ""}`);
   const current = sections[at];
   // how far down the page, 0..1, by section (the water level in the button)
@@ -161,16 +229,32 @@ export function AppLauncher({
           }}
         >
           <Search aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-          <input
-            ref={input}
-            value={q}
-            onChange={(e) => {
-              setQ(e.target.value);
-            }}
-            placeholder={labels.search ?? label}
-            aria-label={labels.search ?? label}
-            className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-          />
+          <span className="relative flex min-w-0 flex-1">
+            {/* the guessed rest of the query, drawn behind the input */}
+            <span aria-hidden className="lgn-ghost">
+              <span className="invisible">{q}</span>
+              {ghost.slice(q.length)}
+            </span>
+            <input
+              ref={input}
+              value={q}
+              onChange={(e) => {
+                setQ(e.target.value);
+              }}
+              onKeyDown={(e) => {
+                const atEnd = e.currentTarget.selectionStart === q.length;
+                if (ghost && (e.key === "Tab" || (e.key === "ArrowRight" && atEnd))) {
+                  e.preventDefault();
+                  setQ(ghost);
+                }
+              }}
+              placeholder={labels.search ?? label}
+              aria-label={labels.search ?? label}
+              aria-autocomplete="both"
+              autoComplete="off"
+              className="relative min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+            />
+          </span>
           <kbd className="lgn-kbd">Ctrl K</kbd>
         </form>
 
@@ -193,6 +277,21 @@ export function AppLauncher({
         )}
 
         <div className="lgn-scroll">
+          {often.length > 0 && (
+            <>
+              {head(labels.often)}
+              <ul className="mb-1 flex flex-wrap gap-1">
+                {often.map((l) => (
+                  <li key={l.href}>
+                    <a href={l.href} onClick={() => opened(l.href)} className="lgn-hit lgn-chip">
+                      {l.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+
           {shownSections.length > 0 && (
             <>
               {head(labels.sections)}
@@ -201,7 +300,7 @@ export function AppLauncher({
                   <li key={s.href}>
                     <a
                       href={s.href}
-                      onClick={close}
+                      onClick={() => opened(s.href)}
                       aria-current={s.href === `#${now ?? ""}` ? "location" : undefined}
                       className="lgn-hit lgn-row"
                     >
@@ -245,7 +344,11 @@ export function AppLauncher({
                           {tile}
                         </span>
                       ) : (
-                        <a href={app.href} className="lgn-hit lgn-app">
+                        <a
+                          href={app.href}
+                          onClick={() => remember(app.href, q)}
+                          className="lgn-hit lgn-app"
+                        >
                           {tile}
                         </a>
                       )}
@@ -262,7 +365,7 @@ export function AppLauncher({
               <ul className="flex flex-col gap-0.5">
                 {shownLinks.map((l) => (
                   <li key={l.href}>
-                    <a href={l.href} onClick={close} className="lgn-hit lgn-row">
+                    <a href={l.href} onClick={() => opened(l.href)} className="lgn-hit lgn-row">
                       <span aria-hidden className="lgn-ico">
                         {l.icon}
                       </span>

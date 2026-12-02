@@ -15,7 +15,8 @@
     "./auth": "./src/auth.ts",
     "./launch": "./src/launch.ts",
     "./presence": "./src/presence.ts",
-    "./flags": "./src/flags.ts"
+    "./flags": "./src/flags.ts",
+    "./suggest": "./src/suggest.ts"
   },
   "scripts": {
     "lint": "eslint .",

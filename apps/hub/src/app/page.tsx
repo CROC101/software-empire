@@ -104,6 +104,7 @@ const LAUNCHER = {
     links: "ลิงก์",
     empty: "ไม่เจอที่ค้นหา",
     now: "ตอนนี้อยู่ที่",
+    often: "ใช้บ่อย",
   },
   // every part of the portfolio, in page order; keywords catch the words people type
   sections: [
