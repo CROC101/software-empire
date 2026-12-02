@@ -48,33 +48,48 @@ export function TideReveal() {
       { rootMargin: "0px 0px -10% 0px" },
     );
     const armed: HTMLElement[] = [];
-    const scan = (root: ParentNode) => {
-      const vh = window.innerHeight;
-      for (const group of root.querySelectorAll<HTMLElement>("[data-tide]")) {
-        let i = 0;
-        for (const el of group.children) {
-          if (!(el instanceof HTMLElement) || el.getBoundingClientRect().top < vh) continue;
-          const delay = Math.min(i++, 4) * 90;
-          if (isRun(el)) {
-            const items = Array.from(el.children).filter(
-              (c): c is HTMLElement => c instanceof HTMLElement,
-            );
-            items.forEach(arm);
-            armed.push(...items);
-            plan.set(el, () => {
-              items.forEach((item, k) => {
-                void playFade(item, presetFor(item), {
-                  delay:
-                    delay + staggerDelay(Math.min(k, 8), Math.min(items.length, 9), 70, "start"),
-                });
-              });
+    const queued = new Set<Element>();
+    const arming = (el: HTMLElement, delay: number) => {
+      if (isRun(el)) {
+        const items = Array.from(el.children).filter(
+          (c): c is HTMLElement => c instanceof HTMLElement,
+        );
+        items.forEach(arm);
+        armed.push(...items);
+        plan.set(el, () => {
+          items.forEach((item, k) => {
+            void playFade(item, presetFor(item), {
+              delay: delay + staggerDelay(Math.min(k, 8), Math.min(items.length, 9), 70, "start"),
             });
-          } else {
-            arm(el);
-            armed.push(el);
-            plan.set(el, () => void playFade(el, presetFor(el), { delay }));
-          }
-          io.observe(el);
+          });
+        });
+      } else {
+        arm(el);
+        armed.push(el);
+        plan.set(el, () => void playFade(el, presetFor(el), { delay }));
+      }
+      io.observe(el);
+    };
+    // the observer's first answer says where each child is without forcing a layout during
+    // hydration (a getBoundingClientRect per child cost ~45 ms on a phone)
+    const probe = new IntersectionObserver((entries) => {
+      const seen = new Map<Element | null, number>();
+      for (const e of entries) {
+        probe.unobserve(e.target);
+        if (!queued.delete(e.target) || !(e.target instanceof HTMLElement)) continue;
+        if (e.boundingClientRect.top < (e.rootBounds?.height ?? window.innerHeight)) continue;
+        const parent = e.target.parentElement;
+        const i = seen.get(parent) ?? 0;
+        seen.set(parent, i + 1);
+        arming(e.target, Math.min(i, 4) * 90);
+      }
+    });
+    const scan = (root: ParentNode) => {
+      for (const group of root.querySelectorAll<HTMLElement>("[data-tide]")) {
+        for (const el of group.children) {
+          if (!(el instanceof HTMLElement) || queued.has(el) || plan.has(el)) continue;
+          queued.add(el);
+          probe.observe(el);
         }
       }
     };
@@ -88,6 +103,7 @@ export function TideReveal() {
     return () => {
       window.removeEventListener(TIDE_SCAN, onScan);
       io.disconnect();
+      probe.disconnect();
       for (const el of armed) {
         for (const a of el.getAnimations()) a.cancel();
       }
