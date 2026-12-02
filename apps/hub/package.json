@@ -17,6 +17,7 @@
     "codebase": "node scripts/codebase.mjs",
     "rhythm": "node scripts/rhythm.mjs",
     "milestones": "node scripts/milestones.mjs",
+    "og": "node scripts/og.mjs",
     "cf:build": "opennextjs-cloudflare build",
     "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview"
   },
