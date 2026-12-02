@@ -212,4 +212,42 @@ export const blocks: readonly Entry[] = [
       text("pin", "ป้ายหมุด", "BKK · UTC+7", 30),
     ],
   ),
+  {
+    ...def(
+      "2026-12-03",
+      "content",
+      "notice-board",
+      "Notice Board",
+      "แบนเนอร์ประกาศเลื่อนเองทีละแผ่น ปัดได้บนมือถือ จุดด้านล่างเป็นแถบเวลา มีปุ่มหยุด และแถบข่าววิ่งด้านล่าง ชี้หรือโฟกัสแล้วหยุดรอ",
+      ["แบนเนอร์", "ข่าววิ่ง", "สไลด์", "scroll snap"],
+      [range("seconds", "วินาทีต่อแบนเนอร์", 3, 12, 0.5, 6.5)],
+    ),
+    prompt:
+      "Build a notice board section: a row of full-width banner slides in a native horizontal scroll-snap track (so swipe, trackpad and keys work), each slide with a pill tag, an 'NN / NN' counter, a large headline, one line of text, one button and a big faint line icon on the far side, the slides taking turns between a dark band, the accent water gradient and a plain card. Below, one dot per slide doubles as a progress bar that fills with a CSS scaleX keyframe for the slide's duration; then pause, previous and next buttons (pause has aria-pressed). Slides advance by themselves, wrap at the end, and wait while the pointer or focus is inside; slides out of view are inert. Under it a news ticker: a solid accent 'news' label, then two copies of the list scrolling with translateX(-50%) on a loop, masked at both edges, paused on hover or by the pause button. Under prefers-reduced-motion nothing moves and the ticker wraps as a plain list. Transform and opacity only. Use your stack's design tokens for every colour.",
+  },
+  {
+    ...def(
+      "2026-12-03",
+      "proof",
+      "work-tally",
+      "Work Tally",
+      "งานลูกค้าแยกตามประเภท แต่ละการ์ดมีไอคอน จำนวนงาน และรายการสั้น ๆ ไม่มีชื่อลูกค้าหรือราคา ปิดท้ายด้วยการ์ดมืดชวนเล่างานแบบอื่น",
+      ["ผลงาน", "นับงาน", "การ์ด", "ไม่มีรูป"],
+    ),
+    prompt:
+      "Build a client-work section for a freelancer who has no screenshots to show: a mono eyebrow, a two-line headline whose second line in the accent states the totals ('5 types 17 jobs', computed from the data), and an honest note. Then a responsive grid of cards, one per kind of work: an accent icon tile, the job count large and tabular on the right, the type name, a one-line note, and a hairline-separated list of short job descriptions. Never client names or prices. The last cell is a dark card inviting other kinds of online work with one button to the contact section. Use your stack's design tokens for every colour.",
+  },
+  {
+    ...def(
+      "2026-12-03",
+      "content",
+      "resume-band",
+      "Resume Band",
+      "แถบมืดสำหรับบริษัทและที่ฝึกงาน การศึกษา ทักษะแยกกลุ่ม ระบบที่สร้างแล้ว และวิธีทำงาน พร้อมปุ่มส่งอีเมลและลิงก์โค้ด",
+      ["ประวัติย่อ", "ฝึกงาน", "ทักษะ", "พื้นมืด"],
+      [text("email", "อีเมล", "you@example.com", 60)],
+    ),
+    prompt:
+      "Build a dark resume band for recruiters and internship supervisors: a mono eyebrow 'for companies', a two-line headline with the second line in the accent, and a short first-person intro with name, major and school. Below, a three-column grid of glass cards: education, skills as a definition list of groups with small outlined chips, the systems already built (name plus one line each), and working habits as an arrow list ending with a solid accent 'email me' button (mailto with a subject) and an outlined link to the code. Only true numbers. Use your stack's design tokens for every colour.",
+  },
 ];

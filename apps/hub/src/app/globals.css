@@ -189,6 +189,42 @@ html {
     animation: cw-shimmer 5s ease-in-out infinite alternate-reverse;
   }
 }
+/* banners: the active dot fills while its slide waits; the news strip runs right to left */
+.cw-banner-fill {
+  animation: cw-banner-fill var(--d) linear forwards;
+}
+@keyframes cw-banner-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+.cw-ticker {
+  animation: cw-ticker var(--d) linear infinite;
+}
+.cw-ticker:hover,
+.cw-ticker-stop {
+  animation-play-state: paused;
+}
+@keyframes cw-ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cw-ticker {
+    animation: none;
+    width: auto;
+    flex-wrap: wrap;
+  }
+  .cw-ticker > ul {
+    flex-wrap: wrap;
+    flex-shrink: 1;
+    row-gap: 0.25rem;
+  }
+  .cw-ticker-copy {
+    display: none;
+  }
+}
 @keyframes cw-shimmer {
   from {
     opacity: 0.5;

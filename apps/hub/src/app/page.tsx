@@ -21,11 +21,13 @@ import {
   ListChecks,
   LogIn,
   Mail,
+  Megaphone,
   MessageCircleQuestion,
   MonitorSmartphone,
   Shirt,
   Smartphone,
   Sparkles,
+  Store,
   Terminal,
   User,
   Users,
@@ -35,7 +37,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { appUrl } from "@/lib/apps";
 import { subsystems } from "@/lib/subsystems";
-import { getContent, HUB_HOME, HUB_SUBSYSTEMS } from "@/lib/cms";
+import { BANNER_SLIDES, getContent, HUB_HOME, HUB_SUBSYSTEMS } from "@/lib/cms";
+import { jsonLd, siteJsonLd } from "@/lib/seo";
+import { Banners } from "./banners";
+import { ClientWork } from "./client-work";
 import { MobileMenu } from "./mobile-menu";
 import { BackToTop } from "./nav-spy";
 import { DepthSection } from "./depth-section";
@@ -99,9 +104,21 @@ const LAUNCHER = {
   },
   // every part of the portfolio, in page order; keywords catch the words people type
   sections: [
+    {
+      href: "#news",
+      label: "ประกาศและข่าว",
+      icon: <Megaphone />,
+      keywords: "news banner ข่าว รับงาน",
+    },
     { href: "#status", label: "สถานะระบบ", icon: <Terminal />, keywords: "status live" },
     { href: "#about", label: "เกี่ยวกับผม", icon: <User />, keywords: "about" },
     { href: "#subsystems", label: "ผลงาน 8 ระบบ", icon: <Blocks />, keywords: "work portfolio" },
+    {
+      href: "#clients",
+      label: "งานลูกค้า",
+      icon: <Store />,
+      keywords: "clients freelance งานลูกค้า กราฟิก figma",
+    },
     { href: "#fly", label: "บินเข้าไปในงาน", icon: <Sparkles />, keywords: "tunnel" },
     { href: "#screens", label: "หน้าจอจริง", icon: <MonitorSmartphone />, keywords: "screens" },
     { href: "#laptop", label: "บนโน้ตบุ๊ก", icon: <Laptop />, keywords: "notebook desktop" },
@@ -171,7 +188,22 @@ export default async function HomePage() {
   const summaries = Object.fromEntries(
     subsystems.map((x) => [x.slug, cards.text(`${x.slug}.summary`)]),
   );
+  const banners = Array.from({ length: BANNER_SLIDES }, (_, i) => {
+    const k = `banners.s${String(i + 1)}`;
+    return {
+      tag: home.text(`${k}tag`),
+      title: home.text(`${k}title`),
+      text: home.text(`${k}text`),
+      link: home.link(`${k}link`),
+    };
+  }).filter((b) => b.title.trim());
+  const ticker = home
+    .text("banners.ticker")
+    .split("\n")
+    .map((x) => x.trim())
+    .filter(Boolean);
   const SECTIONS: Record<string, ReactNode> = {
+    banners: <Banners slides={banners} ticker={ticker} />,
     status: (
       <StatusSection
         title1={home.text("status.title1")}
@@ -196,6 +228,7 @@ export default async function HomePage() {
     about: <AboutSection />,
     "work-reel": <WorkReel />,
     work: <WorkSection summaries={summaries} />,
+    clients: <ClientWork />,
     "work-tunnel": <WorkTunnel />,
     shots: <ShotsSection summaries={summaries} />,
     laptop: <LaptopSection />,
@@ -217,6 +250,10 @@ export default async function HomePage() {
 
   return (
     <div className="relative min-h-dvh overflow-x-clip bg-background">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(siteJsonLd()) }}
+      />
       <BuildTour skipLabel="ข้ามการสร้าง" />
       <header data-tour-root className="vt-top sticky top-0 z-40 border-b bg-background/95">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
