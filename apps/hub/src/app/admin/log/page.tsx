@@ -25,6 +25,7 @@ const rows = z.array(
 const ACTION: Record<string, string> = {
   settings: "ตั้งค่าเว็บ",
   app: "สวิตช์ระบบ",
+  flag: "ฟีเจอร์แฟล็ก",
   ban: "ระงับ",
   unban: "ปลดระงับ",
   make_admin: "ตั้งแอดมิน",
