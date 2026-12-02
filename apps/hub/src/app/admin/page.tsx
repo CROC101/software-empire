@@ -17,7 +17,7 @@ import { appUrl } from "@/lib/apps";
 import { CMS_PAGES } from "@/lib/cms";
 import { getApps } from "@/lib/site";
 import { subsystems } from "@/lib/subsystems";
-import { buildAlerts, disputes, probe, recentRuns } from "./alerts";
+import { buildAlerts, disputes, probe, recentBackups, recentRuns, REPO } from "./alerts";
 import { requireAdmin } from "./guard";
 import { compare, kpis } from "./kpis";
 import { Trend } from "./trend";
@@ -138,11 +138,12 @@ export default async function AdminOverview() {
       ? [{ ...s, url }]
       : [];
   });
-  const [{ data, error }, k, al, jobs, down] = await Promise.all([
+  const [{ data, error }, k, al, jobs, backups, down] = await Promise.all([
     supabase.schema("cms").rpc("admin_overview"),
     supabase.schema("hub").rpc("admin_kpis"),
     supabase.schema("hub").rpc("admin_alerts"),
-    recentRuns("CROC101/software-empire"),
+    recentRuns(REPO),
+    recentBackups(REPO),
     Promise.all(probed.map(async (s) => ({ slug: s.slug, name: s.name, why: await probe(s.url) }))),
   ]);
   const o = overview.parse(error ? {} : (data ?? {}));
@@ -154,6 +155,7 @@ export default async function AdminOverview() {
     disputes: disputes.parse(al.error ? {} : (al.data ?? {})),
     commerceUrl: appUrl("commerce"),
     jobs: jobs.runs,
+    backups,
     // eslint-disable-next-line react-hooks/purity -- a server component renders once per request
     now: Date.now(),
   });
