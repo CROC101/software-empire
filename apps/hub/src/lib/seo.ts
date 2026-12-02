@@ -10,8 +10,14 @@ export const SITE_URL = (
 export const OWNER = {
   name: "Sarawut Phusee",
   thaiName: "ศราวุฒิ ภูสี",
+  nickname: "แจ๊ค",
   school: "มหาวิทยาลัยแม่โจ้",
+  schoolEn: "Maejo University",
+  faculty: "คณะวิทยาศาสตร์",
   major: "วิทยาการคอมพิวเตอร์",
+  /** Year of study now; the next academic year is year 4. */
+  year: 3,
+  city: "เชียงใหม่",
 } as const;
 
 const SKILLS = [
@@ -39,7 +45,12 @@ export function siteJsonLd() {
     url: `${SITE_URL}/crocbyte`,
     email: `mailto:${contactEmail}`,
     jobTitle: "Freelance web developer and designer",
-    alumniOf: { "@type": "CollegeOrUniversity", name: `${OWNER.major} ${OWNER.school}` },
+    alumniOf: {
+      "@type": "CollegeOrUniversity",
+      name: OWNER.schoolEn,
+      alternateName: OWNER.school,
+    },
+    homeLocation: { "@type": "Place", name: "Chiang Mai, Thailand" },
     knowsAbout: SKILLS,
     sameAs: contacts.filter((c) => c.href.startsWith("https://")).map((c) => c.href),
   };

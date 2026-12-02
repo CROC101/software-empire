@@ -4,8 +4,8 @@ import { CobeGlobe, useAmbience, useTokenColors, type GlobePin, ScrollFloat } fr
 import { useEffect, useState, type CSSProperties } from "react";
 
 const EYEBROW = "font-mono text-xs uppercase tracking-[0.2em]";
-// only what is true: the studio works from Bangkok
-const PINS: GlobePin[] = [{ id: "bkk", location: [13.75, 100.5], label: "BKK · UTC+7" }];
+// only what is true: the studio works from Chiang Mai (Maejo); Thai time is Asia/Bangkok
+const PINS: GlobePin[] = [{ id: "cnx", location: [18.79, 98.98], label: "CNX · UTC+7" }];
 const LIGHT = ["--em-ink-0", "--em-blue-600", "--em-ink-100"] as const;
 const DARK = ["--em-ink-600", "--em-sky-500", "--em-blue-700"] as const;
 // stars in a ring just outside the globe, spread by the golden angle so none bunch up; fixed
@@ -43,7 +43,7 @@ function useBangkokTime() {
   return now;
 }
 
-/** Where the studio is: a turning globe with one pin on Bangkok, and the time there now. */
+/** Where the studio is: a turning globe with one pin on Chiang Mai, and the time there now. */
 export function WhereSection() {
   const { dark } = useAmbience();
   const c = useTokenColors(dark ? DARK : LIGHT);
@@ -58,7 +58,7 @@ export function WhereSection() {
             <ScrollFloat>
               ทำงานจาก
               <br />
-              <span className="cw-blue">กรุงเทพ</span>
+              <span className="cw-blue">เชียงใหม่</span>
             </ScrollFloat>
           </h2>
           <p className="mt-4 max-w-md text-muted-foreground">
@@ -66,7 +66,7 @@ export function WhereSection() {
           </p>
           <p className="cw-glass mt-6 inline-flex items-center gap-3 rounded-full px-4 py-2 font-mono text-sm">
             <span className="st-live" aria-hidden />
-            ที่กรุงเทพตอนนี้
+            ที่เชียงใหม่ตอนนี้
             <span className="font-bold tabular-nums">{time ?? "--:--"}</span>
           </p>
         </div>
@@ -81,7 +81,7 @@ export function WhereSection() {
               pins={PINS}
               dark={dark}
               colors={{ base, marker, glow }}
-              label="ลูกโลกที่หมุนช้า ๆ มีหมุดที่กรุงเทพ ลากเพื่อหมุน"
+              label="ลูกโลกที่หมุนช้า ๆ มีหมุดที่เชียงใหม่ ลากเพื่อหมุน"
             />
           )}
         </div>

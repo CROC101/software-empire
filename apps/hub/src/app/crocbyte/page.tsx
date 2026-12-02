@@ -4,6 +4,7 @@ import { contactEmail, contacts } from "@empire/core/subsystems";
 import { getContent, HUB_CROCBYTE } from "@/lib/cms";
 import { ContactSection, SiteFooter, StudioBadge } from "../sections";
 import { ForCompanies } from "./for-companies";
+import { Journey } from "./journey";
 
 export const metadata: Metadata = {
   title: "Sarawut Phusee · CrocByte",
@@ -82,6 +83,7 @@ export default async function CrocbytePage() {
           right: [
             { label: "ผลงาน", href: "/#subsystems" },
             { label: "สำหรับบริษัท", href: "#for-companies" },
+            { label: "เส้นทาง", href: "#journey" },
             { label: "ติดต่อ", href: "#channels" },
           ],
         }}
@@ -105,7 +107,7 @@ export default async function CrocbytePage() {
           eyebrow: "A note to clients",
           greeting: cms.text("letter.greeting"),
           stamp: "Seal & send",
-          postmark: "Bangkok",
+          postmark: "Chiang Mai",
           seal: "S",
           sealing: "ปิดผนึกแล้ว",
           counter: "Note",
@@ -118,6 +120,8 @@ export default async function CrocbytePage() {
       />
 
       <ForCompanies email={email} />
+
+      <Journey />
 
       <section
         id="channels"

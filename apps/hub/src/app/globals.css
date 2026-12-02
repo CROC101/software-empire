@@ -672,3 +672,22 @@ a.sw-app:focus-visible .sw-tile {
     filter: none;
   }
 }
+
+/* /crocbyte/resume prints as one clean A4 sheet: only the paper, no site chrome or sky */
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  body:has(.cw-resume) > :not(.cw-resume) {
+    display: none !important;
+  }
+  .cw-resume {
+    min-height: 0;
+    padding: 0;
+    background: none;
+  }
+  .cw-resume-paper {
+    box-shadow: none;
+  }
+}
