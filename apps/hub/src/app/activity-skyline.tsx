@@ -31,7 +31,8 @@ export function ActivitySkyline() {
           ยังไม่นับ commit ของพอร์ตนี้ที่ยังไม่ได้ push
         </p>
       </div>
-      {blues && (
+      {/* laid out from the first paint so the section keeps its height, shown once the colours resolve */}
+      <div className={blues ? undefined : "invisible"}>
         <ContributionSkyline
           data={contributions.days}
           endDate={contributions.end}
@@ -64,7 +65,7 @@ export function ActivitySkyline() {
           }}
           footer={`ข้อมูลจาก github.com/${contributions.user} · ดึงล่าสุด ${contributions.fetched}`}
         />
-      )}
+      </div>
     </section>
   );
 }

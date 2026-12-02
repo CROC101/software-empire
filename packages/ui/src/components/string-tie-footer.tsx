@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { graphemes } from "../lib/graphemes";
 
 /*
  * String Tie Footer (21st.dev, MIT), vendored with the strict-lint fixes this repo needs.
@@ -1156,10 +1157,7 @@ export function StringTieFooter({
   let ci = 0;
   // grapheme by grapheme, so Thai vowels and tone marks stay on their letter
   const letters = (word: string) =>
-    Array.from(
-      new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(word),
-      (x) => x.segment,
-    ).map((c, i) => (
+    graphemes(word).map((c, i) => (
       <span key={i} className="stt-ch" style={{ "--i": ci++ } as React.CSSProperties}>
         {c === " " ? " " : c}
       </span>

@@ -33,7 +33,8 @@ export function RhythmRing() {
           {date(rhythm.to)} นับตามเวลาไทย วงในคือวันจันทร์ ด้านบนคือเที่ยงคืน
         </p>
       </div>
-      {c && (
+      {/* laid out from the first paint so the section keeps its height, shown once the colours resolve */}
+      <div className={c ? undefined : "invisible"}>
         <CirculariumRing
           className="mx-auto max-w-3xl"
           data={rhythm.grid}
@@ -59,7 +60,7 @@ export function RhythmRing() {
             best: "วันที่มากที่สุด",
           }}
         />
-      )}
+      </div>
     </section>
   );
 }
