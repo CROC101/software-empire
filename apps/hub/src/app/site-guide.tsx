@@ -1,0 +1,345 @@
+"use client";
+
+import { ArrowLeft, ArrowRight, CircleHelp, X } from "lucide-react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { GUIDE_EVENT, GUIDE_SEEN, hole, placeCard, type Box } from "@/lib/guide";
+
+type Step = {
+  /** Selectors tried in order; the first one on screen wins. None = a card in the middle. */
+  target?: string[];
+  title: string;
+  body: string;
+};
+
+const STEPS: Step[] = [
+  {
+    title: "พาดูเว็บนี้แบบเร็ว ๆ",
+    body: "ผมจะพาไปดูทีละจุดว่าเว็บนี้มีอะไรและใช้ยังไง ไม่ถึงนาที กดข้ามได้ตลอด",
+  },
+  {
+    target: [".site-nav", 'header button[aria-label="เปิดเมนู"]'],
+    title: "เมนูหลัก",
+    body: "กดเพื่อไปแต่ละส่วนของหน้านี้ เกี่ยวกับผม ผลงาน รับทำอะไร และคำถามที่พบบ่อย",
+  },
+  {
+    target: ["header .lgn-launch"],
+    title: "ทางลัด",
+    body: "เปิดทุกระบบของผมได้จากปุ่มนี้ หรือกด Ctrl K แล้วพิมพ์ค้นหาส่วนที่อยากไป",
+  },
+  {
+    target: ["[data-guide=theme]"],
+    title: "ธีมและบรรยากาศ",
+    body: "สลับสว่างหรือมืด และเลือกฤดูกาลของฉาก ค่าที่เลือกใช้กับทุกระบบของผม",
+  },
+  {
+    target: ['main a[href="#subsystems"]'],
+    title: "เริ่มตรงนี้",
+    body: "ปุ่มนี้พาลงไปดูทุกระบบที่ผมสร้างไว้",
+  },
+  {
+    target: ["#subsystems h2", "#subsystems"],
+    title: "ผลงาน",
+    body: "ระบบที่สร้างเสร็จแล้วทั้งหมด กดการ์ดเพื่อลองใช้ของจริง ล็อกอินครั้งเดียวใช้ได้ทุกระบบ",
+  },
+  {
+    target: ["#services h2", "#services"],
+    title: "รับทำอะไร",
+    body: "งานที่ผมรับทำ สนใจก็ติดต่อได้จากส่วนนี้หรือท้ายหน้า",
+  },
+  {
+    target: ['header a[href^="/login"]'],
+    title: "เข้าสู่ระบบ",
+    body: "บัญชีเดียวใช้ได้ทุกระบบ ไม่ต้องสมัครใหม่ในแต่ละแอป",
+  },
+  {
+    target: ["[data-guide=help]"],
+    title: "ดูวิธีใช้อีกครั้ง",
+    body: "จบแล้ว อยากให้พาดูใหม่ กดปุ่มนี้ได้ทุกเมื่อ",
+  },
+];
+
+function find(target?: string[]): Element | null {
+  for (const sel of target ?? []) {
+    for (const el of document.querySelectorAll(sel)) {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) return el;
+    }
+  }
+  return null;
+}
+
+const onScreen = (el: Element) => {
+  const r = el.getBoundingClientRect();
+  return r.top >= 64 && r.bottom <= innerHeight - 16;
+};
+
+const box = (el: Element): Box => {
+  const r = el.getBoundingClientRect();
+  return { x: r.x, y: r.y, w: r.width, h: r.height };
+};
+
+/** Resolves once a scroll has stopped (scrollend where supported, a timer otherwise). */
+const settled = () =>
+  new Promise<void>((done) => {
+    const t = window.setTimeout(finish, 900);
+    function finish() {
+      clearTimeout(t);
+      removeEventListener("scrollend", finish);
+      done();
+    }
+    addEventListener("scrollend", finish, { once: true });
+  });
+
+const BUSY = ["em-intro", "em-touring"];
+
+/**
+ * A spotlight walk through the home page, like a game tutorial: the screen dims, a lit hole
+ * glides to each part, and a card explains it. Runs once on a first visit (after the build
+ * tour), never again after it is finished or skipped; the help button in the header replays it.
+ * Steps whose target is not on this screen size are left out.
+ */
+export function SiteGuide() {
+  const [steps, setSteps] = useState<Step[]>([]);
+  const [i, setI] = useState(-1);
+  const [rect, setRect] = useState<Box | null>(null);
+  const [anim, setAnim] = useState(false);
+  const [cardH, setCardH] = useState(200);
+  const [vw, setVw] = useState(0);
+  const [vh, setVh] = useState(0);
+  const card = useRef<HTMLDivElement>(null);
+  const next = useRef<HTMLButtonElement>(null);
+  const current = useRef<Element | null>(null);
+  const back = useRef<Element | null>(null);
+
+  const open = useCallback(() => {
+    back.current = document.activeElement;
+    setSteps(STEPS.filter((s) => !s.target || find(s.target)));
+    setI(0);
+  }, []);
+
+  const close = useCallback(() => {
+    setI(-1);
+    current.current = null;
+    try {
+      localStorage.setItem(GUIDE_SEEN, "1");
+    } catch {
+      // storage blocked: it may show again next visit, nothing worse
+    }
+    if (back.current instanceof HTMLElement) back.current.focus({ preventScroll: true });
+  }, []);
+
+  // first visit only, after the build tour; ?tour starts it on demand
+  useEffect(() => {
+    const html = document.documentElement;
+    let first: boolean;
+    try {
+      // read before the build tour finishes and writes its own flag
+      first = !localStorage.getItem(GUIDE_SEEN) && !localStorage.getItem("em-intro-seen");
+    } catch {
+      return;
+    }
+    if (!first && !new URLSearchParams(location.search).has("tour")) return;
+    let timer = 0;
+    const go = () => {
+      if (BUSY.some((c) => html.classList.contains(c))) return;
+      watch.disconnect();
+      timer = window.setTimeout(open, 600);
+    };
+    const watch = new MutationObserver(go);
+    watch.observe(html, { attributes: true, attributeFilter: ["class"] });
+    go();
+    return () => {
+      watch.disconnect();
+      clearTimeout(timer);
+    };
+  }, [open]);
+
+  useEffect(() => {
+    addEventListener(GUIDE_EVENT, open);
+    return () => {
+      removeEventListener(GUIDE_EVENT, open);
+    };
+  }, [open]);
+
+  // the cookie card waits for this class, like it waits for the build tour
+  useEffect(() => {
+    document.documentElement.classList.toggle("em-guiding", i >= 0);
+  }, [i]);
+
+  // move to step i: scroll its target into view, then let the hole glide there
+  useEffect(() => {
+    if (i < 0) return;
+    const run = { cancelled: false };
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    void (async () => {
+      let el = find(steps[i]?.target);
+      for (let tries = 0; el && !onScreen(el) && tries < 2; tries++) {
+        el.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
+        await settled();
+        // a sleeping section wakes on arrival and its heading appears: aim at that instead
+        el = find(steps[i]?.target);
+      }
+      if (run.cancelled) return;
+      current.current = el;
+      setVw(innerWidth);
+      setVh(innerHeight);
+      setAnim(!still);
+      setRect(el ? box(el) : null);
+      next.current?.focus({ preventScroll: true });
+    })();
+    const t = window.setTimeout(() => {
+      setAnim(false);
+    }, 1400);
+    return () => {
+      run.cancelled = true;
+      clearTimeout(t);
+    };
+  }, [i, steps]);
+
+  // follow the target while the page scrolls or resizes under it
+  useEffect(() => {
+    if (i < 0) return;
+    let frame = 0;
+    const follow = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        setVw(innerWidth);
+        setVh(innerHeight);
+        if (current.current) setRect(box(current.current));
+      });
+    };
+    addEventListener("scroll", follow, { passive: true });
+    addEventListener("resize", follow);
+    return () => {
+      cancelAnimationFrame(frame);
+      removeEventListener("scroll", follow);
+      removeEventListener("resize", follow);
+    };
+  }, [i]);
+
+  useLayoutEffect(() => {
+    if (card.current) setCardH(card.current.offsetHeight);
+  }, [i, vw]);
+
+  const last = i === steps.length - 1;
+  const forward = useCallback(() => {
+    if (last) close();
+    else setI((n) => n + 1);
+  }, [last, close]);
+  const backward = useCallback(() => {
+    setI((n) => Math.max(n - 1, 0));
+  }, []);
+
+  useEffect(() => {
+    if (i < 0) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+      else if (e.key === "ArrowRight") forward();
+      else if (e.key === "ArrowLeft") backward();
+    };
+    addEventListener("keydown", key);
+    return () => {
+      removeEventListener("keydown", key);
+    };
+  }, [i, close, forward, backward]);
+
+  if (i < 0 || !steps[i]) return null;
+  const step = steps[i];
+  const lit = rect && vw ? hole(rect, vw, vh) : null;
+  const cardW = Math.min(352, (vw || 390) - 32);
+  const at = placeCard(lit, { w: cardW, h: cardH }, vw || 390, vh || 844);
+
+  return (
+    <div data-tour-ui className="vt-top fixed inset-0 z-[70]">
+      {/* catches clicks so the page underneath stays still while the guide talks */}
+      <div className="absolute inset-0" onClick={forward} aria-hidden />
+      <div
+        aria-hidden
+        className="cw-guide-hole"
+        data-anim={anim || undefined}
+        data-empty={!lit || undefined}
+        style={{
+          translate: lit ? `${String(lit.x)}px ${String(lit.y)}px` : "50vw 50vh",
+          width: lit?.w ?? 0,
+          height: lit?.h ?? 0,
+        }}
+      />
+      <div
+        ref={card}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="guide-title"
+        aria-describedby="guide-body"
+        className="cw-guide-card cw-glass absolute left-0 top-0 rounded-xl border p-5 shadow-lg"
+        data-anim={anim || undefined}
+        style={{ width: cardW, translate: `${String(at.x)}px ${String(at.y)}px` }}
+      >
+        <div className="flex items-center justify-between gap-3">
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary">
+            {String(i + 1)} / {String(steps.length)}
+          </p>
+          <button
+            type="button"
+            onClick={close}
+            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+          >
+            ข้าม <X aria-hidden className="size-4" />
+          </button>
+        </div>
+        <h2 id="guide-title" aria-live="polite" className="mt-2 text-lg font-black">
+          {step.title}
+        </h2>
+        <p id="guide-body" className="mt-1 text-sm text-muted-foreground">
+          {step.body}
+        </p>
+        <div className="mt-4 flex items-center justify-between gap-2">
+          <div aria-hidden className="flex gap-1">
+            {steps.map((s, n) => (
+              <span
+                key={s.title}
+                className={`h-1.5 rounded-full ${n === i ? "w-5 bg-primary" : "w-1.5 bg-border"}`}
+              />
+            ))}
+          </div>
+          <div className="flex gap-2">
+            {i > 0 && (
+              <button
+                type="button"
+                onClick={backward}
+                aria-label="ย้อนกลับ"
+                className="inline-flex size-9 items-center justify-center rounded-md border hover:bg-muted"
+              >
+                <ArrowLeft aria-hidden className="size-4" />
+              </button>
+            )}
+            <button
+              ref={next}
+              type="button"
+              onClick={forward}
+              className="cw-btn-blue inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-bold"
+            >
+              {last ? "เข้าใจแล้ว" : i === 0 ? "เริ่มเลย" : "ถัดไป"}
+              {!last && <ArrowRight aria-hidden className="size-4" />}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** The header's "how do I use this site" button: replays the guide. */
+export function GuideButton() {
+  return (
+    <button
+      type="button"
+      data-guide="help"
+      aria-label="วิธีใช้เว็บนี้"
+      title="วิธีใช้เว็บนี้"
+      onClick={() => dispatchEvent(new Event(GUIDE_EVENT))}
+      className="grid size-10 place-items-center text-muted-foreground hover:text-foreground"
+    >
+      <CircleHelp aria-hidden className="size-5" />
+    </button>
+  );
+}

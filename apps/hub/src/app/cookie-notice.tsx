@@ -27,10 +27,16 @@ export function CookieNotice({ cookieDomain }: { cookieDomain?: string }) {
     if (accepted()) return;
     const html = document.documentElement;
     let timer = 0;
+    // waits out the build tour and the site guide; checked again when the timer fires,
+    // because the guide can start inside that second
+    const busy = () =>
+      ["em-intro", "em-touring", "em-guiding"].some((c) => html.classList.contains(c));
     const show = () => {
-      if (html.classList.contains("em-intro") || html.classList.contains("em-touring")) return;
-      watch.disconnect();
+      clearTimeout(timer);
+      if (busy()) return;
       timer = window.setTimeout(() => {
+        if (busy()) return;
+        watch.disconnect();
         setState("shown");
       }, 1200);
     };
