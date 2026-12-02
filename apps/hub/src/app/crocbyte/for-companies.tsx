@@ -30,7 +30,7 @@ export function ForCompanies({ email }: { email: string }) {
         </p>
 
         <div className="mt-12 grid gap-5 lg:grid-cols-3">
-          <article className="cw-glass rounded-xl p-6">
+          <article className="rounded-xl border border-white/10 bg-white/[0.05] p-6">
             <h3 className="flex items-center gap-2 text-lg font-black">
               <GraduationCap aria-hidden className="size-5 text-[var(--em-blue-500)]" />
               การศึกษา
@@ -44,7 +44,7 @@ export function ForCompanies({ email }: { email: string }) {
             </p>
           </article>
 
-          <article className="cw-glass rounded-xl p-6 lg:col-span-2">
+          <article className="rounded-xl border border-white/10 bg-white/[0.05] p-6 lg:col-span-2">
             <h3 className="flex items-center gap-2 text-lg font-black">
               <Wrench aria-hidden className="size-5 text-[var(--em-blue-500)]" />
               ทักษะที่ใช้งานจริง
@@ -68,7 +68,7 @@ export function ForCompanies({ email }: { email: string }) {
             </dl>
           </article>
 
-          <article className="cw-glass rounded-xl p-6 lg:col-span-2">
+          <article className="rounded-xl border border-white/10 bg-white/[0.05] p-6 lg:col-span-2">
             <h3 className="flex items-center gap-2 text-lg font-black">
               <Layers aria-hidden className="size-5 text-[var(--em-blue-500)]" />
               ระบบที่สร้างแล้ว {subsystems.length} ระบบ
@@ -85,7 +85,7 @@ export function ForCompanies({ email }: { email: string }) {
             </ul>
           </article>
 
-          <article className="cw-glass flex flex-col rounded-xl p-6">
+          <article className="flex flex-col rounded-xl border border-white/10 bg-white/[0.05] p-6">
             <h3 className="flex items-center gap-2 text-lg font-black">
               <ListChecks aria-hidden className="size-5 text-[var(--em-blue-500)]" />
               วิธีทำงาน
