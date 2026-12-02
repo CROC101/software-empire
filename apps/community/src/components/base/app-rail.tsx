@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { ReportProblemDialog, SwitchAccountDialog } from "@/components/base/account-dialogs";
+import { CommunityLauncher } from "@/components/base/community-launcher";
 import { NotificationBell } from "@/components/base/notification-bell";
 import { useThemeChoice } from "@/components/base/theme-toggle";
 import { inFolder } from "@/components/base/inbox-list";
@@ -209,6 +210,9 @@ export function AppRail() {
             <img src="/crocwork-logo.webp" alt="" className="size-8 object-contain" />
           </span>
         </Link>
+
+        {/* Ctrl K: every page, create shortcut and crocwork app in one search */}
+        <CommunityLauncher className="mx-1.5 mb-2 shrink-0" />
 
         <nav className="flex min-h-0 flex-1 flex-col gap-1">
           {TOP.map((link) => (
