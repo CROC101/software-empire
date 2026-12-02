@@ -9,6 +9,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./ambience": "./src/components/ambience.tsx",
+    "./components/*": "./src/components/*.tsx",
     "./styles.css": "./src/styles.css",
     "./palette.css": "./src/palette.css"
   },
