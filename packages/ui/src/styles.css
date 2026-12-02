@@ -509,6 +509,8 @@ html.vt-flat .vt-top {
   --tlc-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='24'%3E%3Cpath d='M0 12Q60 0 120 12T240 12V20H0Z'/%3E%3C/svg%3E");
   --tlc-wave-back: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='28'%3E%3Cpath d='M0 14Q80 2 160 14T320 14V24H0Z'/%3E%3C/svg%3E");
   --tlc-rise: transform 2.6s cubic-bezier(0.22, 1, 0.36, 1);
+  /* drawn level: a full tide stops short of the top so the waterline, the buoy and the rider stay inside the section */
+  --tlc-shown: min(var(--tlc-level), 0.86);
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -606,10 +608,10 @@ html.vt-flat .vt-top {
   color: inherit !important;
 }
 .tlc[data-seen] :is(.tlc__tide, .tlc__float) {
-  transform: translateY(calc((1 - var(--tlc-level)) * 100%));
+  transform: translateY(calc((1 - var(--tlc-shown)) * 100%));
 }
 .tlc[data-seen] .tlc__face--wet {
-  transform: translateY(calc((var(--tlc-level) - 1) * 100%));
+  transform: translateY(calc((var(--tlc-shown) - 1) * 100%));
 }
 .tlc:not([data-rolling]) :is(.tlc__tide, .tlc__buoy, .tlc__rider) {
   animation-play-state: paused;
@@ -688,10 +690,10 @@ html.vt-flat .vt-top {
     animation: none;
   }
   .tlc :is(.tlc__tide, .tlc__float) {
-    transform: translateY(calc((1 - var(--tlc-level)) * 100%));
+    transform: translateY(calc((1 - var(--tlc-shown)) * 100%));
   }
   .tlc .tlc__face--wet {
-    transform: translateY(calc((var(--tlc-level) - 1) * 100%));
+    transform: translateY(calc((var(--tlc-shown) - 1) * 100%));
   }
   .tlc :is(.tlc__buoy, .tlc__rider) {
     transform: translateY(-50%);
@@ -3791,4 +3793,71 @@ html.em-intro [data-tour-root] {
   background: color-mix(in oklab, var(--em-ink-975) 92%, transparent);
   color: var(--em-ink-0);
   box-shadow: 0 18px 40px -18px color-mix(in oklab, var(--em-ink-975) 80%, transparent);
+}
+
+/* SubsystemLogo: the theme class on <html> picks the artwork, so it follows the toggle live */
+:root.dark .em-logo-light,
+:root:not(.dark) .em-logo-dark {
+  display: none;
+}
+
+/* CloudHero: each letter of the changing word comes out of a blur, tinted like water, then settles */
+.em-blur-in {
+  animation: em-blur-in 0.5s cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+@keyframes em-blur-in {
+  0% {
+    opacity: 0;
+    filter: blur(20px);
+    color: var(--em-sky-400);
+  }
+  70% {
+    color: var(--em-blue-200);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    color: inherit;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .em-blur-in {
+    animation: none;
+  }
+}
+/* StormHero: lightning somewhere in the clouds, a double flicker every nine seconds */
+.em-storm-flash {
+  opacity: 0;
+  animation: em-storm-flash 9s ease-out 2s infinite;
+}
+@keyframes em-storm-flash {
+  0%,
+  86%,
+  100% {
+    opacity: 0;
+  }
+  87% {
+    opacity: 0.6;
+  }
+  88% {
+    opacity: 0.1;
+  }
+  89.5% {
+    opacity: 0.45;
+  }
+  93% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .em-storm-flash {
+    animation: none;
+  }
+}
+
+/* MarqueeHero band: the list is drawn twice, so half a lap lands on the start */
+@keyframes em-marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
 }

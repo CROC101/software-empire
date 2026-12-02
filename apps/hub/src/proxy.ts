@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { env } from "@/lib/env";
 import { readGate } from "@empire/core/launch";
 import { openBeforeLaunch } from "@/lib/launch";
+import { ADMIN_SEEN_COOKIE, adminIdle, lastSignIn } from "@/lib/admin-idle";
 
 // signed-in only; /admin also checks cms.is_admin() itself, page and every action
 const PROTECTED_PREFIXES = ["/dashboard", "/admin", "/profile"];
@@ -43,10 +44,31 @@ async function gate(request: NextRequest) {
     if (verdict === "mfa") return carry(response, NextResponse.redirect(mfaUrl(request)));
   }
 
-  // an admin's password alone is not enough for /admin: the session must have passed the TOTP code
-  if (pathname.startsWith("/admin") && data && data.claims.aal !== "aal2") {
-    const admin = (await supabase.schema("cms").rpc("is_admin")).data === true;
-    if (admin) return carry(response, NextResponse.redirect(mfaUrl(request)));
+  if (pathname.startsWith("/admin") && data) {
+    // an admin session 30 minutes without an /admin request: sign this device out, back through password + TOTP
+    const now = Date.now();
+    const seen = request.cookies.get(ADMIN_SEEN_COOKIE)?.value;
+    if (data.claims.aal === "aal2" && adminIdle(seen, now, lastSignIn(data.claims.amr))) {
+      await supabase.auth.signOut({ scope: "local" });
+      const login = new URL("/login", request.url);
+      login.searchParams.set("next", pathname);
+      const out = carry(response, NextResponse.redirect(login));
+      out.cookies.delete({ name: ADMIN_SEEN_COOKIE, path: "/admin" });
+      return out;
+    }
+    response.cookies.set(ADMIN_SEEN_COOKIE, String(now), {
+      path: "/admin",
+      httpOnly: true,
+      sameSite: "lax",
+      secure: request.nextUrl.protocol === "https:",
+      maxAge: 86_400,
+    });
+    // an admin's password alone is not enough for /admin: the session must have passed the TOTP code.
+    // admin_role, not is_admin: is_admin() is false until the session is aal2
+    if (data.claims.aal !== "aal2") {
+      const role = (await supabase.schema("cms").rpc("admin_role")).data;
+      if (role) return carry(response, NextResponse.redirect(mfaUrl(request)));
+    }
   }
 
   if (!data && PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {

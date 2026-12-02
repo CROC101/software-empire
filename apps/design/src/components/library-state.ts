@@ -1,5 +1,6 @@
 "use client";
 
+import { useTokenColors } from "@empire/ui";
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { initialView, parseView, viewHash, type View } from "@/lib/library";
 
@@ -82,4 +83,64 @@ export function useFavs(): [ReadonlySet<string>, (slug: string) => void] {
     window.dispatchEvent(new Event(EVENT));
   }, []);
   return [favs, toggle];
+}
+
+const STORED = "croc-stored";
+// blocked storage (private mode): picks still work for this visit
+const memory = new Map<string, string>();
+const onStored = (cb: () => void) => {
+  window.addEventListener("storage", cb);
+  window.addEventListener(STORED, cb);
+  return () => {
+    window.removeEventListener("storage", cb);
+    window.removeEventListener(STORED, cb);
+  };
+};
+
+/** One saved string, read after hydration (null on the server and the first paint), same tab and other tabs. */
+export function useStored(key: string): [string | null, (v: string) => void] {
+  const raw = useSyncExternalStore(
+    onStored,
+    () => {
+      try {
+        return localStorage.getItem(key) ?? memory.get(key) ?? null;
+      } catch {
+        return memory.get(key) ?? null;
+      }
+    },
+    () => null,
+  );
+  const set = useCallback(
+    (v: string) => {
+      try {
+        localStorage.setItem(key, v);
+      } catch {
+        memory.set(key, v);
+      }
+      window.dispatchEvent(new Event(STORED));
+    },
+    [key],
+  );
+  return [raw, set];
+}
+
+/* ---------- water-drop bars: compact on phones, water tone from the page background ---------- */
+
+const PHONE = "(max-width: 639px)";
+const onPhone = (cb: () => void) => {
+  const m = window.matchMedia(PHONE);
+  m.addEventListener("change", cb);
+  return () => {
+    m.removeEventListener("change", cb);
+  };
+};
+
+export function useNimbus(): { phone: boolean; tone: "dark" | "light" | undefined } {
+  const phone = useSyncExternalStore(
+    onPhone,
+    () => window.matchMedia(PHONE).matches,
+    () => false,
+  );
+  const bg = useTokenColors(["--background"])?.[0];
+  return { phone, tone: bg ? (parseInt(bg.slice(1, 3), 16) < 128 ? "dark" : "light") : undefined };
 }

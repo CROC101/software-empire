@@ -33,7 +33,7 @@ vi.mock("@/lib/backend/session", () => ({
   useMe: () => ({
     id: "user-002",
     email: "student@core.local",
-    coreRole: "student",
+    coreRole: "member",
     subsystemRole: "GUEST",
   }),
 }));

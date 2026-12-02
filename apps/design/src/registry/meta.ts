@@ -8,6 +8,11 @@ import { components } from "./data/components";
 import { exclusive } from "./data/exclusive";
 import { rebuilds } from "./data/rebuilds";
 import { remakes } from "./data/remakes";
+import { animOrigins, animRebuilds } from "./data/anim-rebuilds";
+import { bgOrigins, bgRebuilds } from "./data/bg-rebuilds";
+import { compOrigins, compRebuilds } from "./data/comp-rebuilds";
+import { microOrigins, microRebuilds } from "./data/micro-rebuilds";
+import { textOrigins, textRebuilds } from "./data/text-rebuilds";
 import type { Entry } from "./types";
 
 export * from "./types";
@@ -141,7 +146,7 @@ const core: readonly Entry[] = [
     slug: "spotlight-card",
     added: "2026-11-18",
     rank: 2,
-    name: "Spotlight Card",
+    name: "Glass Spotlight",
     summary: "การ์ดกระจกที่เอียงตามเมาส์ ถูกดึงเข้าหาเคอร์เซอร์ และมีไฟส่องตามขอบ",
     category: "card",
     blend: ["magnetic", "3D tilt", "spotlight border"],
@@ -190,7 +195,7 @@ const core: readonly Entry[] = [
     slug: "click-spark",
     added: "2026-11-18",
     rank: 14,
-    name: "Click Spark",
+    name: "Tap Sparks",
     summary: "แตะตรงไหนก็มีประกายแตกออกเป็นเส้นรอบจุดนั้น วาดบน canvas",
     category: "interaction",
     blend: ["click spark", "ripple"],
@@ -356,14 +361,27 @@ const core: readonly Entry[] = [
   },
 ];
 
+const origins: Readonly<Record<string, string>> = {
+  ...textOrigins,
+  ...animOrigins,
+  ...microOrigins,
+  ...compOrigins,
+  ...bgOrigins,
+};
+
 export const registry: readonly Entry[] = [
   ...core,
   ...components,
   ...rebuilds,
+  ...textRebuilds,
+  ...animRebuilds,
+  ...microRebuilds,
+  ...compRebuilds,
+  ...bgRebuilds,
   ...blocks,
   ...remakes,
   ...exclusive,
-];
+].map((e) => (origins[e.slug] ? { ...e, inspiredBy: origins[e.slug] } : e));
 
 export function entry(slug: string): Entry | undefined {
   return registry.find((e) => e.slug === slug);

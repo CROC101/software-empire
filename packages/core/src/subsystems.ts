@@ -1,6 +1,7 @@
 /** The portfolio: every app in the hub. Shared so each app can link to the others. */
 // shortcut: static list; move to table hub.subsystems when the registry gets health checks (Phase 2)
 // accent = a palette token from @empire/ui, so every tile stays inside the Aurora theme
+// every app has tile artwork in hub public/logos/<slug>-light.webp + -dark.webp (SubsystemLogo)
 export const subsystems = [
   {
     slug: "community",
@@ -41,7 +42,7 @@ export const subsystems = [
   {
     slug: "crocbyte",
     name: "CrocByte",
-    summary: "เว็บรับงานฟรีแลนซ์ของผมเอง ระบบสมาชิก VIP และอันดับลูกค้า",
+    summary: "พอร์ตโฟลิโอของผมเอง แนะนำตัว ผลงาน และทุกช่องทางติดต่อ",
     accent: "var(--em-teal-600)",
   },
   {

@@ -19,7 +19,7 @@ vi.mock("@/lib/backend/api", async (original) => ({
   api,
 }));
 vi.mock("@/lib/backend/session", () => ({
-  useMe: () => ({ id: "user-002", email: "s@x", coreRole: "student", subsystemRole: "GUEST" }),
+  useMe: () => ({ id: "user-002", email: "s@x", coreRole: "member", subsystemRole: "GUEST" }),
 }));
 vi.mock("@/lib/backend/socket", () => ({
   connectSocket: vi.fn(async () => ({})),

@@ -24,7 +24,38 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Schema before code: when this commit also changed supabase/**, wait for database.yml to push
+  # the migrations, and ship nothing if it failed (new code on an old schema breaks pages).
+  schema:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          # same paths as database.yml's trigger
+          files=$(gh api "repos/$GH_REPO/commits/$SHA" --paginate --jq '.files[].filename')
+          if ! grep -qE '^(supabase/|[.]github/workflows/database[.]yml$)' <<<"$files"; then
+            echo "no schema change in $SHA"; exit 0
+          fi
+          # database.yml starts at the same moment; give it a little time to appear
+          for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            id=$(gh run list --workflow database.yml --commit "$SHA" --limit 1 --json databaseId -q '.[0].databaseId')
+            [ -n "$id" ] && break
+            sleep 10
+          done
+          if [ -z "$id" ]; then echo "::error::database.yml never started for $SHA"; exit 1; fi
+          gh run watch "$id" --exit-status --interval 15
+
   app:
+    needs: schema
+    # pull requests skip `schema`; skipped is fine, failed is not
+    if: ${{ !cancelled() && needs.schema.result != 'failure' }}
     name: ${{ matrix.app }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -128,6 +159,20 @@ jobs:
       - name: clone templates (design)
         if: matrix.app == 'design'
         run: node apps/design/tools/templates.mjs
+
+      # the font library is not in git: every file in tools/fonts.lock.json is fetched from its
+      # source, SHA256-checked, into public/fontlib with one zip per family. The source host is
+      # slow (~8 min for 150 MiB), so the files are cached by the lock; cached files are re-hashed
+      - name: font library cache (design)
+        if: matrix.app == 'design'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/design/public/fontlib
+          key: fontlib-${{ hashFiles('apps/design/tools/fonts.lock.json') }}
+          restore-keys: fontlib-
+      - name: font library (design)
+        if: matrix.app == 'design'
+        run: node apps/design/tools/fonts.mjs
 
       - name: build (export)
         if: matrix.kind == 'export'

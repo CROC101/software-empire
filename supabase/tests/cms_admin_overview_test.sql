@@ -9,7 +9,7 @@ insert into auth.users (id, email) values
 insert into cms.admins (user_id) values ('11111111-1111-1111-1111-111111111111');
 
 create function pg_temp.as_user(id text) returns void language sql as $$
-  select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated')::text, true);
+  select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal2')::text, true);
 $$;
 
 set local role anon;

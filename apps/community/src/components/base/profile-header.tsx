@@ -35,7 +35,7 @@ const PRIMARY_BUTTON = `${BUTTON} bg-primary text-primary-foreground hover:bg-pr
 
 const BADGE_CAPTION = {
   ADMIN: "ผู้ดูแลระบบ",
-  STAFF: "อาจารย์ / บุคลากรของสาขา",
+  STAFF: "ทีมงาน",
 } as const;
 
 export function ProfileHeader({

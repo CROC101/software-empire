@@ -147,15 +147,18 @@ export type Database = {
       admins: {
         Row: {
           created_at: string;
+          role: string;
           user_id: string;
         };
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          role?: string;
           user_id: string;
         };
         Update: {
           created_at?: string;
+          role?: string;
           user_id?: string;
         };
         Relationships: [];
@@ -234,6 +237,7 @@ export type Database = {
     };
     Functions: {
       admin_overview: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_role: { Args: Record<PropertyKey, never>; Returns: string };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
     };
     Enums: {
@@ -2925,7 +2929,14 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      admin_alerts: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_history: { Args: { q?: string; source?: string; trash?: boolean }; Returns: Json };
+      admin_kpis: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_log: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_restore: { Args: { id: number; source: string }; Returns: undefined };
+      admin_reveal: { Args: { target: string }; Returns: Json };
+      admin_search: { Args: { q: string }; Returns: Json };
+      admin_timeline: { Args: { target: string }; Returns: Json };
       admin_set_admin: { Args: { make: boolean; target: string }; Returns: undefined };
       admin_set_app: {
         Args: { login: boolean; message: string; slug: string; status: string };
@@ -2942,6 +2953,8 @@ export type Database = {
       admin_visits: { Args: { days?: number }; Returns: Json };
       gate: { Args: { app: string }; Returns: Json };
       require_admin: { Args: Record<PropertyKey, never>; Returns: undefined };
+      require_not_owner: { Args: { target: string }; Returns: undefined };
+      require_owner: { Args: Record<PropertyKey, never>; Returns: undefined };
     };
     Enums: {
       [_ in never]: never;

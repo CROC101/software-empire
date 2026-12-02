@@ -1,11 +1,7 @@
 import { cx } from '../base/primitives';
 
 export const ROLE_LABEL: Record<string, string> = {
-  student: 'นักศึกษา',
-  alumni: 'ศิษย์เก่า',
-  staff: 'บุคลากร',
-  lecturer: 'อาจารย์',
-  guest: 'ผู้เยี่ยมชม',
+  member: 'สมาชิก',
   admin: 'ผู้ดูแลระบบ',
 };
 

@@ -263,10 +263,23 @@ export const exclusive: readonly Entry[] = [
       "2026-11-20",
       "carousel",
       "arc-fan",
-      "Spring Arc Fan",
+      "Spring Arc Fan · Lite",
       "การ์ดสิบใบกางเป็นพัดบนล้อที่มีจุดหมุนอยู่ไกลใต้เวที เวลาเลื่อน การ์ดใบนำขยับก่อนแล้วแรงส่งไล่ออกไปทีละใบเหมือนดีดสาย ตอนเปิดหน้าการ์ดลอยขึ้นแล้วกางออก",
       ["สไลด์", "พัด", "สปริง", "ปัด"],
       [range("gap", "องศาระหว่างการ์ด", 8, 24, 1, 16)],
+    ),
+    prompt:
+      "Build a fanned wheel carousel of ten cards. Every card is absolutely centred at the bottom of the stage with transform-origin far below it (about 50% 280%), and rotates by (index - current) times a gap angle, so the deck reads as an arc. Each card animates on its own spring with a delay proportional to its distance from the current card, so a step starts at the leading card and ripples outward like a plucked string. On first view the cards rise from below and fan out from the centre. The current card lifts and grows slightly; cards fade with distance and z-order follows distance. Step with arrow buttons, ArrowLeft/Right, Home/End, a sideways swipe or a click on any card; the big label above is announced politely. No wheel or scroll hijacking. Transform and opacity only, instant under prefers-reduced-motion. Use your stack's design tokens for every colour.",
+  },
+  {
+    ...def(
+      "2026-11-20",
+      "carousel",
+      "arc-fan-original",
+      "Chained Spring Arc Carousel · V.original",
+      "ต้นฉบับตามที่ผู้เขียนเผยแพร่บน 21st.dev ทั้งไฟล์ รุ่น Lite คือฉบับที่เราเขียนใหม่เองจากชิ้นนี้",
+      ["สไลด์", "พัด", "ต้นฉบับ"],
+      [],
     ),
     prompt:
       "Build a fanned wheel carousel of ten cards. Every card is absolutely centred at the bottom of the stage with transform-origin far below it (about 50% 280%), and rotates by (index - current) times a gap angle, so the deck reads as an arc. Each card animates on its own spring with a delay proportional to its distance from the current card, so a step starts at the leading card and ripples outward like a plucked string. On first view the cards rise from below and fan out from the centre. The current card lifts and grows slightly; cards fade with distance and z-order follows distance. Step with arrow buttons, ArrowLeft/Right, Home/End, a sideways swipe or a click on any card; the big label above is announced politely. No wheel or scroll hijacking. Transform and opacity only, instant under prefers-reduced-motion. Use your stack's design tokens for every colour.",
@@ -445,7 +458,7 @@ export const exclusive: readonly Entry[] = [
       "2026-11-20",
       "spotlight",
       "comeback-poster",
-      "Comeback Poster",
+      "Comeback Poster · Lite",
       "ฮีโร่แบบโปสเตอร์คอนเสิร์ต หัวกระดาษชื่อใหญ่กับคำธีม 12 คำ เหนือทุ่งดอกป๊อปปี้ที่ไหวตามลม ชี้คำแล้วชื่อถอดรหัส กดแล้วลมพัด",
       ["โปสเตอร์", "SVG", "ตัวอักษร"],
       [text("title", "ชื่อบนโปสเตอร์", "COMEBACK", 12)],
@@ -456,12 +469,38 @@ export const exclusive: readonly Entry[] = [
   {
     ...def(
       "2026-11-20",
+      "spotlight",
+      "comeback-poster-original",
+      "Comeback Poster · V.original",
+      "ต้นฉบับตามที่ผู้เขียนเผยแพร่บน 21st.dev ทั้งไฟล์ รุ่น Lite คือฉบับที่เราเขียนใหม่เองจากชิ้นนี้",
+      ["โปสเตอร์", "SVG", "ต้นฉบับ"],
+      [],
+    ),
+    prompt:
+      "Build a gig-poster hero. A paper masthead holds a giant title and a grid of twelve theme words; under it a field of poppies on two hills with a hooded figure in a white robe. Poppies are SVG (stem, five petals, dark centre), seeded so server and client agree, sorted by depth, some behind the figure and some in front; each sways on its own loop and parts sideways round the pointer on a spring. Clicking the field blooms a clutch of five new poppies there (cap the total). Hovering or focusing a word decodes the title into it (letters settle left to right, the rest flicker); clicking keeps it (aria-pressed) and sends a gust that tilts the poppies one after another from left to right. The hood turns a few degrees toward the pointer. Screen readers get the title once from a visually hidden copy, not every flicker. Reduced motion: still field, words set without decoding. Use your stack's design tokens for every colour.",
+  },
+  {
+    ...def(
+      "2026-11-20",
       "footer",
       "doodle-crew-footer",
-      "Doodle Crew Footer",
+      "Doodle Crew Footer · Lite",
       "หน้าสุดท้ายของสมุดสเก็ตช์ ชื่อแบรนด์ตัวยักษ์ มีตัวการ์ตูนพิง นั่ง และโผล่หลังตัวอักษร ตามองตามเมาส์ กดแล้วกระโดดพูด",
       ["ฟุตเตอร์", "วาดมือ", "ตัวละคร"],
       [text("word", "คำยักษ์", "CROCWORK", 9)],
+    ),
+    prompt:
+      "Build a footer like the last page of a sketchbook. The brand word (4 to 9 letters) is set huge in a heavy face; a hand-drawn ground line draws under it first, then the letters stamp in left to right (scale down from 1.6 on a spring), then a small crew of hand-drawn characters pops up: one leans on a letter, one sits on top, one peeks over from behind. Their pupils follow the pointer across the footer and they blink on their own loops. Clicking one (a real button with an accessible label) makes it hop and say a short line in a speech bubble. Doodles (star, loop, heart, cross, squiggle) drift down and turn; catching one pops it and it comes back from the top. Then a line of copy fades up word by word and two buttons rise. Letters wobble on hover. Reduced motion: everything in place, nothing drifts. Use your stack's design tokens for every colour.",
+  },
+  {
+    ...def(
+      "2026-11-20",
+      "footer",
+      "doodle-crew-footer-original",
+      "Doodle Crew Footer · V.original",
+      "ต้นฉบับตามที่ผู้เขียนเผยแพร่บน 21st.dev ทั้งไฟล์ รุ่น Lite คือฉบับที่เราเขียนใหม่เองจากชิ้นนี้",
+      ["ฟุตเตอร์", "วาดมือ", "ต้นฉบับ"],
+      [],
     ),
     prompt:
       "Build a footer like the last page of a sketchbook. The brand word (4 to 9 letters) is set huge in a heavy face; a hand-drawn ground line draws under it first, then the letters stamp in left to right (scale down from 1.6 on a spring), then a small crew of hand-drawn characters pops up: one leans on a letter, one sits on top, one peeks over from behind. Their pupils follow the pointer across the footer and they blink on their own loops. Clicking one (a real button with an accessible label) makes it hop and say a short line in a speech bubble. Doodles (star, loop, heart, cross, squiggle) drift down and turn; catching one pops it and it comes back from the top. Then a line of copy fades up word by word and two buttons rise. Letters wobble on hover. Reduced motion: everything in place, nothing drifts. Use your stack's design tokens for every colour.",
@@ -497,10 +536,23 @@ export const exclusive: readonly Entry[] = [
       "2026-11-20",
       "footer",
       "string-tie-footer",
-      "String Tie Footer",
+      "String Tie Footer · Lite",
       "ฟุตเตอร์ซองจดหมายผูกเชือกพันกระดุม เชือกพันเป็นเลขแปดเมื่อเห็น แล้วลายเซ็นเขียนตัวเอง กดกระดุมแล้วเชือกคลาย ฝาพับเปิด จดหมายเลื่อนออกมา",
       ["ฟุตเตอร์", "ซองจดหมาย", "3D"],
       [text("email", "อีเมลบนจดหมาย", "hello@example.com")],
+    ),
+    prompt:
+      "Build a string-and-button envelope as a footer. A dark envelope body with a white pointed flap on top, held shut by two blue paper buttons with grommets, one on the flap's tip and one on the body. When in view the cord draws itself as a figure eight wound round both buttons (pathLength), a loose end sways from the lower button, then a short signature writes itself in on the body. Pressing either button (real buttons with aria-expanded) unwinds the cord, folds the flap back with a 3D rotateX round its top edge, and slides a note up out of the envelope with a thank-you line and a mailto link that is only focusable while open. Pressing again reverses it. Reduced motion: every change is instant. Use your stack's design tokens for every colour.",
+  },
+  {
+    ...def(
+      "2026-11-20",
+      "footer",
+      "string-tie-footer-original",
+      "String Tie Footer · V.original",
+      "ต้นฉบับตามที่ผู้เขียนเผยแพร่บน 21st.dev ทั้งไฟล์ รุ่น Lite คือฉบับที่เราเขียนใหม่เองจากชิ้นนี้",
+      ["ฟุตเตอร์", "ซองจดหมาย", "ต้นฉบับ"],
+      [],
     ),
     prompt:
       "Build a string-and-button envelope as a footer. A dark envelope body with a white pointed flap on top, held shut by two blue paper buttons with grommets, one on the flap's tip and one on the body. When in view the cord draws itself as a figure eight wound round both buttons (pathLength), a loose end sways from the lower button, then a short signature writes itself in on the body. Pressing either button (real buttons with aria-expanded) unwinds the cord, folds the flap back with a 3D rotateX round its top edge, and slides a note up out of the envelope with a thank-you line and a mailto link that is only focusable while open. Pressing again reverses it. Reduced motion: every change is instant. Use your stack's design tokens for every colour.",
@@ -543,5 +595,270 @@ export const exclusive: readonly Entry[] = [
     ),
     prompt:
       "Build three scroll-driven type scenes, each a tall section with a sticky stage. In each, split a word into characters and drive them from the section's scroll progress (0 to 0.5): first the letters start pushed out from the centre and turned on X by their distance from the middle, then settle in a row; second they start spread and lifted by their distance and fall into place; third a row of small icons between brackets starts spread and rotated and closes into the centre. Use transforms only. Use your stack's design tokens for every colour.",
+  },
+  {
+    ...def(
+      "2026-11-22",
+      "studio-hero",
+      "grid-pulse",
+      "Grid Pulse",
+      "ตารางเส้นบางที่สว่างเป็นสีรุ้งตรงที่เมาส์ผ่านแล้วค่อยดับ ไม่ทับตัวหนังสือที่ติด data-grid-avoid",
+      ["พื้นหลัง", "ตาราง", "เมาส์"],
+      [],
+    ),
+    prompt:
+      "Build a hero background: a fine CSS grid of hairlines (foreground at 7%) with a canvas on top. Cells near the pointer light up in a hue spectrum and fade a moment later; a few ambient cells pulse on their own. Read the theme from the inherited text colour to pick a light or dark lightness ladder. Never light cells under text marked data-grid-avoid. Mask the bottom edge so the next section climbs over it. Reduced motion: grid only.",
+  },
+  {
+    ...def(
+      "2026-11-22",
+      "studio-hero",
+      "shiny-text-rb",
+      "Shiny Text · React Bits",
+      "React Bits Shiny Text ต้นฉบับ แสงวิ่งผ่านตัวหนังสือ ใช้กับธีมมืด",
+      ["ข้อความ", "แสง", "ต้นฉบับ"],
+      [],
+    ),
+    prompt:
+      "Render text clipped to a background so a soft band of light sweeps across it on a loop: base colour plus a shine colour, configurable angle, width, softness, speed and delay. Pause when off screen. Use for dark themes, with colours from your design tokens.",
+  },
+  {
+    ...def(
+      "2026-11-22",
+      "studio-hero",
+      "tech-text",
+      "Tech Text · V.original",
+      "React Bits Tech Text ต้นฉบับ ตัวหนังสือบนแคนวาสมีเส้นไกด์ประ ป้ายวัดขนาด และจุดเล็ก ๆ ตามเมาส์ ใช้กับธีมสว่าง",
+      ["ข้อความ", "แคนวาส", "ต้นฉบับ"],
+      [],
+    ),
+    prompt:
+      "Draw a headline on a canvas like a type specimen: near the pointer, dashed guide lines, metric labels and small specks reveal letter by letter, letters can be dragged and spring back. Resolve colours from design tokens before drawing (a canvas cannot read CSS variables). Expose the text through role=img and aria-label. Use for light themes.",
+  },
+  {
+    ...def(
+      "2026-11-22",
+      "studio-hero",
+      "hub-hero-gridpulse",
+      "Hub Hero · Grid Pulse",
+      "hero หน้าแรกของ hub ชุดก่อน Provably: ตาราง Grid Pulse ด้านหลัง หัวข้อ Shiny Text ตอนมืด Tech Text ตอนสว่าง และแถบภาพหน้าจอเลื่อนช้า ๆ ด้านล่าง",
+      ["hero", "ประวัติ", "ตาราง", "ภาพหน้าจอ"],
+      [],
+    ),
+    prompt:
+      "Build a full-viewport light hero with no WebGL. Behind everything, a fine hairline grid whose cells light up near the pointer and fade. Centre: a small chip (a Latin mono label plus a short line), a two-line headline (on dark themes a sweeping shine across the text, on light themes a canvas type-specimen headline whose second line is the accent blue), a muted lead line and two buttons. Along the bottom, a band of 16:10 screenshots slides sideways forever as one CSS transform loop, cards tilted a few degrees, edges masked to transparent. Reduced motion: text in place, band still. Colours from design tokens only.",
+  },
+  {
+    ...def(
+      "2026-11-22",
+      "studio-hero",
+      "provably",
+      "Provably · Lite",
+      "hero Provably ในคำของ crocwork ตามที่ hub ใช้ สวิตช์ตรวจระบบแทนตัวอักษรแรกของคำสุดท้าย การ์ดระบบย่อยเอียงซ้อนกัน ตัวเลขระบบที่เปิดใช้ และตรา TESTED IN CI ซ่อน navbar ของตัวเองให้หน้าเว็บใช้ของเดิม",
+      ["hero", "สวิตช์", "การ์ด", "ตรา"],
+      [],
+    ),
+    prompt:
+      "Build a full-viewport white hero on a thin grid. Left: a Latin eyebrow chip, a two-line headline whose letters rise one by one (split by grapheme so Thai marks stay on their letter), then a last line where a pill switch stands in for the first letter; flipping it turns the page from 'not checked' to 'checked': a soft wave washes across, a stats card counts up the live number with a state word, and a stack of three tilted sample cards (title, maker, four skills, accent colour per card from a token) settles flatter and shows a status. A round stamp in the corner rotates and flips to a short explanation. Two actions under a muted lead line. Hide the hero's own navbar when there is no brand and no links, so the host page keeps its own. Respect reduced motion.",
+  },
+  {
+    ...def(
+      "2026-11-22",
+      "studio-hero",
+      "provably-original",
+      "Provably · V.original",
+      "ต้นฉบับตามที่ได้มาทั้งไฟล์ hero แพลตฟอร์มใบรับรอง มี navbar ของตัวเอง สวิตช์ Verify แทนตัวอักษรแรก การ์ดใบรับรองเอียงซ้อน ตัวนับทักษะ ตรา OFFICIALLY VERIFIED และแถบโลโก้ (ข้อความตัวอย่างภาษาอังกฤษของผู้สร้าง)",
+      ["hero", "ต้นฉบับ", "สวิตช์", "ใบรับรอง"],
+      [],
+    ),
+    prompt:
+      "Build a certification-platform hero exactly like this: a white panel on a faint grid with a top navbar (brand, three links, a contact button). Headline 'We make / skills / official.' where the first letter of 'official' is a pill switch labelled 'Verify skills'. Turning it on sends a wave across the panel, a stats card counts to 125,000+ and switches 'completed' to 'verified', and a stack of three tilted credential cards (Product Design, Data Analysis, UX Writing, each with an accent colour and four skills) straightens and shows Verified; a card can be opened and its link copied. A rotating round stamp reads READY TO VERIFY / OFFICIALLY VERIFIED and flips to a back face. Under the panel a 'Trusted by' strip of six logos. Autoplay verifies after a few seconds; reduced motion shows the settled state.",
+  },
+  {
+    ...def(
+      "2026-11-22",
+      "studio-hero",
+      "elias",
+      "Elias · Lite",
+      "hero พอร์ตโฟลิโอ Elias ในคำของ crocwork ตามที่ hub /crocbyte ใช้ ชื่อยักษ์สองบรรทัด มาสคอตจระเข้ดินปั้นแทนรูปคน หนังสือคือระบบย่อยจริง และจดหมายถึงลูกค้าที่พิมพ์เองทีละตัว ตัดตามพยางค์ไทย",
+      ["hero", "พอร์ตโฟลิโอ", "หนังสือ", "จดหมาย"],
+      [],
+    ),
+    prompt:
+      "Build a personal portfolio hero in white and the accent blue: a slim navbar (status note left, links either side of a wordmark, one contact button), a giant two-line name (first line in the accent, second in ink) that rises letter by letter, a cut-out mascot standing in front of the name with a soft pointer parallax, a small book card that cycles through the owner's real projects (each a pastel cover drawn in SVG with token colours; hover swings the cover open to a first page), and a letter pad that types short promises to clients one by one, then folds into an envelope sealed with wax. Split every typed or animated string by grapheme so Thai marks stay on their letter, and never letter-space Thai. Social links at the bottom. Respect reduced motion.",
+  },
+  {
+    ...def(
+      "2026-11-22",
+      "studio-hero",
+      "elias-original",
+      "Elias · V.original",
+      "ต้นฉบับตามที่ได้มาทั้งไฟล์ hero นักเขียน Elias Monroe มี splash เปิดตัว ชื่อยักษ์ รูปตัดขอบ การ์ดหนังสือ 4 เล่มเปิดปกได้ จดหมายถึงพรุ่งนี้พิมพ์เองแล้วปิดผนึก (ข้อความตัวอย่างภาษาอังกฤษของผู้สร้าง สีตามธีม crocwork)",
+      ["hero", "ต้นฉบับ", "หนังสือ", "จดหมาย"],
+      [],
+    ),
+    prompt:
+      "Build an author hero exactly like this: an ink splash traces then floods the name and opens onto the page; a navbar with 'Now writing · Book two', Home and About me left of the wordmark 'Elias', Books and Journal right of it and a Contact button; the giant name 'Elias / Monroe' (first line in the accent); a waist-cropped cut-out portrait between the name lines with pointer parallax; roles 'Author · Thinker · Researcher', the headline 'Stories and ideas / for a more thoughtful / tomorrow.' and a short description; a book card that cycles four pastel books (sunrise, lamp, path, days covers), tilting toward the cursor and swinging its cover open; a 'letter to tomorrow' that types four promises, stamps 'Seal & send', folds into an envelope with a wax seal 'E' and a postmark; LinkedIn, Twitter and Instagram links. A custom cursor and an ink spotlight follow the pointer. Reduced motion shows the settled hero.",
+  },
+  {
+    ...def(
+      "2026-11-22",
+      "studio-hero",
+      "marquee-hero",
+      "Marquee Hero · Lite",
+      "ฮีโร่สว่างไม่มี WebGL หัวข้อลอยขึ้นทีละคำ แถบภาพหน้าจอจริงเลื่อนวนด้านล่าง แต่ละใบเอียงนิด ๆ วนด้วย CSS ล้วน ไม่กินสคริปต์ต่อเฟรม",
+      ["ฮีโร่", "มาร์คี", "ภาพหน้าจอ"],
+      [],
+    ),
+    prompt:
+      "Build a light hero with no WebGL: a pill chip, a two-line headline whose words rise one after another on a spring (the second line in the accent), a lead line and the actions. Along the bottom a band of real screenshots slides forever: render the list twice in one row and move the row by -50% with a linear CSS keyframe, so it costs no script per frame. Tilt cards alternately -2 and 3 degrees and fade the band in and out at its top and bottom with a mask. Serve the screenshots at twice their shown size so they stay sharp on retina. Reduced motion: text in place, band still. Use your stack's design tokens for every colour.",
+  },
+  {
+    ...def(
+      "2026-11-22",
+      "studio-hero",
+      "marquee-hero-original",
+      "Marquee Hero · V.original",
+      "ต้นฉบับ hero-3 (AnimatedMarqueeHero) หัวข้อลอยขึ้นทีละคำ ปุ่มเด้งเมื่อชี้ แถบภาพแนวตั้งเลื่อนวนด้านล่าง",
+      ["ฮีโร่", "มาร์คี", "ต้นฉบับ"],
+      [],
+    ),
+    prompt:
+      "Build a centred hero: a pill tagline, a large headline whose words fade up one by one on a spring stagger, a description and one rounded call to action that grows on hover and shrinks on press. In the bottom third, a row of portrait images (the list twice) slides forever with motion's animate x from -100% to 0%, 40 s linear, each card tilted -2 or 5 degrees, the band masked to fade at its top and bottom. Use your stack's design tokens for every colour.",
+  },
+  {
+    ...def(
+      "2026-11-22",
+      "studio-hero",
+      "glass-trust-hero",
+      "Glass Trust Hero",
+      "ฮีโร่มืดสไตล์กระจก ซ้ายเป็นหัวข้อใหญ่และปุ่ม ขวาเป็นการ์ดตัวเลขพร้อมแถบความพึงพอใจ และการ์ดโลโก้ลูกค้าเลื่อนวน ทุกส่วนค่อย ๆ ลอยขึ้นตามลำดับ",
+      ["ฮีโร่", "กระจก", "ตัวเลข", "มาร์คี"],
+      [],
+    ),
+    prompt:
+      "Build a dark hero in two columns over a faint photo masked to fade at the bottom. Left: a glass badge with a star, a three-line headline with the middle word in a light-to-gold text gradient, a muted paragraph and two rounded buttons (solid light, and glass with a play icon). Right: a glass stats card (icon tile, big figure, a labelled progress bar, a hairline, three mini stats split by thin rules, and pills including a pinging live dot) and a glass card whose client logos scroll forever as one CSS loop masked at both sides. Everything fades up in order with short staggered delays. Reduced motion: no fades, no loop. Use your stack's design tokens for every colour.",
+  },
+  {
+    ...def(
+      "2026-11-22",
+      "studio-hero",
+      "status-live",
+      "Status · Live",
+      "แถบมืดของหน้า hub บอกสถานะระบบจริง ตัวเลขหมุนขึ้น ป้ายพลิกบอกชื่อระบบที่ออนไลน์ และเทอร์มินัล crocwork status พร้อมป้ายเปิดใช้แล้ว / กำลังทำ",
+      ["สถานะ", "เทอร์มินัล", "ตัวเลข", "มืด"],
+      [],
+    ),
+    prompt:
+      "Build a dark status band: a faint square grid masked to a soft ellipse. Left: a mono eyebrow with a pinging live dot, a two-line black headline (second line in the accent), an intro, three glass stat cards whose numbers roll to their value, and a split-flap board cycling '<APP> ONLINE' for each live app. Right: a terminal card with a gradient hairline rim and a coloured shadow, three window dots, '$ crocwork status' then one row per app with a pill (live or in progress), then a short quote command. Only real data. Use your stack's design tokens for every colour.",
+  },
+  {
+    ...def(
+      "2026-11-22",
+      "studio-hero",
+      "storm-hero",
+      "Storm Hero",
+      "Hero เต็มจอที่รวมเมฆ WebGL กับวิดีโอกลางคืนเป็นท้องฟ้าเดียว วิดีโอซ้อนแบบ screen ย้อมเป็นสีน้ำเงิน มีฟ้าแลบในเมฆเป็นระยะ เมฆ วิดีโอ และตัวหนังสือขยับคนละระยะตามเมาส์ หัวข้อใหญ่ค่อยๆ ชัดจากเบลอทีละตัว คำท้ายบรรทัดล่างเปลี่ยนเรื่อยๆ และตัวเลขจริงเรียงด้านล่าง",
+      ["hero", "เมฆ", "วิดีโอ", "WebGL", "parallax"],
+      [
+        text("line1", "หัวข้อ บรรทัด 1", "ระบบที่ผมสร้าง", 40),
+        text("line2", "หัวข้อ บรรทัด 2", "ทำงานได้จริง", 40),
+        text("lead", "ข้อความหน้าคำที่เปลี่ยน", "ทีมของผม =", 40),
+        range("seconds", "วินาทีต่อคำ", 1.5, 6, 0.5, 2.5),
+      ],
+    ),
+    prompt:
+      "Build a full-height hero that blends two skies into one. Back layer: a WebGL cloud sky (one fragment shader, a vertical gradient, a soft glow top right, drifting billow-noise clouds; colours from design tokens, re-read when the theme flips). Over it: a muted looping background video, object-cover, mix-blend-mode screen so its black drops out and only its light stays, tinted toward the brand blue with a hue-rotate filter, played only while the hero is on screen and dimmer on phones. Then a lightning layer: a radial glow at the top right that flashes twice every nine seconds and is otherwise invisible. Then a dark scrim from the left and from the bottom so white text stays readable, and a faint 8 by 12 grid. Pointer parallax: write the pointer position as two CSS variables (-1..1) once per animation frame and let each layer translate by its own distance (clouds a little, the video more, the text slightly the other way) with a 700ms ease-out transition; skip it on touch screens. Content: an eyebrow with a short rule, a very large two-line headline (clamp up to about 8.5rem, heavy weight, tight leading) whose letters, split by grapheme, each come out of a 20px blur with a 38ms stagger that runs on across both lines, a full-text screen-reader-only copy, a line under it whose last word changes every few seconds with the same blur-in, the actions, and three true numbers along the bottom in a three-column row with a hairline on top of each. Reduced motion: one still frame, the video paused, no flashes, no parallax. Use your stack's design tokens for every colour.",
+  },
+  {
+    ...def(
+      "2026-11-22",
+      "studio-hero",
+      "cloud-hero",
+      "Cloud Hero · Lite",
+      "Hero เต็มจอบนท้องฟ้าที่มีเมฆลอยผ่าน (ธีมมืดเป็นคืนเดือนหงาย) หัวข้อใหญ่ บรรทัดใต้หัวข้อมีคำที่ตัวอักษรค่อยๆ ชัดขึ้นจากเบลอทีละตัว ปุ่ม และตัวเลขจริงเรียงด้านล่าง",
+      ["hero", "เมฆ", "WebGL", "ท้องฟ้า"],
+      [
+        text("line1", "หัวข้อ บรรทัด 1", "ระบบที่ผมสร้าง", 40),
+        text("line2", "หัวข้อ บรรทัด 2", "ทำงานได้จริง", 40),
+        text("lead", "ข้อความหน้าคำที่เปลี่ยน", "ผมทำเองทุกขั้น", 40),
+        range("seconds", "วินาทีต่อคำ", 1.5, 6, 0.5, 2.5),
+      ],
+    ),
+    prompt:
+      "Build a full-height hero over a WebGL sky. One fragment shader draws a vertical sky gradient, a soft light glow at the top right and six clouds drifting sideways at different speeds and heights; each cloud is a dome-topped ellipse filled with domain-warped billow noise and shaded by a second density sample above it, and far clouds fade toward the sky colour. Take the sky, cloud and glow colours from design tokens: a day sky in the light theme, a deep night sky with grey clouds and a pale moon glow in the dark theme, re-read when the theme flips. Pause the loop when off screen or the tab is hidden, and draw one still frame under reduced motion. Over it: a dark scrim from the left so white text stays readable, a faint 8 by 12 grid, an eyebrow with a short rule, a heavy two-line headline, a line under it whose last word changes every few seconds with each letter (split by grapheme) fading in from a 20px blur with a tinted start colour and a 45ms stagger, the actions, and three true numbers along the bottom. Keep the full word list in a screen-reader-only span. Use your stack's design tokens for every colour.",
+  },
+  {
+    ...def(
+      "2026-11-22",
+      "studio-hero",
+      "water-tribe-hero",
+      "Water Tribe Hero",
+      "Hero เดิมของ crocwork แบบเผ่าน้ำ ป้ายแก้วมีแสงวิ่งผ่านชื่อ หัวข้อหนาบรรทัดท้ายนับเลขขึ้นเป็นสีน้ำ ขีดเส้นใต้แบบมือวาด กล่องแก้วที่ตำแหน่งในทีมผลัดกันโผล่ขึ้นมา และต้นไม้ริมน้ำที่ผลไม้คือระบบต่างๆ ตามฤดูกาล",
+      ["hero", "เผ่าน้ำ", "ต้นไม้", "ฤดูกาล"],
+      [
+        text("line1", "หัวข้อ บรรทัด 1", "ระบบที่ผมสร้าง", 40),
+        text("line2", "หัวข้อ บรรทัด 2", "ทำงานได้จริง", 40),
+        range("count", "จำนวนระบบ", 1, 12, 1, 7),
+        pick(
+          "season",
+          "ฤดู / เทศกาล",
+          [
+            "theme",
+            "bloom",
+            "rain",
+            "snow",
+            "space",
+            "songkran",
+            "loykrathong",
+            "halloween",
+            "christmas",
+            "newyear",
+          ],
+          "theme",
+        ),
+      ],
+    ),
+    prompt:
+      "Build a two-column hero. Left: a glass chip (translucent background, hairline border, inner top highlight) with a small dot, the studio name in small mono caps with a light glint sweeping across it now and then, and a short tagline; a heavy three-line headline whose last line reads 'all N systems' with N counting up from zero, set in a sky-to-blue water gradient over a hand-drawn underline (one uneven SVG stroke); a glass box reading 'my team =' followed by role names that rotate every 2.4 seconds, each sliding up letter by letter from a clipped line so the slot is never blank; then a solid primary button and a glass secondary button. Right: an illustrated tree by the water whose fruit are links to the systems and whose foliage follows the season. Stack on phones with the scene after the headline. Use your stack's design tokens for every colour.",
+  },
+  {
+    ...def(
+      "2026-11-22",
+      "studio-hero",
+      "cloud-hero-original",
+      "Cloud Hero · V.original",
+      "ต้นฉบับตามที่ได้มาทั้งไฟล์ วิดีโอพื้นหลังเต็มจอ เส้นกริดจางๆ หัวข้อใหญ่ชิดซ้ายที่คำท้ายเปลี่ยนทุก 2.5 วินาทีโดยตัวอักษรค่อยๆ ชัดจากเบลอเป็นสีรุ้งแล้วกลายเป็นขาว และตัวเลข 3 ชุดด้านล่าง รุ่นของเราคือ Cloud Hero",
+      ["hero", "วิดีโอ", "ต้นฉบับ"],
+      [],
+    ),
+    prompt:
+      "Build a full-screen black hero with a looping muted background video (object-cover, 80% opacity) under two scrims: a left-to-right dark gradient for the text side and a top-to-bottom one for the bottom edge. Add a faint grid of 8 horizontal and 12 vertical hairlines. On the left, an eyebrow in small mono with a short rule before it, then a huge left-aligned two-line headline whose last word cycles through a list every 2.5 seconds: each letter animates from opacity 0 and a 20px blur to sharp over 500ms with a cubic ease-out and a 45ms stagger, tinted along a colour ramp while it settles, then turns white. The eyebrow and headline fade up on mount. Along the bottom, three metrics, each a big value over a small muted label. Use your stack's design tokens for every colour.",
+  },
+  {
+    ...def(
+      "2026-11-22",
+      "atmosphere",
+      "cloud-sky",
+      "Cloud Sky · Lite",
+      "ท้องฟ้า WebGL มีเมฆฟูลอยผ่าน สีมาจาก token ของธีม กลางวันเป็นฟ้าใส ธีมมืดเป็นคืนเดือนหงายเมฆสีเทา หยุดวาดเมื่อเลื่อนพ้นจอ ใส่เนื้อหาซ้อนด้านบนได้",
+      ["เมฆ", "WebGL", "shader", "ท้องฟ้า"],
+      [range("speed", "ความเร็ว", 0, 3, 0.1, 1), range("count", "จำนวนเมฆ", 1, 6, 1, 6)],
+    ),
+    prompt:
+      "Build a WebGL1 cloud sky as a box that fills its parent and holds children on top. A full-screen triangle runs one fragment shader: a vertical sky gradient, a soft glow at the top right (sun by day, a pale moon at night), and up to six clouds drifting sideways at their own speed and height, wrapping around; each cloud is a dome-topped ellipse whose edge is broken by domain-warped billow noise, with a second density sample above it for self-shadow, and far clouds fade toward the sky. Read every colour from design tokens at runtime and re-read them when the theme class flips: a clear day sky in light, a deep night sky with grey clouds in dark. Pause the loop when the box is off screen or the tab is hidden, draw one still frame under reduced motion, and show the sky gradient alone without WebGL. Props: speed and cloud count. Use your stack's design tokens for every colour.",
+  },
+  {
+    ...def(
+      "2026-11-22",
+      "atmosphere",
+      "cloud-sky-original",
+      "Cloud Sky · V.original",
+      "ต้นฉบับตามที่ได้มาทั้งไฟล์ ท้องฟ้า WebGL มีเมฆฟูลอยผ่าน 6 ก้อน แสงแดดมุมขวาบน เมฆบางชั้นสูง ปรับความเร็วกับจำนวนเมฆได้ รุ่นของเราคือ Cloud Sky",
+      ["เมฆ", "WebGL", "shader", "ต้นฉบับ"],
+      [range("speed", "ความเร็ว", 0, 3, 0.1, 1), range("count", "จำนวนเมฆ", 1, 6, 1, 6)],
+    ),
+    prompt:
+      "Build a WebGL1 cloud sky as a box that fills its parent and can hold children centred on top. A full-screen triangle runs one fragment shader: a vertical gradient between a top and a bottom sky colour, a horizon haze, a soft sun glow at the top right, a thin band of cirrus streaks from stretched fbm noise, and up to six clouds that drift sideways at their own speed and height and wrap around. Each cloud is an ellipse with a taller dome on top whose edge is broken by domain-warped billow noise; a second density sample above it darkens the underside for self-shadow, a soft rim catches the light, and far clouds blend toward the sky. Props: speed, count, cloud colour and the two sky colours (hex). Resize with a ResizeObserver at up to 2x device pixels and hold time at zero under reduced motion. Use your stack's design tokens for every colour.",
   },
 ];

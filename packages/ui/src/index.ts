@@ -19,6 +19,7 @@ export {
   type OtpMode,
 } from "./components/otp-input";
 export { HubSwitcher, type HubApp } from "./components/hub-switcher";
+export { SubsystemLogo } from "./components/subsystem-logo";
 export { BrandIcon, type BrandName } from "./components/brand-icon";
 export { UserMenu, userMenuItemClass, type UserMenuLink } from "./components/user-menu";
 export { PhoneFrame, PhoneScrollHero } from "./components/phone-scroll-hero";
@@ -122,7 +123,12 @@ export {
 } from "./components/circularium-ring";
 export { CobeGlobe, type GlobePin } from "./components/cobe-globe";
 export { GlassBucket, type BucketChip } from "./components/glass-bucket";
-export { SeasonTree, type TreeFruit } from "./components/season-tree";
+export { SeasonTree, type TreeFruit, type TreeSeason } from "./components/season-tree";
+export { CloudSky } from "./components/cloud-sky";
+export { CloudHero, type CloudHeroStat } from "./components/cloud-hero";
+export { StormHero } from "./components/storm-hero";
+export { MarqueeHero, type MarqueeHeroShot } from "./components/marquee-hero";
+export { CurvedLens, type CurvedLensSlide } from "./components/curved-lens";
 export { BlueprintButton } from "./components/blueprint-button";
 export { CountUp } from "./components/count-up";
 export { RollingCounter } from "./components/rolling-counter";
@@ -147,3 +153,17 @@ export { ScrollFloat } from "./components/scroll-float";
 export { DitherVeil } from "./components/dither-veil";
 export { HalftoneReveal } from "./components/halftone-reveal";
 export { BuildTour, BUILD_TOUR_EVENT, layerKind } from "./components/build-tour";
+export {
+  default as ShinyTextOriginal,
+  type ShinyTextProps as ShinyTextOriginalProps,
+} from "./components/shiny-text-original";
+export { default as TechText, type TechTextProps } from "./components/tech-text";
+export { GridPulse, type GridPulseProps } from "./components/grid-pulse";
+export { Provably, type ProvablyCredential, type ProvablyProps } from "./components/provably";
+export {
+  Elias,
+  type EliasBook,
+  type EliasLetter,
+  type EliasNavItem,
+  type EliasProps,
+} from "./components/elias";

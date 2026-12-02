@@ -181,7 +181,7 @@ export type Badge = "ADMIN" | "STAFF" | null;
 /// แต่ไม่มีทางรู้ของคนอื่น ส่วน layer2Role เป็น Local Data ที่เรานิยามเองได้
 /// (หน้า 11) และตรงกับความหมายที่เครื่องหมายถูกควรสื่อในชุมชนนี้อยู่แล้ว
 ///
-/// สองระดับ: โล่ = ผู้ดูแลระบบย่อย · เครื่องหมายถูก = อาจารย์/บุคลากร
+/// สองระดับ: โล่ = ผู้ดูแลระบบย่อย · เครื่องหมายถูก = ทีมงาน
 export function VerifiedBadge({ badge, className }: { badge: Badge; className?: string }) {
   if (!badge) {
     return null;
@@ -198,11 +198,8 @@ export function VerifiedBadge({ badge, className }: { badge: Badge; className?: 
   }
 
   return (
-    <span title="อาจารย์หรือบุคลากรของสาขา" className="inline-flex shrink-0 items-center">
-      <BadgeCheck
-        className={cn("size-4 text-primary", className)}
-        aria-label="อาจารย์หรือบุคลากร"
-      />
+    <span title="ทีมงาน" className="inline-flex shrink-0 items-center">
+      <BadgeCheck className={cn("size-4 text-primary", className)} aria-label="ทีมงาน" />
     </span>
   );
 }

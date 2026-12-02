@@ -8,7 +8,8 @@ import { supabase } from "@/lib/supabase";
 /// ตัวตนของผู้ใช้ — ใช้ session ของ Supabase ที่ Hub ตั้งไว้ (cookie เดียวกันทุกแอป)
 /// รักษา API เดิมของ csmju-canvas (useMe · useSignOut · SessionProvider) ให้หน้าจอเดิมไม่ต้องแก้
 
-export type CoreRole = "student" | "alumni" | "staff" | "lecturer" | "guest" | "admin";
+/// the empire has two kinds of people: members, and admins (community.profiles.role = ADMIN)
+export type CoreRole = "member" | "admin";
 export type SubsystemRole = "CREATOR" | "EDITOR" | "ADMIN";
 
 export interface Me {
@@ -34,7 +35,7 @@ export function currentPath(): string {
 const toMe = (user: User): Me => ({
   id: user.id,
   email: user.email ?? "",
-  coreRole: "student",
+  coreRole: "member",
   subsystemRole: "CREATOR",
 });
 

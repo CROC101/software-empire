@@ -23,7 +23,6 @@ export default function AdminPage() {
   const [tab, setTab] = useState<Tab>("overview");
   const me = useMe();
 
-  // อาจารย์ (lecturer) ใช้สิทธิ์ชุดเดียวกับเจ้าหน้าที่ (standards 1.6.0+)
   const canSeePanel = isStaffLike(me.coreRole);
 
   if (!canSeePanel) {
@@ -33,9 +32,7 @@ export default function AdminPage() {
           <ShieldAlert className="mt-0.5 size-5 shrink-0 text-warning" />
           <div>
             <h1 className="font-semibold">ไม่มีสิทธิ์เข้าแผงนี้</h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              เฉพาะบุคลากรและผู้ดูแลระดับองค์กร · สลับตัวตนที่มุมซ้ายล่างเพื่อลอง ในโหมดพัฒนา
-            </p>
+            <p className="mt-1 text-sm text-muted-foreground">เฉพาะผู้ดูแลระบบ</p>
           </div>
         </div>
       </div>
@@ -309,7 +306,7 @@ function AuditTrail() {
     },
   });
 
-  // นักศึกษาและบุคลากรจะได้ 403 ที่นี่ ซึ่งถูกต้องแล้ว
+  // สมาชิกทั่วไปจะได้ 403 ที่นี่ ซึ่งถูกต้องแล้ว
   const error = queryError
     ? queryError instanceof ApiError
       ? queryError.message

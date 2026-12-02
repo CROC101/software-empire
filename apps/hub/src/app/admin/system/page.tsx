@@ -2,6 +2,7 @@ import { subsystems } from "@empire/core/subsystems";
 import type { Metadata } from "next";
 import { z } from "zod";
 import { getApps, getSettings, passed } from "@/lib/site";
+import { changes, when } from "../changes";
 import { requireAdmin } from "../guard";
 import { AppForm, SettingsForm } from "./system-forms";
 
@@ -16,12 +17,6 @@ const log = z.array(
   }),
 );
 
-const when = new Intl.DateTimeFormat("th-TH", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "Asia/Bangkok",
-});
-
 /** Thai wall-clock time for <input type="datetime-local">. */
 const thaiLocal = (iso: string) =>
   new Date(Date.parse(iso) + 7 * 3_600_000).toISOString().slice(0, 16);
@@ -29,24 +24,13 @@ const thaiLocal = (iso: string) =>
 const name = (slug: string) =>
   slug === "hub" ? "Hub (หน้าหลัก)" : (subsystems.find((s) => s.slug === slug)?.name ?? slug);
 
-const show = (value: unknown) =>
-  value == null ? "–" : typeof value === "string" ? value : JSON.stringify(value);
-
-/** What changed, field by field: "status: open → maintenance". */
-function changes(detail: Record<string, unknown> | null) {
-  const before = (detail?.old ?? {}) as Record<string, unknown>;
-  const after = (detail?.new ?? {}) as Record<string, unknown>;
-  return Object.keys(after)
-    .filter((key) => key !== "slug" && JSON.stringify(before[key]) !== JSON.stringify(after[key]))
-    .map((key) => `${key}: ${show(before[key])} → ${show(after[key])}`);
-}
-
 export default async function AdminSystemPage() {
   const supabase = await requireAdmin("/admin/system");
-  const [settings, apps, { data }] = await Promise.all([
+  const [settings, apps, { data }, { data: role }] = await Promise.all([
     getSettings(),
     getApps(),
     supabase.schema("hub").rpc("admin_log"),
+    supabase.schema("cms").rpc("admin_role"),
   ]);
   const entries = log.safeParse(data);
   const history = entries.success
@@ -64,12 +48,18 @@ export default async function AdminSystemPage() {
         </p>
       </div>
 
-      <SettingsForm
-        launchAt={thaiLocal(settings.launch_at)}
-        soonMessage={settings.soon_message}
-        announcement={settings.announcement}
-        open={open}
-      />
+      {role === "owner" ? (
+        <SettingsForm
+          launchAt={thaiLocal(settings.launch_at)}
+          soonMessage={settings.soon_message}
+          announcement={settings.announcement}
+          open={open}
+        />
+      ) : (
+        <p className="cw-glass rounded-2xl p-5 text-sm text-muted-foreground">
+          เวลาเปิดเว็บและประกาศ เปลี่ยนได้เฉพาะเจ้าของเว็บ
+        </p>
+      )}
 
       <section aria-labelledby="apps-title" className="grid gap-3">
         <h2 id="apps-title" className="font-heading text-xl font-bold">
@@ -99,7 +89,7 @@ export default async function AdminSystemPage() {
                     {e.action === "settings" ? "ตั้งค่าเว็บ" : name(slug ?? "")}
                   </span>
                   <ul className="mt-1 break-words font-mono text-xs">
-                    {changes(e.detail).map((line) => (
+                    {changes(e.detail?.old, e.detail?.new).map((line) => (
                       <li key={line}>{line}</li>
                     ))}
                   </ul>
