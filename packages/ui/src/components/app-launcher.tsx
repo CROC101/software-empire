@@ -96,6 +96,7 @@ export function AppLauncher({
   soonLabel,
   labels = {},
   memoryKey = "em-suggest",
+  navigate,
   className,
 }: {
   apps: readonly LauncherApp[];
@@ -119,6 +120,8 @@ export function AppLauncher({
   };
   /** localStorage key for what the search has learned; one per site. */
   memoryKey?: string;
+  /** Single-page apps: open same-site paths ("/feed") with the router instead of reloading. */
+  navigate?: (href: string) => void;
   className?: string;
 }) {
   const id = `lgn-apps-${React.useId().replace(/:/g, "")}`;
@@ -171,9 +174,14 @@ export function AppLauncher({
 
   const close = () => panel.current?.hidePopover();
   // what was typed when something is opened is the training example
-  const opened = (href: string) => {
+  const opened = (href: string, e?: React.MouseEvent) => {
     remember(href, q);
     close();
+    // a plain click on an in-app path: let the router take it (new tab / ctrl-click still work)
+    if (navigate && e && href.startsWith("/") && !(e.ctrlKey || e.metaKey || e.shiftKey)) {
+      e.preventDefault();
+      navigate(href);
+    }
   };
 
   const sectionItems = sections.map(toItem);
@@ -283,7 +291,11 @@ export function AppLauncher({
               <ul className="mb-1 flex flex-wrap gap-1">
                 {often.map((l) => (
                   <li key={l.href}>
-                    <a href={l.href} onClick={() => opened(l.href)} className="lgn-hit lgn-chip">
+                    <a
+                      href={l.href}
+                      onClick={(e) => opened(l.href, e)}
+                      className="lgn-hit lgn-chip"
+                    >
                       {l.label}
                     </a>
                   </li>
@@ -300,7 +312,7 @@ export function AppLauncher({
                   <li key={s.href}>
                     <a
                       href={s.href}
-                      onClick={() => opened(s.href)}
+                      onClick={(e) => opened(s.href, e)}
                       aria-current={s.href === `#${now ?? ""}` ? "location" : undefined}
                       className="lgn-hit lgn-row"
                     >
@@ -346,7 +358,7 @@ export function AppLauncher({
                       ) : (
                         <a
                           href={app.href}
-                          onClick={() => remember(app.href, q)}
+                          onClick={(e) => opened(app.href, e)}
                           className="lgn-hit lgn-app"
                         >
                           {tile}
@@ -365,7 +377,7 @@ export function AppLauncher({
               <ul className="flex flex-col gap-0.5">
                 {shownLinks.map((l) => (
                   <li key={l.href}>
-                    <a href={l.href} onClick={() => opened(l.href)} className="lgn-hit lgn-row">
+                    <a href={l.href} onClick={(e) => opened(l.href, e)} className="lgn-hit lgn-row">
                       <span aria-hidden className="lgn-ico">
                         {l.icon}
                       </span>

@@ -11,7 +11,8 @@
     "./ambience": "./src/components/ambience.tsx",
     "./components/*": "./src/components/*.tsx",
     "./styles.css": "./src/styles.css",
-    "./palette.css": "./src/palette.css"
+    "./palette.css": "./src/palette.css",
+    "./launcher.css": "./src/launcher.css"
   },
   "scripts": {
     "lint": "eslint .",

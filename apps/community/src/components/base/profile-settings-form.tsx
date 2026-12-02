@@ -34,11 +34,10 @@ export const WEBSITE_MAX = 200;
 const CORE_FIELD_LABELS: Record<string, string> = {
   displayName: "ชื่อที่แสดง",
   avatarUrl: "รูปโปรไฟล์",
-  faculty: "คณะ",
   coreRole: "สิทธิ์ในเว็บ",
 };
 
-/// ศูนย์กลาง CSMJU2030 — ที่เดียวกับที่ผู้ใช้ล็อกอินมา
+/// crocwork hub — ที่เดียวกับที่ผู้ใช้ล็อกอินมา
 export const CORE_HOME = (() => {
   try {
     // NEXT_PUBLIC_CORE_LOGIN_URL เป็นชื่อเดิมของ SSO 1.0 — อ่านไว้เผื่อเครื่องที่ยังไม่ได้ตั้งค่าใหม่
