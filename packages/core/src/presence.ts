@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { z } from "zod";
+import { z } from "./zod-jitless";
 
 /**
  * Who is online and which pages people open, shared by every app (migration hub_accounts).

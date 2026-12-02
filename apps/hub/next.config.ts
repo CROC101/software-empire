@@ -1,19 +1,7 @@
 import type { NextConfig } from "next";
+import { contentSecurityPolicy as csp } from "./src/lib/csp";
 
-// shortcut: no script-src/default-src yet — Next's inline scripts need a per-request nonce from
-// proxy.ts. Add it before any page renders user-supplied HTML.
-const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const storage = supabase ? new URL(supabase).origin : "";
-
-const contentSecurityPolicy = [
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-  "object-src 'none'",
-  // our files, canvas/QR data URIs, and CMS uploads in Supabase storage; nothing else, so a
-  // pasted image URL in the CMS cannot ping a third party
-  `img-src 'self' blob: data: ${storage}`.trim(),
-].join("; ");
+const contentSecurityPolicy = csp(process.env.NEXT_PUBLIC_SUPABASE_URL);
 
 const nextConfig: NextConfig = {
   transpilePackages: ["@empire/ui", "@empire/core"],

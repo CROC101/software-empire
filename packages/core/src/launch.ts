@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "./zod-jitless";
 
 /**
  * The launch time and every app's switch live in the database (hub.settings, hub.apps), set by
