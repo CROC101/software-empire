@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { BrandIcon, Elias, type EliasBook } from "@empire/ui";
 import { contactEmail, contacts } from "@empire/core/subsystems";
+import { getContent, HUB_CROCBYTE } from "@/lib/cms";
 import { ContactSection, SiteFooter } from "../sections";
 
 export const metadata: Metadata = {
@@ -59,8 +60,15 @@ const BOOKS: EliasBook[] = [
 ];
 
 /** CrocByte: the owner's own portfolio and every way to reach him, on the Elias author hero. */
-export default function CrocbytePage() {
+export default async function CrocbytePage() {
   const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? contactEmail;
+  const cms = await getContent(HUB_CROCBYTE);
+  const lines = (path: string) =>
+    cms
+      .text(path)
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean);
   return (
     <main>
       <Elias
@@ -76,13 +84,12 @@ export default function CrocbytePage() {
           ],
         }}
         navCta={{ label: "ส่งอีเมล", href: `mailto:${email}` }}
-        navStatus={{ label: "Open for work", detail: "Bangkok" }}
+        navStatus={{ label: cms.text("intro.status"), detail: cms.text("intro.place") }}
         name={{ first: "Sarawut", last: "Phusee", fit: { first: 0.56 } }}
         intro={{
           roles: ["Developer", "Designer", "AI Engineer"],
-          headline: ["ออกแบบเป็น", "เขียนโค้ดได้", "แล้วส่งงานจนมีคนใช้"],
-          description:
-            "ผมทำ crocwork คนเดียวทั้งระบบ ตั้งแต่หน้าจอ ฐานข้อมูล ไปจนถึงขึ้นระบบจริง หนังสือข้าง ๆ คือระบบย่อยที่เปิดใช้อยู่",
+          headline: lines("intro.headline"),
+          description: cms.text("intro.description"),
         }}
         portrait={{
           src: "/crocbyte/mascot.webp",
@@ -94,18 +101,13 @@ export default function CrocbytePage() {
         bookCard={{ href: "/#subsystems", open: "เปิด", close: "ปิดแล้วดูเล่มถัดไป", folio: "1" }}
         letter={{
           eyebrow: "A note to clients",
-          greeting: "ถึงคุณที่กำลังจะจ้างผม",
+          greeting: cms.text("letter.greeting"),
           stamp: "Seal & send",
           postmark: "Bangkok",
           seal: "S",
           sealing: "ปิดผนึกแล้ว",
           counter: "Note",
-          messages: [
-            "ผมจะตอบข้อความภายใน 1 วันทำการ",
-            "ผมจะบอกว่าควรเริ่มตรงไหนให้พอกับงบ",
-            "ทุกงานผ่าน lint typecheck test และ build ก่อนถึงมือคุณ",
-            "คุยกับผมได้ทั้งไทยและ English",
-          ],
+          messages: lines("letter.messages"),
         }}
         socialLinks={contacts
           .filter((c) => c.href.startsWith("https:"))
@@ -120,7 +122,8 @@ export default function CrocbytePage() {
       >
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary">contact</p>
         <h2 id="channels-title" className="mt-3 text-4xl font-black leading-tight sm:text-6xl">
-          ทักผมได้ <span className="text-primary">ทุกช่องทาง</span>
+          {cms.text("channels.title1")}{" "}
+          <span className="text-primary">{cms.text("channels.title2")}</span>
         </h2>
         <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {contacts.map((c) => {
