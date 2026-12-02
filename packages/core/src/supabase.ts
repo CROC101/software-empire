@@ -4,7 +4,7 @@ import {
   type CookieMethodsServer,
   type CookieOptionsWithName,
 } from "@supabase/ssr";
-import { z } from "zod";
+import { z } from "./zod-jitless";
 import type { Database } from "./database.types";
 
 export type { Database };

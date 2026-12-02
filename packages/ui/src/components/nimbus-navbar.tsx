@@ -410,8 +410,14 @@ export function NimbusNavbar({
     const s = st.current;
     s.reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const cv = canvasRef.current;
-    s.glc = cv ? initGL(cv) : null;
-    if (!s.glc) setGl("off");
+    // shaders compile the first time the bar is on screen: hidden below lg, it never pays for them
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      s.glc = cv ? initGL(cv) : null;
+      if (!s.glc) setGl("off");
+    };
     const lost = (e: Event) => {
       e.preventDefault();
       s.glc = null;
@@ -420,7 +426,9 @@ export function NimbusNavbar({
     cv?.addEventListener("webglcontextlost", lost);
     const io = new IntersectionObserver(([e]) => {
       s.visible = e?.isIntersecting ?? true;
-      if (s.visible) loop();
+      if (!s.visible) return;
+      start();
+      loop();
     });
     if (navRef.current) io.observe(navRef.current);
     const vis = () => {

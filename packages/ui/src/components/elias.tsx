@@ -44,15 +44,10 @@ import {
 } from "motion/react";
 import type { MotionStyle, Transition } from "motion/react";
 import { ArrowRightIcon, ArrowUpRightIcon } from "lucide-react";
+import { graphemes } from "../lib/graphemes";
 
 // Joins the truthy class names; the block's classes are passed through untouched
 // crocwork: user-perceived characters, so Thai vowel and tone marks stay with their letter
-const SEGMENTER =
-  typeof Intl !== "undefined" && "Segmenter" in Intl
-    ? new Intl.Segmenter("th", { granularity: "grapheme" })
-    : null;
-const graphemes = (text: string) =>
-  SEGMENTER ? Array.from(SEGMENTER.segment(text), (part) => part.segment) : Array.from(text);
 
 const cn = (...classes: Array<string | false | null | undefined>) =>
   classes.filter(Boolean).join(" ");

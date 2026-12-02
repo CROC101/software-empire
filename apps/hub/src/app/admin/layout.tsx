@@ -21,7 +21,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           <Image src="/crocwork-logo.webp" alt="" width={28} height={32} className="h-8 w-auto" />
           <span>crocwork</span>
         </Link>
-        <div className="order-3 w-full sm:order-none sm:w-auto">
+        <div className="order-3 w-full 2xl:order-none 2xl:w-auto">
           <AdminTabs />
         </div>
         <div className="flex items-center gap-2">
