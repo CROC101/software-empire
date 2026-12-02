@@ -865,11 +865,67 @@ const ROAD = [
   ["ต่อไป", "Commerce · AI Tarot", "กำลังทำ"],
 ] as const;
 
+/** The studio's ID card on a strap (lives on /crocbyte, beside the ways to reach me). */
+export function StudioBadge({ className }: { className?: string }) {
+  const live = subsystems.filter((s) => appUrl(s.slug)).length;
+  return (
+    <LanyardBadge
+      className={className}
+      strapText="crocwork.studio"
+      flipLabel="ดูด้านหลัง"
+      frontLabel="ดูด้านหน้า"
+      cardLabel="บัตรของ crocwork.studio กดเพื่อพลิก ลากเพื่อเหวี่ยง"
+      front={
+        <div className="flex h-full flex-col p-6 pt-10">
+          <Image
+            src="/crocwork-logo.webp"
+            alt=""
+            width={49}
+            height={56}
+            // a flex column would stretch it to the card's width
+            className="h-14 w-auto self-start"
+            style={{ width: "auto" }}
+          />
+          <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.2em] cw-blue">
+            solo studio · since 2569
+          </p>
+          <p className="mt-2 text-2xl font-black leading-none tracking-tight">
+            crocwork<span className="cw-blue">.studio</span>
+          </p>
+          <p className="mt-3 text-sm text-muted-foreground">
+            ทำคนเดียวทุกตำแหน่ง ตั้งแต่คุยโจทย์จนดูแลระบบ
+          </p>
+          <p className="mt-auto flex justify-between border-t pt-4 font-mono text-[10px] text-muted-foreground">
+            <span>PM · PL · AIE</span>
+            <span>
+              {live}/{subsystems.length} live
+            </span>
+          </p>
+        </div>
+      }
+      back={
+        <div className="flex h-full flex-col p-6 pt-10">
+          <p className={`${EYEBROW} cw-blue`}>focus</p>
+          <ol className="mt-4 flex flex-col gap-3">
+            {FOCUS.map((f, n) => (
+              <li key={f} className="flex gap-3 border-b pb-3">
+                <span className="font-mono text-xs cw-blue">0{n + 1}</span>
+                <span className="font-black">{f}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-auto font-mono text-[10px] text-muted-foreground">github.com/CROC101</p>
+        </div>
+      }
+    />
+  );
+}
+
 export function AboutSection() {
   const live = subsystems.filter((s) => appUrl(s.slug)).length;
   return (
     <section data-tide id="about" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-24 sm:px-6">
-      <div className="grid gap-12 lg:grid-cols-[1.3fr_1fr]">
+      <div>
         <div>
           <p className={`${EYEBROW} cw-blue`}>about</p>
           <h2 className="mt-3 text-4xl font-black leading-[1.05] tracking-tight sm:text-6xl">
@@ -889,57 +945,6 @@ export function AboutSection() {
             </p>
           </div>
         </div>
-        <LanyardBadge
-          className="lg:-mt-24"
-          strapText="crocwork.studio"
-          flipLabel="ดูด้านหลัง"
-          frontLabel="ดูด้านหน้า"
-          cardLabel="บัตรของ crocwork.studio กดเพื่อพลิก ลากเพื่อเหวี่ยง"
-          front={
-            <div className="flex h-full flex-col p-6 pt-10">
-              <Image
-                src="/crocwork-logo.webp"
-                alt=""
-                width={49}
-                height={56}
-                // a flex column would stretch it to the card's width
-                className="h-14 w-auto self-start"
-                style={{ width: "auto" }}
-              />
-              <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.2em] cw-blue">
-                solo studio · since 2569
-              </p>
-              <p className="mt-2 text-2xl font-black leading-none tracking-tight">
-                crocwork<span className="cw-blue">.studio</span>
-              </p>
-              <p className="mt-3 text-sm text-muted-foreground">
-                ทำคนเดียวทุกตำแหน่ง ตั้งแต่คุยโจทย์จนดูแลระบบ
-              </p>
-              <p className="mt-auto flex justify-between border-t pt-4 font-mono text-[10px] text-muted-foreground">
-                <span>PM · PL · AIE</span>
-                <span>
-                  {live}/{subsystems.length} live
-                </span>
-              </p>
-            </div>
-          }
-          back={
-            <div className="flex h-full flex-col p-6 pt-10">
-              <p className={`${EYEBROW} cw-blue`}>focus</p>
-              <ol className="mt-4 flex flex-col gap-3">
-                {FOCUS.map((f, n) => (
-                  <li key={f} className="flex gap-3 border-b pb-3">
-                    <span className="font-mono text-xs cw-blue">0{n + 1}</span>
-                    <span className="font-black">{f}</span>
-                  </li>
-                ))}
-              </ol>
-              <p className="mt-auto font-mono text-[10px] text-muted-foreground">
-                github.com/CROC101
-              </p>
-            </div>
-          }
-        />
       </div>
 
       <div className="mt-14 grid gap-12 lg:grid-cols-[1.1fr_1fr]">

@@ -150,7 +150,9 @@ function Laptop({
             background: aluminium,
           }}
         >
-          <span className="grid h-[16%] place-items-center opacity-80 [&>*]:h-full [&>*]:w-auto">
+          {/* flex, not grid: a grid row sized by its content gives the logo's h-full nothing to
+              resolve against, so it drew at the file's own size, far past the lid */}
+          <span className="flex h-[16%] justify-center opacity-80 [&>*]:h-full [&>*]:w-auto">
             {logo}
           </span>
         </div>
