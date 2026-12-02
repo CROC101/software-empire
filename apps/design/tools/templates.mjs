@@ -130,7 +130,15 @@ function build(slug) {
     });
   if (!existsSync(join(dir, "node_modules")))
     run(["ci", "--ignore-scripts", "--no-audit", "--no-fund"]);
-  run(["run", "build"]);
+  // next/font/google fetches the font CSS at build time; from CI runners Google sometimes
+  // answers with something it cannot parse ("reading '1'"), so one retry after a pause
+  try {
+    run(["run", "build"]);
+  } catch {
+    console.warn(`${slug}: build failed, retrying once in 20 s`);
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20_000);
+    run(["run", "build"]);
+  }
 
   const built = ["out", "dist"].map((d) => join(dir, d)).find(existsSync);
   if (!built) throw new Error(`${slug}: no out/ or dist/ after build`);
