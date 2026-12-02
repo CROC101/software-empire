@@ -32,7 +32,7 @@ import {
   User,
   Users,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { appUrl } from "@/lib/apps";
@@ -45,15 +45,18 @@ import { MobileMenu } from "./mobile-menu";
 import { BackToTop } from "./nav-spy";
 import { DepthSection } from "./depth-section";
 import { Stage } from "./stage";
-import { ActivitySkyline } from "./activity-skyline";
-import { RhythmRing } from "./rhythm-ring";
-import { WhereSection } from "./where-section";
-import { CodebaseHexes } from "./codebase-hexes";
-import { PocketSection } from "./pocket-section";
-import { SignOff } from "./sign-off";
+import {
+  ActivitySkyline,
+  CodebaseHexes,
+  HiddenWork,
+  PocketSection,
+  RhythmRing,
+  SignOff,
+  StackCard,
+  Wardrobe,
+  WhereSection,
+} from "./lazy";
 import { SiteNav } from "./site-nav";
-import { Wardrobe } from "./wardrobe";
-import { HiddenWork } from "./hidden-work";
 import { LensSection } from "./lens-section";
 import {
   AboutSection,
@@ -72,7 +75,6 @@ import {
   WorkSection,
   WorkTunnel,
 } from "./sections";
-import { StackCard } from "./stack-card";
 import { EdgeNav } from "./edge-nav";
 
 // three subsystems on the hero's sample cards; accents are their palette tokens
@@ -178,6 +180,41 @@ const LAUNCHER = {
   }),
 };
 
+/** Sections whose HTML the server sends; the rest arrive as empty boxes and mount on approach. */
+const SERVER_SECTIONS = 4;
+
+/**
+ * Anchor id and height (px at 390 x 844 / 1440 x 900, measured live) of each section, for the empty
+ * box that stands in for it until it mounts. Close is enough: the box only sets the scrollbar and
+ * where `#links` land before the section arrives. A section missing here is always sent.
+ */
+const DEFER: Record<string, { id?: string; height: readonly [number, number] }> = {
+  lens: { id: "lens", height: [768, 768] },
+  status: { id: "status", height: [1212, 770] },
+  depth: { height: [675, 720] },
+  croc: { height: [1371, 1466] },
+  about: { id: "about", height: [1986, 1120] },
+  "work-reel": { height: [1857, 1980] },
+  work: { id: "subsystems", height: [6854, 4882] },
+  "work-tunnel": { id: "fly", height: [2701, 2880] },
+  shots: { id: "screens", height: [1732, 2018] },
+  laptop: { id: "laptop", height: [1857, 1980] },
+  pocket: { id: "pocket", height: [1688, 1800] },
+  "hidden-work": { height: [675, 720] },
+  skills: { id: "skills", height: [1467, 867] },
+  activity: { id: "activity", height: [866, 946] },
+  rhythm: { id: "rhythm", height: [894, 920] },
+  codebase: { id: "codebase", height: [814, 948] },
+  services: { id: "services", height: [2658, 1708] },
+  how: { id: "how", height: [2315, 1710] },
+  team: { id: "team", height: [2008, 673] },
+  wardrobe: { id: "wardrobe", height: [694, 776] },
+  faq: { id: "faq", height: [949, 521] },
+  where: { id: "where", height: [773, 593] },
+  contact: { id: "contact", height: [776, 828] },
+  "sign-off": { height: [660, 660] },
+};
+
 export default async function HomePage() {
   // No cookies or session here: the page is built once at deploy and served as a file, because
   // rendering it per visit costs more CPU than the Workers Free plan allows (error 1102).
@@ -257,7 +294,12 @@ export default async function HomePage() {
       <BuildTour skipLabel="ข้ามการสร้าง" />
       <header data-tour-root className="vt-top sticky top-0 z-40 border-b bg-background/95">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5 font-heading text-lg font-extrabold">
+          <Link
+            href="/"
+            // this page itself: a prefetch only costs the phone a first WebCrypto digest (~60 ms)
+            prefetch={false}
+            className="flex items-center gap-2.5 font-heading text-lg font-extrabold"
+          >
             <Image
               src="/crocwork-logo.webp"
               alt=""
@@ -362,8 +404,10 @@ export default async function HomePage() {
         {home
           .sections()
           .filter((x) => x.visible)
-          .map((x) => (
-            <Stage key={x.key}>{SECTIONS[x.key]}</Stage>
+          .map((x, i) => (
+            <Stage key={x.key} defer={i < SERVER_SECTIONS ? undefined : DEFER[x.key]}>
+              {SECTIONS[x.key]}
+            </Stage>
           ))}
       </main>
       <TideReveal />
@@ -374,7 +418,10 @@ export default async function HomePage() {
       />
       <BackToTop />
       <div data-tour-root>
-        <SiteFooter />
+        {/* its own boundary: the footer's code loads and hydrates after the hero, not with it */}
+        <Suspense>
+          <SiteFooter />
+        </Suspense>
       </div>
     </div>
   );

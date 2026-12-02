@@ -2,7 +2,7 @@
  * Sign-in and sign-up input rules, shared by the hub's server actions (the trust boundary) and
  * its forms (live hints only). One source, so a hint can never promise what the server refuses.
  */
-import { z } from "zod";
+import { z } from "./zod-jitless";
 
 export const email = z.email().max(254);
 
