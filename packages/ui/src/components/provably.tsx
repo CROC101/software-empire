@@ -68,6 +68,7 @@ import {
   TypeIcon,
   XIcon,
 } from "lucide-react";
+import { graphemes } from "../lib/graphemes";
 
 /* ---------------------------------------------------------------------------------------------------------------
  * Public types
@@ -2134,10 +2135,7 @@ const KineticText = ({ text }: { text: string }) => {
       <span className="sr-only">{text}</span>
       <span aria-hidden>
         {/* crocwork: graphemes, not code points, so Thai marks stay on their letter */}
-        {Array.from(
-          new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text),
-          (s) => s.segment,
-        ).map((char, index) => (
+        {graphemes(text).map((char, index) => (
           <span key={`${char}-${index}`} className="cv-char">
             {char === " " ? " " : char}
           </span>
@@ -2577,7 +2575,8 @@ const WaveOverlay = () => {
 };
 
 /* ---- stats-card ---- */
-const format = (value: number) => Math.round(value).toLocaleString("en-US");
+// en-US grouping by hand: the first Intl call loads ICU's locale data, ~40 ms on a phone during hydration
+const format = (value: number) => String(Math.round(value)).replace(/\B(?=(\d{3})+$)/g, ",");
 
 const StatsCard = () => {
   const { ENTRANCE, FLOAT, STATS, REDUCE } = useConfig();
