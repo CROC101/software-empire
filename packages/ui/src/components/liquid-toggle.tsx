@@ -532,8 +532,15 @@ export function LiquidToggle({
     const s = st.current;
     s.reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const cv = canvasRef.current;
-    s.glc = cv ? initGL(cv) : null;
-    setGl(s.glc ? "on" : "off");
+    // shaders compile the first time the toggle is on screen: a hidden copy (desktop header on a phone,
+    // a closed menu) never pays for it, and a visible one pays in its own task, not during hydration
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      s.glc = cv ? initGL(cv) : null;
+      setGl(s.glc ? "on" : "off");
+    };
     const lost = (e: Event) => {
       e.preventDefault();
       s.glc = null;
@@ -542,7 +549,9 @@ export function LiquidToggle({
     cv?.addEventListener("webglcontextlost", lost);
     const io = new IntersectionObserver(([e]) => {
       s.visible = Boolean(e?.isIntersecting);
-      if (s.visible) loop();
+      if (!s.visible) return;
+      start();
+      loop();
     });
     if (btnRef.current) io.observe(btnRef.current);
     const vis = () => {

@@ -9,13 +9,9 @@ import {
 } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
 import { cn } from "../lib/cn";
+import { graphemes } from "../lib/graphemes";
 
 type Effect = "slide" | "flip" | "blur" | "scale" | "drop";
-
-const segmenter =
-  typeof Intl !== "undefined" ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
-const graphemes = (text: string) =>
-  segmenter ? Array.from(segmenter.segment(text), (s) => s.segment) : Array.from(text);
 
 const FLIP_STYLE = { transformOrigin: "50% 50% -0.45em", backfaceVisibility: "hidden" } as const;
 

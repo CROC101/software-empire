@@ -4,13 +4,27 @@ import { env } from "@/lib/env";
 import { readGate } from "@empire/core/launch";
 import { openBeforeLaunch } from "@/lib/launch";
 import { ADMIN_SEEN_COOKIE, adminIdle, lastSignIn } from "@/lib/admin-idle";
+import { contentSecurityPolicy } from "@/lib/csp";
 
 // signed-in only; /admin also checks cms.is_admin() itself, page and every action
 const PROTECTED_PREFIXES = ["/dashboard", "/admin", "/profile"];
+// rendered per request, so they can carry a script nonce; static pages keep next.config's header
+const NONCE_PREFIXES = [...PROTECTED_PREFIXES, "/login", "/mfa"];
 
 /** Refreshes the Supabase session on every request and gates protected pages. */
 export async function proxy(request: NextRequest) {
-  return dropStaleTwins(request, await gate(request));
+  const csp = scriptPolicy(request);
+  const response = dropStaleTwins(request, await gate(request));
+  if (csp) response.headers.set("Content-Security-Policy", csp);
+  return response;
+}
+
+/** A fresh nonce on the request header, where Next picks it up for its inline scripts. */
+function scriptPolicy(request: NextRequest) {
+  if (!NONCE_PREFIXES.some((prefix) => request.nextUrl.pathname.startsWith(prefix))) return;
+  const policy = contentSecurityPolicy(env.url, btoa(crypto.randomUUID()));
+  request.headers.set("Content-Security-Policy", policy);
+  return policy;
 }
 
 async function gate(request: NextRequest) {
@@ -38,9 +52,12 @@ async function gate(request: NextRequest) {
   if (!openBeforeLaunch(pathname)) {
     const { verdict } = await readGate(supabase, "hub");
     if (verdict === "soon")
-      return carry(response, NextResponse.rewrite(new URL("/soon", request.url)));
+      return carry(response, NextResponse.rewrite(new URL("/soon", request.url), { request }));
     if (verdict === "closed")
-      return carry(response, NextResponse.rewrite(new URL("/closed?app=hub", request.url)));
+      return carry(
+        response,
+        NextResponse.rewrite(new URL("/closed?app=hub", request.url), { request }),
+      );
     if (verdict === "mfa") return carry(response, NextResponse.redirect(mfaUrl(request)));
   }
 
