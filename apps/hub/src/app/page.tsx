@@ -257,7 +257,12 @@ export default async function HomePage() {
       <BuildTour skipLabel="ข้ามการสร้าง" />
       <header data-tour-root className="vt-top sticky top-0 z-40 border-b bg-background/95">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5 font-heading text-lg font-extrabold">
+          <Link
+            href="/"
+            // this page itself: a prefetch only costs the phone a first WebCrypto digest (~60 ms)
+            prefetch={false}
+            className="flex items-center gap-2.5 font-heading text-lg font-extrabold"
+          >
             <Image
               src="/crocwork-logo.webp"
               alt=""
