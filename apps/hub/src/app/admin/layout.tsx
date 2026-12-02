@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { AccountMenu } from "../account-menu";
 import { AdminTabs } from "./admin-tabs";
+import { CommandPalette } from "./palette";
 import { requireAdmin } from "./guard";
 
 export const metadata: Metadata = {
@@ -23,7 +24,10 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         <div className="order-3 w-full sm:order-none sm:w-auto">
           <AdminTabs />
         </div>
-        <AccountMenu />
+        <div className="flex items-center gap-2">
+          <CommandPalette />
+          <AccountMenu />
+        </div>
       </header>
       {children}
     </div>

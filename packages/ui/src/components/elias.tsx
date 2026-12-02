@@ -1846,8 +1846,8 @@ const HeroSection = () => {
 
               <div className="ea-layer ea-layer-portrait ea-layer-base">
                 {/**
-                 * Revealed from its bottom edge upward while settling from a slight scale anchored there. It stays fully
-                 * opaque throughout, so the name never shows through it while it arrives
+                 * crocwork: rises and fades in while settling from a slight scale anchored at its feet. Opacity and
+                 * transform only: the clip-path wipe it replaced was the suspect when the croc went missing on a real iPad
                  */}
                 {IMAGES.portrait && (
                   <m.img
@@ -1859,8 +1859,8 @@ const HeroSection = () => {
                     decoding="async"
                     className="ea-portrait origin-bottom"
                     style={{ x: portraitX }}
-                    initial={{ clipPath: "inset(100% 0% 0% 0%)", scale: 1.06 }}
-                    animate={started ? { clipPath: "inset(0% 0% 0% 0%)", scale: 1 } : undefined}
+                    initial={{ opacity: 0, y: "6%", scale: 1.06 }}
+                    animate={started ? { opacity: 1, y: "0%", scale: 1 } : undefined}
                     transition={reveal(reduceMotion, delays.portrait, 1.3)}
                   />
                 )}
@@ -2371,9 +2371,10 @@ const BLOCK_CSS = `/* crocwork: Thai copy, no letter-spacing */
  * Each letter of the name is revealed inside a mask that hugs the capitals (overshoot included) rather than the
  * line box, so a letter in motion only ever shows within its own line and never crosses the other one
  */
+/* crocwork: the host heading font's round capitals (S, U) dip lower than Inter's, measured 0.028em past the box */
 .ea-name {
   --ea-mask-top: 0.015em;
-  --ea-mask-bottom: 0.015em;
+  --ea-mask-bottom: -0.04em;
 }
 
 .ea-letter-mask {
@@ -2408,12 +2409,13 @@ const BLOCK_CSS = `/* crocwork: Thai copy, no letter-spacing */
   background: var(--color-ea-paper);
 }
 
+/* crocwork: stands on the paper under the name instead of across it, so no letter is ever covered */
 .ea-portrait {
   position: absolute;
   z-index: 1;
-  top: 9cqw;
-  left: -3cqw;
-  height: calc(100% - 9cqw);
+  bottom: 0;
+  left: 2cqw;
+  height: 63cqw;
   width: auto;
   max-width: none;
 }
@@ -2483,6 +2485,11 @@ const BLOCK_CSS = `/* crocwork: Thai copy, no letter-spacing */
 
   .ea-figure::after {
     height: 48cqw;
+  }
+
+  /* crocwork: as tall as the shorter paper plus its margin, so it still starts under the name */
+  .ea-portrait {
+    height: 51cqw;
   }
 }
 
@@ -2820,10 +2827,7 @@ const BLOCK_CSS = `/* crocwork: Thai copy, no letter-spacing */
     --ea-head: calc(55 * var(--ea-u));
     --ea-portrait-max: max(738 * var(--ea-u), 640px);
 
-    /* The portrait keeps its place against MONROE (which is set from the right edge), never nearer than 221px */
-    --ea-portrait-left: max(100cqw - 1070 * var(--ea-u), 221px);
     --ea-top: max(10 * var(--ea-u) + var(--ea-slack) * 0.15, 100cqh - var(--ea-portrait-max) - var(--ea-head));
-    --ea-portrait-h: min(100cqh - var(--ea-top) - var(--ea-head), var(--ea-portrait-max));
     /* The name's two lines: ELIAS's cap top, then MONROE's, then MONROE's baseline */
     --ea-last-top: calc(var(--ea-top) + 242 * var(--ea-u));
     --ea-last-base: calc(var(--ea-top) + 406 * var(--ea-u));
@@ -2878,10 +2882,13 @@ const BLOCK_CSS = `/* crocwork: Thai copy, no letter-spacing */
     -webkit-mask-image: var(--ea-spot);
   }
 
-  /* At a line height of 1 the capitals sit 0.124em below the box top and end 0.124em above its bottom */
+  /**
+   * At a line height of 1 the capitals sit 0.124em below the box top and end 0.124em above its bottom (crocwork:
+   * the host heading font's round capitals end only 0.074em above it, so the bottom mask leaves them whole)
+   */
   .ea-name {
     --ea-mask-top: 0.115em;
-    --ea-mask-bottom: 0.115em;
+    --ea-mask-bottom: 0.06em;
     position: static;
     display: block;
     line-height: 1;
@@ -2926,17 +2933,10 @@ const BLOCK_CSS = `/* crocwork: Thai copy, no letter-spacing */
     height: calc(100% - var(--ea-last-base) - 16 * var(--ea-u));
   }
 
-  /**
-   * The letter starts clear of the portrait's coat, which reaches the full width of the cut-out (1072 of its
-   * 1336px height) and drifts up to 14px with the cursor; the inset is measured from the portrait's real size
-   */
+  /* crocwork: the letter starts 24 units clear of the portrait's right edge (730 units), which drifts up to 14px with the cursor */
   .ea-pad-inner {
     min-height: 0;
-    padding: calc(14 * var(--ea-u)) calc(18 * var(--ea-u)) 0
-      max(
-        120 * var(--ea-u),
-        var(--ea-portrait-left) + var(--ea-portrait-h) * 1072 / 1336 - 620 * var(--ea-u) + 14px + 24 * var(--ea-u)
-      );
+    padding: calc(14 * var(--ea-u)) calc(18 * var(--ea-u)) 0 calc(134 * var(--ea-u) + 14px);
   }
 
   .ea-letter-sheet {
@@ -2975,11 +2975,16 @@ const BLOCK_CSS = `/* crocwork: Thai copy, no letter-spacing */
    * Stands on the bottom edge with the top of its head 55px under the top of ELIAS. Its left edge stays put as
    * it grows, never nearer than 221px, so the coat clears the social links and leaves MONROE's M readable
    */
+  /**
+   * crocwork: stands under the second line between the introduction and the letter, so it never covers a letter
+   * of the name; at most 340 units wide, its right edge 10 units short of where the letter may start
+   */
   .ea-portrait {
+    --ea-croc-h: min(100cqh - var(--ea-last-base) - 24 * var(--ea-u), 340 * var(--ea-u) / var(--ea-portrait-ratio));
     z-index: 2;
-    top: calc(100% - var(--ea-portrait-h));
-    left: var(--ea-portrait-left);
-    height: var(--ea-portrait-h);
+    top: calc(100% - var(--ea-croc-h));
+    left: calc(730 * var(--ea-u) - var(--ea-croc-h) * var(--ea-portrait-ratio));
+    height: var(--ea-croc-h);
   }
 
   .ea-intro {
@@ -3405,6 +3410,7 @@ const Elias = ({
             ...FILL,
             "--ea-fit-first": name?.fit?.first ?? 1,
             "--ea-fit-last": name?.fit?.last ?? 1,
+            "--ea-portrait-ratio": portrait ? portrait.width / portrait.height : 1072 / 1336,
           }}
         >
           <HeroSection />

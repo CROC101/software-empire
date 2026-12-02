@@ -1,16 +1,26 @@
 "use client";
 
-import { Activity, LayoutDashboard, PenLine, Power, Users } from "lucide-react";
+import {
+  Activity,
+  History,
+  LayoutDashboard,
+  PenLine,
+  Power,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { PAGES } from "./palette-items";
 
-const TABS = [
-  { href: "/admin", label: "ภาพรวม", icon: LayoutDashboard },
-  { href: "/admin/content", label: "เนื้อหา", icon: PenLine },
-  { href: "/admin/users", label: "ผู้ใช้", icon: Users },
-  { href: "/admin/stats", label: "สถิติ", icon: Activity },
-  { href: "/admin/system", label: "ระบบ", icon: Power },
-] as const;
+const ICONS: Record<string, LucideIcon> = {
+  "/admin": LayoutDashboard,
+  "/admin/content": PenLine,
+  "/admin/users": Users,
+  "/admin/stats": Activity,
+  "/admin/system": Power,
+  "/admin/log": History,
+};
 
 /** The back office's rooms; the one you are in is lit. */
 export function AdminTabs() {
@@ -20,8 +30,9 @@ export function AdminTabs() {
       aria-label="หลังบ้าน"
       className="cw-glass flex w-fit max-w-full gap-1 overflow-x-auto rounded-xl p-1"
     >
-      {TABS.map(({ href, label, icon: Icon }) => {
+      {PAGES.map(({ href, label }) => {
         const on = path === href;
+        const Icon = ICONS[href] ?? LayoutDashboard;
         return (
           <Link
             key={href}

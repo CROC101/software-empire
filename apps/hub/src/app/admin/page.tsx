@@ -1,13 +1,26 @@
 import { RollingCounter } from "@empire/ui";
-import { ArrowUpRight, Flag, PenLine, ShoppingBag, Users } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowUpRight,
+  CircleCheck,
+  Flag,
+  OctagonAlert,
+  Scale,
+  UserPlus,
+  Wallet,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { z } from "zod";
 import { appUrl } from "@/lib/apps";
 import { CMS_PAGES } from "@/lib/cms";
+import { getApps } from "@/lib/site";
 import { subsystems } from "@/lib/subsystems";
+import { buildAlerts, disputes, probe, recentRuns } from "./alerts";
 import { requireAdmin } from "./guard";
+import { compare, kpis } from "./kpis";
+import { Trend } from "./trend";
 
 export const metadata: Metadata = {
   title: "ภาพรวมหลังบ้าน",
@@ -48,6 +61,20 @@ const overview = z
       .catch({ pages: [], recent: [] }),
   })
   .partial();
+
+// per-app state: dot colour always comes with its word, never colour alone
+const DOT: Record<string, string> = {
+  open: "bg-success",
+  maintenance: "bg-warning",
+  off: "bg-destructive",
+  building: "bg-muted-foreground",
+};
+const STATE_LABEL: Record<string, string> = {
+  open: "เปิดอยู่",
+  maintenance: "ปิดปรับปรุง",
+  off: "ปิดอยู่",
+  building: "กำลังทำ",
+};
 
 const EYEBROW = "font-mono text-xs uppercase tracking-[0.2em]";
 const when = new Intl.DateTimeFormat("th-TH", {
@@ -102,8 +129,34 @@ function Stat({
  */
 export default async function AdminOverview() {
   const supabase = await requireAdmin("/admin");
-  const { data, error } = await supabase.schema("cms").rpc("admin_overview");
+  const switches = await getApps();
+  const status = new Map(switches.map((a) => [a.slug, a.status]));
+  // only apps the owner left open should answer; a closed or maintenance app is down on purpose
+  const probed = subsystems.flatMap((s) => {
+    const url = appUrl(s.slug);
+    return url && !url.startsWith("/") && (status.get(s.slug) ?? "open") === "open"
+      ? [{ ...s, url }]
+      : [];
+  });
+  const [{ data, error }, k, al, jobs, down] = await Promise.all([
+    supabase.schema("cms").rpc("admin_overview"),
+    supabase.schema("hub").rpc("admin_kpis"),
+    supabase.schema("hub").rpc("admin_alerts"),
+    recentRuns("CROC101/software-empire"),
+    Promise.all(probed.map(async (s) => ({ slug: s.slug, name: s.name, why: await probe(s.url) }))),
+  ]);
   const o = overview.parse(error ? {} : (data ?? {}));
+  const kpi = kpis.parse(k.error ? {} : (k.data ?? {}));
+  const baht = (satang: number) => Math.round(satang / 100);
+  const thb = (satang: number) => `฿${baht(satang).toLocaleString("th-TH")}`;
+  const alerts = buildAlerts({
+    down: down.flatMap((d) => (d.why ? [{ ...d, why: d.why }] : [])),
+    disputes: disputes.parse(al.error ? {} : (al.data ?? {})),
+    commerceUrl: appUrl("commerce"),
+    jobs: jobs.runs,
+    // eslint-disable-next-line react-hooks/purity -- a server component renders once per request
+    now: Date.now(),
+  });
   const users = o.users ?? { total: 0, week: 0 };
   const community = o.community ?? { members: 0, posts: 0, reels: 0, messages: 0, open_reports: 0 };
   const commerce = o.commerce ?? { sellers: 0, services: 0, orders: 0, open_orders: 0 };
@@ -120,32 +173,95 @@ export default async function AdminOverview() {
         <p className="mt-2 max-w-xl text-muted-foreground">
           ตัวเลขทุกตัวดึงจากฐานข้อมูลจริงตอนเปิดหน้านี้
         </p>
-        {error && (
+        {(error || k.error || al.error) && (
           <p role="alert" className="mt-3 text-sm text-destructive">
             โหลดตัวเลขไม่สำเร็จ ลองรีเฟรชอีกครั้ง
           </p>
         )}
       </div>
 
+      <section aria-labelledby="ov-alerts" className="cw-glass rounded-xl p-5">
+        <h2 id="ov-alerts" className="text-xl font-black">
+          ต้องจัดการตอนนี้
+        </h2>
+        {alerts.length ? (
+          <ul className="mt-4 divide-y">
+            {alerts.map((a) => (
+              <li key={a.key} className="flex items-center gap-3 py-3">
+                <span
+                  aria-hidden
+                  className={`[&_svg]:size-5 ${a.level === "critical" ? "text-destructive" : "text-warning"}`}
+                >
+                  {a.level === "critical" ? <OctagonAlert /> : <AlertTriangle />}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-bold">
+                    <span className="sr-only">{a.level === "critical" ? "ด่วน: " : "รอดู: "}</span>
+                    {a.title}
+                  </p>
+                  <p className="truncate text-xs text-muted-foreground">{a.detail}</p>
+                </div>
+                <a
+                  href={a.href}
+                  className="flex shrink-0 items-center gap-1 text-sm font-bold cw-blue hover:underline"
+                >
+                  {a.action} <ArrowUpRight aria-hidden className="size-4" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
+            <CircleCheck aria-hidden className="size-4 text-success" />
+            ไม่มีอะไรค้าง ทุกระบบตอบ ไม่มีข้อพิพาท งานอัตโนมัติรอบล่าสุดผ่านหมด
+          </p>
+        )}
+        {!jobs.ok && (
+          <p className="mt-3 text-xs text-muted-foreground">
+            อ่านสถานะงานอัตโนมัติจาก GitHub ไม่ได้ตอนนี้ (อาจโดนจำกัดจำนวนครั้ง)
+          </p>
+        )}
+      </section>
+
       <section aria-label="ตัวเลขหลัก" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat
-          label="สมาชิกทั้งหมด"
-          value={users.total}
-          hint={`เพิ่ม ${users.week.toLocaleString("th-TH")} คนใน 7 วัน`}
-          icon={<Users />}
+          label="ยอดขาย 30 วัน (บาท)"
+          value={baht(kpi.sales.satang)}
+          hint={`${kpi.sales.orders.toLocaleString("th-TH")} ออเดอร์ · ${compare(kpi.sales.satang, kpi.sales.before)}`}
+          icon={<Wallet />}
         />
-        <Stat label="โพสต์ใน Community" value={community.posts} icon={<PenLine />} />
         <Stat
-          label="ออเดอร์ที่ยังไม่จบ"
-          value={commerce.open_orders}
-          hint={`จากทั้งหมด ${commerce.orders.toLocaleString("th-TH")} ออเดอร์`}
-          icon={<ShoppingBag />}
+          label="สมาชิกใหม่ 30 วัน"
+          value={kpi.signups.count}
+          hint={`${compare(kpi.signups.count, kpi.signups.before)} · ทั้งหมด ${users.total.toLocaleString("th-TH")} คน`}
+          icon={<UserPlus />}
+        />
+        <Stat
+          label="ข้อพิพาทที่เปิดอยู่"
+          value={kpi.disputes}
+          hint={kpi.disputes ? "มีออเดอร์รอตัดสินใน Commerce" : "ไม่มีเรื่องค้าง"}
+          icon={<Scale />}
         />
         <Stat
           label="รายงานที่รอตรวจ"
           value={community.open_reports}
           hint={community.open_reports ? "มีเรื่องรอดูใน Community" : "ไม่มีเรื่องค้าง"}
           icon={<Flag />}
+        />
+      </section>
+
+      <section aria-label="แนวโน้ม 30 วัน" className="grid gap-4 lg:grid-cols-2">
+        <Trend
+          title="ยอดขายรายวัน"
+          total={thb(kpi.sales.satang)}
+          points={kpi.days.map((d) => ({ day: d.day, value: d.satang }))}
+          format={thb}
+        />
+        <Trend
+          title="สมาชิกใหม่รายวัน"
+          total={`${kpi.signups.count.toLocaleString("th-TH")} คน`}
+          points={kpi.days.map((d) => ({ day: d.day, value: d.signups }))}
+          format={(v) => `${v.toLocaleString("th-TH")} คน`}
         />
       </section>
 
@@ -157,22 +273,26 @@ export default async function AdminOverview() {
           <ul className="mt-4 divide-y">
             {subsystems.map((s) => {
               const live = Boolean(appUrl(s.slug));
+              // the switch on /admin/system wins over "deployed": a closed app is not live for people
+              const state = !live ? "building" : (status.get(s.slug) ?? "open");
               const facts: Record<string, string> = {
-                community: `${community.members.toLocaleString("th-TH")} สมาชิก · ${community.reels.toLocaleString("th-TH")} รีลส์ · ${community.messages.toLocaleString("th-TH")} ข้อความ`,
-                commerce: `${commerce.sellers.toLocaleString("th-TH")} ผู้ขาย · ${commerce.services.toLocaleString("th-TH")} บริการที่เปิดขาย`,
+                community: `${community.members.toLocaleString("th-TH")} สมาชิก · ${community.posts.toLocaleString("th-TH")} โพสต์ · ${community.reels.toLocaleString("th-TH")} รีลส์ · ${community.messages.toLocaleString("th-TH")} ข้อความ`,
+                commerce: `${commerce.sellers.toLocaleString("th-TH")} ผู้ขาย · ${commerce.services.toLocaleString("th-TH")} บริการ · ${commerce.open_orders.toLocaleString("th-TH")}/${commerce.orders.toLocaleString("th-TH")} ออเดอร์ยังไม่จบ`,
                 canva: `${(o.canva?.designs ?? 0).toLocaleString("th-TH")} งานออกแบบ`,
                 toolboxes: `${(o.toolboxes?.favorites ?? 0).toLocaleString("th-TH")} ดาวจาก ${(o.toolboxes?.people ?? 0).toLocaleString("th-TH")} คน`,
               };
               return (
                 <li key={s.slug} className="flex items-center gap-3 py-3">
-                  <span
-                    aria-hidden
-                    className={`size-2.5 shrink-0 rounded-full ${live ? "bg-success" : "bg-warning"}`}
-                  />
+                  <span aria-hidden className={`size-2.5 shrink-0 rounded-full ${DOT[state]}`} />
                   <div className="min-w-0 flex-1">
-                    <p className="font-bold">{s.name}</p>
+                    <p className="font-bold">
+                      {s.name}
+                      <span className="ml-2 text-xs font-normal text-muted-foreground">
+                        {STATE_LABEL[state]}
+                      </span>
+                    </p>
                     <p className="truncate text-xs text-muted-foreground">
-                      {live ? (facts[s.slug] ?? "เปิดใช้แล้ว") : "กำลังทำ"}
+                      {live ? (facts[s.slug] ?? "เปิดใช้แล้ว") : "ยังไม่ได้ deploy"}
                     </p>
                   </div>
                   {live && (

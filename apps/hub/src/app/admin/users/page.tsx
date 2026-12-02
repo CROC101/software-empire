@@ -20,7 +20,14 @@ const rows = z.array(
   }),
 );
 
-export default async function AdminUsersPage() {
+export default async function AdminUsersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string | string[] }>;
+}) {
+  // /admin/users?q=<email> opens the table filtered; key resets it when q changes on the same page
+  const { q } = await searchParams;
+  const query = typeof q === "string" ? q.slice(0, 80) : "";
   const supabase = await requireAdmin("/admin/users");
   const [{ data }, { data: claims }, { data: role }] = await Promise.all([
     supabase.schema("hub").rpc("admin_users"),
@@ -39,7 +46,13 @@ export default async function AdminUsersPage() {
         </p>
       </div>
       {parsed.success ? (
-        <UsersTable rows={parsed.data} me={claims?.claims.sub ?? ""} owner={role === "owner"} />
+        <UsersTable
+          key={query}
+          query={query}
+          rows={parsed.data}
+          me={claims?.claims.sub ?? ""}
+          owner={role === "owner"}
+        />
       ) : (
         <p className="text-destructive">โหลดรายชื่อไม่สำเร็จ</p>
       )}
