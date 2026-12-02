@@ -120,6 +120,19 @@ describe("หน้าค้นหา", () => {
     ]);
   });
 
+  it("เดาคำที่เคยค้น (ตัวอักษรเทา) · Tab = รับคำนั้น", async () => {
+    const user = userEvent.setup();
+    renderPage();
+    const box = screen.getByRole("textbox", { name: "ค้นหา" });
+
+    await user.type(box, "ทะเลตอนเย็น{Enter}");
+    await user.clear(box);
+    await user.type(box, "ทะ");
+    await user.keyboard("{Tab}");
+
+    expect(box).toHaveValue("ทะเลตอนเย็น");
+  });
+
   it("มีท้ายหน้าแบบ Instagram", () => {
     renderPage();
 

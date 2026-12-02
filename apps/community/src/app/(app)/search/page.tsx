@@ -1,4 +1,6 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { complete } from "@empire/core/suggest";
+import { useSuggestMemory } from "@empire/ui";
 import { useSearchParams } from "@/lib/router";
 import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { CircleX, Clapperboard, Loader2, Search } from "lucide-react";
@@ -57,6 +59,8 @@ function ExploreView() {
   const [kind, setKind] = useState<SearchKind>(parseKind(params.get("kind")));
   const me = useMe();
   const recents = useSearchRecents(me.id);
+  /// เดาคำที่เหลือ (ตัวอักษรเทา) จากคำที่คนนี้เคยค้นในเครื่องนี้ แล้วจากชื่อในรายการล่าสุด
+  const [memory, remember] = useSuggestMemory("em-suggest-community-search");
   /// ช่องค้นหาถูกแตะแล้วยังว่าง → โชว์ "ล่าสุด" แทนกริด (แบบ IG)
   const [recentsOpen, setRecentsOpen] = useState(false);
   const searchAreaRef = useRef<HTMLDivElement | null>(null);
@@ -160,6 +164,7 @@ function ExploreView() {
           : recentFromQuery(q);
 
     recents.add(item);
+    remember(`${hit.kind}:${hit.id}`, q);
   }
 
   function searchNow(text: string) {
@@ -167,13 +172,23 @@ function ExploreView() {
     setQ(text.trim());
     setRecentsOpen(false);
 
-    if (text.trim().length >= MIN_QUERY) recents.add(recentFromQuery(text));
+    if (text.trim().length >= MIN_QUERY) {
+      recents.add(recentFromQuery(text));
+      remember(`q:${text.trim()}`, text);
+    }
   }
 
   const showRecents = recentsOpen && input.trim() === "";
   const queryError = kind === "all" ? allError : singleError;
   const busy = kind === "all" ? fetchingAll : fetchingSingle;
   const typing = input.trim() !== q;
+  const ghost = complete(
+    input,
+    recents.items.flatMap((r) =>
+      "title" in r ? [{ id: `${r.kind}:${r.id}`, text: [r.title] }] : [],
+    ),
+    memory,
+  );
 
   return (
     <div className="mx-auto w-full max-w-243.75 pb-10 pt-4 lg:px-5 lg:pt-8">
@@ -188,7 +203,15 @@ function ExploreView() {
           }}
           className="px-4 lg:px-0"
         >
-          <div className="relative mx-auto w-full max-w-195">
+          <div className="relative mx-auto w-full max-w-195 rounded-full bg-muted">
+            {/* the guessed rest of the query, drawn behind the transparent input */}
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-y-0 left-12 right-12 flex items-center overflow-hidden whitespace-pre text-nx-body text-muted-foreground/60"
+            >
+              <span className="invisible">{input}</span>
+              {ghost.slice(input.length)}
+            </span>
             <Search
               aria-hidden
               className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
@@ -200,14 +223,20 @@ function ExploreView() {
               onFocus={() => setRecentsOpen(true)}
               onKeyDown={(event) => {
                 if (event.key === "Escape") setRecentsOpen(false);
+                const atEnd = event.currentTarget.selectionStart === input.length;
+                if (ghost && (event.key === "Tab" || (event.key === "ArrowRight" && atEnd))) {
+                  event.preventDefault();
+                  setInput(ghost);
+                }
               }}
               onChange={(event) => setInput(event.target.value)}
               placeholder="ค้นหา"
               aria-label="ค้นหา"
+              aria-autocomplete="inline"
               enterKeyHint="search"
               autoComplete="off"
               maxLength={100}
-              className="h-11 w-full rounded-full bg-muted pl-12 pr-12 text-nx-body text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              className="relative h-11 w-full rounded-full bg-transparent pl-12 pr-12 text-nx-body text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
             />
             {busy || (typing && input.trim().length >= MIN_QUERY) ? (
               <Loader2

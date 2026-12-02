@@ -59,7 +59,7 @@ const toItem = (l: LauncherLink): SuggestItem & { link: LauncherLink } => ({
 });
 
 /** This device's search memory, kept per launcher key; private browsing just starts empty. */
-function useSuggestMemory(key: string) {
+export function useSuggestMemory(key: string) {
   const [memory, setMemory] = React.useState(emptyMemory);
   React.useEffect(() => {
     try {
