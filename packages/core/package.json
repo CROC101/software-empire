@@ -14,7 +14,8 @@
     "./cms-pages": "./src/cms-pages.ts",
     "./auth": "./src/auth.ts",
     "./launch": "./src/launch.ts",
-    "./presence": "./src/presence.ts"
+    "./presence": "./src/presence.ts",
+    "./flags": "./src/flags.ts"
   },
   "scripts": {
     "lint": "eslint .",
