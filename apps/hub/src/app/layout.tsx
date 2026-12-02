@@ -1,13 +1,50 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { OWNER, SITE_URL } from "@/lib/seo";
 import { getSettings } from "@/lib/site";
 import { CookieNotice } from "./cookie-notice";
 import { Sky } from "./sky";
 import "./globals.css";
 
+const TITLE = "crocwork studio · รับทำเว็บไซต์ เว็บแอป UX/UI และกราฟิก";
+const DESCRIPTION =
+  "พอร์ตโฟลิโอของ Sarawut Phusee ฟรีแลนซ์สาย Web: รับทำเว็บไซต์ เว็บแอป ระบบหลังบ้าน ออกแบบ UX/UI กราฟิก และเขียนโปรแกรมตามโจทย์ ดู 8 ระบบที่ทำเองคนเดียวได้จริง";
+
 export const metadata: Metadata = {
-  title: { default: "Software Empire", template: "%s · Software Empire" },
-  description: "Core Hub — ศูนย์กลาง SSO และ portfolio ของระบบย่อยทั้ง 7",
+  metadataBase: new URL(SITE_URL),
+  title: { default: TITLE, template: "%s · crocwork studio" },
+  description: DESCRIPTION,
+  applicationName: "crocwork studio",
+  authors: [{ name: OWNER.name, url: `${SITE_URL}/crocbyte` }],
+  creator: OWNER.name,
+  keywords: [
+    "รับทำเว็บไซต์",
+    "ฟรีแลนซ์ทำเว็บ",
+    "รับทำเว็บแอป",
+    "ออกแบบ UX/UI",
+    "รับออกแบบกราฟิก",
+    "Next.js",
+    "Supabase",
+    "พอร์ตโฟลิโอ",
+    "ฝึกงาน",
+    OWNER.name,
+  ],
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "th_TH",
+    url: "/",
+    siteName: "crocwork studio",
+    title: TITLE,
+    description: DESCRIPTION,
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "หน้าแรกของ crocwork studio" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+    images: ["/og.jpg"],
+  },
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {

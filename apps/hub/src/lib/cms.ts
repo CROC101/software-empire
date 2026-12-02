@@ -7,13 +7,18 @@ import { env } from "@/lib/env";
 /** Cache tag of every CMS read; the admin's save calls updateTag(CMS_TAG). */
 export const CMS_TAG = "cms";
 
+/** Slides in the banner section; fields banners.s<n>tag / title / text / link. */
+export const BANNER_SLIDES = 5;
+
 // the hub's home page, top to bottom; keys match the render map in app/page.tsx
+
 const HOME_SECTIONS: [key: string, label: string][] = [
   ["depth", "ความลึกของระบบ"],
   ["croc", "โปสเตอร์ CROCWORK (จระเข้)"],
   ["about", "เกี่ยวกับผม"],
   ["work-reel", "ภาพหน้าจอเดสก์ท็อป"],
   ["work", "ผลงาน"],
+  ["clients", "งานลูกค้า (แยกตามประเภท)"],
   ["work-tunnel", "บินเข้าไปในงาน"],
   ["shots", "หน้าจอจริง"],
   ["laptop", "แล็ปท็อป"],
@@ -51,6 +56,96 @@ export const HUB_HOME: CmsPage = {
           kind: "text",
           label: "ป้ายข้อเท็จจริงอันสุดท้าย",
           default: "ล็อกอินครั้งเดียว ใช้ได้ทุกระบบ",
+        },
+      },
+    },
+    {
+      key: "banners",
+      label: "แบนเนอร์สไลด์ + แถบข่าววิ่ง",
+      fields: {
+        s1tag: { kind: "text", label: "แบนเนอร์ 1 ป้าย", default: "รับงาน" },
+        s1title: { kind: "text", label: "แบนเนอร์ 1 หัวข้อ", default: "เปิดรับงานฟรีแลนซ์" },
+        s1text: {
+          kind: "text",
+          label: "แบนเนอร์ 1 ข้อความ",
+          multiline: true,
+          default:
+            "เว็บไซต์ เว็บแอป ออกแบบ UX/UI กราฟิก โปสเตอร์ เขียนโปรแกรมตามโจทย์ งานออนไลน์ส่วนใหญ่ผมทำได้ เล่างานมาก่อน ประเมินให้ฟรี",
+        },
+        s1link: {
+          kind: "link",
+          label: "แบนเนอร์ 1 ปุ่ม",
+          default: { label: "คุยงานกับผม", href: "#contact" },
+        },
+        s2tag: { kind: "text", label: "แบนเนอร์ 2 ป้าย", default: "ผลงานเด่น" },
+        s2title: { kind: "text", label: "แบนเนอร์ 2 หัวข้อ", default: "8 ระบบ ล็อกอินครั้งเดียว" },
+        s2text: {
+          kind: "text",
+          label: "แบนเนอร์ 2 ข้อความ",
+          multiline: true,
+          default:
+            "ตลาดฟรีแลนซ์ แชต เครื่องมือ 121 ตัว โปรแกรมกราฟิก ทำเองคนเดียวตั้งแต่ฐานข้อมูลจนถึงหน้าจอ",
+        },
+        s2link: {
+          kind: "link",
+          label: "แบนเนอร์ 2 ปุ่ม",
+          default: { label: "ดูผลงาน", href: "#subsystems" },
+        },
+        s3tag: { kind: "text", label: "แบนเนอร์ 3 ป้าย", default: "งานลูกค้า" },
+        s3title: {
+          kind: "text",
+          label: "แบนเนอร์ 3 หัวข้อ",
+          default: "เว็บร้านค้า กราฟิก ไปจนถึงงานเกม",
+        },
+        s3text: {
+          kind: "text",
+          label: "แบนเนอร์ 3 ข้อความ",
+          multiline: true,
+          default: "งานที่ทำให้ลูกค้าจริงมีหลายแบบ ผมแยกตามประเภทไว้ให้ดูด้านล่าง",
+        },
+        s3link: {
+          kind: "link",
+          label: "แบนเนอร์ 3 ปุ่ม",
+          default: { label: "ดูงานลูกค้า", href: "#clients" },
+        },
+        s4tag: { kind: "text", label: "แบนเนอร์ 4 ป้าย", default: "สำหรับบริษัท" },
+        s4title: { kind: "text", label: "แบนเนอร์ 4 หัวข้อ", default: "หาที่ฝึกงานและงานสาย Web" },
+        s4text: {
+          kind: "text",
+          label: "แบนเนอร์ 4 ข้อความ",
+          multiline: true,
+          default:
+            "นักศึกษาวิทยาการคอมพิวเตอร์ ม.แม่โจ้ เขียนเว็บได้ทั้งระบบ ประวัติย่อกับทักษะอยู่ที่หน้า CrocByte",
+        },
+        s4link: {
+          kind: "link",
+          label: "แบนเนอร์ 4 ปุ่ม",
+          default: { label: "ดูประวัติย่อ", href: "/crocbyte#for-companies" },
+        },
+        s5tag: { kind: "text", label: "แบนเนอร์ 5 ป้าย", default: "อัปเดต" },
+        s5title: {
+          kind: "text",
+          label: "แบนเนอร์ 5 หัวข้อ",
+          default: "หลังบ้านใหม่ แก้หน้าเว็บได้เอง",
+        },
+        s5text: {
+          kind: "text",
+          label: "แบนเนอร์ 5 ข้อความ",
+          multiline: true,
+          default:
+            "เพิ่มระบบแก้เนื้อหา สวิตช์ฟีเจอร์ และสำรองข้อมูลอัตโนมัติ ทุกอย่างยังรันบนแพ็กเกจฟรี",
+        },
+        s5link: {
+          kind: "link",
+          label: "แบนเนอร์ 5 ปุ่ม",
+          default: { label: "ดูสถานะระบบ", href: "#status" },
+        },
+        ticker: {
+          kind: "text",
+          label: "แถบข่าววิ่ง (บรรทัดละหนึ่งข่าว)",
+          multiline: true,
+          default:
+            "เปิดรับงานฟรีแลนซ์ ทักได้ทุกช่องทาง\nรับทำเว็บไซต์ เว็บแอป และระบบหลังบ้าน\nออกแบบ UX/UI ใน Figma\nโปสเตอร์ แบนเนอร์ การ์ด งานกราฟิก\nเขียนโปรแกรม Java และ TypeScript ตามโจทย์\nมองหาที่ฝึกงานและงานประจำสาย Web\nใหม่: หลังบ้านแก้เนื้อหาเว็บได้เองแล้ว",
         },
       },
     },

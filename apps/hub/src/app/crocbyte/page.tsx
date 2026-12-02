@@ -3,6 +3,7 @@ import { BrandIcon, Elias, type EliasBook } from "@empire/ui";
 import { contactEmail, contacts } from "@empire/core/subsystems";
 import { getContent, HUB_CROCBYTE } from "@/lib/cms";
 import { ContactSection, SiteFooter, StudioBadge } from "../sections";
+import { ForCompanies } from "./for-companies";
 
 export const metadata: Metadata = {
   title: "Sarawut Phusee · CrocByte",
@@ -80,6 +81,7 @@ export default async function CrocbytePage() {
           ],
           right: [
             { label: "ผลงาน", href: "/#subsystems" },
+            { label: "สำหรับบริษัท", href: "#for-companies" },
             { label: "ติดต่อ", href: "#channels" },
           ],
         }}
@@ -114,6 +116,8 @@ export default async function CrocbytePage() {
           .map(({ label, href }) => ({ label, href }))}
         motion={{ cursor: { readLabel: "เปิด" } }}
       />
+
+      <ForCompanies email={email} />
 
       <section
         id="channels"
