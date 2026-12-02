@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "./zod-jitless";
 
 /**
  * CMS content (supabase migration cms_content). Each app declares the editable parts of its pages

@@ -607,6 +607,16 @@ a.sw-app:focus-visible .sw-tile {
   white-space: nowrap;
 }
 
+/* a section the server left out (stage.tsx `defer`) holds its measured height until it mounts */
+.em-stage-defer {
+  height: var(--stage-h);
+}
+@media (width >= 64rem) {
+  .em-stage-defer {
+    height: var(--stage-h-lg);
+  }
+}
+
 /* a section waking up (stage.tsx) develops like a print: washed-out grey to full colour */
 @media (prefers-reduced-motion: no-preference) {
   .em-stage-wake {

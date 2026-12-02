@@ -25,7 +25,10 @@ const runs = z.object({
   workflow_runs: z
     .array(
       z.object({
+        id: z.number(),
         name: z.string(),
+        /** ".github/workflows/x.yml"; Dependabot's own update runs are "dynamic/..." */
+        path: z.string(),
         status: z.string(),
         conclusion: z.string().nullable(),
         html_url: z.string(),
@@ -35,6 +38,39 @@ const runs = z.object({
     .catch([]),
 });
 export type Run = z.infer<typeof runs>["workflow_runs"][number];
+
+const artifacts = z.object({
+  artifacts: z
+    .array(
+      z.object({
+        id: z.number(),
+        name: z.string(),
+        size_in_bytes: z.number(),
+        expired: z.boolean(),
+        created_at: z.string(),
+        expires_at: z.string(),
+        workflow_run: z.object({ id: z.number() }).nullable().catch(null),
+      }),
+    )
+    .catch([]),
+});
+export type Backup = z.infer<typeof artifacts>["artifacts"][number];
+
+/** backup.yml runs nightly; past this with no new file, a night was missed (failed or skipped). */
+export const BACKUP_MAX_AGE = 30 * 3_600_000;
+
+/** The encrypted dumps backup.yml uploads, newest first; other artifacts and expired ones dropped. */
+export function backupFiles(list: Backup[]): Backup[] {
+  return list
+    .filter((a) => a.name.startsWith("backup-") && !a.expired)
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
+}
+
+/** The newest backup is missing or too old. A green backup run is not proof: no secrets = no file. */
+export function staleBackup(list: Backup[], now: number): boolean {
+  const newest = backupFiles(list)[0];
+  return !newest || now - Date.parse(newest.created_at) > BACKUP_MAX_AGE;
+}
 
 export type Alert = {
   key: string;
@@ -46,15 +82,20 @@ export type Alert = {
   action: string;
 };
 
-/** The newest finished run per watched workflow that ended badly (runs arrive newest first). */
-export function failedJobs(list: Run[]): Run[] {
+export const failed = (r: Run) => r.conclusion === "failure" || r.conclusion === "timed_out";
+
+/** The newest finished run of each of our workflows (runs arrive newest first). */
+export function latestRuns(list: Run[]): Run[] {
   const latest = new Map<string, Run>();
   for (const r of list)
-    if (WATCHED.includes(r.name) && r.status === "completed" && !latest.has(r.name))
+    if (r.path.startsWith(".github/") && r.status === "completed" && !latest.has(r.name))
       latest.set(r.name, r);
-  return [...latest.values()].filter(
-    (r) => r.conclusion === "failure" || r.conclusion === "timed_out",
-  );
+  return [...latest.values()];
+}
+
+/** The newest finished run per watched workflow that ended badly. */
+export function failedJobs(list: Run[]): Run[] {
+  return latestRuns(list).filter((r) => WATCHED.includes(r.name) && failed(r));
 }
 
 const DAY = 86_400_000;
@@ -72,6 +113,8 @@ export function buildAlerts(input: {
   /** commerce app URL; unset = commerce not deployed, so link nowhere outside */
   commerceUrl: string | undefined;
   jobs: Run[];
+  /** null = GitHub did not answer, so say nothing rather than cry wolf */
+  backups: Backup[] | null;
   now: number;
 }): Alert[] {
   const out: Alert[] = input.down.map((d) => ({
@@ -88,9 +131,20 @@ export function buildAlerts(input: {
       level: "critical",
       title: `งาน ${j.name} ล้มเหลว`,
       detail: `รอบล่าสุดเมื่อ ${j.created_at.slice(0, 10)}`,
-      href: j.html_url,
-      action: "เปิด log",
+      href: "/admin/jobs",
+      action: "ดูและรันใหม่",
     });
+  if (input.backups && staleBackup(input.backups, input.now)) {
+    const newest = backupFiles(input.backups)[0];
+    out.push({
+      key: "backup-stale",
+      level: "critical",
+      title: "ไม่มีข้อมูลสำรองใหม่เกิน 30 ชม.",
+      detail: newest ? `ไฟล์ล่าสุด ${newest.created_at.slice(0, 10)}` : "ยังไม่มีไฟล์สำรองเลย",
+      href: "/admin/backups",
+      action: "ดูและสำรองตอนนี้",
+    });
+  }
   const extra = input.disputes.disputes - input.disputes.oldest.length;
   for (const d of input.disputes.oldest)
     out.push({
@@ -130,10 +184,35 @@ export async function probe(url: string, timeoutMs = 5000): Promise<string | nul
   }
 }
 
+export const REPO = "CROC101/software-empire";
+
+/** Headers for the GitHub API; GITHUB_ACTIONS_TOKEN (hub Worker secret) lifts the rate limit. */
+export function github(token = process.env.GITHUB_ACTIONS_TOKEN): Record<string, string> {
+  return {
+    accept: "application/vnd.github+json",
+    "user-agent": "crocwork-hub",
+    ...(token ? { authorization: `Bearer ${token}` } : {}),
+  };
+}
+
+/** Backup files as GitHub lists them (newest 100 artifacts of the repo); null when it did not answer. */
+export async function recentBackups(repo: string): Promise<Backup[] | null> {
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repo}/actions/artifacts?per_page=100`, {
+      cache: "no-store",
+      headers: github(),
+      signal: AbortSignal.timeout(5000),
+    });
+    return res.ok ? backupFiles(artifacts.parse(await res.json()).artifacts) : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Recent runs on main from the public GitHub API (no token: the repo is public).
- * shortcut: unauthenticated = 60 requests an hour per IP and Workers share IPs, so a refusal
- * reads as "no failed jobs"; add a read-only token secret when it starts missing failures.
+ * Recent runs on main from the GitHub API (works without a token: the repo is public).
+ * shortcut: without GITHUB_ACTIONS_TOKEN it is 60 requests an hour per IP and Workers share IPs,
+ * so a refusal reads as "no failed jobs"; the token fixes it.
  */
 export async function recentRuns(repo: string): Promise<{ runs: Run[]; ok: boolean }> {
   try {
@@ -141,7 +220,7 @@ export async function recentRuns(repo: string): Promise<{ runs: Run[]; ok: boole
       `https://api.github.com/repos/${repo}/actions/runs?branch=main&per_page=50&exclude_pull_requests=true`,
       {
         cache: "no-store",
-        headers: { accept: "application/vnd.github+json", "user-agent": "crocwork-hub" },
+        headers: github(),
         signal: AbortSignal.timeout(5000),
       },
     );

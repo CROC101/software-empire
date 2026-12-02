@@ -2,12 +2,15 @@
 
 import {
   Activity,
+  DatabaseBackup,
   Flag,
   History,
   LayoutDashboard,
+  Newspaper,
   PenLine,
   Power,
   Users,
+  Workflow,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -20,6 +23,9 @@ const ICONS: Record<string, LucideIcon> = {
   "/admin/users": Users,
   "/admin/stats": Activity,
   "/admin/system": Power,
+  "/admin/jobs": Workflow,
+  "/admin/backups": DatabaseBackup,
+  "/admin/news": Newspaper,
   "/admin/flags": Flag,
   "/admin/log": History,
 };

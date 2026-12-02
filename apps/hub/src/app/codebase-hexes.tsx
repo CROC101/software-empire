@@ -4,7 +4,8 @@ import { IsometricHexChart, spiral, useTokenColors, ScrollFloat } from "@empire/
 import codebase from "@/lib/codebase.json";
 
 const EYEBROW = "font-mono text-xs uppercase tracking-[0.2em]";
-const fmt = new Intl.NumberFormat("th-TH");
+// th-TH grouping by hand (counts are integers): Intl at import loads ICU's locale data, ~40 ms on a phone
+const num = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, ",");
 
 // biggest folder in the middle, one hex per folder; log scale so a 40-line folder still shows
 const top = Math.log10(codebase.dirs[0]?.lines ?? 10);
@@ -13,7 +14,7 @@ const data = codebase.dirs.map((d, i) => ({
   q: cells[i]?.q ?? 0,
   r: cells[i]?.r ?? 0,
   value: (Math.log10(Math.max(1, d.lines)) / top) * 100,
-  label: `${d.path}\n${fmt.format(d.lines)} บรรทัด · ${fmt.format(d.files)} ไฟล์`,
+  label: `${d.path}\n${num(d.lines)} บรรทัด · ${num(d.files)} ไฟล์`,
 }));
 
 /**
@@ -30,7 +31,7 @@ export function CodebaseHexes() {
           <p className={`${EYEBROW} cw-blue`}>codebase</p>
           <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-5xl">
             <ScrollFloat>
-              {fmt.format(codebase.lines)} บรรทัด
+              {num(codebase.lines)} บรรทัด
               <br />
               <span className="cw-blue">ใน repo เดียว</span>
             </ScrollFloat>
@@ -41,14 +42,15 @@ export function CodebaseHexes() {
           ไม่นับไฟล์ที่ระบบสร้างเอง โค้ดของ community และ canva ส่วนใหญ่ย้ายมาจากโปรเจกต์เดิมของผม
         </p>
       </div>
-      {blues && (
+      {/* laid out from the first paint so the section keeps its height, shown once the colours resolve */}
+      <div className={blues ? undefined : "invisible"}>
         <IsometricHexChart
           data={data}
           palette={{ light: [b1, b2, b3, b4], dark: [b4, b3, b2, b1] }}
           title={
             <>
-              <span className="font-semibold tabular-nums">{fmt.format(codebase.files)}</span> ไฟล์
-              · <span className="font-semibold tabular-nums">{codebase.dirs.length}</span> โฟลเดอร์
+              <span className="font-semibold tabular-nums">{num(codebase.files)}</span> ไฟล์ ·{" "}
+              <span className="font-semibold tabular-nums">{codebase.dirs.length}</span> โฟลเดอร์
             </>
           }
           hint="ชี้ช่องเพื่อดูชื่อโฟลเดอร์และจำนวนบรรทัด"
@@ -63,7 +65,7 @@ export function CodebaseHexes() {
           }}
           footer={`นับจาก git ls-files · อัปเดตล่าสุด ${codebase.generated}`}
         />
-      )}
+      </div>
     </section>
   );
 }
