@@ -14,6 +14,7 @@ export const PAGES: Item[] = (
     ["/admin/users", "ผู้ใช้"],
     ["/admin/stats", "สถิติ"],
     ["/admin/system", "ระบบ"],
+    ["/admin/flags", "แฟล็ก"],
     ["/admin/log", "บันทึก"],
   ] as const
 ).map(([href, label]) => ({ id: href, group: "page", label, hint: href, href }));
