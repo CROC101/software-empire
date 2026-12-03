@@ -39,7 +39,7 @@ const post = (id: string, createdAt: string): Post => ({
   id,
   title: `กระทู้ ${id}`,
   content: "เนื้อหา",
-  courseTag: "CS201",
+  courseTag: null,
   authorCoreUserId: "user-003",
   commentCount: 2,
   reactions: null,
