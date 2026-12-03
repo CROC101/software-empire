@@ -49,6 +49,8 @@ export type CmsSection = {
   fields?: Record<string, CmsField>;
   /** false for parts that must stay (the hero): no show / hide or reorder */
   movable?: boolean;
+  /** off until the owner switches it on at /admin (kept in code so it can come back) */
+  hidden?: boolean;
 };
 
 export type CmsPage = { app: string; page: string; label: string; sections: CmsSection[] };
@@ -119,7 +121,7 @@ export function resolveCms(page: CmsPage, rows: readonly CmsRow[]) {
       page.sections
         .map((s, i) => {
           const own = s.movable === false ? undefined : value(s.key, "section");
-          return { key: s.key, visible: own?.visible ?? true, order: own?.order ?? i, i };
+          return { key: s.key, visible: own?.visible ?? !s.hidden, order: own?.order ?? i, i };
         })
         .sort((a, b) => a.order - b.order || a.i - b.i)
         .map(({ key, visible }) => ({ key, visible })),

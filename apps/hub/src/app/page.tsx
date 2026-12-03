@@ -183,7 +183,7 @@ const LAUNCHER = {
 };
 
 /** Sections whose HTML the server sends; the rest arrive as empty boxes and mount on approach. */
-const SERVER_SECTIONS = 4;
+const SERVER_SECTIONS = 3;
 
 /**
  * Anchor id and height (px at 390 x 844 / 1440 x 900, measured live) of each section, for the empty
@@ -236,6 +236,12 @@ export default async function HomePage() {
       link: home.link(`${k}link`),
     };
   }).filter((b) => b.title.trim());
+  const sections = home.sections();
+  // shortcuts to a section the owner switched off would scroll nowhere
+  const off = new Set(
+    sections.filter((x) => !x.visible).map((x) => `#${DEFER[x.key]?.id ?? x.key}`),
+  );
+  const launcher = { ...LAUNCHER, sections: LAUNCHER.sections.filter((x) => !off.has(x.href)) };
   const ticker = home
     .text("banners.ticker")
     .split("\n")
@@ -317,7 +323,7 @@ export default async function HomePage() {
           <div className="flex items-center gap-1 sm:gap-4">
             {/* the water pill; its own CSS sets display, so the breakpoint lives on a wrapper */}
             <span className="site-nav hidden lg:block">
-              <SiteNav launcher={LAUNCHER} />
+              <SiteNav launcher={launcher} />
             </span>
             <span data-guide="theme" className="hidden items-center gap-2 lg:flex">
               <AmbienceButton cookieDomain={process.env.NEXT_PUBLIC_COOKIE_DOMAIN} />
@@ -331,7 +337,7 @@ export default async function HomePage() {
             </Link>
             {/* the launcher lives in the capsule on desktop; here it stands alone */}
             <span className="lg:hidden">
-              <AppLauncher {...LAUNCHER} />
+              <AppLauncher {...launcher} />
             </span>
             <GuideButton />
             <MobileMenu items={NAV} cta={cta} />
@@ -405,8 +411,7 @@ export default async function HomePage() {
           }}
         />
 
-        {home
-          .sections()
+        {sections
           .filter((x) => x.visible)
           .map((x, i) => (
             <Stage key={x.key} defer={i < SERVER_SECTIONS ? undefined : DEFER[x.key]}>
@@ -416,7 +421,7 @@ export default async function HomePage() {
       </main>
       <TideReveal />
       <EdgeNav
-        items={LAUNCHER.sections
+        items={launcher.sections
           .filter((x) => x.href.startsWith("#") && x.href !== "#top")
           .map((x) => ({ label: x.label, href: x.href }))}
       />

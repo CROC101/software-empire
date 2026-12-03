@@ -50,6 +50,18 @@ describe("resolveCms", () => {
     ]);
   });
 
+  it("keeps a hidden section off until a row switches it on", () => {
+    const quiet: CmsPage = {
+      ...page,
+      sections: [...page.sections, { key: "old", label: "เก่า", hidden: true }],
+    };
+    expect(resolveCms(quiet, []).sections().at(-1)).toEqual({ key: "old", visible: false });
+    const on = resolveCms(quiet, [
+      { key: "old", kind: "section", value: { visible: true, order: 0 } },
+    ]);
+    expect(on.sections()[1]).toEqual({ key: "old", visible: true });
+  });
+
   it("ignores malformed or mistyped rows", () => {
     const c = resolveCms(page, [
       { key: "hero.line1", kind: "number", value: { n: 1 } },
