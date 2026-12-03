@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { saveText, type SaveState } from "../actions";
 import { ReleasePanel, type Release } from "../content/release-panel";
-import { cardKey, SectionCard, type SectionCardProps } from "../editor";
+import { cardKey } from "../card-key";
+import { SectionCard, type SectionCardProps } from "../editor";
 import { Toast } from "../toast";
 import { findTexts, words } from "./match";
 
