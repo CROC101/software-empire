@@ -9,7 +9,6 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   cpSync,
-  existsSync,
   lstatSync,
   mkdirSync,
   mkdtempSync,
@@ -103,6 +102,16 @@ export function bootFromParts(html, wasm, parts) {
     : out.replace(trunk, "init({ module_or_path: craftWasm() })");
 }
 
+// a file's text, or null when it is not there (one read: no exists-then-use race)
+function readIfThere(f) {
+  try {
+    return readFileSync(f, "utf8");
+  } catch (e) {
+    if (e?.code === "ENOENT") return null;
+    throw e;
+  }
+}
+
 function splitBigWasm(dest) {
   for (const wasm of readdirSync(dest).filter(
     (f) => f.endsWith("_bg.wasm") && statSync(join(dest, f)).size > PART,
@@ -118,11 +127,9 @@ function splitBigWasm(dest) {
     writeFileSync(page, bootFromParts(readFileSync(page, "utf8"), wasm, parts));
     // a service worker that precaches the wasm would fail to install without it: precache the parts
     const sw = join(dest, "sw.js");
-    if (existsSync(sw))
-      writeFileSync(
-        sw,
-        readFileSync(sw, "utf8").replace(`"./${wasm}"`, parts.map((p) => `"./${p}"`).join(", ")),
-      );
+    const swText = readIfThere(sw);
+    if (swText !== null)
+      writeFileSync(sw, swText.replace(`"./${wasm}"`, parts.map((p) => `"./${p}"`).join(", ")));
     rmSync(join(dest, wasm));
   }
 }

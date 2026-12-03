@@ -15,7 +15,6 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
-  statSync,
   writeFileSync,
 } from "node:fs";
 import { createRequire } from "node:module";
@@ -186,7 +185,7 @@ export function rebrandText(text, id, { inflected = false } = {}) {
             // links to upstream's own pull requests, issues and runs stay: that history is theirs
             .replace(
               new RegExp(
-                `github\\.com/storytold/${id}(?![\\w-]|/(?:pull|issues|actions|commits?|blob|tree|compare)/)`,
+                `github\\.com/storytold/${id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-]|/(?:pull|issues|actions|commits?|blob|tree|compare)/)`,
                 "g",
               ),
               `github.com/${app.repo}`,
@@ -306,7 +305,7 @@ async function reskin(src, id) {
     writeFileSync(join(icons, "README.md"), `# ${APPS[id].title} app icon\n\n${about}`);
   }
   const brand = join(src, "docs/brand/LICENSE-brand.txt");
-  if (existsSync(brand))
+  if (readIfThere(brand) !== null)
     writeFileSync(
       brand,
       "crocwork brand assets\n\nThe artwork in this folder is crocwork's. It replaces the ArtCraft marks of the upstream\nproject, which are not open source and are not part of this fork.\n",
@@ -360,6 +359,16 @@ export function cut(yml, flags) {
   return yml.replace(/^( *)env:\n(?!\1 )/gm, "");
 }
 
+// a file's text, or null when it is not there (one read: no exists-then-use race)
+function readIfThere(f) {
+  try {
+    return readFileSync(f, "utf8");
+  } catch (e) {
+    if (e?.code === "ENOENT") return null;
+    throw e;
+  }
+}
+
 export async function rebrand(src, id) {
   const app = APPS[id];
   assert(app, `unknown app ${id}; one of ${Object.keys(APPS).join(", ")}`);
@@ -385,8 +394,8 @@ export async function rebrand(src, id) {
   const theirsRe = theirs && new RegExp(theirs.replace(/[{}]/g, ""), "gi");
   let changed = 0;
   for (const f of walk(src, keep)) {
-    if (statSync(f).size > 2_000_000) continue;
     const buf = readFileSync(f);
+    if (buf.length > 2_000_000) continue;
     if (buf.subarray(0, 8000).includes(0)) continue; // binary
     const text = buf.toString("utf8");
     let next = rebrandText(text, id, { inflected: /craft-i18n[\\/]locales[\\/].*\.tsv$/.test(f) });
