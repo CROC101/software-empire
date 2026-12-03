@@ -8,7 +8,7 @@ import { CreateRoomDialog, ManageRoomDialog } from "./room-dialogs";
 ///
 /// กฎที่ต้องคงไว้:
 ///   - สร้างห้องไม่ได้ถ้าไม่บอกว่าห้องไว้ทำอะไร
-///   - นักศึกษาเลือกห้องประจำวิชาไม่ได้ และเห็นเหตุผลตั้งแต่ที่ตัวเลือก
+///   - ผู้ใช้ทั่วไปเลือกห้องทางการไม่ได้ และเห็นเหตุผลตั้งแต่ที่ตัวเลือก
 ///   - ลบต้องผ่านขั้นยืนยันที่ระบุชื่อห้อง (ui-design-system.md ข้อ 8.3)
 
 const apiPost = vi.hoisted(() => vi.fn());
@@ -108,25 +108,25 @@ describe("สร้างห้อง", () => {
     });
   });
 
-  it("นักศึกษาเลือกห้องประจำวิชาไม่ได้ และเห็นเหตุผลที่ตัวเลือก", async () => {
+  it("ผู้ใช้ทั่วไปเลือกห้องทางการไม่ได้ และเห็นเหตุผลที่ตัวเลือก", async () => {
     render(<CreateRoomDialog onCreated={vi.fn()} />);
 
     await userEvent.click(screen.getByRole("button", { name: "สร้างห้อง" }));
 
-    expect(screen.getByRole("radio", { name: /ห้องประจำวิชา/ })).toBeDisabled();
+    expect(screen.getByRole("radio", { name: /ห้องทางการ/ })).toBeDisabled();
     expect(screen.getByText("เฉพาะผู้ดูแลระบบ")).toBeInTheDocument();
   });
 
-  it("ผู้ดูแลระบบเลือกห้องประจำวิชาได้ พร้อมรหัสวิชา", async () => {
+  it("ผู้ดูแลระบบเลือกห้องทางการได้ พร้อมหัวข้อ", async () => {
     me.current = { ...me.current, coreRole: "admin" };
     apiPost.mockResolvedValue(room({ kind: "COURSE" }));
     render(<CreateRoomDialog onCreated={vi.fn()} />);
 
     await userEvent.click(screen.getByRole("button", { name: "สร้างห้อง" }));
-    await userEvent.click(screen.getByRole("radio", { name: /ห้องประจำวิชา/ }));
-    await userEvent.type(screen.getByLabelText("ชื่อห้อง"), "CS201 กลุ่ม 1");
-    await userEvent.type(screen.getByLabelText("สร้างห้องนี้เพื่ออะไร"), "ประกาศของรายวิชา");
-    await userEvent.type(screen.getByLabelText("รหัสวิชา (ไม่บังคับ)"), "cs201");
+    await userEvent.click(screen.getByRole("radio", { name: /ห้องทางการ/ }));
+    await userEvent.type(screen.getByLabelText("ชื่อห้อง"), "ห้องเกม");
+    await userEvent.type(screen.getByLabelText("สร้างห้องนี้เพื่ออะไร"), "ประกาศของกลุ่มเกม");
+    await userEvent.type(screen.getByLabelText("หัวข้อ (ไม่บังคับ)"), "gaming");
     await userEvent.click(
       screen
         .getAllByRole("button", { name: "สร้างห้อง" })
@@ -136,9 +136,9 @@ describe("สร้างห้อง", () => {
     await waitFor(() =>
       expect(apiPost).toHaveBeenCalledWith("/channels", {
         kind: "COURSE",
-        name: "CS201 กลุ่ม 1",
-        description: "ประกาศของรายวิชา",
-        courseTag: "CS201",
+        name: "ห้องเกม",
+        description: "ประกาศของกลุ่มเกม",
+        courseTag: "GAMING",
       }),
     );
   });

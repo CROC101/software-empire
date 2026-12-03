@@ -191,14 +191,14 @@ describe("เพื่อนสนิทและถูกบล็อก", () =
       ),
     );
     apiGet.mockResolvedValue([
-      { coreUserId: "user-003", displayName: "อาจารย์สมชาย" },
+      { coreUserId: "user-003", displayName: "สมชาย" },
       { coreUserId: "user-004", displayName: "เพื่อนร่วมห้อง" },
     ]);
     apiPut.mockResolvedValue(undefined);
 
     renderWith(<CloseFriendsSection />);
 
-    const somchai = await screen.findByRole("checkbox", { name: "เพื่อนสนิท: อาจารย์สมชาย" });
+    const somchai = await screen.findByRole("checkbox", { name: "เพื่อนสนิท: สมชาย" });
 
     expect(somchai).toHaveAttribute("aria-checked", "false");
     expect(screen.getByRole("checkbox", { name: "เพื่อนสนิท: เพื่อนร่วมห้อง" })).toHaveAttribute(

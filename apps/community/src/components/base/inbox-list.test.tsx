@@ -32,7 +32,7 @@ vi.mock("@/lib/backend/session", () => ({
 }));
 
 const NAMES: Record<string, string> = {
-  "user-003": "อาจารย์สมชาย",
+  "user-003": "สมชาย",
   "user-004": "มะลิ",
   "user-005": "ต้นกล้า",
 };
@@ -243,7 +243,7 @@ describe("InboxRow", () => {
   it("แสดงชื่อที่แสดงของคู่สนทนา ตัวอย่างข้อความ และเวลา", () => {
     wrap(<InboxRow channel={dm()} onOpen={() => {}} />);
 
-    const row = screen.getByRole("button", { name: /อาจารย์สมชาย/ });
+    const row = screen.getByRole("button", { name: /สมชาย/ });
 
     expect(within(row).getByText("เจอกันพรุ่งนี้")).toBeInTheDocument();
     expect(within(row).getByText(/· 5 นาที/)).toBeInTheDocument();
@@ -274,7 +274,7 @@ describe("InboxRow", () => {
     wrap(<InboxRow channel={dm({ nicknames: { "user-003": "อ.สมชาย" } })} onOpen={() => {}} />);
 
     expect(screen.getByRole("button", { name: /อ\.สมชาย/ })).toBeInTheDocument();
-    expect(screen.queryByText("อาจารย์สมชาย")).not.toBeInTheDocument();
+    expect(screen.queryByText("สมชาย")).not.toBeInTheDocument();
   });
 
   it("ชื่อกลุ่มที่ตั้งไว้มาก่อนรายชื่อสมาชิก", () => {
@@ -303,7 +303,7 @@ describe("InboxRow", () => {
 
     wrap(<InboxRow channel={channel} active onOpen={onOpen} />);
 
-    const row = screen.getByRole("button", { name: /อาจารย์สมชาย/ });
+    const row = screen.getByRole("button", { name: /สมชาย/ });
 
     await userEvent.click(row);
 

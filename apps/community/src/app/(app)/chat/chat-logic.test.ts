@@ -80,7 +80,7 @@ describe("groupChannels — แถบซ้ายแบบ Discord", () => {
     expect(groups[1].channels.map((c) => c.id)).toEqual(["v"]);
   });
 
-  it("ห้องประจำวิชาที่ติดรหัสวิชาได้หมวดของตัวเอง เรียงตามรหัส", () => {
+  it("ห้องทางการที่ติดหัวข้อได้หมวดของตัวเอง เรียงตามรหัส", () => {
     const groups = groupChannels([
       room({ id: "c2", kind: "COURSE", courseTag: "CS301" }),
       room({ id: "c1", kind: "COURSE", courseTag: "cs201" }),
@@ -89,8 +89,8 @@ describe("groupChannels — แถบซ้ายแบบ Discord", () => {
 
     expect(groups.map((group) => group.label)).toEqual([
       "ช่องข้อความ",
-      "วิชา CS201",
-      "วิชา CS301",
+      "#CS201",
+      "#CS301",
       "ช่องสำหรับพูด",
     ]);
     expect(groups[0].channels.map((c) => c.id)).toEqual(["c0"]);

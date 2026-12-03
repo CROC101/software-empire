@@ -158,11 +158,7 @@ describe("InviteMembersButton", () => {
     await user.click(await within(dialog).findByRole("button", { name: /ต้นกล้า/ }));
 
     api.post.mockRejectedValue(
-      new ApiError(
-        403,
-        "FORBIDDEN",
-        "เฉพาะผู้ดูแลห้อง อาจารย์ หรือผู้ดูแลระบบเท่านั้นที่เพิ่มสมาชิกได้",
-      ),
+      new ApiError(403, "FORBIDDEN", "เฉพาะผู้ดูแลห้องหรือผู้ดูแลระบบเท่านั้นที่เพิ่มสมาชิกได้"),
     );
     await user.click(within(dialog).getByRole("button", { name: "เพิ่ม 1 คน" }));
 

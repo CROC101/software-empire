@@ -205,7 +205,7 @@ export function AppRail() {
           aria-label="crocwork community หน้าหลัก"
           className="nx-rail-item nx-rail-brand"
         >
-          {/* โลโก้สาขาในวงกลมขาวแบบหัวแถบของ Core Hub */}
+          {/* โลโก้ crocwork ในวงกลมขาวแบบหัวแถบของ Core Hub */}
           <span className="nx-rail-icon nx-logo-badge size-9 p-0.5">
             <img src="/crocwork-logo.webp" alt="" className="size-8 object-contain" />
           </span>

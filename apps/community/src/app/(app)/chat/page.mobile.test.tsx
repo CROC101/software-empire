@@ -114,7 +114,7 @@ vi.mock("@/lib/router", async () => ({
 
 // ตัวตนมาจาก `GET /api/v1/me` ผ่าน <SessionProvider> ซึ่งเทสต์นี้ไม่ได้ครอบ
 // จึง mock แค่ `useMe` ค่าที่คืนเป็นรูปเดียวกับที่หลังบ้านส่งจริง
-// (`id` คือ sub จาก token ไม่ใช่รหัสนักศึกษา)
+// (`id` คือ sub จาก token ไม่ใช่รหัสสมาชิก)
 vi.mock("@/lib/backend/session", () => ({
   useMe: () => ({
     id: "user-002",

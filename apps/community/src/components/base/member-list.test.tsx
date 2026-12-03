@@ -142,7 +142,7 @@ describe("MemberList", () => {
     await waitFor(() => expect(apiDel).toHaveBeenCalledWith("/channels/c1/members/u2"));
   });
 
-  it("สมาชิกธรรมดาที่เป็นนักศึกษาไม่เห็นปุ่มนำออก มีแค่ออกจากห้อง → ออกแล้วบอกผู้เรียก", async () => {
+  it("สมาชิกธรรมดาไม่เห็นปุ่มนำออก มีแค่ออกจากห้อง → ออกแล้วบอกผู้เรียก", async () => {
     me.current = { id: "u3", email: "u3@core.local", coreRole: "member", subsystemRole: "GUEST" };
     const onLeft = vi.fn();
 
