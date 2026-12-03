@@ -95,7 +95,9 @@ export function rewriteEmpire(src, map) {
 
 /** a packages/ui source as the consumer stores it: ../lib/x -> @/lib/x (components and lib live apart) */
 export const rewriteUiSource = (src) =>
-  src.replace(/from\s+["']\.\.\/lib\/([^"']+)["']/g, 'from "@/lib/$1"');
+  src
+    .replace(/from\s+["']\.\.\/lib\/([^"']+)["']/g, 'from "@/lib/$1"')
+    .replace(/from\s+["']@empire\/core\/([\w-]+)["']/g, 'from "@/lib/$1"');
 
 const readUi = (rel) => {
   for (const ext of [".tsx", ".ts"]) {
@@ -111,6 +113,11 @@ function collectUi(rel, acc) {
   const { file, src } = readUi(rel);
   acc.set(rel, null);
   for (const imp of importsOf(src)) {
+    const core = imp.spec.match(/^@empire\/core\/([\w-]+)$/)?.[1];
+    if (core) {
+      collectCore(core, acc);
+      continue;
+    }
     if (imp.spec.startsWith("@empire/"))
       throw new Error(
         `packages/ui/src/${file} imports ${imp.spec}: not portable to the registry yet`,
@@ -124,6 +131,18 @@ function collectUi(rel, acc) {
     content: rewriteUiSource(src),
     type: lib ? "registry:lib" : "registry:ui",
   });
+}
+
+/** a packages/core module with no imports of its own (pure maths like sky) ships as a lib file */
+function collectCore(name, acc) {
+  const key = `core/${name}`;
+  if (acc.has(key)) return;
+  const file = path.join(uiRoot, "../core/src", `${name}.ts`);
+  if (!existsSync(file)) throw new Error(`packages/core/src/${name}.ts not found`);
+  const src = readFileSync(file, "utf8");
+  if (importsOf(src).length)
+    throw new Error(`packages/core/src/${name}.ts has imports: not portable to the registry yet`);
+  acc.set(key, { path: `packages/core/src/${name}.ts`, content: src, type: "registry:lib" });
 }
 
 const itemType = {
@@ -421,6 +440,10 @@ async function selfTest() {
   assert.equal(
     rewriteUiSource('import { cn } from "../lib/cn";'),
     'import { cn } from "@/lib/cn";',
+  );
+  assert.equal(
+    rewriteUiSource('import { skyFacts } from "@empire/core/sky";'),
+    'import { skyFacts } from "@/lib/sky";',
   );
   assert.equal(defaultName(src), "Thing");
   assert.equal(defaultName("export default function Dock() {}"), "Dock");

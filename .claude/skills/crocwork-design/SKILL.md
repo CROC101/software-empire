@@ -57,6 +57,11 @@ font pair or corner style per app.
   Colours come from palette tokens (resolved at runtime); never hard-code hex.
 - Festivals are ambience values (`halloween`, `loykrathong`, `christmas`, `newyear`, `songkran`):
   pickable in the sky sheet, and `auto` switches by date (`festivalFor` in `@empire/core/theme`).
+- The real sky (`@empire/core/sky`, worked out on the device): `SeasonTree` draws tonight's moon phase,
+  the tide from the moon (water rises and falls, the land stays), golden hour at sunrise/sunset, and a
+  caption of the facts. Hub `/api/sky` (Open-Meteo, no key, cached 30 min) feeds `setLiveWeather`:
+  real rain switches `auto` to rain, fog thickens the mist, wind moves the tree and reeds.
+  On the hub the same facts print as `$ crocwork sky --chiang-mai` in the status terminal (`sky-term.tsx`).
 - Seasons in the portfolio: hub renders `<Ambience rich />`, so rain is `DataRain` over the whole
   page and the cool season / Christmas frost the screen's edges with `HoarfrostPane overlay`. The
   working apps keep the light CSS particles (no `rich`).

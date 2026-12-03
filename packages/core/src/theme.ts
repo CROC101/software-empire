@@ -14,6 +14,8 @@
  * theme-boot test keeps every copy identical to THEME_BOOT_SCRIPT.
  */
 
+import { loyKrathong } from "./sky";
+
 export type ThemeChoice = "light" | "dark" | "system";
 export type ResolvedTheme = "light" | "dark";
 
@@ -165,11 +167,13 @@ export function readAmbience(cookie: string): Ambience {
  */
 /**
  * Festival windows (month 0-based, day of month), Thai and international. Loy Krathong follows
- * the lunar calendar (late Nov most years), so its window covers the second half of November.
+ * the moon: the week before the full moon of the 12th Thai month, through the day after.
  */
-export function festivalFor(month: number, day: number): Festival | null {
+export function festivalFor(month: number, day: number, year: number): Festival | null {
+  const [lm, ld] = loyKrathong(year);
+  const toFullMoon = (Date.UTC(year, lm, ld) - Date.UTC(year, month, day)) / 86_400_000;
+  if (toFullMoon >= -1 && toFullMoon <= 7) return "loykrathong";
   if (month === 9 && day >= 15) return "halloween";
-  if (month === 10 && day >= 10) return "loykrathong";
   if (month === 11 && day >= 15 && day < 28) return "christmas";
   if ((month === 11 && day >= 28) || (month === 0 && day <= 5)) return "newyear";
   if (month === 3 && day >= 10 && day <= 18) return "songkran";

@@ -28,6 +28,7 @@ import {
 import { cn } from "../lib/cn";
 import { useTokenColors } from "../lib/token-colors";
 import { AmbiencePicker } from "./ambience-picker";
+import { useLiveWeather } from "./live-sky";
 import { DataRain } from "./data-rain";
 import { MurmurationWordmark } from "./murmuration-wordmark";
 import { PixelSnow } from "./pixel-snow";
@@ -87,15 +88,18 @@ export function useAmbience(): {
     () => false,
   );
   // date read after mount so the server render never guesses a different season
-  const [date, setDate] = useState<[number, number] | null>(null);
+  const [date, setDate] = useState<[number, number, number] | null>(null);
   useEffect(() => {
     const d = new Date();
-    setDate([d.getMonth(), d.getDate()]);
+    setDate([d.getMonth(), d.getDate(), d.getFullYear()]);
   }, []);
+  const weather = useLiveWeather();
   if (choice === "off" || date === null) return { choice, season: null, dark };
   if (choice !== "auto") return { choice, season: choice, dark };
-  // a festival wins over the season, day or night
-  return { choice, season: festivalFor(date[0], date[1]) ?? seasonFor(date[0], dark), dark };
+  // a festival wins over the weather, real rain over the calendar, day or night
+  const season =
+    festivalFor(date[0], date[1], date[2]) ?? (weather?.rain ? "rain" : seasonFor(date[0], dark));
+  return { choice, season, dark };
 }
 
 // rain over a page: glowing light at night, deep ink by day (a pale page would swallow light)

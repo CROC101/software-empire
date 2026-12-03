@@ -57,6 +57,7 @@ import { WORK } from "@/lib/work";
 import { contactEmail, contacts } from "@empire/core/subsystems";
 import { subsystems } from "@/lib/subsystems";
 import { ContactForm } from "./contact-form";
+import { SkyTerm } from "./sky-term";
 
 /*
  * Portfolio page sections, top to bottom. Layout rhythm: light → dark → light → dark,
@@ -368,6 +369,7 @@ export function StatusSection({
               <p>→ ส่วนใหญ่ 4–8 สัปดาห์ ส่งให้ลองทุกรอบ</p>
               <p>→ ราคาเหมาตามขอบเขต ไม่คิดรายชั่วโมง</p>
               <p>→ โค้ดอยู่ใน repo ของคุณตั้งแต่วันแรก</p>
+              <SkyTerm />
               <p className="mt-4">$ git log --short</p>
               {WORK_LOG.map(([date, note]) => (
                 <p key={note} className="grid grid-cols-[4.5rem_1fr] gap-2">
