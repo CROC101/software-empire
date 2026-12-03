@@ -11,6 +11,7 @@ export const PAGES: Item[] = (
   [
     ["/admin", "ภาพรวม"],
     ["/admin/content", "เนื้อหา"],
+    ["/admin/live", "แก้บนหน้าจริง"],
     ["/admin/users", "ผู้ใช้"],
     ["/admin/stats", "สถิติ"],
     ["/admin/system", "ระบบ"],

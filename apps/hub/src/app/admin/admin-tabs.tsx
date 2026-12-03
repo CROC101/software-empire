@@ -6,6 +6,7 @@ import {
   Flag,
   History,
   LayoutDashboard,
+  MousePointerClick,
   Newspaper,
   PenLine,
   Power,
@@ -20,6 +21,7 @@ import { PAGES } from "./palette-items";
 const ICONS: Record<string, LucideIcon> = {
   "/admin": LayoutDashboard,
   "/admin/content": PenLine,
+  "/admin/live": MousePointerClick,
   "/admin/users": Users,
   "/admin/stats": Activity,
   "/admin/system": Power,
