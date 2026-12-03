@@ -26,3 +26,6 @@ apps/design/public/tpl/
 apps/design/public/data/f0nt.json
 # clone templates: standalone npm projects, formatted the way their authors left them
 templates/
+
+# Google Search Console ownership file: exact bytes, never reformat
+apps/hub/public/google*.html
