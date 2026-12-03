@@ -96,7 +96,7 @@ export { GlowCard } from "./components/glow-card";
 export { OrbitGallery, type OrbitGalleryProps } from "./components/orbit-gallery";
 export { ParticleTitle, type ParticleTitleProps } from "./components/particle-title";
 export { TextLoop } from "./components/text-loop";
-export { AppLauncher, type LauncherApp } from "./components/app-launcher";
+export { AppLauncher, useSuggestMemory, type LauncherApp } from "./components/app-launcher";
 export {
   ClothingRail,
   type RailGarment,
