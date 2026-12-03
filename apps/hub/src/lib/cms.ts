@@ -10,32 +10,32 @@ export const CMS_TAG = "cms";
 /** Slides in the banner section; fields banners.s<n>tag / title / text / link. */
 export const BANNER_SLIDES = 5;
 
-// the hub's home page, top to bottom; keys match the render map in app/page.tsx
-
-const HOME_SECTIONS: [key: string, label: string][] = [
-  ["depth", "ความลึกของระบบ"],
-  ["croc", "โปสเตอร์ CROCWORK (จระเข้)"],
+// the hub's home page, top to bottom; keys match the render map in app/page.tsx.
+// 2026-12 recompose: one showcase, one chart, one process; the rest stay switchable at /admin
+const HOME_SECTIONS: [key: string, label: string, hidden?: true][] = [
   ["about", "เกี่ยวกับผม"],
-  ["work-reel", "ภาพหน้าจอเดสก์ท็อป"],
   ["work", "ผลงาน"],
   ["clients", "งานลูกค้า (แยกตามประเภท)"],
-  ["work-tunnel", "บินเข้าไปในงาน"],
-  ["shots", "หน้าจอจริง"],
-  ["laptop", "แล็ปท็อป"],
   ["pocket", "ในกระเป๋า"],
-  ["hidden-work", "งานที่มองไม่เห็น"],
-  ["skills", "ทักษะ"],
   ["activity", "กราฟกิจกรรม"],
-  ["rhythm", "จังหวะการทำงาน"],
-  ["codebase", "ขนาดโค้ด"],
   ["services", "รับทำ"],
   ["how", "ทำงานยังไง"],
-  ["team", "ทีม"],
-  ["wardrobe", "ตู้เสื้อผ้า (บทบาท)"],
   ["faq", "คำถามที่พบบ่อย"],
-  ["where", "อยู่ที่ไหน"],
   ["contact", "ติดต่อ"],
   ["sign-off", "ลายเซ็นท้ายหน้า"],
+  ["depth", "ความลึกของระบบ", true],
+  ["croc", "โปสเตอร์ CROCWORK (จระเข้)", true],
+  ["work-reel", "ภาพหน้าจอเดสก์ท็อป", true],
+  ["work-tunnel", "บินเข้าไปในงาน", true],
+  ["shots", "หน้าจอจริง", true],
+  ["laptop", "แล็ปท็อป", true],
+  ["hidden-work", "งานที่มองไม่เห็น", true],
+  ["skills", "ทักษะ", true],
+  ["rhythm", "จังหวะการทำงาน", true],
+  ["codebase", "ขนาดโค้ด", true],
+  ["team", "ทีม", true],
+  ["wardrobe", "ตู้เสื้อผ้า (บทบาท)", true],
+  ["where", "อยู่ที่ไหน", true],
 ];
 
 export const HUB_HOME: CmsPage = {
@@ -149,7 +149,7 @@ export const HUB_HOME: CmsPage = {
         },
       },
     },
-    { key: "lens", label: "เลนส์โค้ง (ระบบย่อยบนมือถือ)" },
+    { key: "lens", label: "เลนส์โค้ง (ระบบย่อยบนมือถือ)", hidden: true },
     {
       key: "status",
       label: "สถานะระบบ",
@@ -166,7 +166,7 @@ export const HUB_HOME: CmsPage = {
         rounds: { kind: "number", label: "จำนวนรอบที่ทำ Community", default: 7 },
       },
     },
-    ...HOME_SECTIONS.map(([key, label]) => ({ key, label })),
+    ...HOME_SECTIONS.map(([key, label, hidden]) => ({ key, label, hidden })),
   ],
 };
 
