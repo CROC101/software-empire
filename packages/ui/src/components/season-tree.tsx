@@ -1,9 +1,11 @@
 "use client";
 
+import { moonPhase, moonLight, skyFacts, tideLevel } from "@empire/core/sky";
 import { ambientSkip } from "../lib/ambient";
 import * as React from "react";
 import { cn } from "../lib/cn";
 import { useTokenColors, watchTheme } from "../lib/token-colors";
+import { useLiveWeather } from "./live-sky";
 
 /**
  * A tree on a little island in a pond, under the moon, dressed for the season. Its fruit are the
@@ -368,6 +370,19 @@ export function SeasonTree({
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
   const linkRefs = React.useRef<(HTMLAnchorElement | null)[]>([]);
   const [fallen, setFallen] = React.useState<boolean[]>(() => fruits.map(() => false));
+  const weather = useLiveWeather();
+  const weatherRef = React.useRef(weather);
+  React.useEffect(() => {
+    weatherRef.current = weather;
+  }, [weather]);
+  // the real sky, worked out after mount (the server does not know the time it will be read)
+  const [facts, setFacts] = React.useState<ReturnType<typeof skyFacts> | null>(null);
+  React.useEffect(() => {
+    const update = () => setFacts(skyFacts(Date.now()));
+    update();
+    const id = setInterval(update, 60_000);
+    return () => clearInterval(id);
+  }, []);
 
   React.useEffect(() => {
     const wrap = wrapRef.current;
@@ -445,8 +460,11 @@ export function SeasonTree({
     let W = 0;
     let H = 0;
     let S = 0;
-    let top = 0;
+    let top = 0; // the water: rises and falls with the tide
+    let land = 0; // the shore, the island and the trunk's foot: fixed
     let dpr = 1;
+    let builtAt = 0;
+    let fogged = false;
     let baseX = 0;
     let moon = { x: 0, y: 0, r: 0 };
     let sky = canvasOf(1, 1); // moon, far shore, mist, island: redrawn on resize only
@@ -518,12 +536,20 @@ export function SeasonTree({
             0.3 * Math.sin(u * 3.1 + seed) +
             0.15 * Math.sin(u * 7.3 + seed * 2.3) +
             0.08 * Math.sin(u * 17 + seed * 5));
-        pts.push([x, top - Math.max(0, h) * S]);
+        pts.push([x, land - Math.max(0, h) * S]);
       }
       return pts;
     };
 
     const buildStatic = () => {
+      const now = Date.now();
+      builtAt = now;
+      fogged = weatherRef.current?.fog ?? false;
+      // high water covers the island's foot, low water bares the rock (about 1.4% of the scene)
+      top = land + S * (0.004 - 0.014 * tideLevel(now));
+      const shore = Math.max(land, top) + 1;
+      const phase = moonPhase(now);
+      const lit = moonLight(phase);
       sky = canvasOf(W * dpr, H * dpr);
       const c = sky.getContext("2d");
       if (!c) return;
@@ -542,7 +568,7 @@ export function SeasonTree({
         [1, 1.35, dark ? 0.35 : 0.22],
       ] as const) {
         const g = c.createRadialGradient(moon.x, moon.y, r * from, moon.x, moon.y, r * to);
-        g.addColorStop(0, withAlpha(tone, a));
+        g.addColorStop(0, withAlpha(tone, a * (0.35 + 0.65 * lit)));
         g.addColorStop(1, withAlpha(tone, 0));
         c.fillStyle = g;
         c.fillRect(moon.x - r * to, moon.y - r * to, r * to * 2, r * to * 2);
@@ -571,6 +597,29 @@ export function SeasonTree({
         c.arc(moon.x + dx * r, moon.y + dy * r, rr * r, 0, Math.PI * 2);
         c.fill();
       }
+      // tonight's phase: the dark limb, then the terminator back across the face. Waxing is lit on
+      // the right as seen from Thailand, waning on the left
+      const k = Math.cos(2 * Math.PI * phase); // 1 new, 0 quarter, -1 full
+      if (lit < 0.985) {
+        c.save();
+        c.translate(moon.x, moon.y);
+        if (phase >= 0.5) c.scale(-1, 1);
+        c.fillStyle = withAlpha(col(dark ? C.ink950 : C.sky), dark ? 0.82 : 0.7);
+        c.beginPath();
+        c.arc(0, 0, r + 0.5, -Math.PI / 2, Math.PI / 2, true);
+        c.ellipse(0, 0, Math.abs(k) * (r + 0.5), r + 0.5, 0, Math.PI / 2, -Math.PI / 2, k > 0);
+        c.fill();
+        c.restore();
+      }
+      // the light hour: the horizon warms within 50 minutes of sunrise and sunset (day sky only)
+      if (!dark && skyFacts(now).golden) {
+        const warm = c.createLinearGradient(0, land - S * 0.3, 0, land);
+        warm.addColorStop(0, withAlpha(col(C.gold3), 0));
+        warm.addColorStop(0.6, withAlpha(col(C.gold3), 0.22));
+        warm.addColorStop(1, withAlpha(col(C.coral4), 0.38));
+        c.fillStyle = warm;
+        c.fillRect(0, land - S * 0.3, W, S * 0.3 + 1);
+      }
       // two far shores, the nearer one darker: depth for free
       for (const [amp, seed, tone2, a] of [
         [0.07, 1.7, dark ? C.ink800 : C.ink300, dark ? 0.55 : 0.5],
@@ -578,31 +627,37 @@ export function SeasonTree({
       ] as const) {
         c.fillStyle = withAlpha(col(tone2), a);
         c.beginPath();
-        c.moveTo(0, top);
+        c.moveTo(0, shore);
         for (const [x, y] of hills(amp, seed)) c.lineTo(x, y);
-        c.lineTo(W + 8, top);
+        c.lineTo(W + 8, shore);
         c.closePath();
         c.fill();
       }
-      // mist lying on the water
-      const mist = c.createLinearGradient(0, top - S * 0.07, 0, top + S * 0.01);
-      mist.addColorStop(0, withAlpha(col(dark ? C.sky : C.white), 0));
-      mist.addColorStop(0.7, withAlpha(col(dark ? C.sky : C.white), dark ? 0.12 : 0.6));
-      mist.addColorStop(1, withAlpha(col(dark ? C.sky : C.white), 0));
+      // mist lying on the water; real fog over Chiang Mai veils the far shore and climbs higher
+      const haze = col(dark ? C.sky : C.white);
+      if (fogged) {
+        c.fillStyle = withAlpha(haze, dark ? 0.07 : 0.28);
+        c.fillRect(0, 0, W, top);
+      }
+      const mh = S * (fogged ? 0.2 : 0.07);
+      const mist = c.createLinearGradient(0, top - mh, 0, top + S * 0.01);
+      mist.addColorStop(0, withAlpha(haze, 0));
+      mist.addColorStop(0.7, withAlpha(haze, (dark ? 0.12 : 0.6) * (fogged ? 1.6 : 1)));
+      mist.addColorStop(1, withAlpha(haze, 0));
       c.fillStyle = mist;
-      c.fillRect(0, top - S * 0.07, W, S * 0.08);
+      c.fillRect(0, top - mh, W, mh + S * 0.01);
       // the island: a rock with a wet rim
       const iw = S * 0.17;
       c.fillStyle = bark;
       c.beginPath();
-      c.moveTo(baseX - iw, top + 2);
+      c.moveTo(baseX - iw, shore + 1);
       for (let k = 0; k <= 16; k++) {
         const u = k / 16;
         const x = baseX - iw + u * iw * 2;
         const lift = Math.sin(u * Math.PI) * S * (0.03 + 0.012 * Math.sin(u * 13 + 1.3));
-        c.lineTo(x, top - lift);
+        c.lineTo(x, land - lift);
       }
-      c.lineTo(baseX + iw, top + 2);
+      c.lineTo(baseX + iw, shore + 1);
       c.closePath();
       c.fill();
       c.strokeStyle = withAlpha(col(dark ? C.sky : C.white), 0.45);
@@ -642,7 +697,7 @@ export function SeasonTree({
       W = r.width;
       H = r.height;
       S = Math.min(W, H);
-      top = H * HORIZON;
+      land = H * HORIZON;
       baseX = W * treeX;
       dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.max(1, Math.round(W * dpr));
@@ -729,18 +784,20 @@ export function SeasonTree({
     window.addEventListener("devicemotion", onMotion, { passive: true });
 
     /* layout: walk the tree, parents first */
+    // the real wind over Chiang Mai (km/h) moves the crown and the reeds: calm 1x, 40 km/h 3x
+    let breeze = 1;
     const layout = (grownT: number) => {
       for (let i = 0; i < n; i++) {
         const s = segs[i];
         if (!s) continue;
         const sway = still
           ? 0
-          : Math.sin(time * 1.1 + s.phase) * 0.03 * ((s.depth + 1) / MAX_DEPTH) +
+          : Math.sin(time * 1.1 + s.phase) * 0.03 * breeze * ((s.depth + 1) / MAX_DEPTH) +
             shake * Math.sin(time * 11 + s.phase * 3) * 0.09 * (s.depth / MAX_DEPTH);
         const a = (s.parent >= 0 ? (ang[s.parent] ?? 0) : 0) + s.rel + sway;
         ang[i] = a;
         const sx = s.parent >= 0 ? (bx[s.parent] ?? baseX) : baseX;
-        const sy = s.parent >= 0 ? (by[s.parent] ?? top) : top - S * 0.02;
+        const sy = s.parent >= 0 ? (by[s.parent] ?? land) : land - S * 0.02;
         // grows in depth order: the trunk first, the twigs last
         const f = still ? 1 : clamp01((grownT * 1.35 - s.depth / MAX_DEPTH) / 0.32);
         shown[i] = f;
@@ -796,10 +853,10 @@ export function SeasonTree({
       const fh = S * 0.06;
       ctx.fillStyle = bark;
       ctx.beginPath();
-      ctx.moveTo(baseX - w0 * 1.9, top - S * 0.012);
-      ctx.quadraticCurveTo(baseX - w0 * 0.55, top - S * 0.02, baseX - w0 * 0.5, top - fh);
-      ctx.lineTo(baseX + w0 * 0.5, top - fh);
-      ctx.quadraticCurveTo(baseX + w0 * 0.55, top - S * 0.02, baseX + w0 * 1.9, top - S * 0.012);
+      ctx.moveTo(baseX - w0 * 1.9, land - S * 0.012);
+      ctx.quadraticCurveTo(baseX - w0 * 0.55, land - S * 0.02, baseX - w0 * 0.5, land - fh);
+      ctx.lineTo(baseX + w0 * 0.5, land - fh);
+      ctx.quadraticCurveTo(baseX + w0 * 0.55, land - S * 0.02, baseX + w0 * 1.9, land - S * 0.012);
       ctx.closePath();
       ctx.fill();
       for (let d = 0; d <= MAX_DEPTH; d++) {
@@ -997,7 +1054,7 @@ export function SeasonTree({
           const h = S * (0.03 + ((k * 7 + 20) % 5) * 0.006);
           const sway = still
             ? 0
-            : Math.sin(time * 1.5 + k) * 2 + shake * Math.sin(time * 9 + k) * 4;
+            : Math.sin(time * 1.5 + k) * 2 * breeze + shake * Math.sin(time * 9 + k) * 4;
           ctx.moveTo(x, top - S * 0.004);
           ctx.quadraticCurveTo(x + sway * 0.4, top - h * 0.6, x + sway, top - h);
         }
@@ -1341,6 +1398,10 @@ export function SeasonTree({
         return;
       }
       const grownT = clamp01((now - born) / 2600);
+      const w = weatherRef.current;
+      breeze = 1 + Math.min(40, w?.wind ?? 0) / 20;
+      // the tide, the moon and the light hour move on; fog comes and goes
+      if ((w?.fog ?? false) !== fogged || Date.now() - builtAt > 600_000) buildStatic();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
       ctx.drawImage(sky, 0, 0, W, H);
@@ -1508,9 +1569,31 @@ export function SeasonTree({
           <span className="text-xs text-muted-foreground">{hint}</span>
         )}
       </figcaption>
+      {facts && (
+        <p
+          className="mt-1 text-center text-[11px] text-muted-foreground tabular-nums"
+          title="ดวงจันทร์ เวลาตะวัน และอากาศ คำนวณสำหรับเชียงใหม่ ณ ตอนนี้ · น้ำขึ้นลงตามจังหวะของน้ำทะเล"
+        >
+          {[
+            `เชียงใหม่ตอนนี้: จันทร์${facts.waxing ? "ข้างขึ้น" : "ข้างแรม"} ${String(facts.light)}%`,
+            facts.tideRising ? "น้ำกำลังขึ้น" : "น้ำกำลังลง",
+            `ตะวัน${facts.sun.rise ? "ขึ้น" : "ตก"} ${THAI_TIME.format(facts.sun.at)}`,
+            weather?.rain ? "ฝนตก" : weather?.fog ? "มีหมอก" : null,
+            weather ? `ลม ${String(weather.wind)} กม./ชม.` : null,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+      )}
     </figure>
   );
 }
+
+const THAI_TIME = new Intl.DateTimeFormat("th-TH", {
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "Asia/Bangkok",
+});
 
 // the same few colours at the same few alphas, every frame: build each string once
 const RGBA = new Map<string, string>();

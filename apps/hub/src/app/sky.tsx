@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { parseWeather, setLiveWeather } from "@empire/ui/components/live-sky";
 
 // decoration only: its code and first frames stay out of hydration (mobile Total Blocking Time);
 // the sub-path, not the barrel, or the chunk evaluates every @empire/ui component (~110 ms on a phone)
@@ -24,6 +25,15 @@ export function Sky() {
     const id = setTimeout(() => setIdle(true), 1000);
     return () => clearTimeout(id);
   }, []);
+
+  // the real weather over Chiang Mai, once the page is idle; a failure leaves the calendar sky
+  useEffect(() => {
+    if (!idle) return;
+    void fetch("/api/sky")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((w: unknown) => setLiveWeather(parseWeather(w)))
+      .catch(() => undefined);
+  }, [idle]);
 
   return login || !idle ? null : <Ambience rich />;
 }
