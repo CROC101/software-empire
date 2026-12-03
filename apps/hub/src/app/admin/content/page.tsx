@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CMS_PAGES } from "@/lib/cms";
-import { cardKey, SectionCard } from "../editor";
+import { cardKey } from "../card-key";
+import { SectionCard } from "../editor";
 import { requireAdmin } from "../guard";
 import { PageMenu } from "../page-menu";
 import { loadPage } from "./load";

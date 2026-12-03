@@ -24,9 +24,6 @@ export type SectionCardProps = {
 
 /** One section of a page: its show switch, its place, and a form for its fields. */
 /** A card's React key: changes with its values, so the uncontrolled inputs show what was saved. */
-export const cardKey = (c: SectionCardProps) =>
-  `${c.section}:${JSON.stringify(c.fields.map((f) => f.value))}`;
-
 export function SectionCard({
   app,
   page,
