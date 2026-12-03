@@ -929,3 +929,21 @@
   visibility: hidden;
   opacity: 0;
 }
+
+/* IG on wide screens (≥ 1264px): the rail stays open at 248px with the wordmark and every label,
+   and its slot in the layout widens with it. Messages / rooms and the side panels still fold it
+   to icons (the rules above win on specificity). */
+@media (min-width: 79rem) {
+  .nx-rail-slot:not(:has(.nx-rail[data-compact="true"])) {
+    width: 15.5rem;
+  }
+
+  .nx-rail {
+    width: 15.5rem;
+  }
+
+  .nx-rail .nx-rail-label {
+    visibility: visible;
+    opacity: 1;
+  }
+}
