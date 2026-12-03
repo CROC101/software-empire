@@ -24,7 +24,6 @@ export const MAX_POST_MEDIA = 10;
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const MAX_CONTENT = 8000;
 const MAX_TITLE = 200;
-const COURSE_TAG = /^[A-Z]{2,4}[0-9]{3}$/;
 
 type Step = "pick" | "preview" | "caption" | "discard";
 
@@ -67,7 +66,6 @@ export function CreatePostModal({
   const [problem, setProblem] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
-  const [tag, setTag] = useState("");
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -103,7 +101,6 @@ export function CreatePostModal({
     setStep("pick");
     setTitle("");
     setContent("");
-    setTag("");
     setProblem(null);
     setError(null);
   }
@@ -181,11 +178,8 @@ export function CreatePostModal({
     requestAnimationFrame(() => textRef.current?.setSelectionRange(caret, caret));
   }
 
-  const tagValue = tag.trim().toUpperCase();
-  const tagOk = !tagValue || COURSE_TAG.test(tagValue);
   // ข้อความล้วนต้องมีหัวข้อและเนื้อหา (กระทู้) · มีสื่อแล้วคำบรรยายไม่บังคับ แบบ IG
-  const canShare =
-    tagOk && (files.length > 0 ? true : title.trim() !== "" && content.trim() !== "");
+  const canShare = files.length > 0 ? true : title.trim() !== "" && content.trim() !== "";
 
   async function share() {
     if (!canShare || busy) return;
@@ -206,7 +200,6 @@ export function CreatePostModal({
         // ส่งเฉพาะที่กรอก — ValidationPipe ปฏิเสธ field ที่เป็นค่าว่าง
         ...(title.trim() ? { title: title.trim() } : {}),
         ...(content.trim() ? { content: content.trim() } : {}),
-        ...(tagValue ? { courseTag: tagValue } : {}),
         ...(assetIds.length ? { assetIds: assetIds } : {}),
       });
 
@@ -217,7 +210,7 @@ export function CreatePostModal({
       onClose();
     } catch (caught) {
       setBusy(null);
-      // ข้อความจากหลังบ้านอ่านรู้เรื่องแล้ว เช่น "แท็กวิชาต้องอยู่ในรูปแบบเช่น CS201"
+      // ข้อความจากหลังบ้านอ่านรู้เรื่องแล้ว
       setError(
         caught instanceof ApiError || caught instanceof Error ? caught.message : "แชร์ไม่สำเร็จ",
       );
@@ -467,24 +460,6 @@ export function CreatePostModal({
                       {content.length.toLocaleString("th-TH")}/{MAX_CONTENT.toLocaleString("th-TH")}
                     </span>
                   </div>
-                  <label className="flex items-center justify-between gap-3 border-t border-border px-4 py-3 text-nx-label">
-                    แท็กวิชา
-                    <input
-                      value={tag}
-                      onChange={(event) => setTag(event.target.value.toUpperCase().slice(0, 7))}
-                      placeholder="CS201"
-                      aria-invalid={!tagOk}
-                      className={cn(
-                        "w-24 rounded-md bg-muted px-2 py-1 text-right font-mono text-nx-label outline-none",
-                        !tagOk && "ring-1 ring-destructive",
-                      )}
-                    />
-                  </label>
-                  {!tagOk && (
-                    <p className="px-4 text-nx-caption text-destructive">
-                      แท็กวิชาต้องอยู่ในรูปแบบเช่น CS201
-                    </p>
-                  )}
                   {busy && (
                     <p
                       role="status"
