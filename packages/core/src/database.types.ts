@@ -2908,6 +2908,7 @@ export type Database = {
       };
       contact_messages: {
         Row: {
+          channel: string | null;
           created_at: string;
           email: string;
           id: number;
@@ -2915,9 +2916,11 @@ export type Database = {
           name: string;
           read_at: string | null;
           topic: string;
+          user_id: string | null;
         };
         ComputedFields: never;
         Insert: {
+          channel?: string | null;
           created_at?: string;
           email: string;
           id?: never;
@@ -2925,8 +2928,10 @@ export type Database = {
           name: string;
           read_at?: string | null;
           topic: string;
+          user_id?: string | null;
         };
         Update: {
+          channel?: string | null;
           created_at?: string;
           email?: string;
           id?: never;
@@ -2934,6 +2939,7 @@ export type Database = {
           name?: string;
           read_at?: string | null;
           topic?: string;
+          user_id?: string | null;
         };
         Relationships: [];
       };
@@ -3100,7 +3106,7 @@ export type Database = {
       require_not_owner: { Args: { target: string }; Returns: undefined };
       require_owner: { Args: Record<PropertyKey, never>; Returns: undefined };
       send_contact: {
-        Args: { p_email: string; p_message: string; p_name: string; p_topic: string };
+        Args: { p_channel: string; p_message: string; p_name: string; p_topic: string };
         Returns: undefined;
       };
     };

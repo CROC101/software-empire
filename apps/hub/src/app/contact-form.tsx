@@ -1,7 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
-import { sendContact, type ContactState } from "./contact-actions";
+import Link from "next/link";
+import { useActionState, useEffect, useState } from "react";
+import {
+  contactAccount,
+  sendContact,
+  type ContactAccount,
+  type ContactState,
+} from "./contact-actions";
 import { Turnstile } from "./login/turnstile";
 
 const field =
@@ -14,38 +20,77 @@ const TOPICS = [
   ["other", "อื่น ๆ"],
 ] as const;
 
-/** Write to the owner without leaving the page; lands in /admin/inbox. */
+const heading = (
+  <div>
+    <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
+      write to me
+    </p>
+    <h2 className="mt-1 font-heading text-3xl font-black">เล่าให้ผมฟังตรงนี้ก็ได้</h2>
+    <p className="mt-1 text-muted-foreground">
+      ข้อความถึงผมคนเดียว ไม่มีใครเห็นอีเมลของคุณ ผมตอบกลับทางอีเมลของบัญชีภายใน 1 วันทำการ
+    </p>
+  </div>
+);
+const wrap = "mx-auto grid w-full max-w-2xl scroll-mt-20 gap-4 px-4 py-16 sm:px-6";
+
+/**
+ * Write to the owner without leaving the page; lands in /admin/inbox. Signed-in accounts only, so
+ * the owner knows who wrote. The page is static, so who is signed in is asked once it mounts.
+ */
 export function ContactForm() {
+  const [account, setAccount] = useState<ContactAccount | undefined>(undefined);
   const [state, act, pending] = useActionState<ContactState, FormData>(sendContact, null);
   const sent = state?.ok === true;
-  return (
-    <form
-      id="contact-form"
-      action={act}
-      className="mx-auto grid w-full max-w-2xl scroll-mt-20 gap-4 px-4 py-16 sm:px-6"
-    >
-      <div>
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
-          write to me
-        </p>
-        <h2 className="mt-1 font-heading text-3xl font-black">เล่าให้ผมฟังตรงนี้ก็ได้</h2>
-        <p className="mt-1 text-muted-foreground">
-          ข้อความถึงผมคนเดียว ไม่มีใครเห็นอีเมลของคุณ ผมตอบกลับทางอีเมลภายใน 1 วันทำการ
-        </p>
+  useEffect(() => {
+    contactAccount().then(setAccount, () => setAccount(null));
+  }, []);
+
+  if (account === undefined) return <div id="contact-form" className={`${wrap} min-h-80`} />;
+  if (account === null)
+    return (
+      <div id="contact-form" className={wrap}>
+        {heading}
+        <div className="cw-glass grid gap-3 rounded-2xl p-5">
+          <p>
+            ก่อนส่งข้อความ สมัครหรือเข้าสู่ระบบก่อนนะครับ ผมจะได้รู้ว่าคุยกับใคร
+            และตอบกลับทางอีเมลของบัญชีได้
+          </p>
+          <Link
+            href="/login?next=%2F%23contact-form"
+            className="cw-btn-blue inline-flex min-h-11 w-fit items-center rounded-lg px-5 font-bold"
+          >
+            สมัคร / เข้าสู่ระบบ →
+          </Link>
+        </div>
       </div>
+    );
+
+  return (
+    <form id="contact-form" action={act} className={wrap}>
+      {heading}
+      <p className="text-sm text-muted-foreground">
+        ส่งในชื่อบัญชี <span className="font-semibold text-foreground">{account.email}</span>
+      </p>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="grid gap-1 text-sm">
           <span className="font-semibold">ชื่อ</span>
-          <input name="name" required maxLength={80} autoComplete="name" className={field} />
+          <input
+            name="name"
+            required
+            maxLength={80}
+            autoComplete="name"
+            defaultValue={account.name}
+            className={field}
+          />
         </label>
         <label className="grid gap-1 text-sm">
-          <span className="font-semibold">อีเมลสำหรับตอบกลับ</span>
+          <span className="font-semibold">ช่องทางติดต่อกลับ</span>
           <input
-            name="email"
-            type="email"
+            name="channel"
             required
-            maxLength={254}
-            autoComplete="email"
+            minLength={2}
+            maxLength={120}
+            placeholder="LINE ID, Facebook หรือ IG"
             className={field}
           />
         </label>
