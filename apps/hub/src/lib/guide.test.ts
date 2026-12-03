@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { hole, placeCard } from "./guide.ts";
+import { hole, placeCard, slowDevice } from "./guide.ts";
 
 const card = { w: 320, h: 180 };
 
@@ -38,4 +38,13 @@ void test("card pins to the bottom when the target fills the screen", () => {
 void test("no target: centred, and never off a narrow screen", () => {
   assert.deepEqual(placeCard(null, card, 1440, 900), { x: 560, y: 360 });
   assert.deepEqual(placeCard(null, { w: 400, h: 180 }, 360, 640).x, 16);
+});
+
+void test("slowDevice needs two signs, a dropping frame rate counts double", () => {
+  assert.equal(slowDevice({ width: 1440, memory: 8, cores: 8, fps: 60 }), false);
+  assert.equal(slowDevice({ width: 390, memory: 8, cores: 8, fps: 60 }), false);
+  assert.equal(slowDevice({ width: 390, memory: 4 }), true);
+  assert.equal(slowDevice({ width: 1440, fps: 30 }), true);
+  assert.equal(slowDevice({ width: 1440, saveData: true }), true);
+  assert.equal(slowDevice({ width: 1440, memory: 4, cores: 8, fps: 58 }), false);
 });
