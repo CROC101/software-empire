@@ -9,6 +9,9 @@
  *
  * Thai has no spaces between words, so text is cut into words with Intl.Segmenter.
  * Counts fade with a half-life, so old habits give way to new ones.
+ *
+ * With nothing typed, `predict` guesses the next place: a first-order Markov chain over picks
+ * (what this person opened right after the last thing they opened) plus how often each is opened.
  */
 
 export type SuggestItem = {
@@ -26,13 +29,17 @@ export type SuggestMemory = {
   assoc: Record<string, Record<string, Decayed>>;
   /** queries that ended in a pick, for completing what is being typed */
   queries: Record<string, Decayed>;
+  /** item id -> item id opened right after it (Markov chain over picks) */
+  next: Record<string, Record<string, Decayed>>;
+  /** the item opened last, where the chain stands now */
+  last?: string;
 };
 
 const DAY = 86_400_000;
 const HALF_LIFE = 14 * DAY;
 const MAX_QUERIES = 200;
 
-export const emptyMemory = (): SuggestMemory => ({ picks: {}, assoc: {}, queries: {} });
+export const emptyMemory = (): SuggestMemory => ({ picks: {}, assoc: {}, queries: {}, next: {} });
 
 const decay = (d: Decayed | undefined, now: number) =>
   d ? d.v * 0.5 ** (Math.max(0, now - d.t) / HALF_LIFE) : 0;
@@ -182,6 +189,18 @@ export function learn(
     picks: { ...memory.picks, [id]: bump(memory.picks[id], now) },
     assoc: memory.assoc,
     queries: memory.queries,
+    // ids are the places on one site (tens, not thousands), so the chain stays small
+    next:
+      memory.last && memory.last !== id
+        ? {
+            ...memory.next,
+            [memory.last]: {
+              ...memory.next[memory.last],
+              [id]: bump(memory.next[memory.last]?.[id], now),
+            },
+          }
+        : memory.next,
+    last: id,
   };
   if (q) {
     next.assoc = {
@@ -205,6 +224,29 @@ export function learn(
   return next;
 }
 
+/**
+ * Where this person probably goes next, best first, with nothing typed: places they opened right
+ * after their last pick weigh most, then their habits. Empty until they have opened something.
+ */
+export function predict<T extends SuggestItem>(
+  items: readonly T[],
+  memory: SuggestMemory,
+  now = Date.now(),
+): Ranked<T>[] {
+  const after = memory.last ? memory.next[memory.last] : undefined;
+  return items
+    .map((item, order) => ({
+      item,
+      order,
+      score:
+        1.5 * Math.log1p(decay(after?.[item.id], now)) +
+        Math.log1p(decay(memory.picks[item.id], now)),
+    }))
+    .filter((r) => r.score > 0)
+    .sort((a, b) => b.score - a.score || a.order - b.order)
+    .map(({ item, score }) => ({ item, score }));
+}
+
 const isDecayed = (d: unknown): d is Decayed =>
   typeof d === "object" &&
   d !== null &&
@@ -216,16 +258,25 @@ export function parseMemory(raw: string | null | undefined): SuggestMemory {
   try {
     const m: unknown = JSON.parse(raw ?? "");
     if (typeof m !== "object" || !m) return emptyMemory();
-    const { picks, assoc: rawAssoc, queries } = m as Record<string, unknown>;
+    const { picks, assoc: rawAssoc, queries, next: rawNext, last } = m as Record<string, unknown>;
     const clean = <V>(o: unknown, ok: (v: unknown) => v is V) =>
       Object.fromEntries(
         Object.entries(typeof o === "object" && o ? o : {}).filter(([, v]) => ok(v)),
       ) as Record<string, V>;
-    const assoc: SuggestMemory["assoc"] = {};
-    for (const [q, t] of Object.entries(typeof rawAssoc === "object" && rawAssoc ? rawAssoc : {})) {
-      assoc[q] = clean(t, isDecayed);
-    }
-    return { picks: clean(picks, isDecayed), assoc, queries: clean(queries, isDecayed) };
+    const nested = (o: unknown) => {
+      const out: Record<string, Record<string, Decayed>> = {};
+      for (const [k, t] of Object.entries(typeof o === "object" && o ? o : {})) {
+        out[k] = clean(t, isDecayed);
+      }
+      return out;
+    };
+    return {
+      picks: clean(picks, isDecayed),
+      assoc: nested(rawAssoc),
+      queries: clean(queries, isDecayed),
+      next: nested(rawNext),
+      ...(typeof last === "string" ? { last } : {}),
+    };
   } catch {
     return emptyMemory();
   }

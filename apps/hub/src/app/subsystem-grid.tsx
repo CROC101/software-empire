@@ -5,7 +5,7 @@ import { subsystems } from "@/lib/subsystems";
 
 export function SubsystemGrid() {
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {subsystems.map((s, i) => {
         const url = appUrl(s.slug);
         return (
@@ -14,8 +14,8 @@ export function SubsystemGrid() {
               style={{ "--tile": s.accent } as CSSProperties}
               className={
                 url
-                  ? "group relative flex h-full flex-col gap-4 rounded-2xl border bg-card p-6 shadow-sm transition-[box-shadow,transform,border-color] focus-within:ring-2 focus-within:ring-ring hover:-translate-y-0.5 hover:border-[var(--tile)] hover:shadow-glow motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-                  : "relative flex h-full flex-col gap-4 rounded-2xl border border-dashed bg-card/60 p-6"
+                  ? "cw-glass group relative flex h-full flex-col gap-4 rounded-xl p-5 transition-[transform,border-color] focus-within:ring-2 focus-within:ring-ring hover:-translate-y-0.5 hover:border-[var(--tile)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                  : "relative flex h-full flex-col gap-4 rounded-xl border border-dashed bg-card/60 p-5"
               }
             >
               <div className="flex items-center justify-between">
@@ -40,7 +40,7 @@ export function SubsystemGrid() {
                 <h3 className="font-heading text-lg font-semibold leading-tight">
                   {url ? (
                     // stretched link: the whole card is clickable, the accessible name stays the title
-                    <a href={url} className="outline-none after:absolute after:inset-0">
+                    <a href={`/go/${s.slug}`} className="outline-none after:absolute after:inset-0">
                       {s.name}
                     </a>
                   ) : (
