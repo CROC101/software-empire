@@ -54,11 +54,11 @@ function Person({
       <span className="min-w-0 flex-1 leading-tight">
         <Link
           href={`/profile/${encodeURIComponent(coreUserId)}`}
-          className="block truncate text-nx-label font-semibold hover:underline"
+          className="block truncate text-sm font-semibold hover:underline"
         >
           {profile.displayName}
         </Link>
-        <span className="block truncate text-nx-caption text-muted-foreground">{caption}</span>
+        <span className="block truncate text-xs text-muted-foreground">{caption}</span>
       </span>
 
       {action}
@@ -89,7 +89,7 @@ function FollowButton({ coreUserId }: { coreUserId: string }) {
       type="button"
       disabled={state !== "idle"}
       onClick={() => void follow()}
-      className="shrink-0 text-nx-caption font-semibold text-link transition-opacity hover:opacity-70 disabled:text-muted-foreground disabled:opacity-100"
+      className="shrink-0 text-xs font-semibold text-link transition-opacity hover:opacity-70 disabled:text-muted-foreground disabled:opacity-100"
     >
       {state === "done" ? "ติดตามแล้ว" : "ติดตาม"}
     </button>
@@ -162,32 +162,32 @@ export function FeedSidebar() {
         <span className="min-w-0 flex-1 leading-tight">
           <Link
             href={`/profile/${encodeURIComponent(me.id)}`}
-            className="block truncate text-nx-label font-semibold hover:underline"
+            className="block truncate text-sm font-semibold hover:underline"
           >
             {profile.displayName === me.id ? me.email.split("@")[0] : profile.displayName}
           </Link>
-          <span className="block truncate text-nx-caption text-muted-foreground">{me.email}</span>
+          <span className="block truncate text-xs text-muted-foreground">{me.email}</span>
         </span>
 
         {/* สลับบัญชี = ออกจากระบบแล้วเข้าใหม่ที่ Core Hub (ไม่มีการสวมตัวตนในระบบนี้) */}
         <button
           type="button"
           onClick={() => void signOut().catch(() => undefined)}
-          className="shrink-0 text-nx-caption font-semibold text-link transition-opacity hover:opacity-70"
+          className="shrink-0 text-xs font-semibold text-link transition-opacity hover:opacity-70"
         >
           เปลี่ยน
         </button>
       </div>
 
       <div className="mt-6 flex items-center justify-between">
-        <h2 className="text-nx-label font-semibold text-muted-foreground">แนะนำสำหรับคุณ</h2>
-        <Link href="/explore/people" className="text-nx-caption font-semibold hover:opacity-70">
+        <h2 className="text-sm font-semibold text-muted-foreground">แนะนำสำหรับคุณ</h2>
+        <Link href="/explore/people" className="text-xs font-semibold hover:opacity-70">
           ดูทั้งหมด
         </Link>
       </div>
 
       {people.length === 0 ? (
-        <p className="mt-3 text-nx-caption leading-relaxed text-muted-foreground">
+        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
           ยังไม่มีคำแนะนำ — ติดตามเพื่อนสักคนจากหน้าค้นหา แล้วระบบจะแนะนำคนที่เพื่อนติดตามอยู่
         </p>
       ) : (
@@ -208,7 +208,7 @@ export function FeedSidebar() {
 
       {online.length > 0 && (
         <section className="mt-6">
-          <h2 className="flex items-center gap-2 text-nx-label font-semibold text-muted-foreground">
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
             <span aria-hidden className="size-2 rounded-full bg-success" />
             ออนไลน์ตอนนี้ {online.length} คน
           </h2>
@@ -225,7 +225,7 @@ export function FeedSidebar() {
 
       {meetings.length > 0 && (
         <section className="mt-6">
-          <h2 className="text-nx-label font-semibold text-muted-foreground">นัดถัดไป</h2>
+          <h2 className="text-sm font-semibold text-muted-foreground">นัดถัดไป</h2>
 
           <ul className="mt-3 space-y-2">
             {meetings.map((meeting) => (
@@ -236,10 +236,8 @@ export function FeedSidebar() {
                 >
                   <CalendarDays aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />
                   <span className="min-w-0 leading-tight">
-                    <span className="block truncate text-nx-label font-medium">
-                      {meeting.title}
-                    </span>
-                    <span className="block text-nx-caption text-muted-foreground">
+                    <span className="block truncate text-sm font-medium">{meeting.title}</span>
+                    <span className="block text-xs text-muted-foreground">
                       {new Date(meeting.startsAt).toLocaleString("th-TH", {
                         weekday: "short",
                         day: "numeric",

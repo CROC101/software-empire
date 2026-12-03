@@ -121,7 +121,7 @@ export function PostHeader({ post, onMenu }: { post: PostView; onMenu: () => voi
         </span>
       </span>
 
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 text-nx-label">
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 text-sm">
         <UserName coreUserId={post.authorCoreUserId} className="font-semibold" />
         <span aria-hidden className="text-muted-foreground">
           •
@@ -133,11 +133,6 @@ export function PostHeader({ post, onMenu }: { post: PostView; onMenu: () => voi
         >
           <time dateTime={post.createdAt}>{igAgo(post.createdAt)}</time>
         </Link>
-        {post.courseTag && (
-          <span className="rounded-md bg-secondary px-1.5 py-0.5 font-mono text-[11px] font-medium text-secondary-foreground">
-            {post.courseTag}
-          </span>
-        )}
       </div>
 
       <button
