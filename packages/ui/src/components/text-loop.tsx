@@ -1,7 +1,14 @@
 "use client";
 
-import { AnimatePresence, LazyMotion, domAnimation, m, type Transition } from "motion/react";
-import { useEffect, useState } from "react";
+import {
+  AnimatePresence,
+  LazyMotion,
+  domAnimation,
+  m,
+  useInView,
+  type Transition,
+} from "motion/react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "../lib/cn";
 import { useReducedMotionAfterMount } from "../lib/use-reduced-motion";
 
@@ -33,21 +40,25 @@ export function TextLoop({
 }) {
   const [index, setIndex] = useState(0);
   const reduced = useReducedMotionAfterMount();
+  // off screen the loop and the cursor stop, so a scrolled-past FAQ costs nothing
+  const ref = useRef<HTMLParagraphElement>(null);
+  const inView = useInView(ref);
 
   useEffect(() => {
+    if (!inView) return;
     const timer = setInterval(() => {
       setIndex((prev) => (prev + 1) % rotatingTexts.length);
     }, interval);
     return () => {
       clearInterval(timer);
     };
-  }, [rotatingTexts.length, interval]);
+  }, [rotatingTexts.length, interval, inView]);
 
   const word = rotatingTexts[index] ?? "";
 
   return (
     <LazyMotion features={domAnimation}>
-      <p className={cn("flex w-fit flex-row flex-wrap items-center", className)}>
+      <p ref={ref} className={cn("flex w-fit flex-row flex-wrap items-center", className)}>
         <span className={cn("mr-3 whitespace-nowrap", staticTextClassName)}>{staticText}</span>
         <span className="relative flex items-center">
           <AnimatePresence mode="wait">
@@ -83,7 +94,7 @@ export function TextLoop({
             aria-hidden
             className="vt-live block h-[1em] w-[3px] md:w-[4px]"
             style={{ background: "var(--em-blue-500)" }}
-            animate={reduced ? { opacity: 1 } : { opacity: [1, 0.35] }}
+            animate={reduced || !inView ? { opacity: 1 } : { opacity: [1, 0.35] }}
             transition={{ duration: 0.8, repeat: Infinity, repeatType: "reverse" }}
           />
         </span>

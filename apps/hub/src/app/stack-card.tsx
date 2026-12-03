@@ -153,7 +153,7 @@ function Wire({ d, id, delay }: { d: string; id: string; delay: number }) {
         strokeWidth="2"
         strokeDasharray="40 160"
         initial={{ strokeDashoffset: 200 }}
-        animate={{ strokeDashoffset: -200 }}
+        whileInView={{ strokeDashoffset: -200 }}
         // fixed per-wire delay (not Math.random) so server and client render alike
         transition={{ duration: 4, repeat: Infinity, ease: "linear", delay: delay * 3 }}
       />
@@ -201,7 +201,7 @@ function StackDiagram() {
         <motion.div
           aria-hidden
           className="absolute inset-0 rounded-2xl border-2 border-[var(--em-blue-500)]"
-          animate={{ scale: [1, 1.18, 1], opacity: [0.4, 0, 0.4] }}
+          whileInView={{ scale: [1, 1.18, 1], opacity: [0.4, 0, 0.4] }}
           transition={{ duration: 3, repeat: Infinity }}
         />
       </div>
