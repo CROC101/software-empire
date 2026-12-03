@@ -39,3 +39,26 @@ export function placeCard(
   if (above >= gutter) return { x, y: above };
   return { x, y: Math.max(vh - gutter - card.h, gutter) };
 }
+
+/** What the guide can read about this device; every field but width may be missing. */
+export type Device = {
+  memory?: number;
+  cores?: number;
+  width: number;
+  saveData?: boolean;
+  fps?: number;
+};
+
+/**
+ * Whether the scene effects (season, festival, rain over the page) may stutter here. One weak
+ * sign is not enough (many good phones report 4 GB), so the signs add up to a score.
+ */
+export function slowDevice(d: Device): boolean {
+  let score = 0;
+  if (d.saveData) score += 2;
+  if (d.memory !== undefined) score += d.memory <= 2 ? 2 : d.memory <= 4 ? 1 : 0;
+  if (d.cores !== undefined && d.cores <= 4) score += 1;
+  if (d.width < 640) score += 1;
+  if (d.fps !== undefined) score += d.fps < 40 ? 2 : d.fps < 52 ? 1 : 0;
+  return score >= 2;
+}

@@ -2,13 +2,16 @@
 
 import { ArrowLeft, ArrowRight, CircleHelp, X } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { GUIDE_EVENT, GUIDE_SEEN, hole, placeCard, type Box } from "@/lib/guide";
+import { currentAmbience, setAmbience } from "@empire/core/theme";
+import { GUIDE_EVENT, GUIDE_SEEN, hole, placeCard, slowDevice, type Box } from "@/lib/guide";
 
 type Step = {
   /** Selectors tried in order; the first one on screen wins. None = a card in the middle. */
   target?: string[];
   title: string;
   body: string;
+  /** a button that switches the scene effects off for this visitor */
+  lite?: true;
 };
 
 const STEPS: Step[] = [
@@ -57,6 +60,47 @@ const STEPS: Step[] = [
     body: "จบแล้ว อยากให้พาดูใหม่ กดปุ่มนี้ได้ทุกเมื่อ",
   },
 ];
+
+// shown before the last step only on a device that looks like it will stutter
+const LITE: Step = {
+  target: ["[data-guide=theme]"],
+  title: "เครื่องนี้อาจกระตุก",
+  body: "ฉากฤดูกาลกับเอฟเฟกต์บนหน้านี้กินเครื่องพอสมควร ปิดไว้ก่อนได้ อยากได้คืนเลือกใหม่ที่ปุ่มบรรยากาศ",
+  lite: true,
+};
+
+/** Frames drawn in half a second, doubled; undefined when the tab is hidden (rAF sleeps). */
+const probeFps = () =>
+  new Promise<number | undefined>((done) => {
+    if (document.hidden) {
+      done(undefined);
+      return;
+    }
+    let frames = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      frames++;
+      if (now - start < 500) requestAnimationFrame(tick);
+      else done((frames * 1000) / (now - start));
+    };
+    requestAnimationFrame(tick);
+  });
+
+async function needsLite(): Promise<boolean> {
+  if (currentAmbience() === "off" || matchMedia("(prefers-reduced-motion: reduce)").matches)
+    return false;
+  const nav = navigator as Navigator & {
+    deviceMemory?: number;
+    connection?: { saveData?: boolean };
+  };
+  return slowDevice({
+    memory: nav.deviceMemory,
+    cores: nav.hardwareConcurrency || undefined,
+    width: innerWidth,
+    saveData: nav.connection?.saveData,
+    fps: await probeFps(),
+  });
+}
 
 function find(target?: string[]): Element | null {
   for (const sel of target ?? []) {
@@ -117,8 +161,12 @@ export function SiteGuide() {
 
   const open = useCallback(() => {
     back.current = document.activeElement;
-    setSteps(STEPS.filter((s) => !s.target || find(s.target)));
-    setI(0);
+    void needsLite().then((lite) => {
+      const all = lite ? [...STEPS.slice(0, -1), LITE, ...STEPS.slice(-1)] : STEPS;
+      // the lite hint matters most on phones, where the theme button hides: then it sits mid-screen
+      setSteps(all.filter((s) => !s.target || s.lite || find(s.target)));
+      setI(0);
+    });
   }, []);
 
   const close = useCallback(() => {
@@ -330,6 +378,18 @@ export function SiteGuide() {
             ))}
           </div>
           <div className="flex gap-2">
+            {step.lite && (
+              <button
+                type="button"
+                onClick={() => {
+                  setAmbience("off", process.env.NEXT_PUBLIC_COOKIE_DOMAIN);
+                  forward();
+                }}
+                className="rounded-md border px-3 py-2 text-sm font-bold hover:bg-muted"
+              >
+                ปิดเอฟเฟกต์
+              </button>
+            )}
             {i > 0 && (
               <button
                 type="button"
