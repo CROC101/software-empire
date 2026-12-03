@@ -63,7 +63,7 @@ describe("useSearchRecents", () => {
   });
 
   it("คำค้นที่ขึ้นต้นด้วย # จำเป็นแฮชแท็ก", () => {
-    expect(recentFromQuery(" #CSMJU ")).toEqual({ kind: "hashtag", id: "#CSMJU" });
+    expect(recentFromQuery(" #GAMING ")).toEqual({ kind: "hashtag", id: "#GAMING" });
     expect(recentFromQuery("pointer")).toEqual({ kind: "query", id: "pointer" });
   });
 
