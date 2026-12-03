@@ -60,5 +60,6 @@ export const contacts = [
   { label: "Instagram", href: "https://www.instagram.com/sxrx_wut.18/", icon: "instagram" },
   { label: "Discord", href: "https://discord.gg/sNYsVbh3v", icon: "discord" },
   { label: "GitHub", href: "https://github.com/CROC101", icon: "github" },
+  { label: "Fastwork", href: "https://fastwork.co/user/sxwut_48", icon: "fastwork" },
   { label: "อีเมล", href: `mailto:${contactEmail}`, icon: "gmail" },
 ] as const;
