@@ -10,7 +10,7 @@ import { Toast } from "./toast";
 
 export type FieldView = { name: string; field: CmsField; value: unknown };
 
-type Props = {
+export type SectionCardProps = {
   app: string;
   page: string;
   section: string;
@@ -23,6 +23,10 @@ type Props = {
 };
 
 /** One section of a page: its show switch, its place, and a form for its fields. */
+/** A card's React key: changes with its values, so the uncontrolled inputs show what was saved. */
+export const cardKey = (c: SectionCardProps) =>
+  `${c.section}:${JSON.stringify(c.fields.map((f) => f.value))}`;
+
 export function SectionCard({
   app,
   page,
@@ -33,7 +37,7 @@ export function SectionCard({
   first,
   last,
   fields,
-}: Props) {
+}: SectionCardProps) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [arrangeError, setArrangeError] = useState("");

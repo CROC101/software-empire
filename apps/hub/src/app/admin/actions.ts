@@ -30,6 +30,12 @@ type Wanted = {
 };
 
 /** Puts wanted values in the page's draft; a value equal to what is live leaves the draft instead. */
+// the editor only says "try again"; the reason goes to the server log
+const fail = (error: { message: string }) => {
+  console.error("cms draft:", error.message);
+  return false;
+};
+
 async function stage(supabase: Admin, app: string, page: string, wanted: Wanted[]) {
   const cms = supabase.schema("cms");
   const keys = wanted.map((w) => w.key);
@@ -39,11 +45,11 @@ async function stage(supabase: Admin, app: string, page: string, wanted: Wanted[
     .eq("app", app)
     .eq("page", page)
     .in("key", keys);
-  if (error) return false;
+  if (error) return fail(error);
   const { keep, drop } = plan(live, wanted);
   if (keep.length) {
     const { error } = await cms.from("drafts").upsert(keep.map((w) => ({ app, page, ...w })));
-    if (error) return false;
+    if (error) return fail(error);
   }
   if (drop.length) {
     const { error } = await cms
@@ -52,9 +58,10 @@ async function stage(supabase: Admin, app: string, page: string, wanted: Wanted[
       .eq("app", app)
       .eq("page", page)
       .in("key", drop);
-    if (error) return false;
+    if (error) return fail(error);
   }
-  revalidatePath("/admin/content");
+  // both editors, /admin/content and /admin/live
+  revalidatePath("/admin", "layout");
   return true;
 }
 
@@ -131,6 +138,35 @@ export async function saveSection(_: SaveState, form: FormData): Promise<SaveSta
     timeZone: "Asia/Bangkok",
   }).format(new Date());
   return { ok: true, message: `บันทึกร่างแล้ว เวลา ${at} กดเผยแพร่เมื่อพร้อม` };
+}
+
+const textInput = z.object({
+  app: ids.shape.app,
+  page: ids.shape.page,
+  key: z.string().regex(/^[a-z0-9-]{1,64}\.[a-zA-Z0-9]{1,64}$/),
+  text: z.string(),
+});
+
+/** One text field typed straight onto the page (/admin/live); lands in the draft like saveSection. */
+export async function saveText(input: z.input<typeof textInput>): Promise<SaveState> {
+  const parsed = textInput.safeParse(input);
+  if (!parsed.success) return { ok: false, message: "ไม่รู้จักข้อความนี้" };
+  const { app, page, key } = parsed.data;
+  const [section, name = ""] = key.split(".");
+  const f = pageOf(app, page)?.sections.find((s) => s.key === section)?.fields?.[name];
+  if (f?.kind !== "text") return { ok: false, message: "ข้อความนี้แก้บนหน้าไม่ได้" };
+  const supabase = await adminClient();
+  if (!supabase) return { ok: false, message: "บัญชีนี้แก้เนื้อหาไม่ได้ ลองเข้าสู่ระบบใหม่" };
+  // typed on the page as one line, whatever the layout wrapped (texts with line breaks are
+  // edited at the side panel, /admin/live leaves them out)
+  const text = parsed.data.text.replace(/\s+/g, " ").trim();
+  const value = cmsValue.text.safeParse({ text });
+  if (!value.success)
+    return { ok: false, message: `${f.label}: ${value.error.issues[0]?.message ?? "ไม่ถูกต้อง"}` };
+  const wanted = { key, kind: "text" as const, value: text === f.default ? null : value.data };
+  if (!(await stage(supabase, app, page, [wanted])))
+    return { ok: false, message: "บันทึกไม่สำเร็จ ลองอีกครั้ง" };
+  return { ok: true, message: `บันทึก "${f.label}" ลงร่างแล้ว` };
 }
 
 const arrangeInput = ids.extend({
@@ -213,7 +249,7 @@ export async function releaseAction(_: SaveState, form: FormData): Promise<SaveS
   if (intent === "discard") {
     const { error } = await cms.from("drafts").delete().eq("app", app).eq("page", page);
     if (error) return { ok: false, message: "ทิ้งร่างไม่สำเร็จ ลองอีกครั้ง" };
-    revalidatePath("/admin/content");
+    revalidatePath("/admin", "layout");
     return { ok: true, message: "ทิ้งร่างแล้ว หน้าเว็บยังเป็นแบบเดิม" };
   }
   const { error } =
@@ -228,7 +264,7 @@ export async function releaseAction(_: SaveState, form: FormData): Promise<SaveS
         : "ทำไม่สำเร็จ ลองอีกครั้ง",
     };
   updateTag(CMS_TAG);
-  revalidatePath("/admin/content");
+  revalidatePath("/admin", "layout");
   return {
     ok: true,
     message:

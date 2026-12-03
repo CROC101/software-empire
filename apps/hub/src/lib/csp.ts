@@ -13,7 +13,8 @@ export function contentSecurityPolicy(supabaseUrl: string | undefined, nonce?: s
   const rules = [
     "base-uri 'self'",
     "form-action 'self'",
-    "frame-ancestors 'none'",
+    // own pages only: /admin/live shows the real page in a frame to edit it in place
+    "frame-ancestors 'self'",
     "object-src 'none'",
     // our files, canvas/QR data URIs, and CMS uploads in Supabase storage; nothing else, so a
     // pasted image URL in the CMS cannot ping a third party
