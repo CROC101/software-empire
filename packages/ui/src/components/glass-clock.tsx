@@ -113,7 +113,13 @@ export function GlassClock({
           const n = i + 1;
           const a = (n / 12) * Math.PI * 2;
           return (
-            <text key={n} x={100 + Math.sin(a) * 70} y={100 - Math.cos(a) * 70} className="gc__num">
+            // rounded: server and browser Math.sin can differ in the last digit (hydration mismatch)
+            <text
+              key={n}
+              x={(100 + Math.sin(a) * 70).toFixed(2)}
+              y={(100 - Math.cos(a) * 70).toFixed(2)}
+              className="gc__num"
+            >
               {n}
             </text>
           );
