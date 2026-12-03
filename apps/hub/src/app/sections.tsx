@@ -53,6 +53,7 @@ import {
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { appUrl } from "@/lib/apps";
+import { WORK } from "@/lib/work";
 import { contactEmail, contacts } from "@empire/core/subsystems";
 import { subsystems } from "@/lib/subsystems";
 
@@ -386,101 +387,11 @@ export function StatusSection({
 
 /* ── work: one row per app ──────────────────────────────────── */
 
-const WORK: {
-  slug: string;
-  tag: string;
-  title: string;
-  pitch: string;
-  detail: string;
-  /** one shot = one centred phone; two = a fanned pair */
-  shots: readonly string[];
-  label: string;
-  /** paper-art hue behind the phones */
-  hue: number;
-}[] = [
-  {
-    slug: "community",
-    tag: "Social",
-    title: "Community",
-    pitch: "โซเชียลแบบ Instagram ครบชุด ฟีด รีลส์ สตอรี่ แชต และโทรหากันได้",
-    detail:
-      "ทำเป็น 7 รอบ รอบละเรื่อง ทุกรอบมีเทสต์ฝั่งฐานข้อมูลก่อนค่อยทำหน้าจอ ใครบล็อกใคร ใครเห็นโพสต์ไหน ตัดสินที่ฐานข้อมูลทั้งหมด",
-    shots: ["/previews/m-community.webp", "/previews/m-messages.webp"],
-    label: "แชตเรียลไทม์ · โทร P2P",
-    hue: 292,
-  },
-  {
-    slug: "toolboxes",
-    tag: "Tools",
-    title: "Toolboxes",
-    pitch: "เครื่องมือ 121 ชิ้นสำหรับนักพัฒนาและคนทั่วไป ใช้ในเบราว์เซอร์ได้เลย",
-    detail:
-      "JSON, QR, รหัสผ่าน, ภาษี, เกรดเฉลี่ย งานหนักย้ายไปทำใน Web Worker หน้าจอเลยไม่ค้าง และข้อมูลไม่ออกจากเครื่องคุณ",
-    shots: ["/previews/m-toolboxes.webp", "/previews/m-tools.webp"],
-    label: "ทำงานในเครื่อง · ไม่ส่งข้อมูลออก",
-    hue: 262,
-  },
-  {
-    slug: "canva",
-    tag: "Design",
-    title: "Empire Canvas",
-    pitch: "โปรแกรมกราฟิกหลายเลเยอร์บนเว็บ ทำโพสต์ งานพิมพ์ สไลด์",
-    detail:
-      "ย้ายมาจากโปรเจกต์เดิมที่เคยทำ แล้วเปลี่ยนหลังบ้านมาใช้ Supabase ทั้งก้อน ไฟล์งานอยู่ในที่เก็บส่วนตัวของแต่ละคน",
-    shots: ["/previews/m-canva.webp"],
-    label: "หลายเลเยอร์ · บันทึกอัตโนมัติ",
-    hue: 215,
-  },
-  {
-    slug: "commerce",
-    tag: "Market",
-    title: "Commerce",
-    pitch: "ตลาดจ้างฟรีแลนซ์ ผู้ซื้อโอนเข้าพร้อมเพย์ของผู้ขายโดยตรง ไม่มีคนกลางถือเงิน",
-    detail:
-      "คำสั่งซื้อเดินทีละขั้นผ่านฟังก์ชันในฐานข้อมูลเท่านั้น ทุกขั้นบันทึกเป็นเหตุการณ์ในไทม์ไลน์ของคำสั่งซื้อ ข้ามขั้นจากหน้าเว็บไม่ได้",
-    shots: ["/previews/m-commerce.webp"],
-    label: "จ่ายตรงเข้าพร้อมเพย์ · ไม่มีค่าธรรมเนียม",
-    hue: 240,
-  },
-  {
-    slug: "tarot",
-    tag: "Daily",
-    title: "crocwork tarot",
-    pitch: "ไพ่ประจำวัน อ่านไพ่ 1 หรือ 3 ใบ เช็กอินรับเหรียญ",
-    detail: "นกฮูกประจำแอปแต่งตัวตามเทศกาล ทุกครั้งที่เปิดไพ่เก็บเป็นประวัติ ย้อนกลับมาอ่านได้เสมอ",
-    shots: ["/previews/m-tarot.webp"],
-    label: "ไพ่ประจำวัน · เช็กอินรับเหรียญ",
-    hue: 250,
-  },
-  {
-    slug: "design",
-    tag: "Registry",
-    title: "Design Registry",
-    pitch: "คลังคอมโพเนนต์ที่ขยับได้ ปรับค่าสด แล้วหยิบไปใช้",
-    detail:
-      "ทุกชิ้นในเว็บนี้มาจากคลังเดียวกัน ติดตั้งลงโปรเจกต์อื่นได้ด้วยคำสั่งเดียวผ่าน shadcn หรือคัดลอก prompt ไปให้ AI ทำต่อ",
-    shots: ["/previews/m-design.webp"],
-    label: "ปรับค่าสด · ติดตั้งคำสั่งเดียว",
-    hue: 228,
-  },
-  {
-    slug: "stream",
-    tag: "Watch",
-    title: "Stream",
-    pitch: "หนัง เพลง คลิปสั้น จาก YouTube ทางการ พับจอฟังต่อได้ ดูพร้อมเพื่อนได้",
-    detail:
-      "เล่นผ่าน youtube-nocookie ไม่ต้องใช้ API key ห้องดูพร้อมเพื่อนซิงก์กันผ่านช่อง Realtime ส่วนตัวของห้อง",
-    shots: ["/previews/m-stream.webp"],
-    label: "YouTube ทางการ · ดูพร้อมเพื่อน",
-    hue: 205,
-  },
-];
-
 /**
  * Two (or one) phones over torn paper-cut art. Hovering the row fans them apart: the back
  * phone leans further out, the front one lifts. Transform-only transitions.
  */
-function Phones({
+export function Phones({
   shots,
   flip,
   hue,
@@ -631,14 +542,16 @@ export function WorkSection({ summaries }: { summaries: Record<string, string> }
                   <span className="font-mono text-xs cw-blue">จุดเด่น</span>
                   {w.label}
                 </p>
-                {url && (
-                  <a
-                    href={`/go/${w.slug}`}
-                    className="w-fit text-sm font-bold cw-blue hover:underline"
-                  >
-                    เปิด {w.title} ↗
+                <p className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-bold">
+                  <a href={`/work/${w.slug}`} className="cw-blue hover:underline">
+                    อ่านเบื้องหลัง {w.title} →
                   </a>
-                )}
+                  {url && (
+                    <a href={`/go/${w.slug}`} className="text-muted-foreground hover:underline">
+                      เปิด {w.title} ↗
+                    </a>
+                  )}
+                </p>
               </div>
             </article>
           );
