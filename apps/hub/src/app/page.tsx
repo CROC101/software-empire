@@ -22,6 +22,7 @@ import {
   LogIn,
   Mail,
   Megaphone,
+  Newspaper,
   MessageCircleQuestion,
   MonitorSmartphone,
   Shirt,
@@ -39,6 +40,8 @@ import { appUrl } from "@/lib/apps";
 import { subsystems } from "@/lib/subsystems";
 import { BANNER_SLIDES, getContent, HUB_HOME, HUB_SUBSYSTEMS } from "@/lib/cms";
 import { jsonLd, siteJsonLd } from "@/lib/seo";
+import { UPDATES, updateId } from "@/lib/updates";
+import { WORK } from "@/lib/work";
 import { Banners } from "./banners";
 import { ClientWork } from "./client-work";
 import { MobileMenu } from "./mobile-menu";
@@ -162,6 +165,12 @@ const LAUNCHER = {
   links: [
     { href: "#contact", label: "คุยงานกับผม", icon: <Mail />, keywords: "hire จ้าง" },
     {
+      href: "/updates",
+      label: "มีอะไรใหม่",
+      icon: <Newspaper />,
+      keywords: "updates news changelog rss ข่าว อัปเดต",
+    },
+    {
       href: "https://github.com/CROC101/software-empire",
       label: "ซอร์สโค้ดบน GitHub",
       icon: <GitBranch />,
@@ -169,6 +178,27 @@ const LAUNCHER = {
     },
     { href: "/login", label: "เข้าสู่ระบบ", icon: <LogIn />, keywords: "login sign in" },
     { href: "#top", label: "กลับขึ้นบนสุด", icon: <ArrowUp />, keywords: "top" },
+  ],
+  // found only by typing: every case study, the resume and each piece of news
+  more: [
+    ...WORK.map((w) => ({
+      href: `/work/${w.slug}`,
+      label: `ผลงาน: ${w.title}`,
+      icon: <BriefcaseBusiness />,
+      keywords: `${w.tag} ${w.slug} ${w.pitch} case study`,
+    })),
+    {
+      href: "/crocbyte/resume",
+      label: "เรซูเม่",
+      icon: <User />,
+      keywords: "resume cv ประวัติ การศึกษา",
+    },
+    ...UPDATES.map((u) => ({
+      href: `/updates#${updateId(u)}`,
+      label: `ข่าว: ${u.title}`,
+      icon: <Newspaper />,
+      keywords: "updates news ข่าว",
+    })),
   ],
   apps: subsystems.map((s) => {
     return {
