@@ -92,10 +92,7 @@ vi.mock("@/components/base/user-name", async (original) => ({
     coreUserId: id,
     displayName:
       (
-        { "user-003": "อาจารย์สมชาย", "user-004": "มะลิ", "user-005": "ต้นกล้า" } as Record<
-          string,
-          string
-        >
+        { "user-003": "สมชาย", "user-004": "มะลิ", "user-005": "ต้นกล้า" } as Record<string, string>
       )[id] ?? "ผู้ใช้",
     avatarUrl: null,
     syncedAt: null,
@@ -331,7 +328,7 @@ describe("DirectThread", () => {
 
     setup();
 
-    await screen.findByText("อาจารย์สมชาย · crocwork community");
+    await screen.findByText("สมชาย · crocwork community");
     await userEvent.type(screen.getByLabelText("พิมพ์ข้อความ"), "ถึงแล้วครับ{Enter}");
 
     expect(await screen.findByText("กำลังส่ง…")).toBeInTheDocument();
@@ -426,7 +423,7 @@ describe("DirectThread", () => {
 
     const panel = screen.getByRole("complementary", { name: "รายละเอียดบทสนทนา" });
 
-    expect(panel).toHaveTextContent("อาจารย์สมชาย");
+    expect(panel).toHaveTextContent("สมชาย");
     // ตัวเราเองไม่มีชื่อใน mock → ชื่อสำรอง ไม่ใช่ coreUserId
     expect(panel).toHaveTextContent("ผู้ใช้ (คุณ)");
     expect(panel).not.toHaveTextContent("user-002");
@@ -690,7 +687,7 @@ describe("รายละเอียดแบบ IG", () => {
     const dialog = await screen.findByRole("dialog");
 
     expect(dialog).toHaveTextContent("ชื่อเล่นจะปรากฏในแชทนี้เท่านั้น");
-    await userEvent.click(within(dialog).getByRole("button", { name: /อาจารย์สมชาย/ }));
+    await userEvent.click(within(dialog).getByRole("button", { name: /สมชาย/ }));
     await userEvent.type(within(dialog).getByPlaceholderText("ป้อนชื่อเล่น…"), "อ.สมชาย");
     await userEvent.click(within(dialog).getByRole("button", { name: "บันทึกชื่อเล่น" }));
 
@@ -715,7 +712,7 @@ describe("รายละเอียดแบบ IG", () => {
 
     const dialog = await screen.findByRole("dialog");
 
-    expect(dialog).toHaveTextContent("บล็อก อาจารย์สมชาย ไหม");
+    expect(dialog).toHaveTextContent("บล็อก สมชาย ไหม");
     await userEvent.click(within(dialog).getByRole("button", { name: "บล็อก" }));
 
     expect(api.post).toHaveBeenCalledWith("/blocks", { coreUserId: "user-003" });
@@ -897,7 +894,7 @@ describe("รอบที่ 3 — เมนูข้อความ ตอบ�
     const row = (await screen.findByText("ติดข้อไหน")).closest("li") as HTMLElement;
 
     await userEvent.click(within(row).getByRole("button", { name: "ตอบกลับ" }));
-    expect(screen.getByText("กำลังตอบกลับ อาจารย์สมชาย")).toBeInTheDocument();
+    expect(screen.getByText("กำลังตอบกลับ สมชาย")).toBeInTheDocument();
 
     await userEvent.type(screen.getByLabelText("พิมพ์ข้อความ"), "ข้อ 3.2 ครับ{Enter}");
 
@@ -907,7 +904,7 @@ describe("รอบที่ 3 — เมนูข้อความ ตอบ�
         expect.objectContaining({ content: "ข้อ 3.2 ครับ", replyToMessageId: "m-1" }),
       ),
     );
-    expect(await screen.findByText(/คุณตอบกลับ/)).toHaveTextContent("คุณตอบกลับ อาจารย์สมชาย");
+    expect(await screen.findByText(/คุณตอบกลับ/)).toHaveTextContent("คุณตอบกลับ สมชาย");
     expect(screen.queryByText(/กำลังตอบกลับ/)).not.toBeInTheDocument();
   });
 
@@ -1010,9 +1007,9 @@ describe("รอบที่ 3 — เมนูข้อความ ตอบ�
 
     setup();
 
-    const header = (await screen.findAllByText("อาจารย์สมชาย"))[0].closest("header")!;
+    const header = (await screen.findAllByText("สมชาย"))[0].closest("header")!;
 
-    expect(within(header).getAllByText("อาจารย์สมชาย")).toHaveLength(2);
+    expect(within(header).getAllByText("สมชาย")).toHaveLength(2);
     expect(within(header).queryByText("user-003")).not.toBeInTheDocument();
   });
 

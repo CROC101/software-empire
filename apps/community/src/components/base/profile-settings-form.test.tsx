@@ -31,7 +31,7 @@ type Mine = MyProfile & { website?: string | null };
 
 const mine = (overrides: Partial<Mine> = {}): Mine => ({
   coreUserId: "user-002",
-  displayName: "นักศึกษา ทดสอบ",
+  displayName: "ผู้ใช้ ทดสอบ",
   avatarUrl: null,
   syncedAt: null,
   badge: null,

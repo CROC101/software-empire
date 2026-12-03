@@ -37,13 +37,13 @@ const KINDS: {
   {
     kind: "GROUP",
     label: "ห้องกลุ่ม",
-    hint: "คุยงานกลุ่ม ติวกับเพื่อน ชมรม",
+    hint: "คุยกับเพื่อน กลุ่มความสนใจ ชมรม",
     Icon: Users,
   },
   {
     kind: "COURSE",
-    label: "ห้องประจำวิชา",
-    hint: "ห้องทางการ ผู้ดูแลระบบสร้างได้",
+    label: "ห้องทางการ",
+    hint: "ผู้ดูแลระบบเปิด จัดหมวดตามหัวข้อ",
     Icon: Hash,
   },
   {
@@ -234,14 +234,13 @@ export function CreateRoomDialog({
 
           {kind === "COURSE" && (
             <div className="space-y-1">
-              <Label htmlFor={`${id}-course`}>รหัสวิชา (ไม่บังคับ)</Label>
+              <Label htmlFor={`${id}-course`}>หัวข้อ (ไม่บังคับ)</Label>
               <Input
                 id={`${id}-course`}
                 value={courseTag}
                 maxLength={20}
                 onChange={(event) => setCourseTag(event.target.value.toUpperCase())}
-                placeholder="CS201"
-                className="font-mono"
+                placeholder="GAMING"
               />
             </div>
           )}

@@ -125,7 +125,7 @@ describe("แถบไอคอนซ้าย", () => {
     expect(await screen.findByRole("link", { name: "ข้อความ (7 ยังไม่อ่าน)" })).toBeInTheDocument();
   });
 
-  it("นักศึกษาไม่เห็นปุ่มแดชบอร์ดผู้ดูแล · บุคลากรเห็น", () => {
+  it("ผู้ใช้ทั่วไปไม่เห็นปุ่มแดชบอร์ดผู้ดูแล · ทีมงานเห็น", () => {
     const { unmount } = renderRail();
 
     expect(screen.queryByRole("link", { name: "แดชบอร์ด" })).not.toBeInTheDocument();
