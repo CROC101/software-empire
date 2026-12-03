@@ -56,6 +56,7 @@ import { appUrl } from "@/lib/apps";
 import { WORK } from "@/lib/work";
 import { contactEmail, contacts } from "@empire/core/subsystems";
 import { subsystems } from "@/lib/subsystems";
+import { ContactForm } from "./contact-form";
 
 /*
  * Portfolio page sections, top to bottom. Layout rhythm: light → dark → light → dark,
@@ -1331,7 +1332,7 @@ export function FaqSection() {
 
 /* ── contact + footer ───────────────────────────────────────── */
 
-export function ContactSection({ cta }: { cta: { href: string; label: string } }) {
+export function ContactSection() {
   const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? contactEmail;
   const live = subsystems.filter((s) => appUrl(s.slug)).length;
   const share = live / subsystems.length;
@@ -1355,10 +1356,11 @@ export function ContactSection({ cta }: { cta: { href: string; label: string } }
           "ตอบภายใน 1 วันทำการ",
           "ไทย / English",
         ]}
-        action={email ? "ส่งอีเมลหาผม" : cta.label}
-        href={email ? `mailto:${email}` : cta.href}
+        action="เขียนข้อความถึงผม"
+        href="#contact-form"
         floating={<MeshGhost className="w-20 sm:w-28" />}
       />
+      <ContactForm />
     </div>
   );
 }

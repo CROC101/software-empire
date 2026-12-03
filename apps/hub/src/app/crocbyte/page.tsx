@@ -163,7 +163,7 @@ export default async function CrocbytePage() {
         <StudioBadge className="lg:-mt-8" />
       </section>
 
-      <ContactSection cta={{ href: `mailto:${email}`, label: "ส่งอีเมลหาผม" }} />
+      <ContactSection />
       <SiteFooter />
     </main>
   );

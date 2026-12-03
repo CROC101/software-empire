@@ -319,7 +319,7 @@ export default async function HomePage() {
     wardrobe: <Wardrobe />,
     faq: <FaqSection />,
     where: <WhereSection />,
-    contact: <ContactSection cta={cta} />,
+    contact: <ContactSection />,
     "sign-off": <SignOff />,
   };
 

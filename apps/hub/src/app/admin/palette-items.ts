@@ -18,6 +18,7 @@ export const PAGES: Item[] = (
     ["/admin/jobs", "งานเบื้องหลัง"],
     ["/admin/backups", "สำรองข้อมูล"],
     ["/admin/news", "มีอะไรใหม่"],
+    ["/admin/inbox", "ข้อความ"],
     ["/admin/flags", "แฟล็ก"],
     ["/admin/log", "บันทึก"],
   ] as const
