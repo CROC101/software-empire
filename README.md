@@ -13,6 +13,7 @@
   <a href="https://github.com/CROC101/software-empire/actions/workflows/deploy.yml"><img src="https://img.shields.io/github/actions/workflow/status/CROC101/software-empire/deploy.yml?branch=main&style=flat-square&label=deploy&color=111111" alt="Deploy"></a>
   <a href="https://github.com/CROC101/software-empire/actions/workflows/codeql.yml"><img src="https://img.shields.io/github/actions/workflow/status/CROC101/software-empire/codeql.yml?branch=main&style=flat-square&label=codeql&color=111111" alt="CodeQL"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/CROC101/software-empire"><img src="https://api.scorecard.dev/projects/github.com/CROC101/software-empire/badge?style=flat-square" alt="OpenSSF Scorecard"></a>
+  <a href="https://www.bestpractices.dev/projects/17455"><img src="https://www.bestpractices.dev/projects/17455/badge" alt="OpenSSF Best Practices"></a>
   <img src="https://img.shields.io/badge/node-24-111111?style=flat-square" alt="Node 24">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-111111?style=flat-square" alt="MIT license"></a>
 </p>
