@@ -39,7 +39,7 @@ import { isStaffLike } from "@/lib/backend/roles";
 import { useMe, useSignOut } from "@/lib/backend/session";
 import type { Channel } from "@/lib/backend/types";
 
-/// แถบซ้ายแบบ Instagram — แคบ 72px ชี้แล้วขยายพร้อมชื่อเมนู (ดู .nx-rail)
+/// แถบซ้ายแบบ Instagram — จอกว้าง (≥1264px) กางค้าง 248px · จอเล็กกว่าแคบ 72px ชี้แล้วขยาย (ดู .nx-rail)
 ///
 ///   Instagram  หน้าหลัก · คลิปสั้น · ข้อความ · ค้นหา · การแจ้งเตือน · สร้าง
 ///   Discord    ห้อง (ช่องข้อความ + ช่องสำหรับพูดในหน้าเดียว · เสียงต่อค้างข้ามหน้า)
@@ -189,7 +189,7 @@ export function AppRail() {
 
   return (
     // กล่องนอกจองที่ 72px ไว้ในเลย์เอาต์ — กล่องในขยายลอยทับเนื้อหาได้โดยไม่ดันหน้า
-    <div className="relative z-40 w-[4.5rem] shrink-0 max-lg:hidden">
+    <div className="nx-rail-slot relative z-40 w-[4.5rem] shrink-0 max-lg:hidden">
       <aside
         aria-label="เมนูหลัก"
         data-expanded={menu !== null}
@@ -205,10 +205,11 @@ export function AppRail() {
           aria-label="crocwork community หน้าหลัก"
           className="nx-rail-item nx-rail-brand"
         >
-          {/* โลโก้สาขาในวงกลมขาวแบบหัวแถบของ Core Hub */}
+          {/* โลโก้ crocwork ในวงกลมขาวแบบหัวแถบของ Core Hub */}
           <span className="nx-rail-icon nx-logo-badge size-9 p-0.5">
             <img src="/crocwork-logo.webp" alt="" className="size-8 object-contain" />
           </span>
+          <span className="nx-rail-label text-lg font-bold">crocwork</span>
         </Link>
 
         {/* Ctrl K: every page, create shortcut and crocwork app in one search */}

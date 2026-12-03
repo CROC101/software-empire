@@ -110,7 +110,7 @@ export function PostTile({ post }: { post: Post }) {
       className={TILE}
       aria-label={`กระทู้ ${post.title} · ${post.commentCount} ความคิดเห็น`}
     >
-      <TextTileBody title={post.title} body={post.content} tag={post.courseTag} />
+      <TextTileBody title={post.title} body={post.content} />
 
       <HoverStats>
         <Stat icon={<Heart />} value={post.reactions?.totalCount ?? 0} />
@@ -125,15 +125,7 @@ export function PostTile({ post }: { post: Post }) {
 ///
 /// จัดข้อความไว้กลางช่องแบบโพสต์ข้อความของ Instagram/Threads ไม่ใช่ชิดบน —
 /// ชิดบนแล้วช่อง 4:5 เหลือที่ว่างครึ่งล่าง ดูเหมือนโหลดรูปไม่ขึ้น
-export function TextTileBody({
-  title,
-  body,
-  tag,
-}: {
-  title: string;
-  body?: string | null;
-  tag: string | null;
-}) {
+export function TextTileBody({ title, body }: { title: string; body?: string | null }) {
   return (
     <span className="flex size-full flex-col bg-gradient-to-br from-card via-card to-muted p-3 md:p-6">
       <span className="flex min-h-0 flex-1 flex-col justify-center gap-2">
@@ -147,12 +139,6 @@ export function TextTileBody({
           </span>
         )}
       </span>
-
-      {tag && (
-        <span className="w-fit max-w-full shrink-0 truncate rounded-md bg-background/60 px-1.5 py-0.5 font-mono text-nx-caption text-muted-foreground">
-          #{tag}
-        </span>
-      )}
     </span>
   );
 }
@@ -178,7 +164,7 @@ export function SavedPostTile({ bookmark }: { bookmark: Bookmark }) {
 
   return (
     <Link href="/feed" className={TILE} aria-label={`กระทู้ที่บันทึกไว้ ${bookmark.title}`}>
-      <TextTileBody title={bookmark.title} tag={null} />
+      <TextTileBody title={bookmark.title} />
     </Link>
   );
 }

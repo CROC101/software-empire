@@ -64,8 +64,8 @@ vi.mock("@/components/base/direct-thread", () => ({
 }));
 
 const NAMES: Record<string, string> = {
-  "user-002": "นักศึกษาทดสอบ",
-  "user-003": "อาจารย์สมชาย",
+  "user-002": "ผู้ใช้ทดสอบ",
+  "user-003": "สมชาย",
   "user-004": "เพื่อนร่วมห้อง",
   "user-005": "คนแปลกหน้า",
   "user-006": "คนที่ซ่อนไว้",
@@ -175,7 +175,7 @@ describe("หน้าข้อความ", () => {
 
     await waitFor(() => expect(rows()).toHaveLength(2));
     expect(api.list).toHaveBeenCalledWith("/channels?limit=50");
-    expect(rows()[0]).toHaveTextContent("อาจารย์สมชาย");
+    expect(rows()[0]).toHaveTextContent("สมชาย");
     expect(rows()[1]).toHaveTextContent("ติวสอบ DS");
     // คำขอ ที่ซ่อนไว้ ทั่วไป และห้องแชทแบบ Discord ไม่ปนในกล่องหลัก
     for (const text of ["คนแปลกหน้า", "คนที่ซ่อนไว้", "เพื่อนร่วมห้อง", "ห้องติว"]) {
@@ -236,7 +236,7 @@ describe("หน้าข้อความ", () => {
     await waitFor(() => expect(rows()).toHaveLength(2));
     await userEvent.type(screen.getByPlaceholderText("ค้นหา"), "สมชาย");
 
-    // อาจารย์สมชายอยู่ทั้งแชทส่วนตัวและในกลุ่ม
+    // สมชายอยู่ทั้งแชทส่วนตัวและในกลุ่ม
     await waitFor(() => expect(rows()).toHaveLength(2));
 
     await userEvent.clear(screen.getByPlaceholderText("ค้นหา"));

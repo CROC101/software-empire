@@ -34,7 +34,7 @@ vi.mock("@/components/base/user-name", () => ({
   Avatar: () => <span />,
   useProfile: (id: string) => ({
     coreUserId: id,
-    displayName: id === "user-003" ? "อาจารย์สมชาย" : id,
+    displayName: id === "user-003" ? "สมชาย" : id,
     avatarUrl: null,
     syncedAt: null,
     badge: null,
@@ -72,7 +72,7 @@ describe("แถวโน้ต", () => {
     expect(within(list).getByRole("button", { name: "แชร์โน้ต" })).toHaveTextContent("แชร์โน้ต…");
     expect(within(list).getByRole("button", { name: "แชร์โน้ต" })).toHaveTextContent("โน้ตของคุณ");
     expect(await within(list).findByText("สอบวันศุกร์นะ")).toBeInTheDocument();
-    expect(list).toHaveTextContent("อาจารย์สมชาย");
+    expect(list).toHaveTextContent("สมชาย");
   });
 
   it('กดโน้ตของเรา = เปิดหน้า "โน้ตใหม่" · กดโน้ตของคนอื่น = เปิดแชทกับคนนั้น', async () => {
@@ -84,7 +84,7 @@ describe("แถวโน้ต", () => {
     wrap(<NotesRow onEditMine={onEditMine} onOpenChat={onOpenChat} />);
 
     await userEvent.click(screen.getByRole("button", { name: "แชร์โน้ต" }));
-    await userEvent.click(await screen.findByRole("button", { name: /โน้ตของ อาจารย์สมชาย/ }));
+    await userEvent.click(await screen.findByRole("button", { name: /โน้ตของ สมชาย/ }));
 
     expect(onEditMine).toHaveBeenCalledOnce();
     expect(onOpenChat).toHaveBeenCalledWith("user-003");

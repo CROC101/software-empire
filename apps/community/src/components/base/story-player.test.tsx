@@ -10,7 +10,7 @@ import { StoryPlayer, type PlayerItem } from "./story-player";
 
 vi.mock("@/components/base/user-name", () => ({
   Avatar: () => <span />,
-  useProfile: (coreUserId: string) => ({ coreUserId, displayName: "นักศึกษา" }),
+  useProfile: (coreUserId: string) => ({ coreUserId, displayName: "พลอย" }),
 }));
 
 const items: PlayerItem[] = [

@@ -135,7 +135,7 @@ export function ProfileHeader({
 
         {profile.syncedAt === null && (
           <p className="col-span-2 row-start-5 text-nx-caption text-muted-foreground md:mt-2">
-            ยังไม่เคยซิงก์ชื่อจริงจากระบบกลาง — แสดงรหัสผู้ใช้ไปก่อน
+            ยังไม่ได้ตั้งชื่อที่แสดง จึงใช้รหัสผู้ใช้ไปก่อน
           </p>
         )}
 

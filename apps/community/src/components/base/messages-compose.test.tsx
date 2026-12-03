@@ -31,7 +31,7 @@ vi.mock("@/components/base/profile-suggestions", () => ({
 }));
 
 const NAMES: Record<string, string> = {
-  "user-003": "อาจารย์สมชาย",
+  "user-003": "สมชาย",
   "user-004": "มะลิ",
   "user-005": "ต้นกล้า",
   "user-007": "ผลค้นหา",
@@ -77,7 +77,7 @@ describe("ข้อความใหม่", () => {
       .map((row) => row.textContent);
 
     expect(names).toEqual([
-      expect.stringContaining("อาจารย์สมชาย"),
+      expect.stringContaining("สมชาย"),
       expect.stringContaining("มะลิ"),
       expect.stringContaining("ต้นกล้า"),
     ]);
@@ -88,7 +88,7 @@ describe("ข้อความใหม่", () => {
     const chat = screen.getByRole("button", { name: "แชท" });
 
     expect(chat).toBeDisabled();
-    await userEvent.click(person(/อาจารย์สมชาย/));
+    await userEvent.click(person(/สมชาย/));
     expect(chat).toBeEnabled();
     expect(screen.queryByPlaceholderText("ชื่อกลุ่ม (ไม่บังคับ)")).not.toBeInTheDocument();
 
@@ -101,7 +101,7 @@ describe("ข้อความใหม่", () => {
   it("**สองคนขึ้นไป = สร้างแชทกลุ่ม** พร้อมชื่อกลุ่ม (ไม่บังคับ)", async () => {
     setup();
 
-    await userEvent.click(person(/อาจารย์สมชาย/));
+    await userEvent.click(person(/สมชาย/));
     await userEvent.click(person(/มะลิ/));
 
     const create = screen.getByRole("button", { name: "สร้างแชทกลุ่ม" });
@@ -118,11 +118,11 @@ describe("ข้อความใหม่", () => {
   it("ชิปของคนที่เลือกลบได้ทั้งปุ่ม × และ Backspace ในช่องว่าง", async () => {
     setup();
 
-    await userEvent.click(person(/อาจารย์สมชาย/));
+    await userEvent.click(person(/สมชาย/));
     await userEvent.click(person(/มะลิ/));
 
-    await userEvent.click(screen.getByRole("button", { name: "เอา อาจารย์สมชาย ออก" }));
-    expect(screen.queryByRole("button", { name: "เอา อาจารย์สมชาย ออก" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "เอา สมชาย ออก" }));
+    expect(screen.queryByRole("button", { name: "เอา สมชาย ออก" })).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByLabelText("ค้นหาคน"));
     await userEvent.keyboard("{Backspace}");

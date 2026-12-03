@@ -16,7 +16,7 @@ import { useMe } from "@/lib/backend/session";
 import type { Bookmark as BookmarkRow } from "@/lib/backend/types";
 import { isStaffLike } from "@/lib/backend/roles";
 
-/// กระดานชุมชน — ตั้งกระทู้ กดอิโมจิ ตอบ และบันทึกไว้อ่านทีหลัง
+/// ฟีดชุมชน — โพสต์ กดใจ ตอบ และบันทึกไว้อ่านทีหลัง
 ///
 /// เป็น Client Component ทั้งหน้าเพราะเนื้อหาขึ้นกับว่าใครเป็นผู้เรียก
 /// (`reactedByMe`, สิทธิ์ลบ, รายการที่บันทึกไว้) จึง prerender ล่วงหน้าไม่ได้
@@ -34,7 +34,6 @@ export default function FeedPage() {
 
 function FeedView() {
   const [feed, setFeed] = useState<Feed>("all");
-  const [courseTag, setCourseTag] = useState("");
   const me = useMe();
   const queryClient = useQueryClient();
   const router = useRouter();
@@ -54,9 +53,9 @@ function FeedView() {
     if (wantsCamera) router.replace("/feed", { scroll: false });
   }
 
-  // แท็บและแท็กวิชาเป็นส่วนหนึ่งของคีย์ — สลับกลับมาแท็บเดิมจึงเห็นของเดิม
+  // แท็บเป็นส่วนหนึ่งของคีย์ — สลับกลับมาแท็บเดิมจึงเห็นของเดิม
   // ทันทีจากแคช แล้วค่อยอัปเดตเบื้องหลัง แทนที่จะจอขาวใหม่ทุกครั้ง
-  const feedKey = ["feed", feed, courseTag.trim()] as const;
+  const feedKey = ["feed", feed] as const;
 
   const {
     data,
@@ -70,7 +69,6 @@ function FeedView() {
           `/posts${qs({
             limit: 20,
             feed: feed === "following" ? "following" : undefined,
-            courseTag: courseTag.trim() || undefined,
           })}`,
         ),
         api.list<BookmarkRow>("/bookmarks?targetKind=POST&limit=100"),
@@ -89,7 +87,7 @@ function FeedView() {
   const error = queryError
     ? queryError instanceof ApiError
       ? queryError.message
-      : "โหลดกระดานไม่สำเร็จ — หลังบ้านรันอยู่ไหม (npm run start:dev ใน backend/)"
+      : "โหลดฟีดไม่สำเร็จ ลองรีเฟรชอีกครั้ง"
     : null;
 
   /// แก้ข้อมูลในแคชโดยตรง แทนการเก็บสำเนาไว้ใน state ของหน้าอีกชุด
@@ -102,7 +100,7 @@ function FeedView() {
       );
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [queryClient, feed, courseTag],
+    [queryClient, feed],
   );
 
   function setPosts(update: (prev: PostView[]) => PostView[]) {
@@ -157,8 +155,9 @@ function FeedView() {
 
           <Composer onCreated={(post) => setPosts((prev) => [post, ...prev])} />
 
-          <div className="mx-auto mt-4 flex max-w-[29.5rem] flex-wrap items-center gap-3 border-b border-border">
-            <div role="tablist" aria-label="เลือกฟีด" className="flex gap-6">
+          {/* แท็บแบบเม็ดยาแบบ IG: อันที่เลือกเป็นพื้นทึบ */}
+          <div className="mx-auto mt-4 flex max-w-[29.5rem] items-center">
+            <div role="tablist" aria-label="เลือกฟีด" className="flex gap-2">
               {(["all", "following"] as const).map((value) => (
                 <button
                   key={value}
@@ -166,24 +165,16 @@ function FeedView() {
                   role="tab"
                   aria-selected={feed === value}
                   onClick={() => setFeed(value)}
-                  className={`-mb-px border-b-2 pb-2.5 text-nx-label font-semibold transition-colors ${
+                  className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
                     feed === value
-                      ? "border-foreground text-foreground"
-                      : "border-transparent text-muted-foreground hover:text-foreground"
+                      ? "bg-foreground text-background"
+                      : "bg-muted text-foreground hover:bg-accent"
                   }`}
                 >
                   {value === "all" ? "สำหรับคุณ" : "กำลังติดตาม"}
                 </button>
               ))}
             </div>
-
-            <input
-              value={courseTag}
-              onChange={(event) => setCourseTag(event.target.value.toUpperCase())}
-              placeholder="# แท็กวิชา เช่น CS201"
-              aria-label="กรองด้วยแท็กวิชา"
-              className="mb-2 ml-auto w-40 rounded-lg bg-muted px-3 py-1.5 font-mono text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            />
           </div>
 
           <div className="mx-auto max-w-[29.5rem]">
@@ -231,7 +222,7 @@ function FeedView() {
   );
 }
 
-/// แถบ "มีคำถามหรืออยากประกาศอะไร…" บนฟีด — กดแล้วเปิดกล่อง "สร้างโพสต์ใหม่"
+/// แถบ "กำลังคิดอะไรอยู่…" บนฟีด — กดแล้วเปิดกล่อง "สร้างโพสต์ใหม่"
 ///
 /// ปุ่ม "สร้าง → โพสต์" ในแถบซ้ายพามาที่ /feed?create=post → เปิดกล่องทันที
 function Composer({ onCreated }: { onCreated: (post: PostView) => void }) {
@@ -255,7 +246,7 @@ function Composer({ onCreated }: { onCreated: (post: PostView) => void }) {
           onClick={() => setOpen(true)}
           className="flex-1 rounded-full bg-muted px-4 py-2 text-left text-nx-label text-muted-foreground transition-colors hover:bg-accent"
         >
-          มีคำถามหรืออยากประกาศอะไร…
+          กำลังคิดอะไรอยู่ แชร์ให้เพื่อนดูสิ…
         </button>
       </div>
       <CreatePostModal open={open} onClose={() => setOpen(false)} onCreated={onCreated} />

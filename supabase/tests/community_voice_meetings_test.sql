@@ -51,7 +51,7 @@ select ok((select joinable_now from community.meeting_view where id = (select id
 select pg_temp.as_user('22222222-2222-2222-2222-222222222222');
 select throws_ok(
   $$select community.create_meeting((select id from ids where name = 'grp'), 'ของฉัน', now(), now() + interval '1 hour')$$,
-  '42501', null, 'plain members cannot schedule'
+  '42501', 'เฉพาะผู้ดูแลห้องหรือผู้ดูแลระบบเท่านั้นที่นัดประชุมได้', 'plain members cannot schedule'
 );
 select throws_ok(
   $$select community.cancel_meeting((select id from ids where name = 'mtg'))$$,
