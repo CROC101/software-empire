@@ -2906,6 +2906,37 @@ export type Database = {
         };
         Relationships: [];
       };
+      contact_messages: {
+        Row: {
+          created_at: string;
+          email: string;
+          id: number;
+          message: string;
+          name: string;
+          read_at: string | null;
+          topic: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          email: string;
+          id?: never;
+          message: string;
+          name: string;
+          read_at?: string | null;
+          topic: string;
+        };
+        Update: {
+          created_at?: string;
+          email?: string;
+          id?: never;
+          message?: string;
+          name?: string;
+          read_at?: string | null;
+          topic?: string;
+        };
+        Relationships: [];
+      };
       flags: {
         Row: {
           key: string;
@@ -3031,11 +3062,14 @@ export type Database = {
     };
     Functions: {
       admin_alerts: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_contact_messages: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_delete_contact: { Args: { p_id: number }; Returns: undefined };
       admin_delete_flag: { Args: { key: string }; Returns: undefined };
       admin_flags: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_history: { Args: { q?: string; source?: string; trash?: boolean }; Returns: Json };
       admin_kpis: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_log: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_mark_contact: { Args: { p_id: number; p_read: boolean }; Returns: undefined };
       admin_restore: { Args: { id: number; source: string }; Returns: undefined };
       admin_reveal: { Args: { target: string }; Returns: Json };
       admin_search: { Args: { q: string }; Returns: Json };
@@ -3065,6 +3099,10 @@ export type Database = {
       require_admin: { Args: Record<PropertyKey, never>; Returns: undefined };
       require_not_owner: { Args: { target: string }; Returns: undefined };
       require_owner: { Args: Record<PropertyKey, never>; Returns: undefined };
+      send_contact: {
+        Args: { p_email: string; p_message: string; p_name: string; p_topic: string };
+        Returns: undefined;
+      };
     };
     Enums: {
       [_ in never]: never;
