@@ -92,6 +92,7 @@ export function AppLauncher({
   apps,
   sections = [],
   links = [],
+  more = [],
   label,
   soonLabel,
   labels = {},
@@ -104,6 +105,8 @@ export function AppLauncher({
   sections?: readonly LauncherLink[];
   /** Other useful links (contact, source code…). */
   links?: readonly LauncherLink[];
+  /** Pages found only by typing (case studies, news…), listed with the links. */
+  more?: readonly LauncherLink[];
   /** Name of the button and the panel, e.g. "ทางลัด". */
   label: string;
   soonLabel: string;
@@ -186,16 +189,19 @@ export function AppLauncher({
 
   const sectionItems = sections.map(toItem);
   const linkItems = links.map(toItem);
+  const moreItems = more.map(toItem);
   const appItems = apps.map((a) => ({ id: a.href, text: [a.name, a.slug], app: a }));
   // nothing typed: page order; typing: best first
   const shownSections = query ? rank(sectionItems, q, memory).map((r) => r.item.link) : sections;
   const shownApps = query ? rank(appItems, q, memory).map((r) => r.item.app) : apps;
-  const shownLinks = query ? rank(linkItems, q, memory).map((r) => r.item.link) : links;
+  const shownLinks = query
+    ? rank([...linkItems, ...moreItems], q, memory).map((r) => r.item.link)
+    : links;
   const none = !shownSections.length && !shownApps.length && !shownLinks.length;
-  const ghost = complete(q, [...sectionItems, ...appItems, ...linkItems], memory);
+  const ghost = complete(q, [...sectionItems, ...appItems, ...linkItems, ...moreItems], memory);
   const often = query
     ? []
-    : rank([...sectionItems, ...linkItems], "", memory)
+    : rank([...sectionItems, ...linkItems, ...moreItems], "", memory)
         .slice(0, 4)
         .map((r) => r.item.link);
   const at = sections.findIndex((s) => s.href === `#${now ?? ""}`);
