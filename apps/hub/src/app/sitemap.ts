@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: SITE_URL, changeFrequency: "weekly", priority: 1 },
     { url: `${SITE_URL}/crocbyte`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/crocbyte/resume`, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${SITE_URL}/updates`, changeFrequency: "weekly", priority: 0.6 },
     ...WORK.map((w) => ({
       url: `${SITE_URL}/work/${w.slug}`,
       changeFrequency: "monthly" as const,
