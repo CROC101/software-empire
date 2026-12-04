@@ -125,17 +125,39 @@ const box = (el: Element): Box => {
   return { x: r.x, y: r.y, w: r.width, h: r.height };
 };
 
-/** Resolves once a scroll has stopped (scrollend where supported, a timer otherwise). */
+const wait = (ms: number) =>
+  new Promise<void>((done) => {
+    setTimeout(done, ms);
+  });
+
+/**
+ * Resolves once a scroll has stopped: scrollend where supported, else the first 160 ms without a
+ * scroll event (iOS Safari has no scrollend; a fixed 900 ms wait made every step feel stuck).
+ */
 const settled = () =>
   new Promise<void>((done) => {
-    const t = window.setTimeout(finish, 900);
+    let quiet = window.setTimeout(finish, 160);
+    const cap = window.setTimeout(finish, 1200);
+    function moved() {
+      clearTimeout(quiet);
+      quiet = window.setTimeout(finish, 160);
+    }
     function finish() {
-      clearTimeout(t);
+      clearTimeout(quiet);
+      clearTimeout(cap);
+      removeEventListener("scroll", moved);
       removeEventListener("scrollend", finish);
       done();
     }
-    addEventListener("scrollend", finish, { once: true });
+    addEventListener("scroll", moved, { passive: true });
+    addEventListener("scrollend", finish);
   });
+
+/** The hole for a box, or null when the box is off the screen (nothing to light). */
+const lightOf = (b: Box | null, vw: number, vh: number) => {
+  const cut = b && vw ? hole(b, vw, vh) : null;
+  return cut && cut.w > 0 && cut.h > 0 ? cut : null;
+};
 
 const BUSY = ["em-intro", "em-touring"];
 
@@ -148,9 +170,12 @@ const BUSY = ["em-intro", "em-touring"];
 export function SiteGuide() {
   const [steps, setSteps] = useState<Step[]>([]);
   const [i, setI] = useState(-1);
-  // tagged with its step, so the old target's hole never lingers while the page scrolls on
-  const [rect, setRect] = useState<{ at: number; box: Box | null }>({ at: -1, box: null });
+  // the lit box; between steps it stays on the old spot until the next target comes on screen,
+  // so the screen never blinks to fully dark while the page travels
+  const [rect, setRect] = useState<Box | null>(null);
   const [anim, setAnim] = useState(false);
+  // a dark veil for the long jumps, so the page swap under the spotlight is a fade, not a cut
+  const [veil, setVeil] = useState(false);
   const [cardH, setCardH] = useState(200);
   const [vw, setVw] = useState(0);
   const [vh, setVh] = useState(0);
@@ -171,6 +196,8 @@ export function SiteGuide() {
 
   const close = useCallback(() => {
     setI(-1);
+    setRect(null);
+    setVeil(false);
     current.current = null;
     try {
       localStorage.setItem(GUIDE_SEEN, "1");
@@ -218,14 +245,18 @@ export function SiteGuide() {
     document.documentElement.classList.toggle("em-guiding", i >= 0);
   }, [i]);
 
-  // move to step i: scroll its target into view, then let the hole glide there
+  // move to step i: scroll its target into view while the hole rides in with it
   useEffect(() => {
     if (i < 0) return;
     const run = { cancelled: false };
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    current.current = null;
+    let calm = 0;
     void (async () => {
+      // glide from the first frame of the step, never a jump
+      setAnim(!still);
       let el = find(steps[i]?.target);
+      // the follower below moves the hole onto this target as soon as it scrolls on screen
+      current.current = el;
       const first = steps[i]?.target?.[0];
       let waited = false;
       for (let tries = 0; el && tries < 4; tries++) {
@@ -240,6 +271,11 @@ export function SiteGuide() {
         const r = el.getBoundingClientRect();
         // a long smooth ride (the pinned scenes make the page ~30 screens tall) never settles: jump
         const far = Math.abs(r.top) > innerHeight * 3;
+        if (far && !still) {
+          setVeil(true);
+          await wait(180);
+          if (run.cancelled) return;
+        }
         el.scrollIntoView({
           // a whole section is taller than the screen: show its top, where the heading wakes
           block: r.height > innerHeight * 0.8 ? "start" : "center",
@@ -250,21 +286,23 @@ export function SiteGuide() {
         await settled();
         // a sleeping section wakes on arrival and its heading appears: aim at that instead
         el = find(steps[i]?.target);
+        current.current = el;
       }
       if (run.cancelled) return;
       current.current = el;
       setVw(innerWidth);
       setVh(innerHeight);
-      setAnim(!still);
-      setRect({ at: i, box: el ? box(el) : null });
+      setVeil(false);
+      setRect(el ? box(el) : null);
       next.current?.focus({ preventScroll: true });
+      // after the glide, the hole sticks to its target while the visitor scrolls
+      calm = window.setTimeout(() => {
+        setAnim(false);
+      }, 750);
     })();
-    const t = window.setTimeout(() => {
-      setAnim(false);
-    }, 1400);
     return () => {
       run.cancelled = true;
-      clearTimeout(t);
+      clearTimeout(calm);
     };
   }, [i, steps]);
 
@@ -278,7 +316,10 @@ export function SiteGuide() {
         setVw(innerWidth);
         setVh(innerHeight);
         const el = current.current;
-        if (el) setRect((r) => ({ at: r.at, box: box(el) }));
+        if (!el) return;
+        const b = box(el);
+        // off screen (still travelling in): keep the last lit spot instead of going dark
+        if (lightOf(b, innerWidth, innerHeight)) setRect(b);
       });
     };
     addEventListener("scroll", follow, { passive: true });
@@ -318,9 +359,8 @@ export function SiteGuide() {
 
   if (i < 0 || !steps[i]) return null;
   const step = steps[i];
-  const cut = rect.at === i && rect.box && vw ? hole(rect.box, vw, vh) : null;
   // target scrolled fully away: no hole, the card waits in the middle
-  const lit = cut && cut.w > 0 && cut.h > 0 ? cut : null;
+  const lit = lightOf(rect, vw, vh);
   const cardW = Math.min(352, (vw || 390) - 32);
   const at = placeCard(lit, { w: cardW, h: cardH }, vw || 390, vh || 844);
 
@@ -340,6 +380,7 @@ export function SiteGuide() {
           height: lit?.h ?? 2,
         }}
       />
+      <div aria-hidden className="cw-guide-veil" data-on={veil || undefined} />
       <div
         ref={card}
         role="dialog"
@@ -362,18 +403,21 @@ export function SiteGuide() {
             ข้าม <X aria-hidden className="size-4" />
           </button>
         </div>
-        <h2 id="guide-title" aria-live="polite" className="mt-2 text-lg font-black">
-          {step.title}
-        </h2>
-        <p id="guide-body" className="mt-1 text-sm text-muted-foreground">
-          {step.body}
-        </p>
+        {/* keyed: only the words swap (a short rise), the card itself stays put */}
+        <div key={i} className="cw-guide-swap">
+          <h2 id="guide-title" aria-live="polite" className="mt-2 text-lg font-black">
+            {step.title}
+          </h2>
+          <p id="guide-body" className="mt-1 text-sm text-muted-foreground">
+            {step.body}
+          </p>
+        </div>
         <div className="mt-4 flex items-center justify-between gap-2">
           <div aria-hidden className="flex gap-1">
             {steps.map((s, n) => (
               <span
                 key={s.title}
-                className={`h-1.5 rounded-full ${n === i ? "w-5 bg-primary" : "w-1.5 bg-border"}`}
+                className={`h-1.5 rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none ${n === i ? "w-5 bg-primary" : n < i ? "w-1.5 bg-primary/50" : "w-1.5 bg-border"}`}
               />
             ))}
           </div>

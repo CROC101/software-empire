@@ -189,6 +189,40 @@ html {
     animation: cw-shimmer 5s ease-in-out infinite alternate-reverse;
   }
 }
+/* banners: a faint grid that fades out toward the text; the shown slide's words rise from the water */
+.cw-banner-grid {
+  background-image:
+    linear-gradient(color-mix(in oklab, currentColor 7%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, currentColor 7%, transparent) 1px, transparent 1px);
+  background-size: 2rem 2rem;
+  mask-image: linear-gradient(250deg, black, transparent 60%);
+}
+.cw-banner-mark {
+  box-shadow: inset 0 1px 0 color-mix(in oklab, currentColor 25%, transparent);
+}
+article:not([data-on]) .cw-water > span {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-on] > .cw-banner-rise > * {
+    animation: cw-banner-rise 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  [data-on] > .cw-banner-rise > :nth-child(2) {
+    animation-delay: 70ms;
+  }
+  [data-on] > .cw-banner-rise > :nth-child(3) {
+    animation-delay: 140ms;
+  }
+  [data-on] > .cw-banner-rise > :nth-child(4) {
+    animation-delay: 210ms;
+  }
+}
+@keyframes cw-banner-rise {
+  from {
+    opacity: 0;
+    translate: 0 0.9rem;
+  }
+}
 /* banners: the active dot fills while its slide waits; the news strip runs right to left */
 .cw-banner-fill {
   animation: cw-banner-fill var(--d) linear forwards;
@@ -746,5 +780,30 @@ a.sw-app:focus-visible .sw-tile {
 @keyframes cw-guide-in {
   from {
     opacity: 0;
+  }
+}
+/* covers the page while the guide jumps a long way, so the swap reads as a fade */
+.cw-guide-veil {
+  position: absolute;
+  inset: 0;
+  background: var(--em-ink-975);
+  opacity: 0;
+  pointer-events: none;
+}
+.cw-guide-veil[data-on] {
+  opacity: 0.85;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cw-guide-veil {
+    transition: opacity 180ms ease-out;
+  }
+  .cw-guide-swap {
+    animation: cw-guide-swap 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes cw-guide-swap {
+  from {
+    opacity: 0;
+    translate: 0 6px;
   }
 }

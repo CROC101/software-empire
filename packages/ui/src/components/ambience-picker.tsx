@@ -22,7 +22,7 @@ import { ICON, setAmbiencePreview } from "./ambience";
 
 /**
  * "เลือกพื้นหลัง" sheet: pick the shared sky for every app. Tapping a card previews it on the
- * page right away; nothing is saved until ยืนยัน. Bottom sheet on phones, centred card on
+ * page right away; nothing is saved until ใช้เลย. Bottom sheet on phones, centred card on
  * larger screens. Native <dialog>: Escape, focus trap and focus return come from the browser.
  */
 
@@ -151,14 +151,26 @@ const VIEWS: { id: View; label: string; icon: typeof List }[] = [
   { id: "list", label: "รายการ", icon: List },
 ];
 
+const ALL = SECTIONS.flatMap((s) => s.options);
 const GOLD = "oklch(0.84 0.13 85)";
 
-function Thumb({ option, className }: { option: Option; className?: string }) {
+function Thumb({
+  option,
+  live,
+  className,
+}: {
+  option: Option;
+  /** the bits move (the picked card, or the one under the pointer); paused bits cost no frames */
+  live?: boolean;
+  className?: string;
+}) {
   const Icon = ICON[option.id];
   return (
     <div
       aria-hidden
-      className={cn("relative overflow-hidden", className)}
+      data-bits={option.bits}
+      data-live={live || undefined}
+      className={cn("em-amb-thumb relative overflow-hidden", className)}
       style={{ background: option.sky }}
     >
       {/* soft cloud bank along the bottom */}
@@ -168,7 +180,7 @@ function Thumb({ option, className }: { option: Option; className?: string }) {
           <span
             key={i}
             className={cn(
-              "absolute",
+              "em-amb-bit absolute",
               option.bits === "stars" && "size-1 rounded-full bg-white/90",
               option.bits === "drops" && "h-3 w-px rotate-12 bg-white/70",
               option.bits === "flakes" &&
@@ -182,10 +194,12 @@ function Thumb({ option, className }: { option: Option; className?: string }) {
             style={{
               left: `${String(10 + ((i * 37) % 80))}%`,
               top: `${String(10 + ((i * 23) % 50))}%`,
+              // spread over the loop, so a paused thumb still looks scattered
+              animationDelay: `${String(-i * 0.61)}s`,
             }}
           />
         ))}
-      <Icon className="absolute left-2.5 top-2.5 size-4 text-white/85" />
+      <Icon className="absolute left-2 top-2 size-3.5 text-white/85" />
     </div>
   );
 }
@@ -209,44 +223,60 @@ function Card({
       type="button"
       role="radio"
       aria-checked={selected}
+      aria-label={recommended ? `${option.title} (แนะนำ)` : option.title}
       onClick={onPick}
       className={cn(
-        "group relative overflow-hidden rounded-2xl bg-[oklch(0.2_0.06_285)] text-left text-white outline-none ring-2 ring-transparent transition-[transform,box-shadow] duration-300 active:scale-[0.97] focus-visible:ring-[var(--ring)]",
-        list ? "flex w-full items-center gap-4 p-2.5" : "flex flex-col",
-        view === "carousel" && "w-52 shrink-0 snap-center",
+        "em-amb-card group relative overflow-hidden rounded-xl bg-[oklch(0.2_0.06_285)] text-left text-white outline-none ring-2 ring-transparent transition-[transform,box-shadow] duration-300 active:scale-[0.96] focus-visible:ring-[var(--ring)]",
+        list ? "flex w-full items-center gap-3 p-2" : "flex flex-col",
+        view === "carousel" && "w-40 shrink-0 snap-center",
+        selected && "-translate-y-0.5",
       )}
-      style={selected ? { boxShadow: `0 0 0 2px ${GOLD}` } : undefined}
+      style={selected ? { boxShadow: `0 0 0 2px ${GOLD}, 0 10px 24px -12px ${GOLD}` } : undefined}
     >
       <Thumb
         option={option}
-        className={list ? "aspect-[4/3] w-28 shrink-0 rounded-xl" : "aspect-[4/3] w-full"}
+        live={selected}
+        className={list ? "aspect-[4/3] w-24 shrink-0 rounded-lg" : "aspect-[4/3] w-full"}
       />
-      <span className={cn("flex min-w-0 flex-col gap-0.5", list ? "py-1" : "p-3.5")}>
+      {/* grid and rail show the name only; the picked one's description sits in the footer */}
+      <span className={cn("flex min-w-0 flex-col gap-0.5", list ? "py-0.5" : "px-2.5 py-2")}>
         <span
-          className="flex items-center gap-2 text-[0.95rem] font-bold"
+          className={cn(
+            "flex min-w-0 items-center gap-1.5 font-bold",
+            list ? "text-sm" : "text-xs",
+          )}
           style={selected ? { color: GOLD } : undefined}
         >
-          {option.title}
-          {recommended && (
+          <span className="truncate">{option.title}</span>
+          {recommended && list && (
             <span
-              className="rounded-full px-2 py-0.5 text-[0.65rem] font-bold text-[oklch(0.25_0.05_80)]"
+              className="shrink-0 rounded-full px-2 py-0.5 text-[0.65rem] font-bold text-[oklch(0.25_0.05_80)]"
               style={{ background: GOLD }}
             >
               แนะนำ
             </span>
           )}
         </span>
-        <span className="line-clamp-2 text-xs text-white/70">{option.body}</span>
+        {list && <span className="line-clamp-2 text-xs text-white/70">{option.body}</span>}
       </span>
+      {recommended && !list && (
+        <span
+          aria-hidden
+          className="absolute right-1.5 top-1.5 rounded-full px-1.5 py-px text-[0.6rem] font-bold text-[oklch(0.25_0.05_80)]"
+          style={{ background: GOLD }}
+        >
+          แนะนำ
+        </span>
+      )}
       {selected && (
         <span
           className={cn(
-            "absolute grid size-7 place-items-center rounded-full text-[oklch(0.25_0.05_80)] shadow",
-            list ? "left-[6.25rem] top-3.5" : "right-2.5 top-2.5",
+            "em-amb-check absolute grid size-6 place-items-center rounded-full text-[oklch(0.25_0.05_80)] shadow",
+            list ? "left-[5.25rem] top-1" : recommended ? "left-1.5 top-1.5" : "right-1.5 top-1.5",
           )}
           style={{ background: GOLD }}
         >
-          <Check aria-hidden className="size-4" strokeWidth={3} />
+          <Check aria-hidden className="size-3.5" strokeWidth={3} />
         </span>
       )}
     </button>
@@ -264,6 +294,8 @@ export function AmbiencePicker({
   const [pick, setPick] = useState<AmbienceChoice>(saved);
   const [view, setView] = useState<View>("grid");
   const ref = useRef<HTMLDialogElement>(null);
+  const picked = ALL.find((o) => o.id === pick);
+  const same = pick === saved;
 
   useEffect(() => {
     ref.current?.showModal();
@@ -292,69 +324,72 @@ export function AmbiencePicker({
       className="em-amb-sheet mx-auto mb-0 mt-auto max-h-[88dvh] w-full max-w-xl overflow-hidden rounded-t-[1.75rem] bg-[oklch(0.97_0.015_290)] p-0 text-[oklch(0.2_0.04_285)] backdrop:bg-black/55 backdrop:backdrop-blur-sm sm:mb-auto sm:rounded-[1.75rem]"
     >
       <div className="flex max-h-[88dvh] flex-col">
-        <div className="shrink-0 px-5 pb-4 pt-3 text-center">
+        <div className="shrink-0 px-4 pb-3 pt-2.5">
           <span
             aria-hidden
             className="mx-auto block h-1.5 w-12 rounded-full bg-[oklch(0.8_0.08_290)]"
           />
-          <h2 id="em-amb-title" className="mt-4 text-xl font-black">
-            เลือกพื้นหลัง
-          </h2>
-          <p className="mt-1 text-sm opacity-70">
-            แตะเพื่อดูตัวอย่าง แล้วกดยืนยันเพื่อใช้กับทุกระบบ
-          </p>
-          <div
-            role="tablist"
-            aria-label="มุมมอง"
-            className="mx-auto mt-4 flex w-fit gap-1 rounded-full border border-[oklch(0.85_0.06_290)] bg-[oklch(0.93_0.03_290)] p-1"
-          >
-            {VIEWS.map(({ id, label, icon: Icon }) => (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={view === id}
-                onClick={() => setView(id)}
-                className={cn(
-                  "flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold transition-colors duration-300",
-                  view === id
-                    ? "bg-[var(--em-blue-600)] text-white"
-                    : "opacity-75 hover:opacity-100",
-                )}
-              >
-                <Icon aria-hidden className="size-4" />
-                {label}
-              </button>
-            ))}
+          <div className="mt-3 flex items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <h2 id="em-amb-title" className="text-lg font-black leading-tight">
+                เลือกพื้นหลัง
+              </h2>
+              <p className="truncate text-xs opacity-65">แตะดูตัวอย่างบนหน้าจริง แล้วกดใช้</p>
+            </div>
+            <div
+              role="tablist"
+              aria-label="มุมมอง"
+              className="flex shrink-0 gap-0.5 rounded-lg border border-[oklch(0.85_0.06_290)] bg-[oklch(0.93_0.03_290)] p-0.5"
+            >
+              {VIEWS.map(({ id, label, icon: Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={view === id}
+                  aria-label={label}
+                  title={label}
+                  onClick={() => setView(id)}
+                  className={cn(
+                    "grid size-8 place-items-center rounded-md transition-colors duration-200",
+                    view === id
+                      ? "bg-[var(--em-blue-600)] text-white"
+                      : "opacity-70 hover:opacity-100",
+                  )}
+                >
+                  <Icon aria-hidden className="size-4" />
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              aria-label="ปิด"
+              onClick={() => ref.current?.close()}
+              className="grid size-9 shrink-0 place-items-center rounded-lg opacity-70 hover:bg-[oklch(0.93_0.03_290)] hover:opacity-100"
+            >
+              <X aria-hidden className="size-5" />
+            </button>
           </div>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-4">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-3">
           {SECTIONS.map(({ title, note, icon: Icon, options }) => (
-            <section key={title} className="mt-2 pb-5">
-              <div className="flex items-center gap-3">
-                <span
-                  aria-hidden
-                  className="h-px flex-1 bg-gradient-to-r from-transparent to-[oklch(0.7_0.12_290)]"
-                />
-                <h3 className="flex items-center gap-1.5 font-black">
-                  <Icon aria-hidden className="size-4 text-[var(--em-blue-600)]" />
+            <section key={title} className="pb-4">
+              <h3 className="flex items-baseline gap-2 pb-2">
+                <span className="flex shrink-0 items-center gap-1.5 text-sm font-black">
+                  <Icon aria-hidden className="size-3.5 self-center text-[var(--em-blue-600)]" />
                   {title}
-                </h3>
-                <span
-                  aria-hidden
-                  className="h-px flex-1 bg-gradient-to-l from-transparent to-[oklch(0.7_0.12_290)]"
-                />
-              </div>
-              <p className="mb-3 mt-1 text-center text-xs opacity-65">{note}</p>
+                </span>
+                <span className="min-w-0 truncate text-xs font-normal opacity-60">{note}</span>
+              </h3>
               <div
                 role="radiogroup"
                 aria-label={title}
                 className={cn(
-                  view === "grid" && "grid grid-cols-2 gap-3 sm:grid-cols-3",
+                  view === "grid" && "grid grid-cols-3 gap-2 sm:grid-cols-4",
                   view === "carousel" &&
-                    "-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2",
-                  view === "list" && "flex flex-col gap-2.5",
+                    "-mx-4 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 pb-2 pt-1",
+                  view === "list" && "flex flex-col gap-2",
                 )}
               >
                 {options.map((o) => (
@@ -372,15 +407,27 @@ export function AmbiencePicker({
           ))}
         </div>
 
-        <div className="shrink-0 border-t border-[oklch(0.88_0.04_290)] p-4">
+        <div className="flex shrink-0 items-center gap-3 border-t border-[oklch(0.88_0.04_290)] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          {picked && (
+            <Thumb option={picked} live className="aspect-[4/3] w-14 shrink-0 rounded-lg" />
+          )}
+          <div className="min-w-0 flex-1" aria-live="polite">
+            <p className="truncate text-sm font-black">{picked?.title}</p>
+            <p className="line-clamp-2 text-xs leading-snug opacity-65">{picked?.body}</p>
+          </div>
           <button
             type="button"
             onClick={confirm}
-            disabled={pick === saved}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--em-blue-600)] py-3.5 font-bold text-white transition-[opacity,transform] active:scale-[0.98] disabled:opacity-45"
+            disabled={same}
+            className={cn(
+              "flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-5 py-3 text-sm font-bold transition-[background-color,color,transform] duration-300 active:scale-[0.97]",
+              same
+                ? "bg-[oklch(0.92_0.03_290)] text-[oklch(0.45_0.04_285)]"
+                : "em-amb-go bg-[var(--em-blue-600)] text-white",
+            )}
           >
             <Check aria-hidden className="size-4" strokeWidth={3} />
-            ยืนยัน
+            {same ? "ใช้อยู่" : "ใช้เลย"}
           </button>
         </div>
       </div>
