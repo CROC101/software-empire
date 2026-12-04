@@ -10,12 +10,14 @@ process.env.TZ = "Asia/Bangkok";
 function contentSecurityPolicy(supabaseUrl: string, hubUrl: string): Plugin {
   const policy = [
     "default-src 'self'",
-    "script-src 'self'",
+    // ONNX Runtime compiles its WebAssembly at runtime (background remover)
+    "script-src 'self' 'wasm-unsafe-eval'",
     // React style={{…}} attributes and qrcode.react need inline styles; scripts stay locked
     "style-src 'self' 'unsafe-inline'",
     // the hub serves the subsystem logos shown in HubSwitcher
     `img-src 'self' blob: data: ${new URL(hubUrl).origin}`,
-    `connect-src 'self' ${new URL(supabaseUrl).origin}`,
+    // the background remover's model comes from Hugging Face, which redirects to its *.hf.co CDN
+    `connect-src 'self' ${new URL(supabaseUrl).origin} https://huggingface.co https://*.hf.co`,
     "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",
