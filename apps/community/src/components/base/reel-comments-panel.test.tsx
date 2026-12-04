@@ -221,6 +221,8 @@ describe("แผงความคิดเห็น", () => {
 
     expect(input).toHaveValue("@ชื่อuser-009 ");
     expect(screen.getByText(/กำลังตอบกลับ/)).toHaveTextContent("กำลังตอบกลับ @ชื่อuser-009");
+    // caret goes to the end in a requestAnimationFrame; typing before it lands scrambles the text on slow CI
+    await waitFor(() => expect(input).toHaveFocus());
 
     await user.type(input, "เห็นด้วย");
     await user.click(screen.getByRole("button", { name: "โพสต์" }));
