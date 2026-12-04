@@ -987,7 +987,19 @@ export function StringTieFooter({
         s.open = true;
         setOpen(true);
       }
-      if (s.visible) s.raf = requestAnimationFrame(tickRef.current);
+      // A cord at rest sleeps until scroll, the pointer or a click wakes it (no idle 60 fps).
+      let motion = 0;
+      for (let i = 0; i < rope.x.length; i++)
+        motion = Math.max(
+          motion,
+          Math.abs((rope.x[i] ?? 0) - (rope.px[i] ?? 0)) +
+            Math.abs((rope.y[i] ?? 0) - (rope.py[i] ?? 0)),
+        );
+      const ptrBusy = s.ptr !== null && Math.abs(s.ptr.vx) + Math.abs(s.ptr.vy) > 0.05;
+      const asleep =
+        started && !s.drag && !ptrBusy && s.wind === target && now >= s.holdUntil && motion < 0.01;
+      if (s.visible && !asleep) s.raf = requestAnimationFrame(tickRef.current);
+      else s.last = 0;
     },
     [draw],
   );
@@ -1036,7 +1048,10 @@ export function StringTieFooter({
       { threshold: 0.12 },
     );
     if (root) io.observe(root);
+    // the cord winds with scroll progress, so scrolling wakes a sleeping loop
+    window.addEventListener("scroll", wake, { passive: true });
     return () => {
+      window.removeEventListener("scroll", wake);
       io.disconnect();
       ro.disconnect();
       mq.removeEventListener("change", onMq);
@@ -1138,6 +1153,7 @@ export function StringTieFooter({
     // A jump (the pointer coming back in, a fast flick) is capped, so it nudges rather than flings.
     const cap = (v: number) => Math.max(-14, Math.min(14, v));
     s.ptr = { x: p.x, y: p.y, vx: prev ? cap(p.x - prev.x) : 0, vy: prev ? cap(p.y - prev.y) : 0 };
+    wake();
   };
 
   const style = {

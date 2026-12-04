@@ -147,7 +147,7 @@ export function PerspectiveTunnel({
   }, [reduced]);
 
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
-  const progress = useSpring(scrollYProgress, { stiffness: 80, damping: 30, restDelta: 0.0001 });
+  const progress = useSpring(scrollYProgress, { stiffness: 80, damping: 30, restDelta: 0.001 });
 
   // the camera drifts with the pointer
   const rawX = useMotionValue(0);

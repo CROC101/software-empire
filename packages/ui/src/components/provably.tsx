@@ -1502,7 +1502,7 @@ const CredentialWaxSeal = ({
             opacity="0.42"
             filter={ref("soft")}
             initial={{ x: -120 }}
-            animate={{ x: 200 }}
+            whileInView={{ x: 200 }}
             transition={{
               duration: 1.5,
               ease: [0.45, 0, 0.25, 1],

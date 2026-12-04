@@ -1160,6 +1160,19 @@ export function ClothingRail({
   const [openIndex, setOpenIndex] = React.useState<number | null>(null);
   const [reduced, setReduced] = React.useState(false);
   const [playing, setPlaying] = React.useState(autoplay);
+  // autoplay only while the rail is on screen: off screen it kept the springs busy for nothing
+  const [onScreen, setOnScreen] = React.useState(false);
+  React.useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const io = new IntersectionObserver((entries) => {
+      setOnScreen(entries.some((e) => e.isIntersecting));
+    });
+    io.observe(stage);
+    return () => {
+      io.disconnect();
+    };
+  }, []);
   const [lifted, setLifted] = React.useState<number | null>(null);
   const returnFocus = React.useRef<number | null>(null);
   const pendingOpen = React.useRef(-1);
@@ -1530,7 +1543,8 @@ export function ClothingRail({
   }, []);
 
   React.useEffect(() => {
-    if (!playing || reduced || openIndex !== null || count === 0 || !size.width) return;
+    if (!playing || !onScreen || reduced || openIndex !== null || count === 0 || !size.width)
+      return;
     let timer = 0;
     const advance = () => {
       const current = live.current.active;
@@ -1541,7 +1555,7 @@ export function ClothingRail({
     return () => {
       window.clearTimeout(timer);
     };
-  }, [playing, reduced, openIndex, count, interval, size.width, choose, active]);
+  }, [playing, onScreen, reduced, openIndex, count, interval, size.width, choose, active]);
 
   const open = React.useCallback(
     (index: number) => {

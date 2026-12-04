@@ -1,7 +1,9 @@
-// Re-shoots the real screens in public/previews at 2x, so they stay sharp on retina screens.
-// Needs: local Supabase seeded (pnpm db:reset), hub on :3000, community :3001, toolboxes :3003,
-// canva :3006, and Chrome installed. Signs in with the local seed account (supabase/seed.sql).
-//   node apps/hub/scripts/screenshots.mjs
+// Re-shoots every real screen in public/previews at 2x, so the hub shows the systems as they are now.
+// Public apps are shot from the live site; community and canva need a session, so they are shot from
+// localhost signed in with the local seed account (supabase/seed.sql): pnpm db:reset, hub on :3000,
+// community :3001, canva :3006. Needs Chrome. A base can be swapped with SHOT_<APP>=<url>.
+//   pnpm --filter @empire/hub shots              every screen
+//   pnpm --filter @empire/hub shots tarot m-     only files starting with "tarot" or "m-"
 import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -18,19 +20,43 @@ const CHROME =
       ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
       : "google-chrome");
 
+const live = (app) => `https://crocwork-${app}.crocwork.workers.dev`;
+const BASE = {
+  hub: process.env.SHOT_HUB ?? live("hub"),
+  community: process.env.SHOT_COMMUNITY ?? "http://localhost:3001",
+  canva: process.env.SHOT_CANVA ?? "http://localhost:3006",
+  toolboxes: process.env.SHOT_TOOLBOXES ?? live("toolboxes"),
+  tarot: process.env.SHOT_TAROT ?? live("tarot"),
+  design: process.env.SHOT_DESIGN ?? live("design"),
+  commerce: process.env.SHOT_COMMERCE ?? live("commerce"),
+  stream: process.env.SHOT_STREAM ?? live("stream"),
+};
+const LOGIN = process.env.SHOT_LOGIN ?? "http://localhost:3000/login";
+
 const DESKTOP = { width: 1440, height: 900, deviceScaleFactor: 2, mobile: false };
 const PHONE = { width: 390, height: 844, deviceScaleFactor: 2, mobile: true };
-const SHOTS = [
-  ["hub.webp", "http://localhost:3000/", DESKTOP],
-  ["community.webp", "http://localhost:3001/feed", DESKTOP],
-  ["canva.webp", "http://localhost:3006/", DESKTOP],
-  ["toolboxes.webp", "http://localhost:3003/", DESKTOP],
-  ["m-community.webp", "http://localhost:3001/feed", PHONE],
-  ["m-messages.webp", "http://localhost:3001/messages", PHONE],
-  ["m-canva.webp", "http://localhost:3006/", PHONE],
-  ["m-toolboxes.webp", "http://localhost:3003/", PHONE],
-  ["m-tools.webp", "http://localhost:3003/tools", PHONE],
+// every file under /previews the hub uses (sections.tsx: DESKTOP_SHOTS, SHOTS, TUNNEL, LAPTOP)
+const ALL = [
+  ["hub.webp", "hub", "/", DESKTOP],
+  ["community.webp", "community", "/feed", DESKTOP],
+  ["canva.webp", "canva", "/", DESKTOP],
+  ["toolboxes.webp", "toolboxes", "/", DESKTOP],
+  ["tarot.webp", "tarot", "/", DESKTOP],
+  ["design.webp", "design", "/", DESKTOP],
+  ["m-community.webp", "community", "/feed", PHONE],
+  ["m-messages.webp", "community", "/messages", PHONE],
+  ["m-canva.webp", "canva", "/", PHONE],
+  ["m-toolboxes.webp", "toolboxes", "/", PHONE],
+  ["m-tools.webp", "toolboxes", "/tools", PHONE],
+  ["m-commerce.webp", "commerce", "/", PHONE],
+  ["m-tarot.webp", "tarot", "/", PHONE],
+  ["m-design.webp", "design", "/", PHONE],
+  ["m-stream.webp", "stream", "/", PHONE],
 ];
+const only = process.argv.slice(2);
+const SHOTS = only.length ? ALL.filter(([f]) => only.some((o) => f.startsWith(o))) : ALL;
+// a screen behind a session needs the seed sign-in first (localhost only, never a live account)
+const needsLogin = SHOTS.some(([, app]) => app === "community" || app === "canva");
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const profile = mkdtempSync(join(tmpdir(), "shots-"));
@@ -85,38 +111,47 @@ try {
   await call("Emulation.setEmulatedMedia", {
     features: [{ name: "prefers-color-scheme", value: "light" }],
   });
-  const lightCookies = async () => {
+  const lightCookies = async (url) => {
     for (const [name, value] of [
       ["em-theme", "light"],
       ["em-ambience", "off"],
+      ["em-consent", "1"], // the hub's cookie notice would sit over the hero
     ]) {
-      await call("Network.setCookie", { name, value, domain: "localhost", path: "/" });
+      await call("Network.setCookie", { name, value, url });
     }
   };
-  await lightCookies();
+  await lightCookies("http://localhost/");
 
-  // sign in at the hub; the session cookie is shared by every localhost port
-  await call("Emulation.setDeviceMetricsOverride", DESKTOP);
-  await open("http://localhost:3000/login");
-  await run(`(() => {
-    const set = (n, v) => {
-      const el = document.querySelector('input[name="' + n + '"]');
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, v);
-      el.dispatchEvent(new Event("input", { bubbles: true }));
-    };
-    set("email", ${JSON.stringify(EMAIL)});
-    set("password", ${JSON.stringify(PASSWORD)});
-    document.querySelector('button[name="intent"][value="signin"]').click();
-  })()`);
-  await sleep(4000);
-  if ((await run("location.pathname")).startsWith("/login")) throw new Error("sign-in failed");
-  await run("sessionStorage.setItem('em-intro-seen', '1')");
+  // first-visit intros (hub build tour, tarot splash + tour) would cover the screens, on every origin
+  await call("Page.addScriptToEvaluateOnNewDocument", {
+    source:
+      "try { localStorage.setItem('em-intro-seen', '1'); localStorage.setItem('tt-intro', '1'); sessionStorage.setItem('tt-splash', '1') } catch {}",
+  });
 
-  for (const [file, url, metrics] of SHOTS) {
+  if (needsLogin) {
+    // sign in at the hub; the session cookie is shared by every localhost port
+    await call("Emulation.setDeviceMetricsOverride", DESKTOP);
+    await open(LOGIN);
+    await run(`(() => {
+      const set = (n, v) => {
+        const el = document.querySelector('input[name="' + n + '"]');
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, v);
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+      };
+      set("email", ${JSON.stringify(EMAIL)});
+      set("password", ${JSON.stringify(PASSWORD)});
+      document.querySelector('button[name="intent"][value="signin"]').click();
+    })()`);
+    await sleep(4000);
+    if ((await run("location.pathname")).startsWith("/login")) throw new Error("sign-in failed");
+  }
+
+  for (const [file, app, path, metrics] of SHOTS) {
+    const url = BASE[app] + path;
     await call("Emulation.setDeviceMetricsOverride", metrics);
-    await lightCookies(); // canva writes the account's theme back into the shared cookie
+    await lightCookies(url); // canva writes the account's theme back into the shared cookie
     await open(url);
-    await sleep(3500); // data, images and entrance animations settle
+    await sleep(6500); // data, images and entrance animations settle
     const { data } = await call("Page.captureScreenshot", { format: "webp", quality: 86 });
     writeFileSync(join(OUT, file), Buffer.from(data, "base64"));
     console.log(`${file}  ${url}  ${String(metrics.width * 2)}x${String(metrics.height * 2)}`);
