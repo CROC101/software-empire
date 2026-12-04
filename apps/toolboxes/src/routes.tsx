@@ -19,6 +19,7 @@ const ImageTool = lazy(() => import("@/pages/image-tool"));
 const IconLibrary = lazy(() => import("@/pages/icon-library"));
 const PAGE_TOOLS: Record<string, ComponentType> = {
   "image-upscaler": lazy(() => import("@/pages/image-upscaler")),
+  "background-remover": lazy(() => import("@/pages/background-remover")),
   "image-compressor": lazy(() => import("@/pages/image-compressor")),
   "file-comparison": lazy(() => import("@/pages/file-comparison")),
   "pdf-to-word": lazy(() => import("@/pages/pdf-to-word")),

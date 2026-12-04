@@ -1,6 +1,7 @@
 import {
   Binary,
   Crop,
+  Eraser,
   FileDiff,
   FileImage,
   FileText,
@@ -22,6 +23,28 @@ import type { CategoryKey, PageTool, SpecTool, Tool } from "./types";
 
 /// เครื่องมือที่มีหน้าของตัวเอง (AIE ทำไว้แล้ว — งานไฟล์/รูปที่ต้องมี UI เฉพาะ)
 const pageTools: PageTool[] = [
+  {
+    kind: "page",
+    slug: "background-remover",
+    href: "/tools/background-remover",
+    name: "ลบพื้นหลังรูปภาพ",
+    description:
+      "ลบพื้นหลังด้วย AI บนเครื่องคุณ ขอบผมคม ไม่ลดความละเอียด แปรงเก็บ/ลบ พื้นหลังใหม่ เงา ครอปพร้อมโพสต์",
+    category: "image",
+    icon: Eraser,
+    keywords: [
+      "remove bg",
+      "remove background",
+      "background remover",
+      "cutout",
+      "transparent",
+      "png",
+      "birefnet",
+      "ลบพื้นหลัง",
+      "ตัดพื้นหลัง",
+      "ไดคัท",
+    ],
+  },
   {
     kind: "page",
     slug: "image-upscaler",

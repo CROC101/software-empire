@@ -33,6 +33,11 @@ const COPY = {
     th: "Real-ESRGAN (realesr-general-x4v3) ของ Xintao Wang ใช้ BSD-3-Clause ทำงานในเบราว์เซอร์ของคุณ",
     en: "Real-ESRGAN (realesr-general-x4v3) by Xintao Wang, BSD-3-Clause; it runs in your browser.",
   },
+  cutout: { th: "โมเดล AI ลบพื้นหลัง", en: "AI background remover model" },
+  cutoutNote: {
+    th: "BiRefNet_lite ของ ZhengPeng7 (MIT) แปลงเป็น ONNX โดย onnx-community รันด้วย ONNX Runtime Web ของ Microsoft (MIT) ในเบราว์เซอร์ของคุณ",
+    en: "BiRefNet_lite by ZhengPeng7 (MIT), ONNX export by onnx-community, run by Microsoft's ONNX Runtime Web (MIT) in your browser.",
+  },
   source: { th: "ซอร์สโค้ด", en: "Source code" },
   licence: { th: "สัญญาอนุญาต", en: "Licence" },
   notices: { th: "ประกาศสัญญาอนุญาต", en: "Licence notices" },
@@ -151,6 +156,23 @@ export function LicensesView() {
               BSD-3-Clause
             </a>
             <a href="https://github.com/xinntao/Real-ESRGAN" rel="noreferrer" className={link}>
+              {COPY.source[lang]}
+            </a>
+          </p>
+        </Section>
+
+        <Section title={COPY.cutout[lang]} note={COPY.cutoutNote[lang]}>
+          <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+            <a href="/models/LICENSE-BiRefNet.txt" className={link}>
+              BiRefNet MIT
+            </a>
+            <a href="https://github.com/ZhengPeng7/BiRefNet" rel="noreferrer" className={link}>
+              {COPY.source[lang]}
+            </a>
+            <a href="/models/LICENSE-onnxruntime.txt" className={link}>
+              ONNX Runtime MIT
+            </a>
+            <a href="https://github.com/microsoft/onnxruntime" rel="noreferrer" className={link}>
               {COPY.source[lang]}
             </a>
           </p>
