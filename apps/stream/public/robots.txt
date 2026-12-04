@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /room/
+
+Sitemap: https://crocwork-stream.crocwork.workers.dev/sitemap.xml

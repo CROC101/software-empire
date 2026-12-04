@@ -15,6 +15,7 @@ import { useState } from "react";
 import { Link, Outlet, useLocation, useNavigate, useSearchParams } from "react-router";
 import { env } from "@/lib/env";
 import { filters, type Filters } from "@/lib/search";
+import { StreamGuide, StreamLauncher } from "./hub-kit";
 import { PlayerProvider, usePlayer } from "./player";
 
 /** The tools on the launcher: each opens full screen with its own bar and layout. */
@@ -47,6 +48,7 @@ export function Shell() {
     <PlayerProvider>
       <div aria-hidden className="st-sky" />
       <Outlet />
+      <StreamGuide />
     </PlayerProvider>
   );
 }
@@ -86,6 +88,7 @@ export function Tool() {
               <SearchBox tool={tool} />
             </>
           )}
+          <StreamLauncher />
         </div>
         {tool && params.get("q") && <SearchFilters />}
       </header>

@@ -9,6 +9,7 @@ import { Carousel } from '@/components/designs/carousel';
 import { DesignMenu } from '@/components/designs/design-menu';
 import { TypeArt } from '@/components/designs/type-art';
 import { useOpenCreate } from '@/components/shell/create-dialog';
+import { MobileHubKit } from '@/components/shell/hub-kit';
 import { api, qs } from '@/lib/backend/api';
 import { useCreateDesign } from '@/lib/create-design';
 import { BROWSE_TILES, DESIGN_GROUPS, DESIGN_TYPES, designType, type DesignType } from '@/lib/design-types';
@@ -63,7 +64,8 @@ export function MobileHome({ query, onQuery, searching, results }: { query: stri
         </button>
       </div>
 
-      <section ref={heroRef} className="cv-hero px-4 pt-8 pb-5">
+      <section ref={heroRef} className="cv-hero relative px-4 pt-16 pb-5">
+        <MobileHubKit />
         <h1 className="cv-gradient-text text-center text-cv-h2 font-bold">{cms.text('hero.title')}</h1>
         <form role="search" onSubmit={(e) => e.preventDefault()} className="mt-5">
           <div className="cv-search relative rounded-2xl">

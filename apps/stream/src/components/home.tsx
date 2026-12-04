@@ -1,4 +1,4 @@
-import { HubSwitcher, OrbitGallery, cn } from "@empire/ui";
+import { GuideButton, HubSwitcher, OrbitGallery, cn } from "@empire/ui";
 import { subsystems } from "@empire/core/subsystems";
 import { ArrowDown, ArrowRight, Users } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -7,6 +7,7 @@ import { useData } from "@/lib/data";
 import { env } from "@/lib/env";
 import { searchVideos, type Hit } from "@/lib/search";
 import { thumb } from "@/lib/youtube";
+import { StreamLauncher } from "./hub-kit";
 import { GENRES } from "./movies";
 import { usePlayer } from "./player";
 import { TOOLS } from "./shell";
@@ -54,9 +55,11 @@ export function HomePage() {
             iconOnly
             className="size-11 justify-center rounded-md text-[var(--foreground)] hover:bg-[color-mix(in_oklab,var(--foreground)_10%,transparent)]"
           />
-          <p className="font-heading text-lg font-black">
+          <p className="flex-1 font-heading text-lg font-black">
             crocwork <span className="text-[var(--primary)]">stream</span>
           </p>
+          <StreamLauncher />
+          <GuideButton />
         </div>
       </header>
 

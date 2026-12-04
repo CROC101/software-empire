@@ -20,6 +20,7 @@
 @import "@empire/ui/palette.css";
 @import "tailwindcss";
 @import "@empire/ui/launcher.css";
+@import "@empire/ui/guide.css";
 /* shared components' own utility classes live in packages/ui, outside this app's scan */
 @source "../../../../packages/ui/src/components/app-launcher.tsx";
 @source "../../../../packages/ui/src/components/phone-scroll-hero.tsx";

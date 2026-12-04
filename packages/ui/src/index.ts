@@ -96,7 +96,14 @@ export { GlowCard } from "./components/glow-card";
 export { OrbitGallery, type OrbitGalleryProps } from "./components/orbit-gallery";
 export { ParticleTitle, type ParticleTitleProps } from "./components/particle-title";
 export { TextLoop } from "./components/text-loop";
-export { AppLauncher, useSuggestMemory, type LauncherApp } from "./components/app-launcher";
+export {
+  AppLauncher,
+  useSuggestMemory,
+  type LauncherApp,
+  type LauncherLink,
+} from "./components/app-launcher";
+export { HubLauncher } from "./components/hub-launcher";
+export { SiteGuide, GuideButton, type GuideStep } from "./components/site-guide";
 export {
   ClothingRail,
   type RailGarment,

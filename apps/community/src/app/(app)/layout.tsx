@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { AppRail } from "@/components/base/app-rail";
+import { CommunityGuide } from "@/components/base/community-guide";
 import { CallProvider } from "@/components/base/call-provider";
 import { VoiceRoomProvider } from "@/components/base/voice-room-provider";
 import { VoiceRoomDock } from "@/components/base/voice-room-panel";
@@ -46,6 +47,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
               <MobileTabBar />
               <MessagesDock />
               <VoiceRoomDock />
+              <CommunityGuide />
             </div>
           </CallProvider>
         </VoiceRoomProvider>

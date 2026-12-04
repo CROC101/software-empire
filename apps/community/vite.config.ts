@@ -6,7 +6,7 @@ import { defineConfig, loadEnv, type Plugin } from "vite";
 process.env.TZ = "Asia/Bangkok";
 
 /** Build-only CSP: the dev server needs inline scripts for HMR, the production bundle doesn't. */
-function contentSecurityPolicy(supabaseUrl: string): Plugin {
+function contentSecurityPolicy(supabaseUrl: string, hubUrl: string): Plugin {
   const supabase = new URL(supabaseUrl).origin;
   const realtime = supabase.replace(/^http/, "ws");
   const policy = [
@@ -14,7 +14,7 @@ function contentSecurityPolicy(supabaseUrl: string): Plugin {
     "script-src 'self'",
     "style-src 'self' 'unsafe-inline'",
     // avatars, covers, post media and link-preview images
-    `img-src 'self' blob: data: https: ${supabase}`,
+    `img-src 'self' blob: data: https: ${supabase} ${new URL(hubUrl).origin}`,
     `media-src 'self' blob: ${supabase}`,
     `font-src 'self' data: ${supabase}`,
     // REST + Realtime (chat, presence, call signalling)
@@ -45,7 +45,10 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
-      contentSecurityPolicy(env.VITE_SUPABASE_URL ?? "http://localhost:54321"),
+      contentSecurityPolicy(
+        env.VITE_SUPABASE_URL ?? "http://localhost:54321",
+        env.VITE_HUB_URL ?? "http://localhost:3000",
+      ),
     ],
     resolve: { alias: { "@": `${import.meta.dirname}/src` } },
     test: {

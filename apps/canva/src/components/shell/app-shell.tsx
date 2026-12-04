@@ -23,6 +23,7 @@ import { AccountPopover } from './account-popover';
 import { Avatar } from './avatar';
 import { CreateDesignProvider, useOpenCreate } from './create-dialog';
 import { HelpAssistant } from './help-assistant';
+import { CanvaGuide, RailHubKit } from './hub-kit';
 import { NotificationIcon } from './notification-icon';
 
 export { ROLE_LABEL } from './avatar';
@@ -103,6 +104,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
         <MobileBar />
         <HelpAssistant />
+        <CanvaGuide />
       </div>
       </SecondaryOpenContext.Provider>
     </CreateDesignProvider>
@@ -173,6 +175,7 @@ function Rail({ open, onToggleSecondary }: { open: boolean; onToggleSecondary: (
               <span className="cv-rail-label">ผู้ดูแล</span>
             </Link>
           )}
+          <RailHubKit />
           <NotificationsPopover />
           {/* ปุ่มกลับพอร์ทัลกลาง (ui-design-system.md ข้อ 5.1) — ไปอีก origin จึงใช้ <a> ไม่ใช่ Link */}
           <HubSwitcher hubUrl={CORE_HUB_WEB_URL} apps={subsystems} current="canva"

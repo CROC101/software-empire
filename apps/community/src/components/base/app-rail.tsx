@@ -5,6 +5,7 @@ import { env } from "@/lib/env";
 import { Link } from "@/lib/router";
 import { usePathname } from "@/lib/router";
 import {
+  CircleHelp,
   Activity,
   Bookmark,
   Camera,
@@ -29,6 +30,7 @@ import {
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { ReportProblemDialog, SwitchAccountDialog } from "@/components/base/account-dialogs";
+import { openGuide } from "@/components/base/community-guide";
 import { CommunityLauncher } from "@/components/base/community-launcher";
 import { NotificationBell } from "@/components/base/notification-bell";
 import { useThemeChoice } from "@/components/base/theme-toggle";
@@ -407,6 +409,20 @@ export function AppRail() {
               )}
             </div>
           )}
+
+          <button
+            type="button"
+            data-guide="help"
+            onClick={() => {
+              setMenu(null);
+              openGuide();
+            }}
+            aria-label="วิธีใช้เว็บนี้"
+            className="nx-rail-item"
+          >
+            <CircleHelp aria-hidden className="size-6" strokeWidth={1.9} />
+            <span className="nx-rail-label">วิธีใช้เว็บนี้</span>
+          </button>
 
           <button
             type="button"

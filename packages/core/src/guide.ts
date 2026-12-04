@@ -1,4 +1,4 @@
-// Geometry for the site guide (app/site-guide.tsx): where the spotlight hole and the step card go.
+// Geometry for the site guide (@empire/ui site-guide.tsx): where the spotlight hole and the step card go.
 // Pure, so the placement rules are tested without a browser.
 
 /** Set when the visitor finishes or skips the guide; it never starts on its own again. */
