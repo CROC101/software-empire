@@ -128,16 +128,27 @@ export function Banners({ slides, ticker }: { slides: Banner[]; ticker: string[]
                   aria-roledescription="slide"
                   aria-label={`${String(i + 1)} จาก ${String(slides.length)}: ${s.title}`}
                   inert={i !== active}
+                  data-on={i === active || undefined}
                   className={`relative flex min-h-[19rem] w-full shrink-0 snap-start overflow-hidden rounded-xl sm:min-h-[22rem] ${tone.box}`}
                 >
-                  <Icon
+                  <div
                     aria-hidden
-                    strokeWidth={1.1}
-                    className="cw-float pointer-events-none absolute -right-10 -bottom-12 size-60 opacity-15 sm:right-8 sm:bottom-auto sm:top-1/2 sm:size-80 sm:-translate-y-1/2"
+                    className="cw-banner-grid pointer-events-none absolute inset-0"
                   />
-                  <div className="relative flex max-w-2xl flex-col justify-center gap-4 px-6 py-10 sm:px-12">
-                    <p className="flex items-center gap-3">
-                      <span className="cw-glass rounded-full px-3 py-1 text-xs font-bold">
+                  {/* the slide's mark: a glass tile resting on the water, top right on phones */}
+                  <span
+                    aria-hidden
+                    className="cw-float cw-banner-mark pointer-events-none absolute right-5 top-6 grid size-12 place-items-center rounded-xl border border-current/15 bg-current/5 sm:right-14 sm:top-1/2 sm:size-36 sm:-mt-18"
+                  >
+                    <Icon strokeWidth={1.5} className="size-6 sm:size-16" />
+                  </span>
+                  <div className="cw-banner-rise relative flex max-w-2xl flex-col justify-center gap-4 px-6 pb-16 pt-7 sm:px-12 sm:py-14">
+                    <p className="flex items-center gap-3 pr-14 sm:pr-0">
+                      <span className="flex items-center gap-1.5 rounded-full border border-current/20 px-3 py-1 text-xs font-bold">
+                        <span
+                          aria-hidden
+                          className="size-1.5 rounded-full bg-[var(--em-sky-500)]"
+                        />
                         {s.tag}
                       </span>
                       <span className={`font-mono text-xs tracking-[0.2em] ${tone.muted}`}>
@@ -158,6 +169,10 @@ export function Banners({ slides, ticker }: { slides: Banner[]; ticker: string[]
                       </Link>
                     ) : null}
                   </div>
+                  <span className="cw-water" aria-hidden>
+                    <span />
+                    <span />
+                  </span>
                 </article>
               );
             })}
@@ -189,37 +204,42 @@ export function Banners({ slides, ticker }: { slides: Banner[]; ticker: string[]
               </button>
             ))}
           </div>
-          <button
-            type="button"
-            aria-label={stopped ? "เล่นแบนเนอร์และแถบข่าวต่อ" : "หยุดแบนเนอร์และแถบข่าว"}
-            aria-pressed={stopped}
-            onClick={() => {
-              setStopped((v) => !v);
-            }}
-            className="cw-glass grid size-9 place-items-center rounded-md"
-          >
-            {stopped ? <Play className="size-4" /> : <Pause className="size-4" />}
-          </button>
-          <button
-            type="button"
-            aria-label="แบนเนอร์ก่อนหน้า"
-            onClick={() => {
-              go(active - 1);
-            }}
-            className="cw-glass grid size-9 place-items-center rounded-md"
-          >
-            <ChevronLeft className="size-4" />
-          </button>
-          <button
-            type="button"
-            aria-label="แบนเนอร์ถัดไป"
-            onClick={() => {
-              go(active + 1);
-            }}
-            className="cw-glass grid size-9 place-items-center rounded-md"
-          >
-            <ChevronRight className="size-4" />
-          </button>
+          <span className="font-mono text-xs tabular-nums text-muted-foreground">
+            {pad(active + 1)}/{pad(slides.length)}
+          </span>
+          <div className="cw-glass flex items-center rounded-lg p-0.5">
+            <button
+              type="button"
+              aria-label={stopped ? "เล่นแบนเนอร์และแถบข่าวต่อ" : "หยุดแบนเนอร์และแถบข่าว"}
+              aria-pressed={stopped}
+              onClick={() => {
+                setStopped((v) => !v);
+              }}
+              className="grid size-9 place-items-center rounded-md transition-colors hover:bg-muted"
+            >
+              {stopped ? <Play className="size-4" /> : <Pause className="size-4" />}
+            </button>
+            <button
+              type="button"
+              aria-label="แบนเนอร์ก่อนหน้า"
+              onClick={() => {
+                go(active - 1);
+              }}
+              className="grid size-9 place-items-center rounded-md transition-colors hover:bg-muted"
+            >
+              <ChevronLeft className="size-4" />
+            </button>
+            <button
+              type="button"
+              aria-label="แบนเนอร์ถัดไป"
+              onClick={() => {
+                go(active + 1);
+              }}
+              className="grid size-9 place-items-center rounded-md transition-colors hover:bg-muted"
+            >
+              <ChevronRight className="size-4" />
+            </button>
+          </div>
         </div>
 
         {ticker.length > 0 ? (

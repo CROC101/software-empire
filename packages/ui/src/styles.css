@@ -472,6 +472,117 @@ html.vt-flat .vt-top {
   }
 }
 
+/* picker thumbnails: the sky of the picked card (or the one under the pointer) comes alive;
+   the rest stay paused, so a full sheet costs no frames */
+@media (prefers-reduced-motion: no-preference) {
+  .em-amb-thumb .em-amb-bit {
+    animation: 2.4s ease-in-out infinite paused;
+  }
+  .em-amb-thumb[data-live] .em-amb-bit {
+    animation-play-state: running;
+  }
+  @media (hover: hover) {
+    .em-amb-card:hover .em-amb-bit {
+      animation-play-state: running;
+    }
+  }
+  .em-amb-thumb[data-bits="stars"] .em-amb-bit {
+    animation-name: em-amb-twinkle;
+  }
+  .em-amb-thumb[data-bits="drops"] .em-amb-bit {
+    animation-name: em-amb-drop;
+    animation-duration: 0.9s;
+    animation-timing-function: linear;
+  }
+  .em-amb-thumb:is([data-bits="flakes"], [data-bits="petals"], [data-bits="confetti"]) .em-amb-bit {
+    animation-name: em-amb-drift;
+    animation-duration: 3.6s;
+    animation-timing-function: linear;
+  }
+  .em-amb-thumb[data-bits="confetti"] .em-amb-bit {
+    animation-duration: 2.4s;
+  }
+  .em-amb-thumb[data-bits="lanterns"] .em-amb-bit {
+    animation-name: em-amb-rise;
+    animation-duration: 5s;
+    animation-timing-function: linear;
+  }
+  .em-amb-thumb[data-bits="bats"] .em-amb-bit {
+    animation-name: em-amb-fly;
+    animation-duration: 3s;
+    animation-timing-function: linear;
+  }
+  .em-amb-check {
+    animation: em-amb-pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .em-amb-go {
+    animation: em-amb-pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+}
+@keyframes em-amb-twinkle {
+  50% {
+    opacity: 0.25;
+    scale: 0.6;
+  }
+}
+@keyframes em-amb-drop {
+  from {
+    translate: 0 -2.5rem;
+  }
+  to {
+    translate: -0.4rem 4rem;
+  }
+}
+@keyframes em-amb-drift {
+  from {
+    translate: 0 -2rem;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  50% {
+    translate: 0.5rem 1.2rem;
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    translate: -0.3rem 4rem;
+    opacity: 0;
+  }
+}
+@keyframes em-amb-rise {
+  from {
+    translate: 0 3rem;
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    translate: 0.4rem -2.5rem;
+    opacity: 0;
+  }
+}
+@keyframes em-amb-fly {
+  from {
+    translate: -3rem 0.3rem;
+  }
+  50% {
+    translate: 0 -0.3rem;
+  }
+  to {
+    translate: 3rem 0.3rem;
+  }
+}
+@keyframes em-amb-pop {
+  from {
+    scale: 0.6;
+    opacity: 0;
+  }
+}
+
 /* MeshGhost: float and blink on the compositor (transform only) */
 @media (prefers-reduced-motion: no-preference) {
   .em-ghost-float {
