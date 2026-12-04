@@ -6,6 +6,7 @@ import { ChevronDown, Menu, Search, X } from "lucide-react";
 import { Link, Outlet, ScrollRestoration, useLocation } from "react-router";
 import { AccountMenu } from "@/components/shell/account-menu";
 import { CommandPalette, openSearch } from "@/components/shell/command-palette";
+import { HubKit } from "@/components/shell/hub-kit";
 import { env } from "@/lib/env";
 import { CRAFT_APPS, LAUNCHER } from "@/lib/craft-apps";
 import { signInUrl, signOut, useSession } from "@/lib/session";
@@ -269,6 +270,7 @@ export function AppShell() {
             <span className={cell}>
               <SunMoonThemeToggle cookieDomain={import.meta.env.VITE_COOKIE_DOMAIN} size={32} />
             </span>
+            <HubKit cell={cell} />
             <span className={cell}>
               <HubSwitcher
                 hubUrl={env.hubUrl}

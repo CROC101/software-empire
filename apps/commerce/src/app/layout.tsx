@@ -5,13 +5,24 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { currentUserId, db } from "@/lib/db";
 import { env, hubUrl, signInUrl } from "@/lib/env";
+import { HubKit } from "./hub-kit";
 import "./globals.css";
+
+const DESCRIPTION =
+  "ตลาดงานฟรีแลนซ์ของ Software Empire: จ้างแล้วโอนตรงเข้าพร้อมเพย์ของผู้ขาย ระบบไม่ถือเงินใคร";
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.siteUrl),
   title: { default: "Empire Commerce", template: "%s · Empire Commerce" },
-  description:
-    "ตลาดงานฟรีแลนซ์ของ Software Empire: จ้างแล้วโอนตรงเข้าพร้อมเพย์ของผู้ขาย ระบบไม่ถือเงินใคร",
+  description: DESCRIPTION,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "th_TH",
+    siteName: "Empire Commerce",
+    title: "Empire Commerce",
+    description: DESCRIPTION,
+  },
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
@@ -29,7 +40,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       </head>
       <body className="min-h-dvh font-sans">
         <header className="sticky top-0 z-30 border-b bg-background/80 backdrop-blur">
-          <nav className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3 sm:px-6">
+          <nav className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3 sm:gap-4 sm:px-6">
             <HubSwitcher
               hubUrl={hubUrl}
               apps={subsystems}
@@ -46,22 +57,33 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               <span className="hidden sm:inline">Empire Commerce</span>
             </Link>
             <div className="flex flex-1 items-center gap-1 text-sm">
-              <Link href="/services" className="rounded-md px-3 py-2 hover:bg-muted">
+              <Link
+                href="/services"
+                data-guide="services"
+                className="whitespace-nowrap rounded-md px-2 py-2 hover:bg-muted sm:px-3"
+              >
                 บริการ
               </Link>
               {me && (
                 <>
-                  <Link href="/orders" className="rounded-md px-3 py-2 hover:bg-muted">
+                  <Link
+                    href="/orders"
+                    className="whitespace-nowrap rounded-md px-2 py-2 hover:bg-muted sm:px-3"
+                  >
                     คำสั่งซื้อ
                   </Link>
-                  <Link href="/sell" className="rounded-md px-3 py-2 hover:bg-muted">
+                  <Link
+                    href="/sell"
+                    className="whitespace-nowrap rounded-md px-2 py-2 hover:bg-muted sm:px-3"
+                  >
                     ขายงาน
                   </Link>
                 </>
               )}
             </div>
+            <HubKit hubUrl={hubUrl} />
             {me ? (
-              <span className="rounded-full border bg-card px-3 py-1.5 text-sm">
+              <span className="hidden rounded-full border bg-card px-3 py-1.5 text-sm sm:inline">
                 {profile?.data?.display_name ?? "บัญชีของฉัน"}
               </span>
             ) : (

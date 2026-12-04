@@ -1,0 +1,255 @@
+/* SiteGuide + GuideButton (site-guide.tsx): a lit hole in a dimmed screen glides from part to part.
+   Plain CSS, no Tailwind, so apps with their own theme get the same card. Part of styles.css;
+   apps with their own theme import it alone: @import "@empire/ui/guide.css"; */
+.cw-guide {
+  --g-bg: var(--background, var(--em-ink-0));
+  --g-fg: var(--foreground, var(--em-ink-950));
+  --g-mute: var(--muted-foreground, var(--em-ink-500));
+  --g-muted: var(--muted, var(--em-ink-100));
+  --g-accent: var(--em-blue-600);
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  color: var(--g-fg);
+}
+:root.dark .cw-guide {
+  --g-bg: var(--background, var(--em-ink-975));
+  --g-fg: var(--foreground, var(--em-ink-50));
+  --g-mute: var(--muted-foreground, var(--em-ink-400));
+  --g-muted: var(--muted, var(--em-ink-800));
+  --g-accent: var(--em-blue-400);
+}
+.cw-guide-catch {
+  position: absolute;
+  inset: 0;
+}
+.cw-guide-hole {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 0.75rem;
+  box-shadow: 0 0 0 200vmax color-mix(in oklab, var(--em-ink-975) 72%, transparent);
+  pointer-events: none;
+}
+.cw-guide-hole[data-empty] {
+  border-radius: 50%;
+}
+.cw-guide-hole::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 2px solid var(--em-blue-500);
+  border-radius: inherit;
+}
+.cw-guide-hole[data-empty]::after {
+  display: none;
+}
+/* covers the page while the guide jumps a long way, so the swap reads as a fade */
+.cw-guide-veil {
+  position: absolute;
+  inset: 0;
+  background: var(--em-ink-975);
+  opacity: 0;
+  pointer-events: none;
+}
+.cw-guide-veil[data-on] {
+  opacity: 0.85;
+}
+
+/* the card: glass like the water menu, denser so the text reads over any section */
+.cw-guide-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  padding: 1.25rem;
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in oklab, var(--g-fg) 9%, transparent);
+  background: color-mix(in oklab, var(--g-bg) 94%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 55%, transparent),
+    0 10px 30px -14px color-mix(in oklab, var(--em-blue-700) 35%, transparent);
+  text-align: left;
+}
+.cw-guide button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.cw-guide svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+.cw-guide-head,
+.cw-guide-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.cw-guide-foot {
+  margin-top: 1rem;
+  gap: 0.5rem;
+}
+.cw-guide-count {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  color: var(--g-accent);
+}
+.cw-guide .cw-guide-skip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  color: var(--g-mute);
+}
+.cw-guide .cw-guide-skip:hover {
+  background: var(--g-muted);
+  color: var(--g-fg);
+}
+.cw-guide-title {
+  margin: 0.5rem 0 0;
+  font-size: 1.125rem;
+  line-height: 1.4;
+  font-weight: 900;
+}
+.cw-guide-body {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--g-mute);
+}
+.cw-guide-dots,
+.cw-guide-actions {
+  display: flex;
+  gap: 0.25rem;
+}
+.cw-guide-actions {
+  gap: 0.5rem;
+}
+.cw-guide-dot {
+  height: 0.375rem;
+  width: 0.375rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--g-fg) 15%, transparent);
+}
+.cw-guide-dot[data-done] {
+  background: color-mix(in oklab, var(--g-accent) 50%, transparent);
+}
+.cw-guide-dot[data-on] {
+  width: 1.25rem;
+  background: var(--g-accent);
+}
+.cw-guide .cw-guide-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.375rem;
+  border: 1px solid color-mix(in oklab, var(--g-fg) 12%, transparent);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.cw-guide .cw-guide-square {
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+}
+.cw-guide .cw-guide-ghost:hover {
+  background: var(--g-muted);
+}
+.cw-guide .cw-guide-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.375rem;
+  background: var(--em-blue-600);
+  color: var(--em-ink-0);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.cw-guide .cw-guide-next:hover {
+  background: var(--em-blue-700);
+}
+.cw-guide button:focus-visible {
+  outline: 2px solid var(--em-blue-500);
+  outline-offset: 2px;
+}
+
+/* the header button that replays the guide */
+.cw-guide-help {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  color: var(--muted-foreground, currentColor);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+.cw-guide-help:hover {
+  color: var(--foreground, currentColor);
+}
+.cw-guide-help svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cw-guide-hole[data-anim],
+  .cw-guide-card[data-anim] {
+    transition:
+      translate 700ms cubic-bezier(0.22, 1, 0.36, 1),
+      width 700ms cubic-bezier(0.22, 1, 0.36, 1),
+      height 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cw-guide-hole::after {
+    animation: cw-guide-pulse 1.6s ease-out infinite;
+  }
+  .cw-guide-card {
+    animation: cw-guide-in 400ms ease-out;
+  }
+  .cw-guide-veil {
+    transition: opacity 180ms ease-out;
+  }
+  .cw-guide-swap {
+    animation: cw-guide-swap 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cw-guide-dot {
+    transition:
+      width 300ms,
+      background-color 300ms;
+  }
+}
+@keyframes cw-guide-pulse {
+  from {
+    opacity: 0.9;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 1.08;
+  }
+}
+@keyframes cw-guide-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes cw-guide-swap {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}

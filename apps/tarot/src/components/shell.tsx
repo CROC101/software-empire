@@ -1,8 +1,8 @@
-import { HubSwitcher, MeshMascot, cn } from "@empire/ui";
+import { HubLauncher, HubSwitcher, MeshMascot, cn } from "@empire/ui";
 import { subsystems } from "@empire/core/subsystems";
 import { Coins, History, Layers, Sun, UserRound } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { NavLink, Outlet } from "react-router";
+import { NavLink, Outlet, useNavigate } from "react-router";
 import { useTarotData } from "@/lib/data";
 import { env } from "@/lib/env";
 import { useSession } from "@/lib/session";
@@ -15,6 +15,14 @@ const NAV = [
   { to: "/read", label: "อ่านไพ่", icon: Layers },
   { to: "/history", label: "ประวัติ", icon: History },
   { to: "/me", label: "ฉัน", icon: UserRound },
+];
+
+const SECTIONS = [
+  { href: "/", label: "ไพ่ประจำวัน", keywords: "daily today วันนี้" },
+  { href: "/read", label: "อ่านไพ่", keywords: "read spread ดูดวง" },
+  { href: "/history", label: "ประวัติ", keywords: "history ย้อนหลัง" },
+  { href: "/zodiac", label: "ราศี", keywords: "zodiac ดวงราศี" },
+  { href: "/me", label: "ฉัน", keywords: "me profile โปรไฟล์ ตั้งค่า" },
 ];
 
 /** Good morning / afternoon / evening, by the Bangkok clock. */
@@ -35,6 +43,7 @@ export function Shell() {
   // the profile question waits until the first-visit tour is closed: one dialog at a time
   const [introDone, setIntroDone] = useState(false);
   const onIntroDone = useCallback(() => setIntroDone(true), []);
+  const navigate = useNavigate();
   return (
     <div className="flex min-h-dvh flex-col text-[var(--em-ink-50)]">
       <div aria-hidden className="tt-sky">
@@ -67,6 +76,12 @@ export function Shell() {
             {status.coins}
           </p>
         )}
+        <HubLauncher
+          hubUrl={env.hubUrl}
+          current="tarot"
+          sections={SECTIONS}
+          navigate={(href) => void navigate(href)}
+        />
         <Bell />
       </header>
       <main id="content" className="flex-1">

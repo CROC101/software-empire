@@ -1,4 +1,4 @@
-import { BrandMark, HubSwitcher } from "@empire/ui";
+import { BrandMark, HubLauncher, HubSwitcher } from "@empire/ui";
 import { subsystems } from "@empire/core/subsystems";
 import type { ReactNode } from "react";
 import { CommandPalette } from "@/components/command-palette";
@@ -14,6 +14,9 @@ const menu = [
   { label: "React Bits", href: "/react-bits" },
   { label: "เทมเพลตแอป", href: "/templates" },
 ];
+
+// the launcher's own list: plain hrefs (same reason as the <a> links below)
+const sections = [{ href: "/", label: "ทั้งหมด", keywords: "home registry คอมโพเนนต์" }, ...menu];
 
 export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
@@ -85,6 +88,8 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
             </li>
           </ul>
           <CommandPalette />
+          {/* the registry search owns Ctrl K here */}
+          <HubLauncher hubUrl={hubUrl} current="design" sections={sections} hotkey={false} />
           <ScrollKeeper />
           <SiteMenu items={menu} />
         </nav>

@@ -98,6 +98,8 @@ export function AppLauncher({
   labels = {},
   memoryKey = "em-suggest",
   navigate,
+  hotkey = true,
+  glyph,
   className,
 }: {
   apps: readonly LauncherApp[];
@@ -125,6 +127,10 @@ export function AppLauncher({
   memoryKey?: string;
   /** Single-page apps: open same-site paths ("/feed") with the router instead of reloading. */
   navigate?: (href: string) => void;
+  /** false: Ctrl K and / stay with the app's own search (toolboxes has its tool palette) */
+  hotkey?: boolean;
+  /** the button's icon; the nine dots by default */
+  glyph?: React.ReactNode;
   className?: string;
 }) {
   const id = `lgn-apps-${React.useId().replace(/:/g, "")}`;
@@ -143,6 +149,7 @@ export function AppLauncher({
     const el = panel.current;
     if (!el) return;
     const onKey = (e: KeyboardEvent) => {
+      if (!hotkey) return;
       const typing =
         e.target instanceof HTMLElement &&
         (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));
@@ -173,7 +180,7 @@ export function AppLauncher({
       window.removeEventListener("keydown", onKey);
       el.removeEventListener("toggle", onToggle);
     };
-  }, [id]);
+  }, [id, hotkey]);
 
   const close = () => panel.current?.hidePopover();
   // what was typed when something is opened is the training example
@@ -221,7 +228,7 @@ export function AppLauncher({
         type="button"
         popoverTarget={id}
         aria-label={current ? `${label} · ${labels.now ?? ""} ${current.label}` : label}
-        title={current ? `${current.label} (Ctrl K)` : `${label} (Ctrl K)`}
+        title={`${current ? current.label : label}${hotkey ? " (Ctrl K)" : ""}`}
         className={cn("lgn-launch", className)}
         style={{ "--lgn-p": progress } as React.CSSProperties}
       >
@@ -229,7 +236,7 @@ export function AppLauncher({
         <svg aria-hidden viewBox="0 0 36 36" className="lgn-ring">
           <circle cx="18" cy="18" r="16.5" pathLength="1" />
         </svg>
-        <Grip aria-hidden className="relative size-[18px]" strokeWidth={2.4} />
+        {glyph ?? <Grip aria-hidden className="relative size-[18px]" strokeWidth={2.4} />}
       </button>
       <div ref={panel} id={id} popover="auto" className="lgn-apps" aria-label={label}>
         <form

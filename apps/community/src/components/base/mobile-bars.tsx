@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Link } from "@/lib/router";
 import { usePathname } from "@/lib/router";
 import {
+  CircleHelp,
   Bookmark,
   CalendarDays,
   Camera,
@@ -20,6 +21,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { CORE_HOME, CREATE_ITEMS, isActivePath, useDirectUnread } from "@/components/base/app-rail";
+import { openGuide } from "@/components/base/community-guide";
 import { CommunityLauncher } from "@/components/base/community-launcher";
 import { NotificationBell } from "@/components/base/notification-bell";
 import { SessionCard } from "@/components/base/session-card";
@@ -180,6 +182,18 @@ export function MobileTopBar() {
                 </Link>
               ),
             )}
+            <button
+              type="button"
+              data-guide="help"
+              onClick={() => {
+                setSheet(null);
+                openGuide();
+              }}
+              className={SHEET_ROW}
+            >
+              <CircleHelp aria-hidden className="size-5" strokeWidth={1.9} />
+              วิธีใช้เว็บนี้
+            </button>
             {CORE_HOME && (
               <a href={CORE_HOME} className={SHEET_ROW}>
                 <Shapes aria-hidden className="size-5" strokeWidth={1.9} />

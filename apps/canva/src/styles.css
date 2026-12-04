@@ -11,6 +11,10 @@
 
 @import "@empire/ui/palette.css";
 @import "tailwindcss";
+@import "@empire/ui/launcher.css";
+@import "@empire/ui/guide.css";
+/* shared components' own utility classes live in packages/ui, outside this app's scan */
+@source "../../../packages/ui/src/components/app-launcher.tsx";
 
 /* UI fonts (OFL, files in public/fonts) — replaces next/font/local from csmju-canvas */
 @font-face {
