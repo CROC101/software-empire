@@ -1,9 +1,10 @@
-import { HubLauncher, HubSwitcher, MeshMascot, cn } from "@empire/ui";
+import { CrocAssistant, HubLauncher, HubSwitcher, MeshMascot, cn } from "@empire/ui";
 import { subsystems } from "@empire/core/subsystems";
 import { Coins, History, Layers, Sun, UserRound } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router";
 import { useTarotData } from "@/lib/data";
+import { crocFacts } from "@/lib/croc-facts";
 import { env } from "@/lib/env";
 import { useSession } from "@/lib/session";
 import { Bell } from "./bell";
@@ -16,6 +17,8 @@ const NAV = [
   { to: "/history", label: "ประวัติ", icon: History },
   { to: "/me", label: "ฉัน", icon: UserRound },
 ];
+
+const FACTS = crocFacts(env.hubUrl);
 
 const SECTIONS = [
   { href: "/", label: "ไพ่ประจำวัน", keywords: "daily today วันนี้" },
@@ -111,6 +114,15 @@ export function Shell() {
           ))}
         </ul>
       </nav>
+      <CrocAssistant
+        facts={FACTS}
+        greeting="สวัสดีครับ ผมเป็นจระเข้ประจำห้องไพ่ ถามได้ว่ากระดานไหนใช้กี่เหรียญ หรือหน้าไหนอยู่ตรงไหน"
+        unknown="เรื่องนี้ผมยังไม่รู้ครับ ลองบอกเจ้าของเว็บได้เลย"
+        contactHref={`${env.hubUrl}/#contact`}
+        more="เปิด"
+        // sits above the bottom menu bar, which is fixed on every width
+        className="bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-3 sm:left-4"
+      />
       <Splash />
       <IntroSheet onDone={onIntroDone} />
       {introDone && <Welcome />}
