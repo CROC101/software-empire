@@ -145,6 +145,7 @@ export const parts = {
   "count-up": lazy(() => import("./ui/count-up")),
   "post-caption": lazy(() => import("./ui/post-caption")),
   "stack-logos": lazy(() => import("./ui/stack-logos")),
+  "croc-assistant": lazy(() => import("./ui/croc-assistant")),
   "where-globe": lazy(() => import("./ui/where-globe")),
   "notice-board": lazy(() => import("./ui/notice-board")),
   "work-tally": lazy(() => import("./ui/work-tally")),

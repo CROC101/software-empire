@@ -47,6 +47,8 @@ import { ClientWork } from "./client-work";
 import { MobileMenu } from "./mobile-menu";
 import { GuideButton, SiteGuide } from "./site-guide";
 import { BackToTop } from "./nav-spy";
+import { CrocAssistant } from "@empire/ui/components/croc-assistant";
+import { CROC_FACTS } from "@/lib/croc-facts";
 import { DepthSection } from "./depth-section";
 import { Stage } from "./stage";
 import {
@@ -456,6 +458,7 @@ export default async function HomePage() {
           .map((x) => ({ label: x.label, href: x.href }))}
       />
       <BackToTop />
+      <CrocAssistant facts={CROC_FACTS} />
       <div data-tour-root>
         {/* its own boundary: the footer's code loads and hydrates after the hero, not with it */}
         <Suspense>

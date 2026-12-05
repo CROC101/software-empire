@@ -791,4 +791,17 @@ export const components: readonly Entry[] = [
     prompt:
       "Build tool chips that show each tool's real logo next to its name. Map how copy writes a name (Postgres, Next.js, Tailwind CSS, Supabase Realtime) to one logo slug through a small alias table, falling back to the first word, and render nothing when there is no logo so any label still works. Ship the logos as inline SVG data URIs taken only from an icon set whose licence allows redistribution (CC0 or MIT), strip scripts and external links at build time, and keep the trademark notice. Mark near-black logos as mono and invert them on the dark theme. The logo is decorative (empty alt); the name beside it is the label.",
   },
+  {
+    ...def(
+      "2026-12-05",
+      "overlay",
+      "croc-assistant",
+      "Croc Assistant",
+      "จระเข้ผู้ช่วยลอยอยู่ที่ขอบน้ำมุมจอ กดแล้วถามเรื่องในเว็บได้ ตอบจากข้อมูลของเว็บเอง ถ้าเครื่องคนดูมี Ollama และกดเชื่อม จะตอบด้วย AI ในเครื่อง",
+      ["mascot", "chat", "ollama", "faq"],
+      [text("greeting", "คำทักทาย", "สวัสดีครับ ถามเรื่องงานหรือการติดต่อได้เลย", 120)],
+    ),
+    prompt:
+      "Build a site assistant mascot: a crocodile head drawn in SVG at a waterline (eyes, nostrils and back ridge above a wavy water band, a V of wake), bobbing and blinking only when reduced motion is off, fixed in a bottom corner as a round button. Tapping it opens a non-modal chat panel (Escape closes) with a greeting, the conversation in an aria-live list, three suggested questions as chips, and a text box. Answer from a list of { question, answer, link, extra keywords } facts built from the site's own content, matched by shared character pairs so languages without spaces (Thai) work, with an honest 'I do not know, ask the owner' reply and a contact link below a match threshold. Optionally ask a local Ollama (/api/tags, then /api/chat with the facts as the only source in the system prompt and <think> blocks stripped), but only on localhost or after the visitor opts in, because a public site calling localhost triggers the browser's local-network permission prompt; remember the opt-in in localStorage inside try/catch. Render model output as text, never HTML. Use your stack's design tokens for every colour.",
+  },
 ];
