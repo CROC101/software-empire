@@ -20,6 +20,13 @@ function pairs(s: string) {
   return out;
 }
 
+function score(q: Set<string>, f: CrocFact) {
+  const known = pairs(norm(`${f.q} ${f.tags ?? ""}`));
+  let hit = 0;
+  for (const p of q) if (known.has(p)) hit++;
+  return hit / q.size;
+}
+
 /** the fact that shares the most of the question's character pairs, or null below `min` (0..1) */
 export function answerFromSite(
   facts: readonly CrocFact[],
@@ -31,16 +38,27 @@ export function answerFromSite(
   let best: CrocFact | null = null;
   let top = min;
   for (const f of facts) {
-    const known = pairs(norm(`${f.q} ${f.tags ?? ""}`));
-    let hit = 0;
-    for (const p of q) if (known.has(p)) hit++;
-    const score = hit / q.size;
-    if (score > top) {
-      top = score;
+    const s = score(q, f);
+    if (s > top) {
+      top = s;
       best = f;
     }
   }
   return best;
+}
+
+/** the `n` facts closest to the question, topped up from the start of the list; small local
+ * models read only a few thousand tokens, so the AI never gets every fact of a big site */
+export function nearestFacts(facts: readonly CrocFact[], question: string, n = 12): CrocFact[] {
+  const q = pairs(norm(question));
+  const ranked = q.size
+    ? facts
+        .map((f) => [score(q, f), f] as const)
+        .filter(([s]) => s > 0)
+        .sort((a, b) => b[0] - a[0])
+        .map(([, f]) => f)
+    : [];
+  return [...new Set([...ranked, ...facts])].slice(0, n);
 }
 
 /** the facts as the AI's only source, in Thai */

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { cn, HubSwitcher, SunMoonThemeToggle } from "@empire/ui";
+import { cn, CrocAssistant, HubSwitcher, SunMoonThemeToggle } from "@empire/ui";
 import { contactEmail, contacts, subsystems } from "@empire/core/subsystems";
 import { readLang, type Lang } from "@empire/core/lang";
 import { ChevronDown, Menu, Search, X } from "lucide-react";
@@ -7,6 +7,7 @@ import { Link, Outlet, ScrollRestoration, useLocation } from "react-router";
 import { AccountMenu } from "@/components/shell/account-menu";
 import { CommandPalette, openSearch } from "@/components/shell/command-palette";
 import { HubKit } from "@/components/shell/hub-kit";
+import { CROC_FACTS } from "@/lib/croc-facts";
 import { env } from "@/lib/env";
 import { CRAFT_APPS, LAUNCHER } from "@/lib/craft-apps";
 import { signInUrl, signOut, useSession } from "@/lib/session";
@@ -16,7 +17,6 @@ type Item = { label: string; to: string };
 type NavItem = Item | { label: string; menu: Item[] };
 
 const DISCORD = contacts.find((c) => c.label === "Discord")?.href ?? env.hubUrl;
-const GITHUB = "https://github.com/CROC101";
 
 // Bar layout after the template: Home, a dropdown, plain links, then "Apps" after a rule.
 const NAV: NavItem[] = [
@@ -390,6 +390,13 @@ export function AppShell() {
       <SiteFooter />
       <FavoritesSync />
       <CommandPalette />
+      <CrocAssistant
+        facts={CROC_FACTS}
+        greeting="สวัสดีครับ ผมเป็นจระเข้ประจำ Toolboxes บอกมาว่าอยากทำอะไร เดี๋ยวผมหาเครื่องมือให้"
+        unknown="ยังหาเครื่องมือที่ตรงไม่เจอครับ ลองกดค้นหาด้านบน หรือบอกเจ้าของเว็บได้เลย"
+        contactHref={`${env.hubUrl}/#contact`}
+        more="เปิด"
+      />
       {/* new page = top; back/forward and reload = where you were */}
       <ScrollRestoration />
     </div>
@@ -430,10 +437,8 @@ const FOOTER: { title: string; links: Item[] }[] = [
   },
   {
     title: "Community",
-    links: [
-      ...contacts.map((c) => ({ label: c.label, to: c.href })),
-      { label: "GitHub", to: GITHUB },
-    ],
+    // contacts already lists GitHub; a second copy repeated the React key
+    links: contacts.map((c) => ({ label: c.label, to: c.href })),
   },
 ];
 

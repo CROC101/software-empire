@@ -6,6 +6,7 @@ import { cn } from "../lib/cn";
 import {
   answerFromSite,
   askOllama,
+  nearestFacts,
   ollamaModel,
   systemPrompt,
   type CrocFact,
@@ -105,12 +106,15 @@ export function CrocAssistant({
   greeting = "สวัสดีครับ ผมเป็นจระเข้ประจำเว็บนี้ ถามเรื่องงาน ผลงาน หรือการติดต่อได้เลย",
   unknown = "เรื่องนี้ผมยังไม่รู้ครับ ลองถามเจ้าของเว็บโดยตรงดีกว่า",
   contactHref = "#contact",
+  more = "อ่านต่อ",
   className,
 }: {
   facts: readonly CrocFact[];
   greeting?: string;
   unknown?: string;
   contactHref?: string;
+  /** the link under an answer */
+  more?: string;
   className?: string;
 }) {
   const [open, setOpen] = React.useState(false);
@@ -168,7 +172,9 @@ export function CrocAssistant({
     setMsgs((m) => [...m, { from: "me", text: q }]);
     setBusy(true);
     const fact = answerFromSite(facts, q);
-    const ai = model.current ? await askOllama(model.current, systemPrompt(facts), q) : null;
+    const ai = model.current
+      ? await askOllama(model.current, systemPrompt(nearestFacts(facts, q)), q)
+      : null;
     const reply: Msg = ai
       ? { from: "croc", text: ai, href: fact?.href }
       : fact
@@ -178,8 +184,14 @@ export function CrocAssistant({
     setBusy(false);
   }
 
-  const asked = new Set(msgs.filter((m) => m.from === "me").map((m) => m.text));
-  const chips = facts.filter((f) => !asked.has(f.q)).slice(0, 3);
+  // after an answered question, suggest the next-closest facts (a short question can fit more
+  // than one); after an unknown one, near matches are noise, so go back to the opening ones
+  const said = new Set(msgs.map((m) => m.text));
+  const last = msgs.findLast((m) => m.from === "me")?.text;
+  const lost = msgs.at(-1)?.text === unknown;
+  const chips = (last && !lost ? nearestFacts(facts, last, 6) : facts)
+    .filter((f) => !said.has(f.q) && !said.has(f.a))
+    .slice(0, 3);
 
   return (
     <div className={cn("vt-top fixed bottom-6 left-4 z-40 sm:left-6", className)}>
@@ -228,7 +240,7 @@ export function CrocAssistant({
                       onClick={() => m.href?.startsWith("#") && setOpen(false)}
                       className="mt-1 block text-xs font-medium underline underline-offset-2"
                     >
-                      อ่านต่อ
+                      {more}
                     </a>
                   )}
                 </div>

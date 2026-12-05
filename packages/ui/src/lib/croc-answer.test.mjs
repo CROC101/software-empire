@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { answerFromSite, stripThinking, systemPrompt } from "./croc-answer.ts";
+import { answerFromSite, nearestFacts, stripThinking, systemPrompt } from "./croc-answer.ts";
 
 const FACTS = [
   { q: "คิดราคายังไง", a: "คิดเป็นก้อน", tags: "ราคา ค่าจ้าง งบ เท่าไหร่" },
@@ -27,4 +27,10 @@ test("prompt carries every fact, thinking is stripped", () => {
   const p = systemPrompt(FACTS);
   for (const f of FACTS) assert.ok(p.includes(f.a));
   assert.equal(stripThinking("<think>hmm\nok</think>\nสวัสดี"), "สวัสดี");
+});
+
+test("the AI gets the nearest facts first, at most n", () => {
+  assert.equal(nearestFacts(FACTS, "แชต community", 2)[0].href, "/go/community");
+  assert.equal(nearestFacts(FACTS, "แชต community", 2).length, 2);
+  assert.equal(nearestFacts(FACTS, "สวัสดี").length, FACTS.length);
 });
