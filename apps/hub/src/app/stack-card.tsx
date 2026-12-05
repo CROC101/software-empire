@@ -13,24 +13,6 @@ import { useId, type ReactNode } from "react";
 
 const ICON = "size-4 sm:size-6";
 
-/** AI engineering role: an asterisk-style spark, not a vendor trademark */
-const AiSpark = (
-  <svg viewBox="0 0 28 28" fill="none" className={ICON}>
-    {[0, 30, 60, 90, 120, 150].map((deg) => (
-      <rect
-        key={deg}
-        x="12.8"
-        y="2"
-        width="2.4"
-        height="24"
-        rx="1.2"
-        fill="currentColor"
-        transform={`rotate(${String(deg)} 14 14)`}
-      />
-    ))}
-  </svg>
-);
-
 // real logos (CC0/MIT, @empire/ui StackLogo); the labels name them for screen readers
 const NODES: {
   id: string;
@@ -52,8 +34,8 @@ const NODES: {
   },
   {
     id: "ai",
-    label: "AI",
-    icon: AiSpark,
+    label: "Ollama",
+    icon: <StackLogo name="Ollama" className={ICON} />,
     x: 360,
     y: 70,
     path: "M 294 205 V 85 Q 294 70 309 70 H 360",
