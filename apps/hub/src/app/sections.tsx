@@ -7,6 +7,7 @@ import {
   Meteors,
   PhoneFrame,
   BrandIcon,
+  StackLogo,
   TextLoop,
   RollingCounter,
   ScrollFloat,
@@ -953,7 +954,11 @@ export function SkillsSection() {
             </p>
             <p className="mt-5 flex flex-wrap gap-2">
               {chips.map((c) => (
-                <span key={c} className="border px-2.5 py-1 text-sm">
+                <span
+                  key={c}
+                  className="inline-flex items-center gap-1.5 border px-2.5 py-1 text-sm"
+                >
+                  <StackLogo name={c} />
                   {c}
                 </span>
               ))}

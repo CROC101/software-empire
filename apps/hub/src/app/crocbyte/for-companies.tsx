@@ -1,7 +1,9 @@
 import { subsystems } from "@empire/core/subsystems";
+import { StackLogo } from "@empire/ui";
 import { GraduationCap, Layers, ListChecks, Wrench } from "lucide-react";
 import { HABITS, REPO_URL, SKILL_GROUPS } from "@/lib/profile";
 import { OWNER } from "@/lib/seo";
+import { SchoolSeal } from "./school-seal";
 
 const EYEBROW = "font-mono text-xs uppercase tracking-[0.2em]";
 
@@ -35,10 +37,15 @@ export function ForCompanies({ email }: { email: string }) {
               <GraduationCap aria-hidden className="size-5 text-[var(--em-blue-500)]" />
               การศึกษา
             </h3>
-            <p className="mt-3 font-semibold">{OWNER.major}</p>
-            <p className="text-sm text-[var(--em-ink-300)]">
-              {OWNER.faculty} {OWNER.school} · ปี {OWNER.year}
-            </p>
+            <div className="mt-3 flex items-center gap-3">
+              <SchoolSeal className="size-10" />
+              <div>
+                <p className="font-semibold">{OWNER.major}</p>
+                <p className="text-sm text-[var(--em-ink-300)]">
+                  {OWNER.faculty} {OWNER.school} · ปี {OWNER.year}
+                </p>
+              </div>
+            </div>
             <p className="mt-4 text-sm text-[var(--em-ink-300)]">
               สนใจฝึกงานหรือทำงานด้าน Frontend, Full-stack และ UX/UI
             </p>
@@ -57,8 +64,9 @@ export function ForCompanies({ email }: { email: string }) {
                     {s.items.map((x) => (
                       <span
                         key={x}
-                        className="rounded-md border border-white/15 px-2 py-0.5 text-sm"
+                        className="inline-flex items-center gap-1.5 rounded-md border border-white/15 px-2 py-0.5 text-sm"
                       >
+                        <StackLogo name={x} onDark />
                         {x}
                       </span>
                     ))}

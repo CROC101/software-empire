@@ -770,4 +770,25 @@ export const components: readonly Entry[] = [
     prompt:
       "Build a social post card: avatar, author name and, under it, a muted place line with a map-pin icon that truncates. The square photo carries real alt text (fall back to 'photo 1 of N'), and a stacked-squares icon at the top right when the post has several photos. Under it, tagged people as 'with A, B and N more' where each name links to the profile, then the caption with every #hashtag turned into a link to /explore/tags/<lowercased tag>. A hashtag is # followed by 1 to 50 Latin letters, digits, underscores or Thai characters (one regex shared with the database). Use your stack's design tokens for every colour.",
   },
+  {
+    ...def(
+      "2026-12-05",
+      "media",
+      "stack-logos",
+      "Stack Logos",
+      "ชิปชื่อเครื่องมือพร้อมโลโก้จริงของมัน (PostgreSQL, React, Supabase ...) จากชุดไอคอนที่สัญญาอนุญาตให้ใช้ต่อได้ โลโก้สีดำกลับเป็นสีขาวเองในธีมมืด ชื่อที่ไม่มีโลโก้ก็ยังเป็นชิปธรรมดา",
+      ["real logos", "chips", "dark mode"],
+      [
+        text(
+          "names",
+          "ชื่อเครื่องมือ (คั่นด้วย ,)",
+          "PostgreSQL, Supabase, Next.js, React, Tailwind CSS, TypeScript, Cloudflare Workers, Ollama",
+          200,
+        ),
+        toggle("dark", "แถบสีเข้ม", false),
+      ],
+    ),
+    prompt:
+      "Build tool chips that show each tool's real logo next to its name. Map how copy writes a name (Postgres, Next.js, Tailwind CSS, Supabase Realtime) to one logo slug through a small alias table, falling back to the first word, and render nothing when there is no logo so any label still works. Ship the logos as inline SVG data URIs taken only from an icon set whose licence allows redistribution (CC0 or MIT), strip scripts and external links at build time, and keep the trademark notice. Mark near-black logos as mono and invert them on the dark theme. The logo is decorative (empty alt); the name beside it is the label.",
+  },
 ];
