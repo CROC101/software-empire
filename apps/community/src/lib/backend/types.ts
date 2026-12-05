@@ -92,6 +92,12 @@ export interface Post {
   media?: PostMedia[];
   /// ผู้เรียกคอมเมนต์ได้ไหม (commentsFrom ของเจ้าของ + การบล็อก) — false = ซ่อนช่องพิมพ์
   canComment?: boolean;
+  /// ชื่อสถานที่ที่ผู้โพสต์พิมพ์เอง (null = ไม่ระบุ)
+  location?: string | null;
+  /// แฮชแท็กจากหัวข้อ + เนื้อหา ตัวเล็ก ไม่ซ้ำ ตามลำดับที่พบ (ไม่มี #)
+  hashtags?: string[];
+  /// คนที่ถูกแท็กในโพสต์ ที่ผู้เรียกมองเห็นได้ (คนที่บล็อกกันถูกตัดออก)
+  taggedCoreUserIds?: string[];
 }
 
 export interface PostMedia {
@@ -100,6 +106,8 @@ export interface PostMedia {
   /// signed URL อายุ 5 นาที
   url: string;
   mimeType: string;
+  /// คำอธิบายรูปสำหรับโปรแกรมอ่านหน้าจอ (null = ไม่ได้เขียน)
+  alt?: string | null;
 }
 
 /// body ของ POST /posts — ต้องมีอย่างน้อยหนึ่งใน title · content · assetIds
@@ -109,6 +117,12 @@ export interface CreatePostBody {
   courseTag?: string;
   /// รูป/วิดีโอที่ commit แล้วของผู้เรียก ≤ 10 ไฟล์ ตามลำดับที่แสดง
   assetIds?: string[];
+  /// ≤ 80 ตัวอักษร
+  location?: string;
+  /// ตามลำดับ assetIds ≤ 300 ตัวอักษรต่อรูป
+  altTexts?: string[];
+  /// ≤ 20 คน ไม่ซ้ำ ไม่ใช่ตัวเอง
+  taggedCoreUserIds?: string[];
 }
 
 export interface PostComment {

@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { Link } from "@/lib/router";
 import { useQuery } from "@tanstack/react-query";
-import { Clapperboard, Eye, Heart, Loader2, MessageCircle, Trash2 } from "lucide-react";
+import { Clapperboard, Copy, Eye, Heart, Loader2, MessageCircle, Trash2 } from "lucide-react";
 import { api, ApiError } from "@/lib/backend/api";
 import { useAssetUrl } from "@/lib/backend/asset-url";
 import type { Bookmark, Post, Reel } from "@/lib/backend/types";
@@ -104,13 +104,27 @@ export function ReelThumb({ assetId }: { assetId: string }) {
 }
 
 export function PostTile({ post }: { post: Post }) {
+  const cover = post.media?.[0];
+
   return (
     <Link
-      href="/feed"
+      href={`/p/${encodeURIComponent(post.id)}`}
       className={TILE}
-      aria-label={`กระทู้ ${post.title} · ${post.commentCount} ความคิดเห็น`}
+      aria-label={`โพสต์ ${post.title || post.content.slice(0, 40)} · ${post.commentCount} ความคิดเห็น`}
     >
-      <TextTileBody title={post.title} body={post.content} />
+      {cover?.kind === "IMAGE" && cover.url ? (
+        <img
+          src={cover.url}
+          alt={cover.alt ?? ""}
+          loading="lazy"
+          className="size-full object-cover"
+        />
+      ) : (
+        <TextTileBody title={post.title || post.content} body={post.title ? post.content : null} />
+      )}
+      {(post.media?.length ?? 0) > 1 && (
+        <Copy aria-hidden className="absolute right-2 top-2 size-4 text-white drop-shadow" />
+      )}
 
       <HoverStats>
         <Stat icon={<Heart />} value={post.reactions?.totalCount ?? 0} />

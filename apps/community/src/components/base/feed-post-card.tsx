@@ -5,6 +5,7 @@ import { MediaCarousel, type PostView } from "@/components/base/feed-post-media"
 import { PostMenu } from "@/components/base/feed-post-menu";
 import { ReactionBar } from "@/components/base/reaction-bar";
 import { ShareSheet } from "@/components/base/share-sheet";
+import { PostPlace, PostText, TaggedPeople } from "@/components/base/post-text";
 import { Avatar, UserName } from "@/components/base/user-name";
 import { api } from "@/lib/backend/api";
 import { useMe } from "@/lib/backend/session";
@@ -70,6 +71,8 @@ export function PostCard({
         onReactions={(next) => onPatch({ reactions: next })}
       />
 
+      <TaggedPeople ids={post.taggedCoreUserIds} />
+
       {media.length > 0 && (post.title || post.content) && <Caption post={post} />}
 
       {post.commentCount > 0 && !commentsOpen && (
@@ -133,6 +136,7 @@ export function PostHeader({ post, onMenu }: { post: PostView; onMenu: () => voi
         >
           <time dateTime={post.createdAt}>{igAgo(post.createdAt)}</time>
         </Link>
+        <PostPlace location={post.location} />
       </div>
 
       <button
@@ -219,7 +223,7 @@ export function Caption({ post, expandable = true }: { post: PostView; expandabl
     <div className="mt-1 text-nx-label">
       <p className={cn("whitespace-pre-wrap wrap-break-word", !expanded && "line-clamp-2")}>
         <UserName coreUserId={post.authorCoreUserId} className="mr-1.5 font-semibold" />
-        {text}
+        <PostText text={text} />
       </p>
       {!expanded && text.length > 90 && (
         <button type="button" onClick={() => setExpanded(true)} className="text-muted-foreground">

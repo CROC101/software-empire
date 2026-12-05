@@ -31,7 +31,13 @@ import type {
 
 type AssetRow = Database["community"]["Tables"]["assets"]["Row"];
 type PostRow = Database["community"]["Views"]["post_view"]["Row"];
-type MediaRef = { assetId: string; kind: PostMedia["kind"]; mimeType: string; path: string };
+type MediaRef = {
+  assetId: string;
+  kind: PostMedia["kind"];
+  mimeType: string;
+  path: string;
+  alt: string | null;
+};
 
 // nexus: post media links live 5 minutes, download links 2 minutes
 const MEDIA_TTL = 300;
@@ -168,9 +174,14 @@ async function present(rows: PostRow[]): Promise<Post[]> {
       reactions: reactions.get(id) ?? null,
       createdAt: row.created_at ?? "",
       canComment: row.can_comment ?? false,
+      location: row.location,
+      hashtags: row.hashtags ?? [],
+      taggedCoreUserIds: row.tagged ?? [],
       media: (refs.get(id) ?? []).flatMap((ref) => {
         const url = urls.get(ref.path);
-        return url ? [{ assetId: ref.assetId, kind: ref.kind, url, mimeType: ref.mimeType }] : [];
+        return url
+          ? [{ assetId: ref.assetId, kind: ref.kind, url, mimeType: ref.mimeType, alt: ref.alt }]
+          : [];
       }),
     };
   });
@@ -191,6 +202,12 @@ async function listPosts(query: URLSearchParams) {
   }
   const tag = query.get("courseTag")?.trim();
   if (tag && !author) request = request.eq("course_tag", tag);
+  // hashtags are stored lower-case without the #
+  const hashtag = query.get("hashtag")?.trim().replace(/^#/, "").toLowerCase();
+  if (hashtag) request = request.contains("hashtags", [hashtag]);
+  const rawTagged = query.get("taggedCoreUserId");
+  if (rawTagged) request = request.contains("tagged", [userId(rawTagged)]);
+  if (query.get("media") === "1") request = request.eq("has_media", true);
   const {
     data: rows,
     error,
@@ -214,9 +231,15 @@ async function postOrThrow(id: string): Promise<Post> {
 }
 
 async function createPost(raw: unknown) {
-  const input = body<{ title: string; content: string; courseTag: string; assetIds: string[] }>(
-    raw,
-  );
+  const input = body<{
+    title: string;
+    content: string;
+    courseTag: string;
+    assetIds: string[];
+    location: string;
+    altTexts: string[];
+    taggedCoreUserIds: string[];
+  }>(raw);
   const assets = (input.assetIds ?? []).map(assetId);
   const id = check(
     await db().rpc("create_post", {
@@ -224,6 +247,9 @@ async function createPost(raw: unknown) {
       content: input.content,
       course_tag: input.courseTag,
       asset_ids: assets,
+      location: input.location,
+      alt_texts: input.altTexts,
+      tagged: (input.taggedCoreUserIds ?? []).map(userId),
     }),
   );
   return postOrThrow(id);

@@ -57,7 +57,7 @@ export function MediaCarousel({
               active={position === index}
               fit={fit}
               muted={muted}
-              label={`สื่อชิ้นที่ ${position + 1} จาก ${media.length}`}
+              label={item.alt ?? `สื่อชิ้นที่ ${position + 1} จาก ${media.length}`}
             />
           </div>
         ))}

@@ -130,7 +130,7 @@ describe("ตารางผลงาน", () => {
     const clip = await screen.findByRole("link", { name: /คลิป คลิป r1/ });
 
     expect(clip).toHaveAttribute("href", "/reels?reel=r1");
-    expect(screen.getByRole("link", { name: /กระทู้ กระทู้ p1/ })).toHaveAttribute("href", "/feed");
+    expect(screen.getByRole("link", { name: /โพสต์ กระทู้ p1/ })).toHaveAttribute("href", "/p/p1");
     expect(apiList).toHaveBeenCalledWith(
       expect.stringContaining("/posts?authorCoreUserId=user-003"),
     );
@@ -159,6 +159,44 @@ describe("ตารางผลงาน", () => {
       "/reels?reel=r7",
     );
     expect(apiList).toHaveBeenCalledWith(expect.stringMatching(/^\/profiles\/user-003\/reposts\?/));
+  });
+
+  it("แท็บถูกแท็กอ่าน /posts?taggedCoreUserId= และโพสต์ที่มีรูปโชว์รูปแรกพร้อม alt", async () => {
+    apiList.mockImplementation((path: string) =>
+      Promise.resolve(
+        path.includes("taggedCoreUserId")
+          ? page([
+              {
+                ...post("p9", "2026-09-21"),
+                media: [
+                  {
+                    assetId: "a1",
+                    kind: "IMAGE",
+                    mimeType: "image/png",
+                    url: "https://files.test/a1",
+                    alt: "ทะเลตอนเย็น",
+                  },
+                ],
+              },
+            ])
+          : page([]),
+      ),
+    );
+
+    renderGrid(false);
+
+    await userEvent.click(screen.getByRole("tab", { name: "ถูกแท็ก" }));
+
+    const tile = await screen.findByRole("link", { name: /โพสต์ กระทู้ p9/ });
+
+    expect(tile).toHaveAttribute("href", "/p/p9");
+    expect(screen.getByRole("img", { name: "ทะเลตอนเย็น" })).toHaveAttribute(
+      "src",
+      "https://files.test/a1",
+    );
+    expect(apiList).toHaveBeenCalledWith(
+      expect.stringMatching(/^\/posts\?taggedCoreUserId=user-003/),
+    );
   });
 
   it('แท็บบันทึกไว้ของตัวเองเป็นการ์ด "โพสต์ทั้งหมด" + คอลเลกชันจริงจากหลังบ้าน', async () => {
