@@ -41,6 +41,7 @@ export { fxRamp, fxRgb, fxStats, useFx, type FxMaker, type FxScene, type FxSize 
 export { useSectionSpy } from "./lib/use-section-spy";
 export { CrocReveal } from "./components/croc-reveal";
 export { CrocAssistant, CrocHead, type CrocFact } from "./components/croc-assistant";
+export { answerFromSite, nearestFacts } from "./lib/croc-answer";
 export { LanyardBadge } from "./components/lanyard-badge";
 export { PhosphorNotFound } from "./components/phosphor-not-found";
 export { BlueprintReveal } from "./components/blueprint-reveal";
