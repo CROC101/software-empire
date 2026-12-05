@@ -1,7 +1,9 @@
 "use client";
 
-import { GuideButton, HubLauncher, SiteGuide, type GuideStep } from "@empire/ui";
+import { CrocAssistant, GuideButton, HubLauncher, SiteGuide, type GuideStep } from "@empire/ui";
 import { useRouter } from "next/navigation";
+import { useMemo } from "react";
+import { crocFacts } from "@/lib/croc-facts";
 
 const SECTIONS = [
   { href: "/", label: "หน้าแรก", keywords: "home ตลาด" },
@@ -56,5 +58,19 @@ export function HubKit({ hubUrl }: { hubUrl: string }) {
       <GuideButton />
       <SiteGuide steps={STEPS} cookieDomain={process.env.NEXT_PUBLIC_COOKIE_DOMAIN} />
     </>
+  );
+}
+
+/** The croc assistant. Mounted outside the header: its backdrop-blur would pin fixed children to it. */
+export function CommerceCroc({ hubUrl }: { hubUrl: string }) {
+  const facts = useMemo(() => crocFacts(hubUrl), [hubUrl]);
+  return (
+    <CrocAssistant
+      facts={facts}
+      greeting="สวัสดีครับ ผมเป็นจระเข้ประจำตลาด ถามได้ว่าจ้างงาน จ่ายเงิน หรือขายงานยังไง เดี๋ยวผมพาไป"
+      unknown="เรื่องนี้ผมยังไม่รู้ครับ ลองกดปุ่มวิธีใช้ หรือบอกเจ้าของเว็บได้เลย"
+      contactHref={`${hubUrl}/#contact`}
+      more="เปิด"
+    />
   );
 }
