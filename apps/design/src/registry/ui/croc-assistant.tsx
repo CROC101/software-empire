@@ -1,6 +1,6 @@
 "use client";
 
-import { CrocAssistant } from "@empire/ui/components/croc-assistant";
+import { CrocAssistant } from "@empire/ui";
 
 const FACTS = [
   {
