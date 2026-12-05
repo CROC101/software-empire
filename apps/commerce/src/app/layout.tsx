@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { currentUserId, db } from "@/lib/db";
 import { env, hubUrl, signInUrl } from "@/lib/env";
-import { HubKit } from "./hub-kit";
+import { CommerceCroc, HubKit } from "./hub-kit";
 import "./globals.css";
 
 const DESCRIPTION =
@@ -97,6 +97,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <footer className="mx-auto max-w-6xl px-4 py-10 text-sm text-muted-foreground sm:px-6">
           ผู้ซื้อโอนเงินตรงเข้าพร้อมเพย์ของผู้ขายแต่ละคน ระบบนี้ไม่รับ ไม่ถือ และไม่โอนเงินของใคร
         </footer>
+        <CommerceCroc hubUrl={hubUrl} />
       </body>
     </html>
   );
