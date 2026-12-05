@@ -11,6 +11,7 @@ import {
   Camera,
   CalendarDays,
   ChevronLeft,
+  Compass,
   Clapperboard,
   Hash,
   House,
@@ -239,6 +240,10 @@ export function AppRail() {
           </Link>
 
           <RailItem link={{ href: "/search", label: "ค้นหา", icon: Search }} pathname={pathname} />
+          <RailItem
+            link={{ href: "/explore", label: "สำรวจ", icon: Compass }}
+            pathname={pathname}
+          />
 
           <NotificationBell variant="rail" />
 

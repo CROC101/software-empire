@@ -752,4 +752,22 @@ export const components: readonly Entry[] = [
       text("label", "คำอธิบาย", "เทสต์ฐานข้อมูลที่ผ่าน", 40),
     ],
   ),
+  {
+    ...def(
+      "2026-12-05",
+      "card",
+      "post-caption",
+      "Post Caption",
+      "การ์ดโพสต์แบบ IG จาก community: สถานที่ใต้ชื่อ คำอธิบายรูปสำหรับโปรแกรมอ่านหน้าจอ #แท็กกดได้ (ไทยก็ได้) และ กับ ก, ข และอีก N คน",
+      ["hashtag", "alt text", "people tags", "location"],
+      [
+        text("caption", "คำบรรยาย", "เย็นนี้ที่ริมน้ำ #แม่โจ้ #sunset", 120),
+        text("place", "สถานที่", "มหาวิทยาลัยแม่โจ้", 80),
+        text("alt", "คำอธิบายรูป", "ท้องฟ้าสีส้มเหนือแม่น้ำ", 120),
+        range("tagged", "จำนวนคนที่แท็ก", 0, 6, 1, 4),
+      ],
+    ),
+    prompt:
+      "Build a social post card: avatar, author name and, under it, a muted place line with a map-pin icon that truncates. The square photo carries real alt text (fall back to 'photo 1 of N'), and a stacked-squares icon at the top right when the post has several photos. Under it, tagged people as 'with A, B and N more' where each name links to the profile, then the caption with every #hashtag turned into a link to /explore/tags/<lowercased tag>. A hashtag is # followed by 1 to 50 Latin letters, digits, underscores or Thai characters (one regex shared with the database). Use your stack's design tokens for every colour.",
+  },
 ];

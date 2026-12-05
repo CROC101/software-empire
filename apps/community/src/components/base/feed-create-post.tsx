@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type DragEvent } from "react";
-import { ArrowLeft, ChevronLeft, ChevronRight, Images, Loader2, Smile } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Images, Loader2, MapPin, Smile } from "lucide-react";
 import { EmojiPopover } from "@/components/base/emoji-picker";
 import { FeedModal, SheetButton } from "@/components/base/feed-modal";
 import { CarouselDots, type PostView } from "@/components/base/feed-post-media";
 import { toast } from "@/components/base/feed-toast";
+import { TagPeoplePicker } from "@/components/base/tag-people-picker";
 import { Avatar, useProfile } from "@/components/base/user-name";
 import { api, ApiError } from "@/lib/backend/api";
 import { useMe } from "@/lib/backend/session";
@@ -24,6 +25,9 @@ export const MAX_POST_MEDIA = 10;
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const MAX_CONTENT = 8000;
 const MAX_TITLE = 200;
+/// เพดานเดียวกับ create_post
+const MAX_LOCATION = 80;
+const MAX_ALT = 300;
 
 type Step = "pick" | "preview" | "caption" | "discard";
 
@@ -66,6 +70,10 @@ export function CreatePostModal({
   const [problem, setProblem] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
+  const [location, setLocation] = useState("");
+  /// คำอธิบายรูปของแต่ละชิ้น ผูกกับ key ของไฟล์ ลบชิ้นไหนคำอธิบายก็หายตาม
+  const [alts, setAlts] = useState<Record<string, string>>({});
+  const [tagged, setTagged] = useState<string[]>([]);
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -101,11 +109,15 @@ export function CreatePostModal({
     setStep("pick");
     setTitle("");
     setContent("");
+    setLocation("");
+    setAlts({});
+    setTagged([]);
     setProblem(null);
     setError(null);
   }
 
-  const dirty = files.length > 0 || content.trim() !== "" || title.trim() !== "";
+  const dirty =
+    files.length > 0 || content.trim() !== "" || title.trim() !== "" || location.trim() !== "";
 
   /// ปิดกล่อง — มีของค้างอยู่ถามก่อนแบบ IG ("ละทิ้งโพสต์ใช่ไหม")
   function requestClose() {
@@ -196,11 +208,16 @@ export function CreatePostModal({
 
       setBusy("กำลังแชร์…");
 
+      const altTexts = files.map((item) => alts[item.key]?.trim() ?? "");
+
       const post = await api.post<PostView>("/posts", {
         // ส่งเฉพาะที่กรอก — ValidationPipe ปฏิเสธ field ที่เป็นค่าว่าง
         ...(title.trim() ? { title: title.trim() } : {}),
         ...(content.trim() ? { content: content.trim() } : {}),
         ...(assetIds.length ? { assetIds: assetIds } : {}),
+        ...(location.trim() ? { location: location.trim() } : {}),
+        ...(altTexts.some(Boolean) ? { altTexts } : {}),
+        ...(tagged.length ? { taggedCoreUserIds: tagged } : {}),
       });
 
       onCreated(post);
@@ -459,6 +476,58 @@ export function CreatePostModal({
                     <span className="text-nx-caption tabular-nums text-muted-foreground">
                       {content.length.toLocaleString("th-TH")}/{MAX_CONTENT.toLocaleString("th-TH")}
                     </span>
+                  </div>
+                  <div className="divide-y divide-border border-y border-border">
+                    <label className="flex items-center gap-2 px-4 py-3 text-nx-label">
+                      <MapPin
+                        aria-hidden
+                        className="size-4 shrink-0 text-muted-foreground"
+                        strokeWidth={1.9}
+                      />
+                      <input
+                        value={location}
+                        onChange={(event) => setLocation(event.target.value.slice(0, MAX_LOCATION))}
+                        placeholder="เพิ่มสถานที่"
+                        aria-label="สถานที่"
+                        className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
+                      />
+                    </label>
+                    <TagPeoplePicker meId={me.id} value={tagged} onChange={setTagged} />
+                    {files.some((item) => item.kind === "IMAGE") && (
+                      <details className="px-4 py-3 text-nx-label">
+                        <summary className="cursor-pointer select-none">
+                          คำอธิบายรูป (alt text)
+                        </summary>
+                        <p className="mt-1 text-nx-caption text-muted-foreground">
+                          บอกว่าในรูปมีอะไร สำหรับคนที่ใช้โปรแกรมอ่านหน้าจอ
+                        </p>
+                        <ul className="mt-2 space-y-2">
+                          {files.map((item, position) =>
+                            item.kind === "IMAGE" ? (
+                              <li key={item.key} className="flex items-center gap-3">
+                                <img
+                                  src={item.url}
+                                  alt=""
+                                  className="size-12 shrink-0 rounded object-cover"
+                                />
+                                <input
+                                  value={alts[item.key] ?? ""}
+                                  onChange={(event) =>
+                                    setAlts((prev) => ({
+                                      ...prev,
+                                      [item.key]: event.target.value.slice(0, MAX_ALT),
+                                    }))
+                                  }
+                                  placeholder="เขียนคำอธิบายรูป"
+                                  aria-label={`คำอธิบายรูปที่ ${position + 1}`}
+                                  className="min-w-0 flex-1 rounded-md border border-border bg-transparent px-2 py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                />
+                              </li>
+                            ) : null,
+                          )}
+                        </ul>
+                      </details>
+                    )}
                   </div>
                   {busy && (
                     <p

@@ -6,6 +6,7 @@ import { Loader2 } from "lucide-react";
 import { Caption, PostActions, PostComments, PostHeader } from "@/components/base/feed-post-card";
 import { MediaCarousel, type PostView } from "@/components/base/feed-post-media";
 import { PostMenu } from "@/components/base/feed-post-menu";
+import { PostText, TaggedPeople } from "@/components/base/post-text";
 import { toast } from "@/components/base/feed-toast";
 import { ShareSheet } from "@/components/base/share-sheet";
 import { api, ApiError, qs } from "@/lib/backend/api";
@@ -116,6 +117,7 @@ export default function PostPage() {
         onToggleSave={() => void toggleSave()}
         onReactions={(next) => patch({ reactions: next })}
       />
+      <TaggedPeople ids={post.taggedCoreUserIds} shown={5} />
       <time dateTime={post.createdAt} className="mb-2 block text-nx-caption text-muted-foreground">
         {new Date(post.createdAt).toLocaleDateString("th-TH", {
           day: "numeric",
@@ -150,7 +152,7 @@ export default function PostPage() {
                 <h1 className="text-nx-title font-bold leading-snug text-balance">{post.title}</h1>
               )}
               <p className="mt-3 whitespace-pre-wrap text-nx-body leading-relaxed">
-                {post.content}
+                <PostText text={post.content} />
               </p>
             </div>
           )}

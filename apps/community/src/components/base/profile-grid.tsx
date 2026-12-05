@@ -1,6 +1,13 @@
 import { useState, type ReactNode } from "react";
 import { useInfiniteQuery, type InfiniteData } from "@tanstack/react-query";
-import { Bookmark as BookmarkIcon, Camera, Clapperboard, Grid3x3, Repeat2 } from "lucide-react";
+import {
+  Bookmark as BookmarkIcon,
+  Camera,
+  Clapperboard,
+  Grid3x3,
+  Repeat2,
+  SquareUserRound,
+} from "lucide-react";
 import { CollectionsGrid } from "@/components/base/saved-collections";
 import {
   EmptyState,
@@ -22,7 +29,7 @@ import type { Post, Reel } from "@/lib/backend/types";
 /// ทุกช่องมาจากหลังบ้านจริง ไม่มีรูปตัวอย่าง — ช่องกระทู้ไม่มีรูปเพราะกระทู้
 /// ของระบบนี้เป็นข้อความล้วน จึงแสดงหัวข้อแทนการเดารูปขึ้นมาเอง
 
-export type ProfileTab = "posts" | "reels" | "reposts" | "saved";
+export type ProfileTab = "posts" | "reels" | "reposts" | "tagged" | "saved";
 
 /// 24 = 8 แถว × 3 คอลัมน์ พอดีสองหน้าจอ ไม่ต้องรอโหลดนานก่อนเห็นอะไร
 const PAGE_SIZE = 24;
@@ -93,6 +100,7 @@ export function ProfileGrid({ coreUserId, isMe }: { coreUserId: string; isMe: bo
     { id: "posts", label: "โพสต์", icon: <Grid3x3 strokeWidth={1.9} /> },
     { id: "reels", label: "คลิป", icon: <Clapperboard strokeWidth={1.9} /> },
     { id: "reposts", label: "รีโพสต์", icon: <Repeat2 strokeWidth={1.9} /> },
+    { id: "tagged", label: "ถูกแท็ก", icon: <SquareUserRound strokeWidth={1.9} /> },
     ...(isMe
       ? [{ id: "saved" as const, label: "บันทึกไว้", icon: <BookmarkIcon strokeWidth={1.9} /> }]
       : []),
@@ -133,6 +141,18 @@ export function ProfileGrid({ coreUserId, isMe }: { coreUserId: string; isMe: bo
         {active === "posts" && <AllTab coreUserId={coreUserId} isMe={isMe} />}
         {active === "reels" && <ReelsTab coreUserId={coreUserId} isMe={isMe} />}
         {active === "reposts" && <RepostsTab coreUserId={coreUserId} isMe={isMe} />}
+        {active === "tagged" && (
+          <PostQueryGrid
+            filter={{ taggedCoreUserId: coreUserId }}
+            empty={{
+              icon: <SquareUserRound strokeWidth={1.2} className="size-8" />,
+              title: "ยังไม่มีโพสต์ที่แท็กไว้",
+              body: isMe
+                ? "เมื่อมีคนแท็กคุณในโพสต์ จะเห็นที่นี่"
+                : "เมื่อมีคนแท็กเขาในโพสต์ จะเห็นที่นี่",
+            }}
+          />
+        )}
         {active === "saved" && isMe && (
           <div className="pt-4">
             <CollectionsGrid />
@@ -281,6 +301,47 @@ function ReelsTab({ coreUserId, isMe }: { coreUserId: string; isMe: boolean }) {
         more={reels.hasNextPage}
         fetching={reels.isFetchingNextPage}
         onLoad={() => void reels.fetchNextPage()}
+      />
+    </>
+  );
+}
+
+/// ตารางโพสต์ตามตัวกรองของ GET /posts — ใช้กับแท็บ "ถูกแท็ก" หน้าสำรวจ และหน้าแฮชแท็ก
+export function PostQueryGrid({
+  filter,
+  empty,
+}: {
+  filter: Record<string, string>;
+  empty: { icon: ReactNode; title: string; body: string };
+}) {
+  const query = useInfiniteQuery({
+    queryKey: ["post-grid", filter],
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) =>
+      api.list<Post>(`/posts${qs({ ...filter, limit: PAGE_SIZE, page: pageParam })}`),
+    getNextPageParam: (last: Page<Post>) =>
+      last.meta.page < last.meta.totalPages ? last.meta.page + 1 : undefined,
+  });
+  const items = flatten(query.data);
+
+  if (query.error) return <GridError error={query.error} />;
+  if (query.isPending) return <GridLoading />;
+  if (items.length === 0) return <EmptyState {...empty} />;
+
+  return (
+    <>
+      <ul className="grid grid-cols-3 gap-1">
+        {items.map((post) => (
+          <li key={post.id}>
+            <PostTile post={post} />
+          </li>
+        ))}
+      </ul>
+
+      <LoadMore
+        more={query.hasNextPage}
+        fetching={query.isFetchingNextPage}
+        onLoad={() => void query.fetchNextPage()}
       />
     </>
   );

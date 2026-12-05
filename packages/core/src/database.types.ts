@@ -1556,17 +1556,20 @@ export type Database = {
       };
       post_media: {
         Row: {
+          alt_text: string | null;
           asset_id: string;
           position: number;
           post_id: string;
         };
         ComputedFields: never;
         Insert: {
+          alt_text?: string | null;
           asset_id: string;
           position: number;
           post_id: string;
         };
         Update: {
+          alt_text?: string | null;
           asset_id?: string;
           position?: number;
           post_id?: string;
@@ -1595,6 +1598,37 @@ export type Database = {
           },
         ];
       };
+      post_tags: {
+        Row: {
+          post_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          post_id: string;
+          user_id: string;
+        };
+        Update: {
+          post_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "post_tags_post_id_fkey";
+            columns: ["post_id"];
+            isOneToOne: false;
+            referencedRelation: "post_view";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "post_tags_post_id_fkey";
+            columns: ["post_id"];
+            isOneToOne: false;
+            referencedRelation: "posts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       posts: {
         Row: {
           author_id: string;
@@ -1602,7 +1636,9 @@ export type Database = {
           content: string;
           course_tag: string | null;
           created_at: string;
+          hashtags: string[];
           id: string;
+          location: string | null;
           title: string;
         };
         ComputedFields: never;
@@ -1612,7 +1648,9 @@ export type Database = {
           content?: string;
           course_tag?: string | null;
           created_at?: string;
+          hashtags?: never;
           id?: string;
+          location?: string | null;
           title?: string;
         };
         Update: {
@@ -1621,7 +1659,9 @@ export type Database = {
           content?: string;
           course_tag?: string | null;
           created_at?: string;
+          hashtags?: never;
           id?: string;
+          location?: string | null;
           title?: string;
         };
         Relationships: [];
@@ -2383,8 +2423,12 @@ export type Database = {
           content: string | null;
           course_tag: string | null;
           created_at: string | null;
+          has_media: boolean | null;
+          hashtags: string[] | null;
           id: string | null;
+          location: string | null;
           media: Json | null;
+          tagged: string[] | null;
           title: string | null;
         };
         ComputedFields: never;
@@ -2395,8 +2439,12 @@ export type Database = {
           content?: string | null;
           course_tag?: string | null;
           created_at?: string | null;
+          has_media?: never;
+          hashtags?: string[] | null;
           id?: string | null;
+          location?: string | null;
           media?: never;
+          tagged?: never;
           title?: string | null;
         };
         Update: {
@@ -2406,8 +2454,12 @@ export type Database = {
           content?: string | null;
           course_tag?: string | null;
           created_at?: string | null;
+          has_media?: never;
+          hashtags?: string[] | null;
           id?: string | null;
+          location?: string | null;
           media?: never;
+          tagged?: never;
           title?: string | null;
         };
         Relationships: [];
@@ -2658,7 +2710,15 @@ export type Database = {
         Returns: string;
       };
       create_post: {
-        Args: { asset_ids?: string[]; content?: string; course_tag?: string; title?: string };
+        Args: {
+          alt_texts?: string[];
+          asset_ids?: string[];
+          content?: string;
+          course_tag?: string;
+          location?: string;
+          tagged?: string[];
+          title?: string;
+        };
         Returns: string;
       };
       create_reel: {
@@ -2708,6 +2768,7 @@ export type Database = {
           user_id: string;
         }[];
       };
+      hashtags: { Args: { body: string }; Returns: string[] };
       ice_servers: { Args: Record<PropertyKey, never>; Returns: Json };
       in_voice: { Args: { session: string }; Returns: boolean };
       inbox_folder_of: { Args: { channel: string; member: string }; Returns: string };

@@ -27,6 +27,14 @@ vi.mock("@/components/base/user-name", () => ({
   Avatar: () => <span aria-hidden />,
   useProfile: (coreUserId: string) => ({ coreUserId, displayName: `ชื่อ ${coreUserId}` }),
 }));
+// ตัวค้นคนมีเทสต์ของมันเอง — ที่นี่ตรวจแค่ว่าคนที่เลือกไปถึง POST /posts
+vi.mock("@/components/base/tag-people-picker", () => ({
+  TagPeoplePicker: ({ onChange }: { onChange: (ids: string[]) => void }) => (
+    <button type="button" onClick={() => onChange(["user-007"])}>
+      แท็ก user-007
+    </button>
+  ),
+}));
 vi.mock("@/components/base/emoji-picker", () => ({
   EmojiPopover: ({ open, onPick }: { open: boolean; onPick: (emoji: string) => void }) =>
     open ? (
@@ -114,6 +122,30 @@ describe("สร้างโพสต์ใหม่", () => {
       assetIds: ["asset-1", "asset-2"],
     });
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it("สถานที่ · คำอธิบายรูป · คนที่แท็ก ไปกับ POST /posts (alt ตามลำดับรูป)", async () => {
+    const user = userEvent.setup();
+    const { onCreated } = renderModal();
+
+    await user.upload(screen.getByLabelText("เลือกรูปภาพหรือวิดีโอ"), [
+      file("a.jpg", "image/jpeg"),
+      file("b.jpg", "image/jpeg"),
+    ]);
+    await user.click(screen.getByRole("button", { name: "ถัดไป" }));
+    await user.type(screen.getByRole("textbox", { name: "สถานที่" }), " แม่โจ้ ");
+    await user.click(screen.getByRole("button", { name: "แท็ก user-007" }));
+    await user.click(screen.getByText("คำอธิบายรูป (alt text)"));
+    await user.type(screen.getByRole("textbox", { name: "คำอธิบายรูปที่ 2" }), "ตึกเรียน");
+    await user.click(screen.getByRole("button", { name: "แชร์" }));
+
+    await waitFor(() => expect(onCreated).toHaveBeenCalled());
+    expect(apiPost).toHaveBeenCalledWith("/posts", {
+      assetIds: ["asset-1", "asset-2"],
+      location: "แม่โจ้",
+      altTexts: ["", "ตึกเรียน"],
+      taggedCoreUserIds: ["user-007"],
+    });
   });
 
   it("**ไม่เกิน 10 ชิ้น** — เกินแล้วบอก ไม่ตัดทิ้งเงียบ ๆ", async () => {
