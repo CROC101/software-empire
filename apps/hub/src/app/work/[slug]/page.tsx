@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { StackLogo } from "@empire/ui";
 import { notFound } from "next/navigation";
 import { appUrl } from "@/lib/apps";
 import { WORK, workBySlug } from "@/lib/work";
@@ -102,7 +103,11 @@ export default async function WorkPage({ params }: PageProps<"/work/[slug]">) {
               <h2 className={LABEL}>สร้างด้วย</h2>
               <ul className="flex flex-wrap gap-2">
                 {w.stack.map((s) => (
-                  <li key={s} className="cw-glass rounded-full px-3 py-1 text-sm">
+                  <li
+                    key={s}
+                    className="cw-glass inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm"
+                  >
+                    <StackLogo name={s} />
                     {s}
                   </li>
                 ))}

@@ -1,10 +1,9 @@
 "use client";
 
-import { Button, Card, CardContent } from "@empire/ui";
-import { Database, ShieldCheck } from "lucide-react";
+import { Button, Card, CardContent, StackLogo } from "@empire/ui";
 import { motion } from "motion/react";
 import Image from "next/image";
-import { useId, type ComponentType, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 
 /**
  * "Everything plugs into one hub": the crocwork logo in the middle, the stack around it,
@@ -12,57 +11,11 @@ import { useId, type ComponentType, type ReactNode } from "react";
  * placed in % of it so the drawing scales with the card.
  */
 
-type Logo = ComponentType<{ className?: string }>;
+const ICON = "size-4 sm:size-6";
 
-const ReactLogo: Logo = ({ className }) => (
-  <svg viewBox="0 0 28 28" fill="none" className={className}>
-    <ellipse cx="14" cy="14" rx="11" ry="4.2" stroke="currentColor" strokeWidth="1.4" />
-    <ellipse
-      cx="14"
-      cy="14"
-      rx="11"
-      ry="4.2"
-      stroke="currentColor"
-      strokeWidth="1.4"
-      transform="rotate(60 14 14)"
-    />
-    <ellipse
-      cx="14"
-      cy="14"
-      rx="11"
-      ry="4.2"
-      stroke="currentColor"
-      strokeWidth="1.4"
-      transform="rotate(120 14 14)"
-    />
-    <circle cx="14" cy="14" r="2.1" fill="currentColor" />
-  </svg>
-);
-
-const TailwindLogo: Logo = ({ className }) => (
-  <svg viewBox="0 0 28 28" fill="none" className={className}>
-    <path
-      d="M7 11.19C7.93 7.45 10.27 5.58 14 5.58c5.6 0 6.3 4.21 9.1 4.91 1.87.47 3.5-.23 4.9-2.1-.93 3.74-3.27 5.61-7 5.61-5.6 0-6.3-4.21-9.1-4.91-1.87-.47-3.5.23-4.9 2.1ZM0 19.61C.93 15.87 3.27 14 7 14c5.6 0 6.3 4.21 9.1 4.91 1.87.47 3.5-.23 4.9-2.1-.93 3.74-3.27 5.61-7 5.61-5.6 0-6.3-4.21-9.1-4.91-1.87-.47-3.5.23-4.9 2.1Z"
-      fill="currentColor"
-    />
-  </svg>
-);
-
-const MotionLogo: Logo = ({ className }) => (
-  <svg viewBox="0 0 28 28" fill="none" className={className}>
-    <path
-      d="M10.58 8.75 5.05 19.25H0l4.32-8.2c.67-1.27 2.35-2.3 3.74-2.3h2.52Zm12.38 2.62c0-1.45 1.13-2.62 2.52-2.62S28 9.92 28 11.37 26.87 14 25.48 14s-2.52-1.17-2.52-2.63ZM11.53 8.75h5.04l-5.54 10.5H5.99l5.54-10.5Zm5.96 0h5.04l-4.32 8.2c-.67 1.27-2.34 2.3-3.74 2.3h-2.52l5.54-10.5Z"
-      fill="currentColor"
-    />
-  </svg>
-);
-
-const DbLogo: Logo = ({ className }) => <Database className={className} />;
-const RlsLogo: Logo = ({ className }) => <ShieldCheck className={className} />;
-
-const ClaudeLogo: Logo = ({ className }) => (
-  // AI engineering role: an asterisk-style spark, not a vendor trademark
-  <svg viewBox="0 0 28 28" fill="none" className={className}>
+/** AI engineering role: an asterisk-style spark, not a vendor trademark */
+const AiSpark = (
+  <svg viewBox="0 0 28 28" fill="none" className={ICON}>
     {[0, 30, 60, 90, 120, 150].map((deg) => (
       <rect
         key={deg}
@@ -78,10 +31,11 @@ const ClaudeLogo: Logo = ({ className }) => (
   </svg>
 );
 
+// real logos (CC0/MIT, @empire/ui StackLogo); the labels name them for screen readers
 const NODES: {
   id: string;
   label: string;
-  icon: Logo;
+  icon: ReactNode;
   x: number;
   y: number;
   path: string;
@@ -89,8 +43,8 @@ const NODES: {
 }[] = [
   {
     id: "postgres",
-    label: "Postgres",
-    icon: DbLogo,
+    label: "PostgreSQL",
+    icon: <StackLogo name="PostgreSQL" className={ICON} />,
     x: 110,
     y: 90,
     path: "M 270 205 V 105 Q 270 90 255 90 H 110",
@@ -99,7 +53,7 @@ const NODES: {
   {
     id: "ai",
     label: "AI",
-    icon: ClaudeLogo,
+    icon: AiSpark,
     x: 360,
     y: 70,
     path: "M 294 205 V 85 Q 294 70 309 70 H 360",
@@ -107,8 +61,8 @@ const NODES: {
   },
   {
     id: "rls",
-    label: "Row Level Security",
-    icon: RlsLogo,
+    label: "Supabase Row Level Security",
+    icon: <StackLogo name="Supabase" className={ICON} />,
     x: 160,
     y: 205,
     path: "M 250 205 H 160",
@@ -117,7 +71,7 @@ const NODES: {
   {
     id: "react",
     label: "React",
-    icon: ReactLogo,
+    icon: <StackLogo name="React" className={ICON} />,
     x: 480,
     y: 205,
     path: "M 314 205 H 480",
@@ -126,7 +80,7 @@ const NODES: {
   {
     id: "motion",
     label: "Motion",
-    icon: MotionLogo,
+    icon: <StackLogo name="Motion" className={ICON} />,
     x: 282,
     y: 360,
     path: "M 282 205 V 360",
@@ -135,7 +89,7 @@ const NODES: {
   {
     id: "tailwind",
     label: "Tailwind CSS",
-    icon: TailwindLogo,
+    icon: <StackLogo name="Tailwind CSS" className={ICON} />,
     x: 460,
     y: 340,
     path: "M 314 215 V 325 Q 314 340 329 340 H 460",
@@ -206,24 +160,21 @@ function StackDiagram() {
         />
       </div>
 
-      {NODES.map((n) => {
-        const Icon = n.icon;
-        return (
-          <motion.div
-            key={n.id}
-            aria-hidden
-            title={n.label}
-            initial={{ opacity: 0, scale: 0.8 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ delay: n.delay }}
-            style={{ left: `${String((n.x / 564) * 100)}%`, top: `${String((n.y / 410) * 100)}%` }}
-            className="absolute z-10 flex size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-lg border bg-background text-foreground shadow-sm sm:size-12 sm:rounded-xl"
-          >
-            <Icon className="size-4 sm:size-6" />
-          </motion.div>
-        );
-      })}
+      {NODES.map((n) => (
+        <motion.div
+          key={n.id}
+          aria-hidden
+          title={n.label}
+          initial={{ opacity: 0, scale: 0.8 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: true }}
+          transition={{ delay: n.delay }}
+          style={{ left: `${String((n.x / 564) * 100)}%`, top: `${String((n.y / 410) * 100)}%` }}
+          className="absolute z-10 flex size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-lg border bg-background text-foreground shadow-sm sm:size-12 sm:rounded-xl"
+        >
+          {n.icon}
+        </motion.div>
+      ))}
     </div>
   );
 }

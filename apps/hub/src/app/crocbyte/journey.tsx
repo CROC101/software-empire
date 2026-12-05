@@ -5,6 +5,7 @@ import { PGTAP_TESTS } from "@/lib/facts";
 import milestones from "@/lib/milestones.json";
 import { buildDays } from "@/lib/build-days";
 import { EDUCATION, REPO_URL } from "@/lib/profile";
+import { SchoolSeal } from "./school-seal";
 
 const EYEBROW = "font-mono text-xs uppercase tracking-[0.2em]";
 
@@ -69,7 +70,10 @@ export function Journey() {
                   }`}
                 />
                 <p className="text-sm text-muted-foreground">{e.level}</p>
-                <p className="font-bold">{e.place}</p>
+                <p className="flex items-center gap-2 font-bold">
+                  {"seal" in e && <SchoolSeal />}
+                  {e.place}
+                </p>
                 {"note" in e && <p className="mt-1 text-sm text-primary">{e.note}</p>}
               </li>
             ))}

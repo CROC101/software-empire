@@ -69,6 +69,7 @@ pnpm --filter @empire/stream dev       # http://localhost:3008 YouTube ทาง
 - CMS: schema `cms` (เนื้อหาสาธารณะ อ่านได้ทุกคน เขียนได้เฉพาะ `cms.admins`) · แก้ที่ hub `/admin` · แต่ละแอปประกาศหน้า/ช่องที่แก้ได้เป็น `CmsPage` พร้อมค่าเริ่มต้นในโค้ด (hub: `apps/hub/src/lib/cms.ts` → `CMS_PAGES`) แล้วอ่านด้วย `readCms` + `resolveCms` จาก `@empire/core/cms` (DB ล่ม = แสดงค่าเริ่มต้น) · ตั้งแอดมินคนแรกด้วย SQL (ห้าม commit อีเมล): `insert into cms.admins (user_id) select id from auth.users where email = '…'` · ในเครื่อง `admin@empire.local` เป็นแอดมินจาก seed · แก้ใน `/admin/content` = ร่าง (`cms.drafts`) ก่อน · เผยแพร่ทั้งหน้า = `cms.publish_page` · ย้อนกลับ = `cms.restore_release` (ทุกครั้งเก็บ snapshot ใน `cms.releases`)
 - กติกาความเป็นส่วนตัว (บล็อก · ใครเห็นอะไร) ต้องอยู่ใน RLS / ฟังก์ชัน SQL พร้อม pgTAP — ห้ามอยู่แค่ใน `api.ts`
 - `pnpm verify` จำกัด `--concurrency=50%` — ถ้ารันพร้อมกันหมด worker ของ vitest start ไม่ทัน
+- โลโก้เครื่องมือ (`StackLogo` ใน `@empire/ui`): เพิ่ม slug ใน `packages/ui/tools/stack-logos.mjs` แล้ว `node packages/ui/tools/stack-logos.mjs` (เอาเฉพาะไอคอน CC0/MIT จาก `apps/toolboxes/public/icons`)
 
 - ทุกแอปต้องมี `.env.local` (ลอกจาก `.env.example`) · hub ต้องมี `APP_URL_<SLUG>` ของแอปที่เปิดแล้ว ไม่งั้นลิงก์และการพากลับหลังล็อกอินไม่ทำงาน
 - แก้ `[api] schemas` ใน `supabase/config.toml` แล้วต้อง `pnpm db:stop && pnpm db:start` (`db:reset` ไม่โหลดค่านี้ใหม่ — อาการคือ 406)

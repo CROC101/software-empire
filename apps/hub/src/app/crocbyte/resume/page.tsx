@@ -4,6 +4,7 @@ import { PGTAP_TESTS } from "@/lib/facts";
 import milestones from "@/lib/milestones.json";
 import { EDUCATION, HABITS, REPO_URL, SKILL_GROUPS } from "@/lib/profile";
 import { OWNER, SITE_URL } from "@/lib/seo";
+import { SchoolSeal } from "../school-seal";
 import { PrintButton } from "./print-button";
 
 export const metadata: Metadata = {
@@ -59,7 +60,10 @@ export default function ResumePage() {
               <ol className="mt-2 flex flex-col gap-2">
                 {EDUCATION.map((e) => (
                   <li key={e.place}>
-                    <p className="font-bold">{e.place}</p>
+                    <p className="flex items-center gap-1.5 font-bold">
+                      {"seal" in e && <SchoolSeal className="size-5" />}
+                      {e.place}
+                    </p>
                     <p className="text-[12px] text-[var(--em-ink-600)]">{e.level}</p>
                     {"note" in e && <p className="text-[12px]">{e.note}</p>}
                   </li>

@@ -11,6 +11,7 @@ export const EDUCATION = [
     level: `ปริญญาตรี ${OWNER.major} ${OWNER.faculty}`,
     place: OWNER.school,
     now: true,
+    seal: true,
     note: `กำลังเรียนปี ${String(OWNER.year)} ปีการศึกษาหน้าขึ้นปี ${String(OWNER.year + 1)}`,
   },
 ] as const;

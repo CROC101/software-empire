@@ -3700,6 +3700,16 @@ html.em-intro [data-tour-root] {
   box-shadow: 0 18px 40px -18px color-mix(in oklab, var(--em-ink-975) 80%, transparent);
 }
 
+/* StackLogo: near-black marks (Next.js, Ollama, ...) turn white on the dark theme */
+:root.dark .em-logo-mono {
+  filter: invert(1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) .em-logo-mono {
+    filter: invert(1);
+  }
+}
+
 /* SubsystemLogo: the theme class on <html> picks the artwork, so it follows the toggle live */
 :root.dark .em-logo-light,
 :root:not(.dark) .em-logo-dark {

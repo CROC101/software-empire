@@ -21,6 +21,7 @@ export {
 export { HubSwitcher, type HubApp } from "./components/hub-switcher";
 export { SubsystemLogo } from "./components/subsystem-logo";
 export { BrandIcon, type BrandName } from "./components/brand-icon";
+export { StackLogo, stackSlug, type StackSlug } from "./components/stack-logo";
 export { UserMenu, userMenuItemClass, type UserMenuLink } from "./components/user-menu";
 export { PhoneFrame, PhoneScrollHero } from "./components/phone-scroll-hero";
 export { MorphingText } from "./components/morphing-text";
