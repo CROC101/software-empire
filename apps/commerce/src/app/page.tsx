@@ -28,7 +28,7 @@ export default async function HomePage() {
 
   return (
     <main className="mx-auto flex max-w-6xl flex-col gap-16 px-4 pb-10 pt-10 sm:px-6 sm:pt-16">
-      <section className="relative overflow-hidden rounded-3xl bg-rail p-8 text-white shadow-glow sm:p-14">
+      <section className="relative overflow-hidden rounded-3xl bg-(--em-ink-975) p-8 text-white shadow-glow sm:p-14">
         <div
           aria-hidden
           className="absolute -right-24 -top-24 size-96 rounded-full bg-aurora opacity-50 blur-3xl"
