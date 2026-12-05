@@ -25,6 +25,6 @@ describe("croc assistant in community", () => {
     const pages =
       /^\/(feed|reels|messages|chat|meetings|search|explore|notifications|saved|archive|activity|settings)\b/;
     for (const f of CROC_FACTS)
-      expect(f.href, f.q).toMatch(f.href?.startsWith("https://hub.test") ? /./ : pages);
+      expect(f.href, f.q).toMatch(f.href?.startsWith("https://hub.test/") ? /./ : pages);
   });
 });
