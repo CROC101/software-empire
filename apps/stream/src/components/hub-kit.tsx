@@ -1,6 +1,9 @@
-import { HubLauncher, SiteGuide, type GuideStep } from "@empire/ui";
-import { useNavigate } from "react-router";
+import { CrocAssistant, HubLauncher, SiteGuide, type GuideStep } from "@empire/ui";
+import { useMemo } from "react";
+import { useLocation, useNavigate } from "react-router";
+import { crocFacts } from "@/lib/croc-facts";
 import { env } from "@/lib/env";
+import { usePlayer } from "./player";
 import { TOOLS } from "./shell";
 
 const STEPS: GuideStep[] = [
@@ -51,4 +54,27 @@ export function StreamLauncher() {
 /** The first-visit walk through stream; GuideButton in the header replays it. */
 export function StreamGuide() {
   return <SiteGuide steps={STEPS} cookieDomain={import.meta.env.VITE_COOKIE_DOMAIN} />;
+}
+
+/** The croc assistant. Steps aside for the player: the music bar spans the bottom, and on phones
+ * the mini player is as wide as the screen. */
+export function StreamCroc() {
+  const { current, expanded } = usePlayer();
+  const { pathname } = useLocation();
+  const facts = useMemo(() => crocFacts(env.hubUrl, TOOLS), []);
+  if (current && (expanded || pathname === "/music")) return null;
+  return (
+    <CrocAssistant
+      facts={facts}
+      greeting="สวัสดีครับ ผมเป็นจระเข้ประจำ stream ถามได้ว่าดูหนัง ฟังเพลง หรือดูพร้อมเพื่อนยังไง เดี๋ยวผมพาไป"
+      unknown="เรื่องนี้ผมยังไม่รู้ครับ ลองกดปุ่มวิธีใช้ หรือบอกเจ้าของเว็บได้เลย"
+      contactHref={`${env.hubUrl}/#contact`}
+      more="เปิด"
+      className={
+        current
+          ? "vt-top fixed bottom-6 left-4 z-40 max-sm:hidden sm:left-6"
+          : "vt-top fixed bottom-6 left-4 z-40 sm:left-6"
+      }
+    />
+  );
 }
