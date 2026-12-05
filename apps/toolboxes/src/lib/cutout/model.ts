@@ -37,7 +37,8 @@ export async function loadModel(onProgress: (fraction: number) => void): Promise
     await cache?.delete(MODEL.url);
   }
 
-  const res = await fetch(MODEL.url);
+  // Hugging Face answers 404 without CORS headers to any *.workers.dev Referer, so send none
+  const res = await fetch(MODEL.url, { referrerPolicy: "no-referrer" });
   if (!res.ok || !res.body) throw new Error(`โหลดโมเดลไม่สำเร็จ (HTTP ${res.status})`);
   const out = new Uint8Array(MODEL.bytes);
   const reader = res.body.getReader();
