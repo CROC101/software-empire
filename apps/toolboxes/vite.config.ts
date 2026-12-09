@@ -6,6 +6,11 @@ import { defineConfig, loadEnv, type Plugin } from "vite";
 // time-zone-dependent tools (timestamps, cron, "days until") are asserted in Thai local time
 process.env.TZ = "Asia/Bangkok";
 
+// croc assistant: WebLLM model (Hugging Face + CDN) and its wasm (GitHub raw), Ollama on the
+// visitor's machine. Same list in every app with the croc (see @empire/ui croc-local-ai.ts)
+const CROC_AI =
+  "https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com http://localhost:11434";
+
 /** Build-only CSP: the dev server needs inline scripts for HMR, the production bundle doesn't. */
 function contentSecurityPolicy(supabaseUrl: string, hubUrl: string): Plugin {
   const policy = [
@@ -17,7 +22,7 @@ function contentSecurityPolicy(supabaseUrl: string, hubUrl: string): Plugin {
     // the hub serves the subsystem logos shown in HubSwitcher
     `img-src 'self' blob: data: ${new URL(hubUrl).origin}`,
     // the background remover's model comes from Hugging Face, which redirects to its *.hf.co CDN
-    `connect-src 'self' ${new URL(supabaseUrl).origin} https://huggingface.co https://*.hf.co`,
+    `connect-src 'self' ${new URL(supabaseUrl).origin} ${CROC_AI}`,
     "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",

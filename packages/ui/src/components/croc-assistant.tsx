@@ -8,21 +8,29 @@ import {
   askOllama,
   nearestFacts,
   ollamaModel,
+  stripThinking,
   systemPrompt,
   type CrocFact,
 } from "../lib/croc-answer";
+import { hasWebGPU, loadWebAI, webAIChosen, WEB_MODEL_MB, type Ask } from "../lib/croc-local-ai";
 
 export type { CrocFact };
 
 /**
  * Croc assistant: a crocodile resting at the waterline in the corner; tap it and ask about the
- * site. Answers come from the visitor's own Ollama when they connect it (always tried on
- * localhost), otherwise from `facts`, matched in the browser. Nothing leaves the page except the
- * request to the visitor's own machine.
+ * site. Answers come from AI in the visitor's browser (Qwen3 0.6B loaded on their click), or their own Ollama when they connect it (always tried on localhost),
+ * otherwise from `facts`, matched in the browser. Questions never leave the visitor's device.
  */
 
 type Msg = { from: "croc" | "me"; text: string; href?: string };
-type Mode = "site" | "checking" | "ollama";
+type Mode = "site" | "checking" | "loading" | "web" | "ollama";
+
+const LABEL: Record<Exclude<Mode, "loading">, string> = {
+  site: "ตอบจากข้อมูลในเว็บนี้",
+  checking: "กำลังหา AI ในเครื่อง...",
+  web: "ตอบด้วย AI ในเว็บ ทำงานบนเครื่องคุณ",
+  ollama: "ตอบด้วย AI ในเครื่องคุณ (Ollama)",
+};
 
 // a public site asking for localhost makes Chrome ask the visitor for local network access,
 // so only the visitor who opts in (or a page on localhost) ever sends that request
@@ -121,7 +129,8 @@ export function CrocAssistant({
   const [msgs, setMsgs] = React.useState<Msg[]>([{ from: "croc", text: greeting }]);
   const [busy, setBusy] = React.useState(false);
   const [mode, setMode] = React.useState<Mode>("site");
-  const model = React.useRef<string | null>(null);
+  const [loaded, setLoaded] = React.useState(0);
+  const ai = React.useRef<Ask | null>(null);
   const tried = React.useRef(false);
   const input = React.useRef<HTMLInputElement>(null);
   const list = React.useRef<HTMLOListElement>(null);
@@ -130,11 +139,12 @@ export function CrocAssistant({
 
   const connect = React.useCallback(async (manual: boolean) => {
     setMode("checking");
-    model.current = await ollamaModel();
-    setMode(model.current ? "ollama" : "site");
+    const name = await ollamaModel();
+    ai.current = name ? (system, q) => askOllama(name, system, q) : null;
+    setMode(name ? "ollama" : "site");
     if (manual) {
-      remember(!!model.current);
-      if (!model.current)
+      remember(!!name);
+      if (!name)
         setMsgs((m) => [
           ...m,
           {
@@ -145,13 +155,39 @@ export function CrocAssistant({
     }
   }, []);
 
+  const startWebAI = React.useCallback(async (manual: boolean) => {
+    setMode("loading");
+    setLoaded(0);
+    try {
+      ai.current = await loadWebAI(setLoaded);
+      setMode("web");
+    } catch {
+      ai.current = null;
+      setMode("site");
+      if (manual)
+        setMsgs((m) => [
+          ...m,
+          {
+            from: "croc",
+            text: "เปิด AI ในเว็บไม่สำเร็จครับ การ์ดจอหรือหน่วยความจำของเครื่องนี้อาจไม่พอ ระหว่างนี้ผมตอบจากข้อมูลในเว็บให้",
+          },
+        ]);
+    }
+  }, []);
+
+  // the AI the visitor already chose, without downloading anything they did not ask for
+  const pickAI = React.useCallback(() => {
+    if (webAIChosen() && hasWebGPU()) void startWebAI(false);
+    else if (onLocalhost() || optedIn()) void connect(false);
+  }, [connect, startWebAI]);
+
   React.useEffect(() => {
     if (!open) return;
     // phones would raise the keyboard over the suggested questions
     if (matchMedia("(pointer: fine)").matches) input.current?.focus();
-    if (!tried.current && (onLocalhost() || optedIn())) {
+    if (!tried.current) {
       tried.current = true;
-      void connect(false);
+      pickAI();
     }
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
@@ -160,7 +196,7 @@ export function CrocAssistant({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, connect]);
+  }, [open, pickAI]);
 
   React.useEffect(() => {
     list.current?.lastElementChild?.scrollIntoView({ block: "nearest" });
@@ -172,11 +208,10 @@ export function CrocAssistant({
     setMsgs((m) => [...m, { from: "me", text: q }]);
     setBusy(true);
     const fact = answerFromSite(facts, q);
-    const ai = model.current
-      ? await askOllama(model.current, systemPrompt(nearestFacts(facts, q)), q)
-      : null;
-    const reply: Msg = ai
-      ? { from: "croc", text: ai, href: fact?.href }
+    const raw = await ai.current?.(systemPrompt(nearestFacts(facts, q)), q);
+    const said = raw ? stripThinking(raw) : null;
+    const reply: Msg = said
+      ? { from: "croc", text: said, href: fact?.href }
       : fact
         ? { from: "croc", text: fact.a, href: fact.href }
         : { from: "croc", text: unknown, href: contactHref };
@@ -207,11 +242,9 @@ export function CrocAssistant({
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold">ถามจระเข้</p>
               <p className="text-xs text-muted-foreground" aria-live="polite">
-                {mode === "ollama"
-                  ? "ตอบด้วย AI ในเครื่องคุณ (Ollama)"
-                  : mode === "checking"
-                    ? "กำลังหา Ollama ในเครื่อง..."
-                    : "ตอบจากข้อมูลในเว็บนี้"}
+                {mode === "loading"
+                  ? `กำลังโหลด AI ${Math.round(loaded * 100)}% ระหว่างนี้ตอบจากข้อมูลในเว็บ`
+                  : LABEL[mode]}
               </p>
             </div>
             <button
@@ -296,13 +329,24 @@ export function CrocAssistant({
             </button>
           </form>
           {mode === "site" && (
-            <button
-              type="button"
-              onClick={() => void connect(true)}
-              className="border-t border-border px-4 py-2 text-left text-xs text-muted-foreground hover:text-foreground"
-            >
-              มี Ollama ในเครื่อง? กดเพื่อเชื่อม
-            </button>
+            <div className="flex flex-col border-t border-border px-4 py-2 text-left text-xs text-muted-foreground">
+              {hasWebGPU() && (
+                <button
+                  type="button"
+                  onClick={() => void startWebAI(true)}
+                  className="py-1 text-left font-medium text-foreground underline-offset-2 hover:underline"
+                >
+                  เปิด AI ในเว็บ (ครั้งแรกโหลดประมาณ {WEB_MODEL_MB} MB เก็บไว้ในเครื่อง)
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => void connect(true)}
+                className="py-1 text-left hover:text-foreground"
+              >
+                มี Ollama ในเครื่อง? กดเพื่อเชื่อม
+              </button>
+            </div>
           )}
         </section>
       )}

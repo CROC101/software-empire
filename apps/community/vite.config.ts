@@ -5,20 +5,25 @@ import { defineConfig, loadEnv, type Plugin } from "vite";
 
 process.env.TZ = "Asia/Bangkok";
 
+// croc assistant: WebLLM model (Hugging Face + CDN) and its wasm (GitHub raw), Ollama on the
+// visitor's machine. Same list in every app with the croc (see @empire/ui croc-local-ai.ts)
+const CROC_AI =
+  "https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com http://localhost:11434";
+
 /** Build-only CSP: the dev server needs inline scripts for HMR, the production bundle doesn't. */
 function contentSecurityPolicy(supabaseUrl: string, hubUrl: string): Plugin {
   const supabase = new URL(supabaseUrl).origin;
   const realtime = supabase.replace(/^http/, "ws");
   const policy = [
     "default-src 'self'",
-    "script-src 'self'",
+    "script-src 'self' 'wasm-unsafe-eval'",
     "style-src 'self' 'unsafe-inline'",
     // avatars, covers, post media and link-preview images
     `img-src 'self' blob: data: https: ${supabase} ${new URL(hubUrl).origin}`,
     `media-src 'self' blob: ${supabase}`,
     `font-src 'self' data: ${supabase}`,
     // REST + Realtime (chat, presence, call signalling)
-    `connect-src 'self' ${supabase} ${realtime}`,
+    `connect-src 'self' ${supabase} ${realtime} ${CROC_AI}`,
     "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",
