@@ -1,12 +1,15 @@
 /// Pixel maths for the background remover. Pure functions on typed arrays, so they run in the worker
 /// and in unit tests alike. Alpha arrays hold one value per pixel (0..255 or 0..1), row by row.
 
-export const MODEL_SIZE = 1024;
+/** biggest image we keep at full size (12 MP); larger photos are scaled down first.
+ * Every edit holds a few copies of the photo, so 16 MP ran phones and small laptops out of memory. */
+export const MAX_PIXELS = 12_000_000;
+
 const MEAN = [0.485, 0.456, 0.406];
 const STD = [0.229, 0.224, 0.225];
 
 /** RGBA pixels already resized to size² → the model's NCHW input, ImageNet-normalised */
-export function toTensor(rgba: Uint8ClampedArray, size = MODEL_SIZE): Float32Array {
+export function toTensor(rgba: Uint8ClampedArray, size: number): Float32Array {
   const plane = size * size;
   const out = new Float32Array(3 * plane);
   for (let i = 0; i < plane; i++) {
@@ -20,6 +23,18 @@ export function sigmoid(logits: Float32Array): Float32Array {
   const out = new Float32Array(logits.length);
   for (let i = 0; i < logits.length; i++) out[i] = 1 / (1 + Math.exp(-logits[i]));
   return out;
+}
+
+/** probabilities on any scale → 0..1 by their own min and max (U²-Net's output, as rembg does) */
+export function stretch(p: Float32Array): Float32Array {
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (const v of p) {
+    if (v < lo) lo = v;
+    if (v > hi) hi = v;
+  }
+  const span = hi - lo || 1;
+  return p.map((v) => (v - lo) / span);
 }
 
 /** bilinear resize of a single-channel image (pixel centres aligned, edges clamped) */

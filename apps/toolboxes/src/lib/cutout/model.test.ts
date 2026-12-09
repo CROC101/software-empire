@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { loadModel, MODEL } from "./model";
+import { loadModel, MODELS } from "./model";
 
 /// Hugging Face blocks requests whose Referer is a *.workers.dev page (404, no CORS header),
 /// which the browser reports as "Failed to fetch". The download must not send a Referer.
@@ -14,7 +14,17 @@ describe("loadModel", () => {
     vi.stubGlobal("fetch", fetchMock);
     vi.stubGlobal("caches", { open: () => Promise.reject(new Error("no cache")) });
 
-    await expect(loadModel(() => {})).rejects.toThrow("HTTP 503");
-    expect(fetchMock).toHaveBeenCalledWith(MODEL.url, { referrerPolicy: "no-referrer" });
+    await expect(loadModel("fine", () => {})).rejects.toThrow("HTTP 503");
+    expect(fetchMock).toHaveBeenCalledWith(MODELS.fine.url, { referrerPolicy: "no-referrer" });
+  });
+
+  it("rejects a file whose hash does not match", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response(new Uint8Array(MODELS.fast.bytes))),
+    );
+    vi.stubGlobal("caches", { open: () => Promise.reject(new Error("no cache")) });
+
+    await expect(loadModel("fast", () => {})).rejects.toThrow("ไม่ตรงกับต้นฉบับ");
   });
 });

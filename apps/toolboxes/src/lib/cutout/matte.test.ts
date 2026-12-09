@@ -8,6 +8,7 @@ import {
   refine,
   resize,
   sigmoid,
+  stretch,
   toTensor,
 } from "./matte";
 
@@ -29,6 +30,16 @@ describe("toTensor", () => {
     expect(t[0]).toBeCloseTo((1 - 0.485) / 0.229, 4); // R of pixel 0
     expect(t[4 + 1]).toBeCloseTo((1 - 0.456) / 0.224, 4); // G of pixel 1
     expect(t[8 + 3]).toBeCloseTo(-0.406 / 0.225, 4); // B of pixel 3
+  });
+});
+
+describe("stretch", () => {
+  it("maps the smallest value to 0 and the largest to 1", () => {
+    expect(Array.from(stretch(new Float32Array([0.25, 0.5, 0.75])))).toEqual([0, 0.5, 1]);
+  });
+
+  it("keeps a flat map finite", () => {
+    expect(Array.from(stretch(new Float32Array([0.3, 0.3])))).toEqual([0, 0]);
   });
 });
 
