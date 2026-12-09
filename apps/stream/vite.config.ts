@@ -4,6 +4,11 @@ import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import { fetchOembed, youtubeId } from "./src/lib/youtube";
 
+// croc assistant: WebLLM model (Hugging Face + CDN) and its wasm (GitHub raw), Ollama on the
+// visitor's machine. Same list in every app with the croc (see @empire/ui croc-local-ai.ts)
+const CROC_AI =
+  "https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com http://localhost:11434";
+
 /**
  * Build-only CSP: the dev server needs inline scripts for HMR, the production bundle doesn't.
  * YouTube's official player: its loader script from www.youtube.com, the frame from the
@@ -14,13 +19,13 @@ function contentSecurityPolicy(supabaseUrl: string, hubUrl: string): Plugin {
   const realtime = supabase.replace(/^http/, "ws");
   const policy = [
     "default-src 'self'",
-    "script-src 'self' https://www.youtube.com",
+    "script-src 'self' 'wasm-unsafe-eval' https://www.youtube.com",
     "style-src 'self' 'unsafe-inline'",
     // the hub serves the subsystem logos shown in HubSwitcher
     `img-src 'self' blob: data: https://i.ytimg.com ${new URL(hubUrl).origin}`,
     "frame-src https://www.youtube-nocookie.com",
     // REST + Realtime (watch together)
-    `connect-src 'self' ${supabase} ${realtime}`,
+    `connect-src 'self' ${supabase} ${realtime} ${CROC_AI}`,
     "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",
