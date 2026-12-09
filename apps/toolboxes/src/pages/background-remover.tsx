@@ -28,8 +28,8 @@ import {
   Zap,
 } from "lucide-react";
 import { proxy, transfer, wrap, type Remote } from "@empire/core/worker";
-import { frame, type Box, type Preset } from "@/lib/cutout/matte";
-import { MODEL } from "@/lib/cutout/model";
+import { frame, MAX_PIXELS, type Box, type Preset } from "@/lib/cutout/matte";
+import { MODELS, type Quality } from "@/lib/cutout/model";
 import type { CutoutApi } from "@/lib/cutout/worker";
 
 type Source = { file: File; photo: ImageBitmap };
@@ -48,7 +48,9 @@ const MAX_FILE_BYTES = 25 * 1024 * 1024;
 const TYPES = ["image/jpeg", "image/png", "image/webp"];
 const PREVIEW_SIDE = 1600;
 const PAD = 0.08;
-const MODEL_MB = Math.round(MODEL.bytes / 1e6);
+const FAST_MB = Math.round(MODELS.fast.bytes / 1e5) / 10;
+const FINE_MB = Math.round(MODELS.fine.bytes / 1e6);
+const MAX_MP = MAX_PIXELS / 1e6;
 
 // swatches name palette tokens; the canvas gets the resolved colour at draw time
 const SWATCHES = [
@@ -296,6 +298,8 @@ export default function BackgroundRemoverPage() {
   const seq = useRef(0);
   const drawing = useRef<Stroke | null>(null);
 
+  const [quality, setQuality] = useState<Quality>("fast");
+  /** the big fine model is on this device already (the fast one needs no consent) */
   const [cached, setCached] = useState<boolean | null>(null);
   const [gpu, setGpu] = useState<"webgpu" | "wasm" | null>(null);
   const [source, setSource] = useState<Source | null>(null);
@@ -328,24 +332,35 @@ export default function BackgroundRemoverPage() {
     });
     const api = wrap<CutoutApi>(worker);
     apiRef.current = api;
-    void api.cached().then(setCached);
+    void api.cached("fine").then(setCached);
     void api.backend().then(setGpu);
     return () => worker.terminate();
   }, []);
 
-  const cut = useCallback(async (file: File) => {
+  const cut = useCallback(async (photo: ImageBitmap, q: Quality) => {
     const api = apiRef.current;
     if (!api) return;
     setError("");
     setProgress({ stage: "download", fraction: 0 });
     try {
-      const bitmap = await createImageBitmap(file);
+      // the worker gets a copy already capped at MAX_PIXELS: no second full-size decode
+      const shrink = Math.min(1, Math.sqrt(MAX_PIXELS / (photo.width * photo.height)));
+      const bitmap = await createImageBitmap(
+        photo,
+        shrink < 1
+          ? {
+              resizeWidth: Math.max(1, Math.round(photo.width * shrink)),
+              resizeHeight: Math.max(1, Math.round(photo.height * shrink)),
+              resizeQuality: "high",
+            }
+          : {},
+      );
       const out = await api.cut(
-        transfer({ bitmap }, [bitmap]),
+        transfer({ bitmap, quality: q }, [bitmap]),
         proxy((stage: string, fraction: number) => setProgress({ stage, fraction })),
       );
-      setCached(true);
-      setInfo(out);
+      if (q === "fine") setCached(true);
+      setInfo({ ...out, downscaled: shrink < 1 });
       setGpu(out.backend);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "ลบพื้นหลังไม่สำเร็จ ลองอีกครั้ง");
@@ -380,12 +395,12 @@ export default function BackgroundRemoverPage() {
           old?.photo.close();
           return { file, photo };
         });
-        if (cached || consent) void cut(file);
+        if (quality === "fast" || cached || consent) void cut(photo, quality);
       } catch {
         setError("เปิดรูปนี้ไม่ได้ ลองไฟล์อื่น");
       }
     },
-    [cached, consent, cut],
+    [quality, cached, consent, cut],
   );
 
   // Ctrl+V a picture from anywhere on the page
@@ -616,7 +631,7 @@ export default function BackgroundRemoverPage() {
           ? `กำลังโหลดโมเดล ${Math.round(progress.fraction * 100)}% · ครั้งแรกครั้งเดียว`
           : gpu === "webgpu"
             ? "กำลังตัดพื้นหลังด้วยการ์ดจอ…"
-            : "กำลังตัดพื้นหลังด้วย CPU อาจใช้เวลาครึ่งนาที…"}
+            : "กำลังตัดพื้นหลังด้วย CPU อาจใช้เวลาหลายวินาที…"}
       </p>
     </div>
   );
@@ -706,13 +721,13 @@ export default function BackgroundRemoverPage() {
                   เพื่อวางรูป
                 </p>
                 <p className="mb-0 mt-2 text-sm text-on-surface-variant">
-                  JPG, PNG หรือ WebP · ไม่เกิน 25 MB · สูงสุด 16 ล้านพิกเซล
+                  JPG, PNG หรือ WebP · ไม่เกิน 25 MB · สูงสุด {MAX_MP} ล้านพิกเซล
                 </p>
               </div>
             </section>
             <p className="mx-auto mt-5 max-w-3xl text-center text-xs leading-6 text-on-surface-variant">
-              เมื่ออัปโหลดรูป แปลว่าคุณมีสิทธิ์ใช้รูปนั้น ครั้งแรกเครื่องต้องโหลดโมเดล BiRefNet
-              ประมาณ {MODEL_MB} MB แล้วเก็บไว้ใช้ครั้งต่อไป ดู
+              เมื่ออัปโหลดรูป แปลว่าคุณมีสิทธิ์ใช้รูปนั้น โหมดเร็วใช้โมเดล U²-Netp {FAST_MB} MB
+              จากเว็บนี้ เริ่มได้ทันที โหมดละเอียดโหลด BiRefNet {FINE_MB} MB ครั้งเดียว ดู
               <Link to="/licenses" className="underline">
                 สัญญาอนุญาต
               </Link>
@@ -730,12 +745,12 @@ export default function BackgroundRemoverPage() {
               <ul className="mt-6 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
                 {[
                   [
-                    "ขอบผมและขนสัตว์ละเอียด",
-                    "โมเดล 1024 px แล้วเกลาขอบตามรูปจริงด้วย guided filter จึงไม่เป็นขั้นบันได",
+                    "เร็วหรือละเอียด เลือกได้",
+                    `โหมดเร็ว ${FAST_MB} MB ใช้ได้ทุกเครื่อง โหมดละเอียด 1024 px เก็บขอบผมบนเครื่องที่มีการ์ดจอ แล้วเกลาขอบตามรูปจริงด้วย guided filter`,
                   ],
                   [
                     "ไม่ลดความละเอียด",
-                    "ส่งออกเท่ารูปต้นฉบับสูงสุด 16 ล้านพิกเซล ใช้พิกเซลเดิมทุกจุด",
+                    `ส่งออกเท่ารูปต้นฉบับสูงสุด ${MAX_MP} ล้านพิกเซล ใช้พิกเซลเดิมทุกจุด`,
                   ],
                   [
                     "ล้างสีพื้นหลังที่ติดขอบ",
@@ -842,12 +857,13 @@ export default function BackgroundRemoverPage() {
                 {!result &&
                   (busy
                     ? progressBar
-                    : !consent &&
+                    : quality === "fine" &&
+                      !consent &&
                       !cached &&
                       !error && (
                         <div className="max-w-md text-center">
                           <p className="m-0 font-semibold">
-                            ต้องโหลดโมเดล AI ประมาณ {MODEL_MB} MB ก่อน
+                            โหมดละเอียดต้องโหลดโมเดล AI ประมาณ {FINE_MB} MB ก่อน
                           </p>
                           <p className="mb-0 mt-2 text-sm leading-6 text-on-surface-variant">
                             โหลดครั้งเดียวแล้วเก็บในเครื่อง ครั้งต่อไปเริ่มทันที แนะนำให้ใช้ Wi-Fi
@@ -856,7 +872,7 @@ export default function BackgroundRemoverPage() {
                             type="button"
                             onClick={() => {
                               setConsent(true);
-                              void cut(source.file);
+                              void cut(source.photo, "fine");
                             }}
                             className={`${solid} mt-4`}
                           >
@@ -866,7 +882,11 @@ export default function BackgroundRemoverPage() {
                         </div>
                       ))}
                 {!result && !busy && error && (
-                  <button type="button" onClick={() => void cut(source.file)} className={ghost}>
+                  <button
+                    type="button"
+                    onClick={() => void cut(source.photo, quality)}
+                    className={ghost}
+                  >
                     <RotateCcw size={16} aria-hidden="true" /> ลองอีกครั้ง
                   </button>
                 )}
@@ -955,9 +975,48 @@ export default function BackgroundRemoverPage() {
                     {info.width} × {info.height}
                   </span>{" "}
                   px
-                  {info.downscaled && " · ย่อจากต้นฉบับที่ใหญ่เกิน 16 ล้านพิกเซล"}
+                  {info.downscaled && ` · ย่อจากต้นฉบับที่ใหญ่เกิน ${MAX_MP} ล้านพิกเซล`}
                 </p>
               )}
+
+              <fieldset disabled={busy} className="m-0 border-0 p-0 disabled:opacity-50">
+                <legend className="mb-2 p-0 text-base font-semibold">โหมด</legend>
+                <div className="grid grid-cols-2 gap-2">
+                  {(
+                    [
+                      ["fast", "เร็ว", `${FAST_MB} MB · ทุกเครื่อง`],
+                      ["fine", "ละเอียด", `${FINE_MB} MB · ต้องมีการ์ดจอ`],
+                    ] as const
+                  ).map(([q, label, hint]) => (
+                    <button
+                      key={q}
+                      type="button"
+                      aria-pressed={quality === q}
+                      disabled={q === "fine" && gpu !== "webgpu"}
+                      onClick={() => {
+                        if (q === quality) return;
+                        setQuality(q);
+                        setInfo(null);
+                        setResult((old) => {
+                          old?.bitmap.close();
+                          return null;
+                        });
+                        if (source && (q === "fast" || cached || consent))
+                          void cut(source.photo, q);
+                      }}
+                      className={`${chip(quality === q)} flex flex-col items-start py-2 text-left disabled:cursor-not-allowed disabled:opacity-50`}
+                    >
+                      <span className="font-semibold">{label}</span>
+                      <span className="text-xs font-normal text-on-surface-variant">{hint}</span>
+                    </button>
+                  ))}
+                </div>
+                {gpu === "wasm" && (
+                  <p className="mb-0 mt-2 text-xs leading-5 text-on-surface-variant">
+                    เครื่องนี้ไม่มีการ์ดจอที่เบราว์เซอร์ใช้ได้ จึงใช้ได้แค่โหมดเร็ว
+                  </p>
+                )}
+              </fieldset>
 
               <fieldset
                 disabled={!result}

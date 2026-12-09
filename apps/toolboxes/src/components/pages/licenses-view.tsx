@@ -35,8 +35,8 @@ const COPY = {
   },
   cutout: { th: "โมเดล AI ลบพื้นหลัง", en: "AI background remover model" },
   cutoutNote: {
-    th: "BiRefNet_lite ของ ZhengPeng7 (MIT) แปลงเป็น ONNX โดย onnx-community รันด้วย ONNX Runtime Web ของ Microsoft (MIT) ในเบราว์เซอร์ของคุณ",
-    en: "BiRefNet_lite by ZhengPeng7 (MIT), ONNX export by onnx-community, run by Microsoft's ONNX Runtime Web (MIT) in your browser.",
+    th: "โหมดเร็ว U²-Netp ของ Xuebin Qin (Apache-2.0) ไฟล์ ONNX จาก rembg (MIT) โหมดละเอียด BiRefNet_lite ของ ZhengPeng7 (MIT) แปลงเป็น ONNX โดย onnx-community รันด้วย ONNX Runtime Web ของ Microsoft (MIT) ในเบราว์เซอร์ของคุณ",
+    en: "Fast mode: U²-Netp by Xuebin Qin (Apache-2.0), ONNX file from rembg (MIT). Fine mode: BiRefNet_lite by ZhengPeng7 (MIT), ONNX export by onnx-community. Both run by Microsoft's ONNX Runtime Web (MIT) in your browser.",
   },
   source: { th: "ซอร์สโค้ด", en: "Source code" },
   licence: { th: "สัญญาอนุญาต", en: "Licence" },
@@ -163,6 +163,12 @@ export function LicensesView() {
 
         <Section title={COPY.cutout[lang]} note={COPY.cutoutNote[lang]}>
           <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+            <a href="/models/LICENSE-U2Net.txt" className={link}>
+              U²-Netp Apache-2.0
+            </a>
+            <a href="https://github.com/xuebinqin/U-2-Net" rel="noreferrer" className={link}>
+              {COPY.source[lang]}
+            </a>
             <a href="/models/LICENSE-BiRefNet.txt" className={link}>
               BiRefNet MIT
             </a>

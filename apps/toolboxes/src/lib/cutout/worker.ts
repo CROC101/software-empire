@@ -5,14 +5,15 @@ import {
   decontaminate,
   grey,
   guidedFilter,
-  MODEL_SIZE,
+  MAX_PIXELS,
   refine,
   resize,
   sigmoid,
+  stretch,
   toTensor,
   type Box,
 } from "./matte";
-import { isCached, loadModel, MODEL } from "./model";
+import { forgetOldModels, isCached, loadModel, MODELS, type Quality } from "./model";
 import type * as OrtWasm from "onnxruntime-web/wasm";
 import jspiWasm from "onnxruntime-web/ort-wasm-simd-threaded.jspi.wasm?url";
 import plainWasm from "onnxruntime-web/ort-wasm-simd-threaded.wasm?url";
@@ -20,18 +21,20 @@ import plainWasm from "onnxruntime-web/ort-wasm-simd-threaded.wasm?url";
 /// Background remover worker. The photo never leaves the device: the model runs here (WebGPU when
 /// the browser has it, otherwise the CPU through WebAssembly) and every edit replays on stored pixels.
 
-/** biggest image we keep at full size (16 MP); larger photos are scaled down first */
-const MAX_PIXELS = 16_000_000;
 /** the mask is refined at this long side, then scaled up to the photo with smoothing */
 const WORK_SIDE = 2048;
 
 type Backend = "webgpu" | "wasm";
 type Session = {
   run: (feeds: Record<string, unknown>) => Promise<Record<string, { data: unknown }>>;
+  release: () => Promise<void>;
 };
 type Ort = typeof OrtWasm;
+type Engine = { session: Session; ort: Ort; backend: Backend };
 
-let engine: Promise<{ session: Session; ort: Ort; backend: Backend }> | undefined;
+// one model in memory at a time: switching quality releases the other
+let engine: { quality: Quality; ready: Promise<Engine> } | undefined;
+void forgetOldModels();
 
 async function webgpuReady() {
   const gpu = (navigator as Navigator & { gpu?: { requestAdapter(): Promise<unknown> } }).gpu;
@@ -40,7 +43,7 @@ async function webgpuReady() {
   return Boolean(await gpu.requestAdapter().catch(() => null));
 }
 
-async function open(bytes: ArrayBuffer): Promise<{ session: Session; ort: Ort; backend: Backend }> {
+async function open(bytes: ArrayBuffer, quality: Quality): Promise<Engine> {
   if (await webgpuReady()) {
     try {
       const ort = (await import("onnxruntime-web/jspi")) as unknown as Ort;
@@ -52,6 +55,8 @@ async function open(bytes: ArrayBuffer): Promise<{ session: Session; ort: Ort; b
       // driver or shader trouble: the CPU path below still works, only slower
     }
   }
+  // the fp16 model is too slow and too big for the CPU path
+  if (quality === "fine") throw new Error("โหมดละเอียดต้องใช้การ์ดจอ (WebGPU) ลองโหมดเร็วแทน");
   const ort = await import("onnxruntime-web/wasm");
   ort.env.wasm.wasmPaths = { wasm: plainWasm };
   // no cross-origin isolation on this site, so threads are not available
@@ -60,13 +65,18 @@ async function open(bytes: ArrayBuffer): Promise<{ session: Session; ort: Ort; b
   return { session: session as unknown as Session, ort, backend: "wasm" };
 }
 
-const load = (onProgress: (fraction: number) => void) =>
-  (engine ??= loadModel(onProgress)
-    .then(open)
+function load(quality: Quality, onProgress: (fraction: number) => void) {
+  if (engine?.quality === quality) return engine.ready;
+  void engine?.ready.then((old) => old.session.release()).catch(() => {});
+  const ready = loadModel(quality, onProgress)
+    .then((bytes) => open(bytes, quality))
     .catch((error: unknown) => {
-      engine = undefined;
+      if (engine?.ready === ready) engine = undefined;
       throw error;
-    }));
+    });
+  engine = { quality, ready };
+  return ready;
+}
 
 function context(width: number, height: number) {
   const ctx = new OffscreenCanvas(width, height).getContext("2d", { willReadFrequently: true });
@@ -89,13 +99,14 @@ let photo: {
   work: { width: number; height: number; rgba: Uint8ClampedArray; alpha: Uint8ClampedArray };
 } | null = null;
 
-const cutInput = z.object({ bitmap: z.instanceof(ImageBitmap) });
+const cutInput = z.object({ bitmap: z.instanceof(ImageBitmap), quality: z.enum(["fast", "fine"]) });
 
 async function cut(
-  { bitmap }: z.output<typeof cutInput>,
+  { bitmap, quality }: z.output<typeof cutInput>,
   onProgress: (stage: string, fraction: number) => void,
 ) {
-  const { session, ort, backend } = await load((f) => onProgress("download", f));
+  const model = MODELS[quality];
+  const { session, ort, backend } = await load(quality, (f) => onProgress("download", f));
   onProgress("cut", 0);
 
   const shrink = Math.min(1, Math.sqrt(MAX_PIXELS / (bitmap.width * bitmap.height)));
@@ -103,23 +114,25 @@ async function cut(
   const height = Math.max(1, Math.round(bitmap.height * shrink));
   const rgba = pixels(bitmap, width, height);
 
-  const tensor = new ort.Tensor("float32", toTensor(pixels(bitmap, MODEL_SIZE, MODEL_SIZE)), [
+  const size = model.size;
+  const tensor = new ort.Tensor("float32", toTensor(pixels(bitmap, size, size), size), [
     1,
     3,
-    MODEL_SIZE,
-    MODEL_SIZE,
+    size,
+    size,
   ]);
-  const result = await session.run({ [MODEL.input]: tensor });
-  const prob = sigmoid(result[MODEL.output].data as Float32Array);
+  const result = await session.run({ [model.input]: tensor });
+  const raw = result[model.output].data as Float32Array;
+  const prob = model.logits ? sigmoid(raw) : stretch(raw);
   onProgress("cut", 0.6);
 
-  // refine at work size: guided by the photo so the edge follows hair, not the model's 1024 grid
+  // refine at work size: guided by the photo so the edge follows hair, not the model's coarse grid
   const ws = Math.min(1, WORK_SIDE / Math.max(width, height));
   const ww = Math.max(1, Math.round(width * ws));
   const wh = Math.max(1, Math.round(height * ws));
   const workRgba = pixels(bitmap, ww, wh);
   bitmap.close();
-  const coarse = resize(prob, MODEL_SIZE, MODEL_SIZE, ww, wh);
+  const coarse = resize(prob, size, size, ww, wh);
   const r = Math.max(2, Math.round(Math.max(ww, wh) / 400));
   const fine = guidedFilter(grey(workRgba), coarse, ww, wh, r, 1e-3);
   const alpha = new Uint8ClampedArray(ww * wh);
@@ -243,8 +256,8 @@ async function mask(settings: z.output<typeof renderInput>) {
 }
 
 const api = {
-  /** whether the model is on this device already, so the page can warn before a 224 MB download */
-  cached: () => isCached(),
+  /** whether the model is on this device already, so the page can warn before a big download */
+  cached: (quality: Quality) => isCached(quality),
   backend: () => webgpuReady().then((ok): Backend => (ok ? "webgpu" : "wasm")),
   cut: (raw: unknown, onProgress: (stage: string, fraction: number) => void) =>
     validated(cutInput, (parsed) => cut(parsed, onProgress))(raw),
