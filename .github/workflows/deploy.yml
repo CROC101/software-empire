@@ -70,6 +70,7 @@ jobs:
           - { app: community, kind: spa }
           - { app: tarot, kind: spa }
           - { app: stream, kind: spa }
+          - { app: pixel, kind: spa }
           # Next static export (no server): built like a Next app, shipped like a SPA
           - { app: design, kind: export }
     environment: ${{ github.event_name == 'push' && 'production' || 'preview' }}
@@ -120,6 +121,7 @@ jobs:
             echo "URL_COMMUNITY=$(url community crocwork-community)"
             echo "URL_TAROT=$(url tarot crocwork-tarot)"
             echo "URL_STREAM=$(url stream crocwork-stream)"
+            echo "URL_PIXEL=$(url pixel crocwork-pixel)"
             echo "URL_DESIGN=$(url design crocwork-design)"
             echo "URL_CROCBYTE=$(url crocbyte crocbyte)"
           } >> "$GITHUB_ENV"
@@ -143,6 +145,7 @@ jobs:
             echo "APP_URL_COMMUNITY=$URL_COMMUNITY"
             echo "APP_URL_TAROT=$URL_TAROT"
             echo "APP_URL_STREAM=$URL_STREAM"
+            echo "APP_URL_PIXEL=$URL_PIXEL"
             echo "APP_URL_DESIGN=$URL_DESIGN"
             echo "APP_URL_COMMERCE=$URL_COMMERCE"
             echo "APP_URL_CROCBYTE=$URL_CROCBYTE"

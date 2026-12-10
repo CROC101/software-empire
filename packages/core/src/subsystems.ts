@@ -51,6 +51,12 @@ export const subsystems = [
     summary: "หนัง เพลง คลิปสั้น จาก YouTube ทางการ พับจอฟังต่อได้ ดูพร้อมเพื่อนได้",
     accent: "var(--em-violet-800)",
   },
+  {
+    slug: "pixel",
+    name: "Pixel",
+    summary: "เกมผลัดกันตีแบบพิกเซล อัญเชิญฮีโร่ จัดทีม ล้มบอสทุก 10 ด่าน เล่นในเบราว์เซอร์",
+    accent: "var(--em-blue-600)",
+  },
 ] as const;
 
 /** The owner's public contact channels, shown in every app (HubSwitcher panel, hub footer). `icon` = a BrandIcon name in @empire/ui. */

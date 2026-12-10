@@ -804,4 +804,16 @@ export const components: readonly Entry[] = [
     prompt:
       "Build a site assistant mascot: a crocodile head drawn in SVG at a waterline (eyes, nostrils and back ridge above a wavy water band, a V of wake), bobbing and blinking only when reduced motion is off, fixed in a bottom corner as a round button. Tapping it opens a non-modal chat panel (Escape closes) with a greeting, the conversation in an aria-live list, three suggested questions as chips, and a text box. Answer from a list of { question, answer, link, extra keywords } facts built from the site's own content, matched by shared character pairs so languages without spaces (Thai) work, with an honest 'I do not know, ask the owner' reply and a contact link below a match threshold. AI, all on the visitor's device: (1) on the visitor's click, when navigator.gpu exists, Qwen3-0.6B-q4f16_1-MLC through @mlc-ai/web-llm (dynamic import, show the true download size and a percent, enable_thinking false, remember the choice so later visits load from Cache Storage; CSP needs script-src 'wasm-unsafe-eval' and connect-src for huggingface.co, *.hf.co and raw.githubusercontent.com); (2) a local Ollama (/api/tags, then /api/chat with the facts as the only source in the system prompt and <think> blocks stripped), but only on localhost or after the visitor opts in, because a public site calling localhost triggers the browser's local-network permission prompt; remember the opt-in in localStorage inside try/catch. Render model output as text, never HTML. Use your stack's design tokens for every colour.",
   },
+  {
+    ...def(
+      "2026-12-10",
+      "interaction",
+      "pixel-battle",
+      "Pixel Battle",
+      "ฉากต่อสู้ผลัดกันตีแบบพิกเซลจากเกม Pixel: กดโจมตีแล้วตัวละครพุ่ง ตัวเลขดาเมจลอย ตีครบเกจแล้วปลดท่าไม้ตายพร้อมแถบคัตอิน",
+      ["pixel art", "turn based", "cut-in", "game"],
+    ),
+    prompt:
+      "Build a turn-based pixel duel: a hero and a foe drawn as SVG rects from short string grids (one letter per palette colour, shape-rendering crispEdges so pixels stay hard at any size), the foe mirrored with scaleX(-1). An Attack button makes the hero lunge forward and back, the foe shake and flicker, and a damage number float up and fade. Each hit fills an energy gauge; when it is full an Ultimate button unlocks, sweeps a skewed colour band with the hero's portrait and the move name across the stage (aria-live), and deals big damage in gold. HP and gauge bars scale with transform only. With reduced motion, keep the numbers and the band but drop the movement. At 0 HP offer a replay button. Use your stack's design tokens for every colour.",
+  },
 ];
