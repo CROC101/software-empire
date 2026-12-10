@@ -1,12 +1,23 @@
 import { cn } from "@empire/ui";
-import { Backpack, ChevronLeft, Medal, Palette, Users, X } from "lucide-react";
+import {
+  Backpack,
+  BookOpen,
+  ChevronLeft,
+  Egg,
+  Medal,
+  Menu,
+  Palette,
+  Store,
+  Users,
+  X,
+} from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { ELEMENT_INFO, type Hero } from "@/game/data";
 import type { Save } from "@/game/save";
 import { skinRef, Sprite, Stars } from "./sprite";
 
 /** the meta screens that open over the battle or the pages */
-export type Panel = "heroes" | "gear" | "emblem" | "studio";
+export type Panel = "heroes" | "gear" | "emblem" | "codex" | "pets" | "shop" | "more" | "studio";
 export type SetSave = (f: (s: Save) => Save) => void;
 
 const SIDE: { id: Panel; label: string; icon: typeof Users; key: string }[] = [
@@ -18,6 +29,10 @@ const SIDE: { id: Panel; label: string; icon: typeof Users; key: string }[] = [
     key: "color-mix(in oklab, var(--em-gold-500) 45%, var(--em-ink-900))",
   },
   { id: "emblem", label: "เหรียญตรา", icon: Medal, key: "var(--em-blue-600)" },
+  { id: "codex", label: "ดัชนี", icon: BookOpen, key: "var(--em-violet-600)" },
+  { id: "pets", label: "สัตว์เลี้ยง", icon: Egg, key: "var(--em-blue-600)" },
+  { id: "shop", label: "ร้านค้า", icon: Store, key: "var(--em-coral-500)" },
+  { id: "more", label: "เพิ่มเติม", icon: Menu, key: "var(--em-ink-700)" },
   { id: "studio", label: "สตูดิโอ", icon: Palette, key: "var(--em-coral-500)" },
 ];
 

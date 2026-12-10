@@ -19,6 +19,39 @@ import {
 } from "./gear";
 import type { Rng } from "./rng";
 import { rollRare, type Rare } from "./drops";
+import { CODEX_STEPS, DAILY_GEMS, EGG_COST, hatch, petAtk, SHOP, type Pet } from "./pets";
+
+export function buyEgg(save: Save, rng: Rng): { save: Save; pet?: Pet } {
+  if (save.gems < EGG_COST) return { save };
+  const pet = hatch(rng);
+  return {
+    save: {
+      ...save,
+      gems: save.gems - EGG_COST,
+      pets: { ...save.pets, [pet.id]: (save.pets[pet.id] ?? 0) + 1 },
+    },
+    pet,
+  };
+}
+
+export function claimCodex(save: Save): Save {
+  const step = CODEX_STEPS[save.codex];
+  if (!step || Object.keys(save.roster).length < step.need) return save;
+  return { ...save, codex: save.codex + 1, gems: save.gems + step.gems };
+}
+
+export function buy(save: Save, id: string): Save {
+  const it = SHOP.find((x) => x.id === id);
+  if (!it || save.gems < it.cost) return save;
+  const s: Save = { ...save, gems: save.gems - it.cost };
+  for (const [k, v] of Object.entries(it.give) as [keyof typeof it.give, number][])
+    (s as Record<string, unknown>)[k] = (s[k] as number) + v;
+  return s;
+}
+
+export function claimDaily(save: Save, today: string): Save {
+  return save.daily === today ? save : { ...save, daily: today, gems: save.gems + DAILY_GEMS };
+}
 import type { Wave } from "./waves";
 
 // zod probes `new Function` when a schema is built; the build CSP has no 'unsafe-eval'
@@ -86,6 +119,10 @@ const schema = z.object({
     .length(4)
     .default(() => Array.from({ length: 4 }, () => [null, null, null, null])),
   preset: z.number().int().min(0).max(3).default(0),
+  pets: z.record(z.string().max(20), z.number().int().min(0)).default({}),
+  codex: z.number().int().min(0).default(0),
+  /** yyyy-mm-dd of the last daily reward */
+  daily: z.string().max(10).default(""),
   /** rare relics from the farm modes */
   relics: z
     .object({
@@ -122,6 +159,9 @@ export function newSave(): Save {
     presets: Array.from({ length: 4 }, () => [null, null, null, null]),
     preset: 0,
     relics: { legendary: 0, mythic: 0, secret: 0 },
+    pets: {},
+    codex: 0,
+    daily: "",
   };
 }
 
@@ -211,6 +251,8 @@ export function bonusOf(save: Save, id: string): Bonus {
   }
   if (o.emblem) add(o.emblem.stat, emblemValue(o.emblem));
   if (o.awakened) for (const s of ["hp", "atk", "def"] as const) add(s, AWAKEN_BONUS);
+  const pa = petAtk(save.pets);
+  if (pa) add("atk", pa);
   return b;
 }
 

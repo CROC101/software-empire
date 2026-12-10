@@ -1,4 +1,5 @@
 import { subsystems } from "@empire/core/subsystems";
+import { CodexPanel, MorePanel, PetsPanel, ShopPanel } from "./extra-panels";
 import { DROPS, RARE_TH, RARES } from "@/game/drops";
 import { must } from "@/game/must";
 import { HubSwitcher, cn } from "@empire/ui";
@@ -6,6 +7,7 @@ import {
   Backpack,
   Gem,
   Infinity as Loop,
+  Menu,
   Play,
   RotateCcw,
   ScrollText,
@@ -56,16 +58,20 @@ const TABS: { id: Tab | Panel; label: string; icon: typeof Play }[] = [
   { id: "summon", label: "อัญเชิญ", icon: Sparkles },
   { id: "heroes", label: "ฮีโร่", icon: Users },
   { id: "gear", label: "กระเป๋า", icon: Backpack },
+  { id: "more", label: "เพิ่มเติม", icon: Menu },
 ];
 
 const PANEL_TITLE: Record<Panel, string> = {
   heroes: "ฮีโร่",
   gear: "กระเป๋า",
   emblem: "เหรียญตรา",
+  codex: "ดัชนีนักสู้",
+  pets: "สัตว์เลี้ยง",
+  shop: "ร้านค้า",
+  more: "เพิ่มเติม",
   studio: "สตูดิโอ",
 };
-const isPanel = (t: Tab | Panel): t is Panel =>
-  t === "heroes" || t === "gear" || t === "emblem" || t === "studio";
+const isPanel = (t: Tab | Panel): t is Panel => t in PANEL_TITLE;
 
 const hubUrl = import.meta.env.VITE_HUB_URL ?? "http://localhost:3000";
 
@@ -149,6 +155,10 @@ function Game() {
         <GearPanel save={save} setSave={setSave} tab={gearTab} onTab={setGearTab} />
       )}
       {panel === "emblem" && <EmblemPanel save={save} setSave={setSave} />}
+      {panel === "codex" && <CodexPanel save={save} setSave={setSave} />}
+      {panel === "pets" && <PetsPanel save={save} setSave={setSave} />}
+      {panel === "shop" && <ShopPanel save={save} setSave={setSave} />}
+      {panel === "more" && <MorePanel save={save} setSave={setSave} />}
       {panel === "studio" && <StudioPanel />}
     </MetaFrame>
   );
