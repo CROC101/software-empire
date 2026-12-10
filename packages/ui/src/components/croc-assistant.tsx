@@ -12,22 +12,32 @@ import {
   systemPrompt,
   type CrocFact,
 } from "../lib/croc-answer";
-import { hasWebGPU, loadWebAI, webAIChosen, WEB_MODEL_MB, type Ask } from "../lib/croc-local-ai";
+import {
+  geminiState,
+  hasWebGPU,
+  loadGemini,
+  loadWebAI,
+  webAIChosen,
+  WEB_MODEL_MB,
+  type Ask,
+} from "../lib/croc-local-ai";
 
 export type { CrocFact };
 
 /**
  * Croc assistant: a crocodile resting at the waterline in the corner; tap it and ask about the
- * site. Answers come from AI in the visitor's browser (Qwen3 0.6B loaded on their click), or their own Ollama when they connect it (always tried on localhost),
+ * site. Answers come from AI in the visitor's browser (Gemini Nano built into Chrome, or Qwen3 0.6B
+ * loaded on their click), or their own Ollama when they connect it (always tried on localhost),
  * otherwise from `facts`, matched in the browser. Questions never leave the visitor's device.
  */
 
 type Msg = { from: "croc" | "me"; text: string; href?: string };
-type Mode = "site" | "checking" | "loading" | "web" | "ollama";
+type Mode = "site" | "checking" | "loading" | "gemini" | "web" | "ollama";
 
 const LABEL: Record<Exclude<Mode, "loading">, string> = {
   site: "ตอบจากข้อมูลในเว็บนี้",
   checking: "กำลังหา AI ในเครื่อง...",
+  gemini: "ตอบด้วย Gemini ใน Chrome ของคุณ ทำงานบนเครื่องคุณ",
   web: "ตอบด้วย AI ในเว็บ ทำงานบนเครื่องคุณ",
   ollama: "ตอบด้วย AI ในเครื่องคุณ (Ollama)",
 };
@@ -130,6 +140,7 @@ export function CrocAssistant({
   const [busy, setBusy] = React.useState(false);
   const [mode, setMode] = React.useState<Mode>("site");
   const [loaded, setLoaded] = React.useState(0);
+  const [gemini, setGemini] = React.useState<"ready" | "download" | null>(null);
   const ai = React.useRef<Ask | null>(null);
   const tried = React.useRef(false);
   const input = React.useRef<HTMLInputElement>(null);
@@ -175,11 +186,35 @@ export function CrocAssistant({
     }
   }, []);
 
-  // the AI the visitor already chose, without downloading anything they did not ask for
-  const pickAI = React.useCallback(() => {
-    if (webAIChosen() && hasWebGPU()) void startWebAI(false);
+  const startGemini = React.useCallback(async (manual: boolean) => {
+    setMode("loading");
+    setLoaded(0);
+    try {
+      ai.current = await loadGemini(setLoaded);
+      setMode("gemini");
+    } catch (cause) {
+      console.warn("croc Gemini:", cause);
+      ai.current = null;
+      setMode("site");
+      if (manual)
+        setMsgs((m) => [
+          ...m,
+          {
+            from: "croc",
+            text: "เปิด Gemini ใน Chrome ไม่สำเร็จครับ ระหว่างนี้ผมตอบจากข้อมูลในเว็บให้",
+          },
+        ]);
+    }
+  }, []);
+
+  // the AI the visitor already has or chose, without downloading anything they did not ask for
+  const pickAI = React.useCallback(async () => {
+    const state = await geminiState();
+    setGemini(state);
+    if (state === "ready") void startGemini(false);
+    else if (webAIChosen() && hasWebGPU()) void startWebAI(false);
     else if (onLocalhost() || optedIn()) void connect(false);
-  }, [connect, startWebAI]);
+  }, [connect, startGemini, startWebAI]);
 
   React.useEffect(() => {
     if (!open) return;
@@ -187,7 +222,7 @@ export function CrocAssistant({
     if (matchMedia("(pointer: fine)").matches) input.current?.focus();
     if (!tried.current) {
       tried.current = true;
-      pickAI();
+      void pickAI();
     }
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
@@ -330,6 +365,17 @@ export function CrocAssistant({
           </form>
           {mode === "site" && (
             <div className="flex flex-col border-t border-border px-4 py-2 text-left text-xs text-muted-foreground">
+              {gemini && (
+                <button
+                  type="button"
+                  onClick={() => void startGemini(true)}
+                  className="py-1 text-left font-medium text-foreground underline-offset-2 hover:underline"
+                >
+                  {gemini === "ready"
+                    ? "ใช้ Gemini ใน Chrome ของคุณ"
+                    : "ใช้ Gemini ใน Chrome (Chrome โหลดโมเดลให้ครั้งแรก)"}
+                </button>
+              )}
               {hasWebGPU() && (
                 <button
                   type="button"
