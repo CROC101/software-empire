@@ -23,13 +23,21 @@ import {
   xpNeed,
   type Hero,
 } from "@/game/data";
-import { addHeroes, addXp, loadSave, SCROLL_XP, writeSave, type Save } from "@/game/save";
+import {
+  accountLevel,
+  addHeroes,
+  addXp,
+  loadSave,
+  SCROLL_XP,
+  writeSave,
+  type Save,
+} from "@/game/save";
 import { COST, PITY, RATES, summon } from "@/game/summon";
 import { reward, STORY_WAVES, waveInfo, type Mode } from "@/game/waves";
 import { BattleView } from "./battle-view";
 import { Backdrop, ElementTag, Sprite, Stars } from "./sprite";
 
-type Tab = "home" | "team" | "summon" | "heroes";
+export type Tab = "home" | "team" | "summon" | "heroes";
 type Run = { mode: Mode; n: number; key: number };
 type Result = { won: boolean; gems: number; xp: number; scrolls: number; firstClear: boolean };
 
@@ -106,6 +114,7 @@ function Game() {
         roster,
         gems: s.gems + r.gems,
         scrolls: s.scrolls + r.scrolls,
+        xp: s.xp + r.xp,
         story: run.mode === "story" ? Math.max(s.story, run.n) : s.story,
         best: run.mode === "infinite" ? Math.max(s.best, run.n) : s.best,
       };
@@ -125,10 +134,20 @@ function Game() {
           seed={run.key}
           speed={save.speed}
           auto={save.auto}
-          onSpeed={() => setSave((s) => ({ ...s, speed: s.speed === 1 ? 2 : 1 }))}
+          gems={save.gems}
+          scrolls={save.scrolls}
+          account={accountLevel(save.xp)}
+          onSpeed={() =>
+            setSave((s) => ({ ...s, speed: s.speed === 3 ? 1 : s.speed === 1 ? 2 : 3 }))
+          }
           onAuto={() => setSave((s) => ({ ...s, auto: !s.auto }))}
           onDone={done}
           onLeave={() => setRun(null)}
+          onMenu={(t) => {
+            setRun(null);
+            setResult(null);
+            setTab(t);
+          }}
         />
         {result && (
           <ResultSheet

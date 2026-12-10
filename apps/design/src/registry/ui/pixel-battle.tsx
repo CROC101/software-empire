@@ -118,11 +118,14 @@ export default function PixelBattle() {
               </motion.span>
             )}
           </AnimatePresence>
-          <div className="mx-auto mt-1 h-1.5 w-20 bg-black/60">
+          <div className="relative mx-auto mt-1 h-4 w-24 border border-(--em-ink-700) bg-black/60">
             <div
-              className="h-full origin-left bg-(--em-croc-400) transition-transform"
+              className="h-full origin-left bg-(--em-coral-500) transition-transform"
               style={{ transform: `scaleX(${hp / 100})` }}
             />
+            <span className="absolute inset-0 grid place-items-center text-[11px] tabular-nums">
+              {hp}/100
+            </span>
           </div>
         </div>
       </div>

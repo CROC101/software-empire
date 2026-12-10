@@ -25,8 +25,10 @@ const schema = z.object({
   team: z.array(z.enum(heroIds).nullable()).length(4),
   story: z.number().int().min(0),
   best: z.number().int().min(0),
-  speed: z.union([z.literal(1), z.literal(2)]),
+  speed: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   auto: z.boolean(),
+  /** account XP from wins; older saves start at 0 */
+  xp: z.number().int().min(0).default(0),
 });
 
 export type Save = z.infer<typeof schema>;
@@ -44,6 +46,7 @@ export function newSave(): Save {
     best: 0,
     speed: 1,
     auto: false,
+    xp: 0,
   };
 }
 
@@ -85,6 +88,17 @@ export function addHeroes(save: Save, ids: string[]): Save {
       : { level: 1, xp: 0, dupes: 0 };
   }
   return { ...save, roster };
+}
+
+/** account level from total account XP: level L needs 100 * L to reach L + 1 */
+export function accountLevel(total: number) {
+  let level = 1;
+  let xp = total;
+  while (xp >= 100 * level) {
+    xp -= 100 * level;
+    level += 1;
+  }
+  return { level, xp, need: 100 * level };
 }
 
 export const SCROLL_XP = 200;

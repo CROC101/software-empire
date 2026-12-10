@@ -13,7 +13,7 @@ import {
 import { BOSSES, FOES, HEROES, matchup, STARTERS } from "./data";
 import { must } from "./must";
 import { seeded } from "./rng";
-import { addHeroes, addXp, loadSave, newSave, writeSave } from "./save";
+import { accountLevel, addHeroes, addXp, loadSave, newSave, writeSave } from "./save";
 import { PITY, summon } from "./summon";
 import { reward, STORY_WAVES, waveFoes, waveInfo } from "./waves";
 
@@ -128,6 +128,15 @@ describe("save", () => {
     expect(loadSave(store)).toEqual(newSave());
     mem.set("crocwork-pixel-save", "not json");
     expect(loadSave(store)).toEqual(newSave());
+    // a save from before account XP still loads
+    const { xp: _xp, ...old } = { ...newSave(), gems: 7 };
+    mem.set("crocwork-pixel-save", JSON.stringify(old));
+    expect(loadSave(store)).toMatchObject({ gems: 7, xp: 0 });
+  });
+
+  it("turns account XP into a level", () => {
+    expect(accountLevel(0)).toEqual({ level: 1, xp: 0, need: 100 });
+    expect(accountLevel(100 + 200 + 50)).toEqual({ level: 3, xp: 50, need: 300 });
   });
   it("XP rolls over levels and dupes cap at 5", () => {
     expect(addXp({ level: 1, xp: 0, dupes: 0 }, 75 + 100 + 10)).toEqual({
