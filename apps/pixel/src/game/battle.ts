@@ -5,6 +5,7 @@ import { must } from "./must";
 import { foeById, heroById, matchup, type Element, type Role, type Ult } from "./data";
 import type { Stat } from "./gear";
 import type { Rng } from "./rng";
+import { SKILLS } from "./tuning";
 
 export type Side = "ally" | "foe";
 
@@ -221,36 +222,43 @@ export function fireUlt(b: Battle, uid: string, rng: Rng): BattleEvent[] {
   switch (u.ult) {
     case "blast":
       for (const t of alive(b, other(u.side)))
-        events.push(...hit(b, u, t, u.boss ? 1.1 : 1.4, rng, true));
+        events.push(...hit(b, u, t, u.boss ? SKILLS.blast.bossMult : SKILLS.blast.mult, rng, true));
       break;
     case "strike": {
       const t = weakest(alive(b, other(u.side)));
-      events.push(...hit(b, u, t, 3.2, rng, true));
+      events.push(...hit(b, u, t, SKILLS.strike.mult, rng, true));
       break;
     }
     case "heal":
       for (const f of friends) {
-        const amount = Math.min(f.maxHp - f.hp, Math.round(u.maxHp * 0.2 + u.atk * 1.5));
+        const amount = Math.min(
+          f.maxHp - f.hp,
+          Math.round(u.maxHp * SKILLS.heal.hpPct + u.atk * SKILLS.heal.atkMult),
+        );
         f.hp += amount;
         events.push({ kind: "heal", to: f.uid, amount });
       }
       break;
     case "guard": {
       for (const f of friends) {
-        f.shield += Math.round(u.maxHp * 0.3);
-        events.push({ kind: "shield", to: f.uid, amount: Math.round(u.maxHp * 0.3) });
+        f.shield += Math.round(u.maxHp * SKILLS.guard.shieldPct);
+        events.push({
+          kind: "shield",
+          to: f.uid,
+          amount: Math.round(u.maxHp * SKILLS.guard.shieldPct),
+        });
       }
       const t = target();
-      if (t) events.push(...hit(b, u, t, 1.2, rng, true));
+      if (t) events.push(...hit(b, u, t, SKILLS.guard.mult, rng, true));
       break;
     }
     case "rally": {
       for (const f of friends) {
-        f.rally = 2;
+        f.rally = SKILLS.rally.turns;
         events.push({ kind: "rally", to: f.uid });
       }
       const t = target();
-      if (t) events.push(...hit(b, u, t, 1.8, rng, true));
+      if (t) events.push(...hit(b, u, t, SKILLS.rally.mult, rng, true));
       break;
     }
     case "timestop": {
@@ -259,10 +267,10 @@ export function fireUlt(b: Battle, uid: string, rng: Rng): BattleEvent[] {
         f.frozen = 1;
         events.push({ kind: "freeze", to: f.uid });
       }
-      for (let k = 0; k < 5; k++) {
+      for (let k = 0; k < SKILLS.timestop.knives; k++) {
         const foes = alive(b, other(u.side));
         if (!foes.length) break;
-        events.push(...hit(b, u, weakest(foes), 0.7, rng, true));
+        events.push(...hit(b, u, weakest(foes), SKILLS.timestop.mult, rng, true));
       }
       break;
     }

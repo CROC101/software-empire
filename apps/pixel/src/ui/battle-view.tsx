@@ -10,6 +10,7 @@ import {
   Gem,
   LogOut,
   Medal,
+  Palette,
   MessageCircle,
   Plus,
   ScrollText,
@@ -39,6 +40,9 @@ import { waveFoes, type Wave } from "@/game/waves";
 import type { Tab } from "./app";
 import type { Panel } from "./meta-frame";
 import { Backdrop, BossBackdrop, ElementTag, Sprite, Stars } from "./sprite";
+import { FX } from "@/game/tuning";
+import { HitBurst } from "./hit-burst";
+import { PixelHit } from "./pixel-hit";
 
 type Fx =
   | {
@@ -49,7 +53,7 @@ type Fx =
       tone: "dmg" | "crit" | "heal" | "shield" | "miss";
     }
   | { id: number; kind: "skill"; uid: string; text: string }
-  | { id: number; kind: "burst"; uid: string; color: string; big: boolean }
+  | { id: number; kind: "burst"; uid: string; color: string; big: boolean; crit: boolean }
   | { id: number; kind: "cutin"; uid: string; ref: string; name: string; color: string };
 
 const BEAT = 640; // ms per action at 1x
@@ -65,6 +69,7 @@ const MENU: { id?: Tab | Panel; label: string; icon: typeof Swords; key: string 
     key: "color-mix(in oklab, var(--em-gold-500) 45%, var(--em-ink-900))",
   },
   { id: "emblem", label: "เหรียญตรา", icon: Medal, key: "var(--em-blue-600)" },
+  { id: "studio", label: "สตูดิโอ", icon: Palette, key: "var(--em-coral-500)" },
   { label: "สัตว์เลี้ยง", icon: Egg, key: "var(--em-gold-500)" },
   { label: "กิลด์", icon: Castle, key: "var(--em-croc-600)" },
   { label: "แชท", icon: MessageCircle, key: "var(--em-blue-600)" },
@@ -203,6 +208,7 @@ export function BattleView({
             uid: e.to,
             color: ELEMENT_INFO[from.element].color,
             big: e.big,
+            crit: e.crit,
           });
         }
         if (e.kind === "heal" && e.amount > 0)
@@ -580,7 +586,7 @@ export function BattleView({
                   />
                 )}
                 <div
-                  className={`${acting === u.uid ? "px-lunge" : ""} ${hurt.has(u.uid) ? "px-hurt" : ""}`}
+                  className={`${acting === u.uid ? "px-lunge" : ""} ${hurt.has(u.uid) ? (FX.shake ? "px-hurt px-quake" : "px-hurt") : ""}`}
                 >
                   <div
                     className={down ? "" : "px-idle vt-live"}
@@ -618,20 +624,8 @@ export function BattleView({
                         className="pointer-events-none absolute left-1/2 top-1/3"
                         aria-hidden
                       >
-                        {Array.from({ length: f.big ? 12 : 7 }, (_, i) => (
-                          <i
-                            key={i}
-                            className="px-spark"
-                            style={
-                              {
-                                background: f.color,
-                                "--a": `${(i / (f.big ? 12 : 7)) * 360}deg`,
-                                "--r": f.big ? "46px" : "28px",
-                              } as React.CSSProperties
-                            }
-                          />
-                        ))}
-                        <i className="px-slash" />
+                        <HitBurst color={f.color} big={f.big} fx={FX} />
+                        {FX.pixel && <PixelHit crit={f.crit || f.big} />}
                       </span>
                     ) : null,
                   )}

@@ -828,4 +828,16 @@ export const components: readonly Entry[] = [
     prompt:
       "Build a game meta menu as a modal: a gold double frame (gold border, inset dark line, faint inner gold line, hard 3px drop shadow) with a small gold title plate centred on the top edge, a red close button top right and a blue back button top left that appears only inside a sub-view (Escape goes back, then closes). A column of square side tabs on the left switches between Heroes, Bag and Emblems with aria-pressed. Heroes shows a team strip of four slots with presets and a team power number, then search, element and sort filters and a grid of hero chips (sprite, name, stars, level). Clicking a chip opens a detail view: portrait, stars, level and XP bar on the left; tabs for Stats, Gear, Skin and Upgrade on the right. Stats has a toggle between base and full values (with gear, emblem and awakening) and shows HP, attack, speed, defence, crit, lifesteal, dodge and power in a tabular-nums grid, plus the ultimate's text. Gear has two slots that open an equip picker. Enter views with opacity and a short rise only; with reduced motion, no movement. Use your stack's design tokens for every colour.",
   },
+  {
+    ...def(
+      "2026-12-10",
+      "interaction",
+      "pixel-studio",
+      "Pixel Studio",
+      "สตูดิโอของเกม Pixel ย่อส่วน: วาดสไปรต์ทีละพิกเซล เลือกสี ยางลบ วาดสมมาตรซ้ายขวา ในเกมเต็มแก้ตัวละคร ศัตรู แมพ ค่าสกิล เอฟเฟกต์ตอนตี แล้วส่งออกเป็นไฟล์ JSON ได้",
+      ["pixel art", "sprite editor", "game", "mod"],
+    ),
+    prompt:
+      "Build an in-game studio where the owner edits the whole game without code. Tabs: characters (name, title, element, row, stars, the four base stats, ultimate and its name, skin/hair/outfit/trim/eye/cape colours, weapon, hair style, with a live sprite preview), foes and bosses (name, element, shape, stats, two colours), maps (chapter name, three sky, two hill and two ground colours, sun or moon, which foes appear, which boss, with a live backdrop), skill numbers, hit effects (spark counts, radii, shockwave ring, slash, screen shake, embers, with a 'try a hit' preview) and a pixel editor (pen, eraser, eyedropper, mirror, palette of colours already in the sprite, export PNG through a canvas, reset to the generated sprite). Keep edits as a draft; Save writes one JSON object to localStorage and reloads, where it is validated with a schema (hex colours only, bounded numbers, sprites of exactly H rows by W cells) and laid over the shipped data before the first render. Export and import that JSON as a file. Use your stack's design tokens for every colour.",
+  },
 ];

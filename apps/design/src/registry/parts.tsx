@@ -148,6 +148,7 @@ export const parts = {
   "croc-assistant": lazy(() => import("./ui/croc-assistant")),
   "pixel-battle": lazy(() => import("./ui/pixel-battle")),
   "pixel-hero-panel": lazy(() => import("./ui/pixel-hero-panel")),
+  "pixel-studio": lazy(() => import("./ui/pixel-studio")),
   "where-globe": lazy(() => import("./ui/where-globe")),
   "notice-board": lazy(() => import("./ui/notice-board")),
   "work-tally": lazy(() => import("./ui/work-tally")),

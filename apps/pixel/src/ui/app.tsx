@@ -35,6 +35,7 @@ import { EmblemPanel } from "./emblem-panel";
 import { GearPanel, type GearTab } from "./gear-panel";
 import { HeroesPanel, type HeroView } from "./heroes-panel";
 import { MetaFrame, type Panel } from "./meta-frame";
+import { StudioPanel } from "./studio-panel";
 import { Backdrop, Sprite, Stars } from "./sprite";
 
 export type Tab = "home" | "team" | "summon";
@@ -60,8 +61,10 @@ const PANEL_TITLE: Record<Panel, string> = {
   heroes: "ฮีโร่",
   gear: "กระเป๋า",
   emblem: "เหรียญตรา",
+  studio: "สตูดิโอ",
 };
-const isPanel = (t: Tab | Panel): t is Panel => t === "heroes" || t === "gear" || t === "emblem";
+const isPanel = (t: Tab | Panel): t is Panel =>
+  t === "heroes" || t === "gear" || t === "emblem" || t === "studio";
 
 const hubUrl = import.meta.env.VITE_HUB_URL ?? "http://localhost:3000";
 
@@ -145,6 +148,7 @@ function Game() {
         <GearPanel save={save} setSave={setSave} tab={gearTab} onTab={setGearTab} />
       )}
       {panel === "emblem" && <EmblemPanel save={save} setSave={setSave} />}
+      {panel === "studio" && <StudioPanel />}
     </MetaFrame>
   );
 

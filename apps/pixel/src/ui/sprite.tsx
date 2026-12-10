@@ -2,6 +2,7 @@ import { memo, useMemo } from "react";
 import { paintFoe, paintHero, runs, H, W, type Grid } from "@/art/paint";
 import { foeById, heroById, type Chapter, type Element, ELEMENT_INFO } from "@/game/data";
 import { must } from "@/game/must";
+import { SPRITES } from "@/game/mod";
 
 const cache = new Map<string, Grid>();
 
@@ -18,7 +19,7 @@ export function gridOf(ref: string): Grid {
     // skin 1: the outfit and its trim swap colours, same hero underneath
     const look =
       hero && skin ? { ...hero.look, outfit: hero.look.trim, trim: hero.look.outfit } : hero?.look;
-    g = look ? paintHero(look) : foe ? paintFoe(foe) : [];
+    g = SPRITES[ref] ?? (look ? paintHero(look) : foe ? paintFoe(foe) : []);
     cache.set(ref, g);
   }
   return g;
