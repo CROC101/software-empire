@@ -21,6 +21,7 @@ import {
   Timer,
   Users,
 } from "lucide-react";
+import { EvoAura } from "./evo-aura";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   fireUlt,
@@ -287,9 +288,11 @@ export function BattleView({
   const rage = boss ? Math.round((boss.gauge / GAUGE_FULL) * 100) : 0;
   const title = boss
     ? "บอสการบุกรุก"
-    : wave.mode === "story"
-      ? wave.chapter.name
-      : "โหมดไม่สิ้นสุด";
+    : wave.mode === "infinite"
+      ? "โหมดไม่สิ้นสุด"
+      : wave.mode === "story"
+        ? wave.chapter.name
+        : `ฟาร์ม · ${wave.chapter.name}`;
   const sub = boss
     ? `${boss.name} - ${wave.chapter.name}`
     : `ด่าน ${wave.n} · ศัตรูรอบที่ ${wave.step}/10`;
@@ -588,6 +591,7 @@ export function BattleView({
                 <div
                   className={`${acting === u.uid ? "px-lunge" : ""} ${hurt.has(u.uid) ? (FX.shake ? "px-hurt px-quake" : "px-hurt") : ""}`}
                 >
+                  {u.evo && !down && <EvoAura />}
                   <div
                     className={down ? "" : "px-idle vt-live"}
                     style={{ animationDelay: `${u.slot * 0.2}s` }}

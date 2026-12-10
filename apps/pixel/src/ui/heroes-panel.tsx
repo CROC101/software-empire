@@ -1,4 +1,5 @@
 import { cn } from "@empire/ui";
+import { EvoAura } from "./evo-aura";
 import { ScrollText, Search, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { BASE_CRIT, makeAlly, type Unit } from "@/game/battle";
@@ -309,7 +310,14 @@ function HeroDetail({
   return (
     <div className="grid gap-4 md:grid-cols-[16rem_1fr]">
       <section className="px-panel h-fit p-3 text-center">
-        <Sprite id={skinRef(id, o?.skin ?? 0)} silhouette={!o} className="mx-auto h-36 w-28" />
+        <div className="relative mx-auto w-fit">
+          {o?.awakened && <EvoAura />}
+          <Sprite
+            id={skinRef(id, o?.skin ?? 0)}
+            silhouette={!o}
+            className={cn("relative mx-auto h-36 w-28", o?.awakened && "px-evo-glow")}
+          />
+        </div>
         <p className="text-xs text-white/70">{h.title}</p>
         <h3 className="font-heading text-xl font-black">{o ? h.name : "???"}</h3>
         <Stars n={h.stars} />

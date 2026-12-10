@@ -1,4 +1,5 @@
 import { subsystems } from "@empire/core/subsystems";
+import { DROPS, RARE_TH, RARES } from "@/game/drops";
 import { must } from "@/game/must";
 import { HubSwitcher, cn } from "@empire/ui";
 import {
@@ -190,7 +191,9 @@ function Game() {
 
   if (run) {
     const w = waveInfo(run.mode, run.n);
-    const canNext = run.mode === "infinite" || run.n < STORY_WAVES;
+    const canNext =
+      run.mode === "infinite" ||
+      (run.mode === "bossfarm" ? run.n < CHAPTERS.length : run.n < STORY_WAVES);
     return (
       <>
         <BattleView
@@ -366,6 +369,38 @@ function Home({ save, onStart }: { save: Save; onStart: (mode: Mode, n: number) 
           >
             <Play className="size-4" aria-hidden /> เริ่มจากด่าน 1
           </button>
+        </section>
+
+        <section className="px-panel p-5">
+          <h2 className="font-heading text-lg font-black">ฟาร์มของหายาก</h2>
+          <p className="mt-1 text-sm text-white/70">
+            เล่นด่านที่ผ่านแล้วซ้ำ ลุ้นของ{" "}
+            {RARES.map((k) => `${RARE_TH[k]} ${DROPS[k]}%`).join(" · ")} ต่อการชนะ
+          </p>
+          <p className="mt-1 text-xs tabular-nums text-white/60">
+            มีแล้ว: {RARES.map((k) => `${RARE_TH[k]} ${save.relics[k]}`).join(" · ")}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="px-cta"
+              onClick={() => onStart("farm", Math.max(1, save.story))}
+              disabled={!team.length || save.story < 1}
+            >
+              <Play className="size-4" aria-hidden /> ฟาร์มด่าน {Math.max(1, save.story)}
+            </button>
+            {CHAPTERS.map((c, i) => (
+              <button
+                key={c.name}
+                type="button"
+                className="px-cta"
+                onClick={() => onStart("bossfarm", i + 1)}
+                disabled={!team.length || save.story < (i + 1) * 10}
+              >
+                บอส {c.name}
+              </button>
+            ))}
+          </div>
         </section>
 
         <section className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5">
@@ -748,6 +783,7 @@ function LootLines({ loot: l }: { loot: Loot }) {
       )}
       {l.salvaged > 0 && <li>กระเป๋าเต็ม แยกชิ้นได้ +{l.salvaged} อัญมณี</li>}
       {l.legend > 0 && <li>+{l.legend} เหรียญตำนาน</li>}
+      {l.rare && <li className={`px-rare-drop px-rare-${l.rare}`}>ดรอประดับ{RARE_TH[l.rare]}!</li>}
       {l.tokens > 0 && <li>+{l.tokens} เหรียญสุ่มเหรียญตรา</li>}
     </>
   );

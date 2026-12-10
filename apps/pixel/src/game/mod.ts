@@ -5,6 +5,7 @@ import type { Grid } from "@/art/paint";
 import { H, W } from "@/art/paint";
 import { BOSSES, CHAPTERS, ELEMENTS, FOES, HEROES } from "./data";
 import { FX, SKILLS } from "./tuning";
+import { DROPS } from "./drops";
 
 z.config({ jitless: true });
 
@@ -95,6 +96,8 @@ const schema = z.object({
     })
     .partial()
     .default({}),
+  /** relic drop percents per farm win */
+  drops: z.object({ legendary: num, mythic: num, secret: num }).partial().default({}),
   // a repainted sprite: H rows of W cells, a colour or empty
   sprites: z
     .record(z.string().max(40), z.array(z.array(hex.nullable()).length(W)).length(H))
@@ -105,7 +108,7 @@ export type Mod = z.infer<typeof schema>;
 export const emptyMod = (): Mod => schema.parse({});
 
 /** the game as shipped, for "reset" and for showing what changed */
-export const DEFAULTS = structuredClone({ HEROES, FOES, BOSSES, CHAPTERS, SKILLS, FX });
+export const DEFAULTS = structuredClone({ HEROES, FOES, BOSSES, CHAPTERS, SKILLS, FX, DROPS });
 
 /** repainted sprites by ref; `gridOf` looks here first */
 export const SPRITES: Record<string, Grid> = {};
@@ -157,5 +160,6 @@ export function applyMod(mod: Mod) {
   for (const [k, v] of Object.entries(mod.skills))
     Object.assign(SKILLS[k as keyof typeof SKILLS], v);
   Object.assign(FX, mod.fx);
+  Object.assign(DROPS, mod.drops);
   Object.assign(SPRITES, mod.sprites);
 }

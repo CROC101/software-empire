@@ -18,6 +18,7 @@ import {
   type Item,
 } from "./gear";
 import type { Rng } from "./rng";
+import { rollRare, type Rare } from "./drops";
 import type { Wave } from "./waves";
 
 // zod probes `new Function` when a schema is built; the build CSP has no 'unsafe-eval'
@@ -85,6 +86,14 @@ const schema = z.object({
     .length(4)
     .default(() => Array.from({ length: 4 }, () => [null, null, null, null])),
   preset: z.number().int().min(0).max(3).default(0),
+  /** rare relics from the farm modes */
+  relics: z
+    .object({
+      legendary: z.number().int().min(0),
+      mythic: z.number().int().min(0),
+      secret: z.number().int().min(0),
+    })
+    .default({ legendary: 0, mythic: 0, secret: 0 }),
 });
 
 export type Save = z.infer<typeof schema>;
@@ -112,6 +121,7 @@ export function newSave(): Save {
     autoSell: false,
     presets: Array.from({ length: 4 }, () => [null, null, null, null]),
     preset: 0,
+    relics: { legendary: 0, mythic: 0, secret: 0 },
   };
 }
 
@@ -209,7 +219,8 @@ export function allyOf(save: Save, id: string, slot: number): Unit | undefined {
   if (!o) return undefined;
   const u = makeAlly(id, o.level, o.dupes, slot, bonusOf(save, id));
   // same key as skinRef in ui/sprite
-  return o.skin ? { ...u, art: `${id}~${o.skin}` } : u;
+  const v = o.awakened ? { ...u, evo: true } : u;
+  return o.skin ? { ...v, art: `${id}~${o.skin}` } : v;
 }
 
 /** one number to compare heroes and teams by */
@@ -271,6 +282,7 @@ export type Loot = {
   chapter: number;
   legend: number;
   tokens: number;
+  rare?: Rare;
 };
 
 /** what a won wave drops besides gems and XP */
@@ -301,7 +313,10 @@ export function loot(
     item = got.item;
     salvaged = got.gems;
   }
-  return { save: s, loot: { item, salvaged, ore, shards, chapter, legend, tokens } };
+  // relics only drop in the farm modes
+  const rare = w.mode === "farm" || w.mode === "bossfarm" ? rollRare(rng) : undefined;
+  if (rare) s = { ...s, relics: { ...s.relics, [rare]: s.relics[rare] + 1 } };
+  return { save: s, loot: { item, salvaged, ore, shards, chapter, legend, tokens, rare } };
 }
 
 export const LEGEND_PRICE = 10;

@@ -5,7 +5,8 @@ import { must } from "./must";
 import { CHAPTERS, foeById, type Chapter } from "./data";
 import { makeFoe, type Unit } from "./battle";
 
-export type Mode = "story" | "infinite";
+/** farm: replay a cleared story wave for relics; bossfarm: n = chapter, only its boss */
+export type Mode = "story" | "infinite" | "farm" | "bossfarm";
 export const STORY_WAVES = CHAPTERS.length * 10;
 
 export type Wave = {
@@ -18,10 +19,11 @@ export type Wave = {
   level: number;
 };
 
-export function waveInfo(mode: Mode, n: number): Wave {
+export function waveInfo(mode: Mode, at: number): Wave {
+  const n = mode === "bossfarm" ? at * 10 : at;
   const chapter = must(CHAPTERS[Math.floor((n - 1) / 10) % CHAPTERS.length]);
   const step = ((n - 1) % 10) + 1;
-  const level = mode === "story" ? 1 + Math.floor((n - 1) * 1.3) : 3 + Math.floor(n * 1.6);
+  const level = mode !== "infinite" ? 1 + Math.floor((n - 1) * 1.3) : 3 + Math.floor(n * 1.6);
   return { mode, n, chapter, step, boss: step === 10, level };
 }
 
@@ -47,5 +49,6 @@ export function reward(w: Wave, firstClear: boolean) {
   const xp = (30 + w.n * 8) * (w.boss ? 2 : 1);
   const full = w.boss ? 120 : 15 + Math.floor(w.n / 5) * 5;
   const gems = w.mode === "infinite" ? Math.round(full * 0.6) : firstClear ? full : 5;
+  // farm modes pay XP and loot, the relic roll is the prize
   return { gems, xp, scrolls: w.boss ? 3 : 0 };
 }

@@ -882,3 +882,112 @@ button.px-frame:disabled {
     transform: translate(-2px, 0);
   }
 }
+
+/* awakened final form: aura behind the sprite (transform / opacity only) */
+.px-evo {
+  z-index: 0;
+}
+.px-evo > i {
+  position: absolute;
+  display: block;
+}
+.px-evo-ring {
+  left: 50%;
+  top: 55%;
+  width: 120%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 2px dashed color-mix(in oklab, var(--em-gold-300) 70%, transparent);
+  box-shadow: 0 0 18px color-mix(in oklab, var(--em-gold-300) 45%, transparent);
+  opacity: 0.6;
+}
+.px-evo-flame {
+  left: 10%;
+  right: 10%;
+  bottom: 0;
+  height: 90%;
+  border-radius: 50% 50% 20% 20%;
+  background: radial-gradient(
+    ellipse at 50% 100%,
+    color-mix(in oklab, #a855f7 70%, transparent),
+    transparent 70%
+  );
+  transform-origin: 50% 100%;
+  opacity: 0.7;
+}
+.px-evo-flame-2 {
+  background: radial-gradient(
+    ellipse at 50% 100%,
+    color-mix(in oklab, var(--em-gold-300) 60%, transparent),
+    transparent 65%
+  );
+  left: 25%;
+  right: 25%;
+}
+.px-evo-spark {
+  bottom: 10%;
+  width: 3px;
+  height: 3px;
+  background: var(--em-gold-300);
+  opacity: 0;
+}
+.px-evo-glow {
+  filter: drop-shadow(0 0 6px color-mix(in oklab, #a855f7 80%, transparent));
+}
+.px-rare-drop {
+  font-weight: 800;
+}
+.px-rare-legendary {
+  color: var(--em-gold-300);
+}
+.px-rare-mythic {
+  color: #f472b6;
+}
+.px-rare-secret {
+  color: #a78bfa;
+  text-shadow: 0 0 8px #a78bfa;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .px-evo-ring {
+    animation: px-evo-spin 6s linear infinite;
+  }
+  .px-evo-flame {
+    animation: px-evo-flick 0.9s ease-in-out infinite alternate;
+  }
+  .px-evo-flame-2 {
+    animation-duration: 0.6s;
+    animation-delay: -0.3s;
+  }
+  .px-evo-spark {
+    animation: px-evo-rise 2.1s ease-out infinite;
+  }
+}
+@keyframes px-evo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes px-evo-flick {
+  from {
+    transform: scale(0.92, 0.85);
+    opacity: 0.55;
+  }
+  to {
+    transform: scale(1.05, 1.12);
+    opacity: 0.85;
+  }
+}
+@keyframes px-evo-rise {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-120px) scale(0.4);
+    opacity: 0;
+  }
+}

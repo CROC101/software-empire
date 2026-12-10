@@ -10,6 +10,8 @@ import { SKILLS } from "./tuning";
 export type Side = "ally" | "foe";
 
 export type Unit = {
+  /** awakened: the final form, drawn with an aura */
+  evo?: boolean;
   uid: string;
   side: Side;
   ref: string;
