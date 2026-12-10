@@ -70,7 +70,8 @@ function spot(u: Unit) {
   const front = u.row === "front";
   const x = u.side === "ally" ? (front ? 40 : 22) : front ? 62 : 82;
   // the boss stands lowest, so its head clears the top HUD
-  const y = u.boss ? 80 : 52 + (u.slot % 2) * 20 + (front ? 0 : -6);
+  // everyone stands on the plaza (the lower half of the stage); feet sit at y
+  const y = u.boss ? 88 : 64 + (u.slot % 2) * 18 + (front ? 0 : -5);
   return { left: `${x}%`, top: `${y}%` };
 }
 
@@ -399,6 +400,16 @@ export function BattleView({
                 <Plus className="size-4" aria-hidden />
               </button>
             </div>
+            <p
+              className="px-frame flex w-52 items-center gap-2 py-1 pl-3 pr-1 text-sm"
+              title="ตอนนี้เล่นคนเดียวในเครื่องนี้ โหมดเล่นกับเพื่อนยังไม่มา"
+            >
+              <Users className="size-4 text-[var(--em-sky-400)]" aria-hidden />
+              ผู้เล่น
+              <span className="ml-auto bg-[var(--em-gold-500)] px-2.5 font-heading font-bold tabular-nums text-[var(--em-ink-975)]">
+                1
+              </span>
+            </p>
             <details className="px-frame w-52 text-sm">
               <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3">
                 <BarChart3 className="size-4 text-white/70" aria-hidden /> สถิติการต่อสู้
@@ -503,29 +514,8 @@ export function BattleView({
                     </div>
                   </div>
                 )}
-                <div
-                  className={`${acting === u.uid ? "px-lunge" : ""} ${hurt.has(u.uid) ? "px-hurt" : ""}`}
-                >
-                  <div
-                    className={down ? "" : "px-idle vt-live"}
-                    style={{ animationDelay: `${u.slot * 0.2}s` }}
-                  >
-                    <Sprite
-                      id={u.ref}
-                      flip={u.side === "foe"}
-                      className={
-                        u.boss
-                          ? "mx-auto h-44 w-36 sm:h-72 sm:w-56"
-                          : "mx-auto h-20 w-16 sm:h-28 sm:w-22"
-                      }
-                    />
-                  </div>
-                </div>
-                {u.shield > 0 && (
-                  <div className="px-shield pointer-events-none absolute inset-0" aria-hidden />
-                )}
                 {!down && !u.boss && u.side === "ally" && (
-                  <div className="mx-auto mt-0.5 w-20 sm:w-24">
+                  <div className="mx-auto mb-1 w-20 sm:w-24">
                     <p className="flex items-center justify-center gap-1 text-[11px]">
                       <Dot color={el.color} />
                       <span className="truncate text-white [text-shadow:0_1px_0_rgb(0_0_0/0.9)]">
@@ -557,9 +547,37 @@ export function BattleView({
                   </div>
                 )}
                 {!down && !u.boss && u.side === "foe" && (
-                  <div className="mx-auto mt-0.5 w-14 sm:w-18">
+                  <div className="mx-auto mb-1 w-14 sm:w-18">
                     <Bar value={u.hp} max={u.maxHp} color="var(--em-coral-500)" />
                   </div>
+                )}
+                {!down && u.side === "ally" && (
+                  <div
+                    className="px-aura vt-live pointer-events-none absolute inset-x-[-18%] -bottom-1.5 h-4 sm:h-5"
+                    style={{ "--aura": el.color } as React.CSSProperties}
+                    aria-hidden
+                  />
+                )}
+                <div
+                  className={`${acting === u.uid ? "px-lunge" : ""} ${hurt.has(u.uid) ? "px-hurt" : ""}`}
+                >
+                  <div
+                    className={down ? "" : "px-idle vt-live"}
+                    style={{ animationDelay: `${u.slot * 0.2}s` }}
+                  >
+                    <Sprite
+                      id={u.ref}
+                      flip={u.side === "foe"}
+                      className={
+                        u.boss
+                          ? "mx-auto h-52 w-40 sm:h-96 sm:w-72"
+                          : "mx-auto h-20 w-16 sm:h-36 sm:w-28"
+                      }
+                    />
+                  </div>
+                </div>
+                {u.shield > 0 && (
+                  <div className="px-shield pointer-events-none absolute inset-0" aria-hidden />
                 )}
                 {fx
                   .filter((f) => f.uid === u.uid)
@@ -695,6 +713,17 @@ export function BattleView({
               </button>
             );
           })}
+          {Array.from({ length: Math.max(0, 4 - allyUnits.length) }, (_, i) => (
+            <button
+              key={`empty${i}`}
+              type="button"
+              onClick={() => onMenu("team")}
+              className="px-frame flex flex-col items-center justify-center gap-1 p-1.5 text-xs text-white/70 sm:flex-row sm:gap-2"
+            >
+              <Plus className="size-5" aria-hidden />
+              ช่องว่าง แตะจัดทีม
+            </button>
+          ))}
         </div>
 
         <button
