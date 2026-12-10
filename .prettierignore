@@ -31,3 +31,4 @@ templates/
 
 # Google Search Console ownership file: exact bytes, never reformat
 apps/hub/public/google*.html
+apps/pixel/src/vendor/

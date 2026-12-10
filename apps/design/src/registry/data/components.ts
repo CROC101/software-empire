@@ -804,4 +804,40 @@ export const components: readonly Entry[] = [
     prompt:
       "Build a site assistant mascot: a crocodile head drawn in SVG at a waterline (eyes, nostrils and back ridge above a wavy water band, a V of wake), bobbing and blinking only when reduced motion is off, fixed in a bottom corner as a round button. Tapping it opens a non-modal chat panel (Escape closes) with a greeting, the conversation in an aria-live list, three suggested questions as chips, and a text box. Answer from a list of { question, answer, link, extra keywords } facts built from the site's own content, matched by shared character pairs so languages without spaces (Thai) work, with an honest 'I do not know, ask the owner' reply and a contact link below a match threshold. AI, all on the visitor's device: (0) Chrome's built-in Gemini Nano (LanguageModel, en only) with the Translator API carrying th to en and back: used at once when availability() of all three is 'available', offered as a button when 'downloadable', a fresh session per question with English rules plus the translated facts as initialPrompts; (1) on the visitor's click, when navigator.gpu exists, Qwen3-0.6B (q4f16_1 when the adapter has shader-f16, else q4f32_1) through @mlc-ai/web-llm (dynamic import, show the true download size and a percent, enable_thinking false, remember the choice so later visits load from Cache Storage; CSP needs script-src 'wasm-unsafe-eval' and connect-src for huggingface.co, *.hf.co and raw.githubusercontent.com); (2) a local Ollama (/api/tags, then /api/chat with the facts as the only source in the system prompt and <think> blocks stripped), but only on localhost or after the visitor opts in, because a public site calling localhost triggers the browser's local-network permission prompt; remember the opt-in in localStorage inside try/catch. Render model output as text, never HTML. Use your stack's design tokens for every colour.",
   },
+  {
+    ...def(
+      "2026-12-10",
+      "interaction",
+      "pixel-battle",
+      "Pixel Battle",
+      "ฉากต่อสู้ผลัดกันตีแบบพิกเซลจากเกม Pixel: กดโจมตีแล้วตัวละครพุ่ง ตัวเลขดาเมจลอย ตีครบเกจแล้วปลดท่าไม้ตายพร้อมแถบคัตอิน ในกรอบทองสองชั้นแบบหน้าจอเรดบอส ดาเมจเป็นตัวเลขทองใหญ่ คริติคอลมีป้ายบอก",
+      ["pixel art", "turn based", "cut-in", "game"],
+    ),
+    prompt:
+      "Build a turn-based pixel duel: a hero and a foe drawn as SVG rects from short string grids (one letter per palette colour, shape-rendering crispEdges so pixels stay hard at any size), the foe mirrored with scaleX(-1). An Attack button makes the hero lunge forward and back, the foe shake and flicker, and a damage number float up and fade. Each hit fills an energy gauge; when it is full an Ultimate button unlocks, sweeps a skewed colour band with the hero's portrait and the move name across the stage (aria-live), and deals big damage in gold. HP and gauge bars scale with transform only. With reduced motion, keep the numbers and the band but drop the movement. At 0 HP offer a replay button. Use your stack's design tokens for every colour. Frame the HP bar and the controls in a gold double frame (a gold border, an inset dark line, then a faint inner gold line, a hard 3px drop shadow), and show damage as large gold numbers with thousands separators; a critical hit adds a small coral label above the number. In the full game the stage is a cobbled plaza in front of a keep: each fighter stands on the stones with a name tag and HP bar above the head and a ring in its element colour under its feet that breathes with transform and opacity only.",
+  },
+  {
+    ...def(
+      "2026-12-10",
+      "interaction",
+      "pixel-hero-panel",
+      "Pixel Hero Panel",
+      "หน้าเมนูเกม Pixel ในกรอบทองสองชั้น: เมนูข้างซ้าย (ฮีโร่ กระเป๋า เหรียญตรา) ป้ายชื่อสีทองด้านบน กดฮีโร่แล้วเปิดหน้ารายละเอียด สลับดูค่าพื้นฐานกับค่ารวมอุปกรณ์และตื่นรู้ ปุ่มย้อนกลับสีน้ำเงิน",
+      ["pixel art", "game menu", "inventory", "game"],
+    ),
+    prompt:
+      "Build a game meta menu as a modal: a gold double frame (gold border, inset dark line, faint inner gold line, hard 3px drop shadow) with a small gold title plate centred on the top edge, a red close button top right and a blue back button top left that appears only inside a sub-view (Escape goes back, then closes). A column of square side tabs on the left switches between Heroes, Bag and Emblems with aria-pressed. Heroes shows a team strip of four slots with presets and a team power number, then search, element and sort filters and a grid of hero chips (sprite, name, stars, level). Clicking a chip opens a detail view: portrait, stars, level and XP bar on the left; tabs for Stats, Gear, Skin and Upgrade on the right. Stats has a toggle between base and full values (with gear, emblem and awakening) and shows HP, attack, speed, defence, crit, lifesteal, dodge and power in a tabular-nums grid, plus the ultimate's text. Gear has two slots that open an equip picker. Enter views with opacity and a short rise only; with reduced motion, no movement. Use your stack's design tokens for every colour.",
+  },
+  {
+    ...def(
+      "2026-12-10",
+      "interaction",
+      "pixel-studio",
+      "Pixel Studio",
+      "สตูดิโอของเกม Pixel ย่อส่วน: วาดสไปรต์ทีละพิกเซล เลือกสี ยางลบ วาดสมมาตรซ้ายขวา ในเกมเต็มแก้ตัวละคร ศัตรู แมพ ค่าสกิล เอฟเฟกต์ตอนตี แล้วส่งออกเป็นไฟล์ JSON ได้",
+      ["pixel art", "sprite editor", "game", "mod"],
+    ),
+    prompt:
+      "Build an in-game studio where the owner edits the whole game without code. Tabs: characters (name, title, element, row, stars, the four base stats, ultimate and its name, skin/hair/outfit/trim/eye/cape colours, weapon, hair style, with a live sprite preview), foes and bosses (name, element, shape, stats, two colours), maps (chapter name, three sky, two hill and two ground colours, sun or moon, which foes appear, which boss, with a live backdrop), skill numbers, hit effects (spark counts, radii, shockwave ring, slash, screen shake, embers, with a 'try a hit' preview) and a pixel editor (pen, eraser, eyedropper, mirror, palette of colours already in the sprite, export PNG through a canvas, reset to the generated sprite). Keep edits as a draft; Save writes one JSON object to localStorage and reloads, where it is validated with a schema (hex colours only, bounded numbers, sprites of exactly H rows by W cells) and laid over the shipped data before the first render. Export and import that JSON as a file. Use your stack's design tokens for every colour.",
+  },
 ];
