@@ -50,8 +50,8 @@ import { reward, STORY_WAVES, waveFoes, waveInfo } from "./waves";
 const team = () => STARTERS.map((id, slot) => makeAlly(id, 10, 0, slot));
 
 describe("data", () => {
-  it("has 12 original heroes with unique ids and every star tier", () => {
-    expect(new Set(HEROES.map((h) => h.id)).size).toBe(12);
+  it("has 13 original heroes with unique ids and every star tier", () => {
+    expect(new Set(HEROES.map((h) => h.id)).size).toBe(13);
     for (const s of [3, 4, 5]) expect(HEROES.some((h) => h.stars === s)).toBe(true);
   });
   it("element wheel: fire beats wind, water beats fire, light and dark beat each other", () => {
@@ -94,6 +94,21 @@ describe("battle", () => {
     const events = fireUlt(b, "a0", rng);
     expect(events[0]).toMatchObject({ kind: "ult", from: "a0" });
     expect(must(b.units[0]).gauge).toBe(0);
+  });
+  it("a time stop freezes every foe for one turn, then five knives land", () => {
+    const vael = makeAlly("vael", 10, 0, 2);
+    const foes = [makeFoe("golem-e", 40, 0), makeFoe("golem-e", 40, 1)];
+    const b = newBattle([vael], foes);
+    vael.gauge = GAUGE_FULL;
+    const events = fireUlt(b, vael.uid, seeded(3));
+    expect(events.filter((e) => e.kind === "freeze")).toHaveLength(2);
+    expect(events.filter((e) => e.kind === "hit")).toHaveLength(5);
+    // the frozen foes lose their turn: only vael acts this round
+    b.queue = [];
+    const rng = seeded(4);
+    const actors = [step(b, rng), step(b, rng)].map((ev) => ev.find((e) => e.kind === "act"));
+    expect(actors.every((e) => e?.kind === "act" && e.from === vael.uid)).toBe(true);
+    expect(foes.every((f) => f.frozen === 0)).toBe(true);
   });
   it("heal never goes over max HP", () => {
     const mina = makeAlly("mina", 5, 0, 2);

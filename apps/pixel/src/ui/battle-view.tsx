@@ -211,6 +211,8 @@ export function BattleView({
           add.push({ id, kind: "num", uid: e.to, text: `โล่ ${e.amount}`, tone: "shield" });
         if (e.kind === "rally")
           add.push({ id, kind: "num", uid: e.to, text: "พลังโจมตีขึ้น", tone: "shield" });
+        if (e.kind === "freeze")
+          add.push({ id, kind: "num", uid: e.to, text: "หยุดนิ่ง", tone: "miss" });
       }
       setHurt(hit);
       if (Object.keys(gain).length)
@@ -475,6 +477,11 @@ export function BattleView({
         </nav>
 
         {/* ---------- the field ---------- */}
+        {b.units.some((u) => u.frozen > 0 && u.hp > 0) && (
+          <div className="px-timestop pointer-events-none absolute inset-0 z-10" aria-hidden>
+            <span className="px-timestop-clock" />
+          </div>
+        )}
         {b.units.map((u) => {
           const down = u.hp <= 0;
           const dir = u.side === "ally" ? 1 : -1;

@@ -29,6 +29,8 @@ export type Unit = {
   shield: number;
   /** rounds of +30% attack left */
   rally: number;
+  /** turns it still skips, frozen by a time stop */
+  frozen: number;
   /** sprite key when it differs from ref (a hero skin) */
   art?: string;
   /** extra crit chance, lifesteal and dodge, 0..1 (gear and emblems) */
@@ -57,6 +59,7 @@ export type BattleEvent =
   | { kind: "heal"; to: string; amount: number }
   | { kind: "shield"; to: string; amount: number }
   | { kind: "rally"; to: string }
+  | { kind: "freeze"; to: string }
   | { kind: "down"; uid: string }
   | { kind: "end"; winner: Side };
 
@@ -102,6 +105,7 @@ export function makeAlly(
     boss: false,
     shield: 0,
     rally: 0,
+    frozen: 0,
     crit: (bonus.crit ?? 0) / 100,
     life: (bonus.life ?? 0) / 100,
     // a hero that never gets hit breaks the game: dodge stops at 40%
@@ -134,6 +138,7 @@ export function makeFoe(id: string, level: number, slot: number): Unit {
     boss: !!foe.boss,
     shield: 0,
     rally: 0,
+    frozen: 0,
     crit: 0,
     life: 0,
     dodge: 0,
@@ -248,6 +253,19 @@ export function fireUlt(b: Battle, uid: string, rng: Rng): BattleEvent[] {
       if (t) events.push(...hit(b, u, t, 1.8, rng, true));
       break;
     }
+    case "timestop": {
+      // every foe loses its next turn, then five knives find whoever is weakest
+      for (const f of alive(b, other(u.side))) {
+        f.frozen = 1;
+        events.push({ kind: "freeze", to: f.uid });
+      }
+      for (let k = 0; k < 5; k++) {
+        const foes = alive(b, other(u.side));
+        if (!foes.length) break;
+        events.push(...hit(b, u, weakest(foes), 0.7, rng, true));
+      }
+      break;
+    }
   }
   return finish(b, events);
 }
@@ -273,6 +291,10 @@ export function step(b: Battle, rng: Rng): BattleEvent[] {
     }
     const u = unit(b, must(b.queue.shift()));
     if (u.hp <= 0) continue;
+    if (u.frozen > 0) {
+      u.frozen -= 1;
+      continue;
+    }
     if (u.side === "foe" && ultReady(u)) return fireUlt(b, u.uid, rng);
     const t = pickTarget(b, u);
     if (!t) return finish(b, []);

@@ -31,7 +31,7 @@ export function matchup(attacker: Element, defender: Element): 1 | 0 | -1 {
 }
 
 export type Role = "front" | "back";
-export type Ult = "blast" | "strike" | "heal" | "guard" | "rally";
+export type Ult = "blast" | "strike" | "heal" | "guard" | "rally" | "timestop";
 export type Weapon = "sword" | "staff" | "bow" | "fist" | "spear" | "scythe" | "daggers";
 export type Hair = "spiky" | "long" | "short" | "ponytail" | "twin" | "hood" | "bob" | "wild";
 
@@ -307,6 +307,27 @@ export const HEROES: Hero[] = [
       weapon: "sword",
       hairStyle: "long",
       cape: "#2a1020",
+    },
+  },
+  {
+    id: "vael",
+    name: "วาเอล",
+    title: "เคานต์เข็มนาฬิกาโลหิต",
+    element: "dark",
+    role: "back",
+    stars: 5,
+    base: { hp: 140, atk: 42, def: 11, spd: 16 },
+    ult: "timestop",
+    ultName: "สนธยาหยุดกาล",
+    look: {
+      skin: skin.fair,
+      hair: "#e6e2f0",
+      outfit: "#3a0d1a",
+      trim: "#e8c25a",
+      eyes: "#ff2a40",
+      weapon: "daggers",
+      hairStyle: "long",
+      cape: "#12080e",
     },
   },
 ];
