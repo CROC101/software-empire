@@ -52,7 +52,7 @@ function Pixels({ rows, flip }: { rows: string[]; flip?: boolean }) {
       aria-hidden
     >
       {rows.flatMap((row, y) =>
-        [...row].map((ch, x) =>
+        Array.from(row, (ch, x) =>
           ch === "." ? null : (
             <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} fill={INK[ch]} />
           ),
