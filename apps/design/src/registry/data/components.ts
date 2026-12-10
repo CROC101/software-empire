@@ -810,10 +810,10 @@ export const components: readonly Entry[] = [
       "interaction",
       "pixel-battle",
       "Pixel Battle",
-      "ฉากต่อสู้ผลัดกันตีแบบพิกเซลจากเกม Pixel: กดโจมตีแล้วตัวละครพุ่ง ตัวเลขดาเมจลอย ตีครบเกจแล้วปลดท่าไม้ตายพร้อมแถบคัตอิน",
+      "ฉากต่อสู้ผลัดกันตีแบบพิกเซลจากเกม Pixel: กดโจมตีแล้วตัวละครพุ่ง ตัวเลขดาเมจลอย ตีครบเกจแล้วปลดท่าไม้ตายพร้อมแถบคัตอิน ในกรอบทองสองชั้นแบบหน้าจอเรดบอส ดาเมจเป็นตัวเลขทองใหญ่ คริติคอลมีป้ายบอก",
       ["pixel art", "turn based", "cut-in", "game"],
     ),
     prompt:
-      "Build a turn-based pixel duel: a hero and a foe drawn as SVG rects from short string grids (one letter per palette colour, shape-rendering crispEdges so pixels stay hard at any size), the foe mirrored with scaleX(-1). An Attack button makes the hero lunge forward and back, the foe shake and flicker, and a damage number float up and fade. Each hit fills an energy gauge; when it is full an Ultimate button unlocks, sweeps a skewed colour band with the hero's portrait and the move name across the stage (aria-live), and deals big damage in gold. HP and gauge bars scale with transform only. With reduced motion, keep the numbers and the band but drop the movement. At 0 HP offer a replay button. Use your stack's design tokens for every colour.",
+      "Build a turn-based pixel duel: a hero and a foe drawn as SVG rects from short string grids (one letter per palette colour, shape-rendering crispEdges so pixels stay hard at any size), the foe mirrored with scaleX(-1). An Attack button makes the hero lunge forward and back, the foe shake and flicker, and a damage number float up and fade. Each hit fills an energy gauge; when it is full an Ultimate button unlocks, sweeps a skewed colour band with the hero's portrait and the move name across the stage (aria-live), and deals big damage in gold. HP and gauge bars scale with transform only. With reduced motion, keep the numbers and the band but drop the movement. At 0 HP offer a replay button. Use your stack's design tokens for every colour. Frame the HP bar and the controls in a gold double frame (a gold border, an inset dark line, then a faint inner gold line, a hard 3px drop shadow), and show damage as large gold numbers with thousands separators; a critical hit adds a small coral label above the number.",
   },
 ];

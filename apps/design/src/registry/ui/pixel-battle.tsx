@@ -42,6 +42,10 @@ const INK: Record<string, string> = {
   d: "var(--em-croc-800)",
 };
 
+// the game's gold double frame: gold rim, dark line, faint inner gold line
+const FRAME =
+  "border-2 border-(--em-gold-500) bg-(--em-ink-950) shadow-[inset_0_0_0_2px_var(--em-ink-975),inset_0_0_0_3px_color-mix(in_oklab,var(--em-gold-300)_50%,transparent),0_3px_0_rgb(0_0_0/0.55)]";
+
 function Pixels({ rows, flip }: { rows: string[]; flip?: boolean }) {
   return (
     <svg
@@ -62,19 +66,22 @@ function Pixels({ rows, flip }: { rows: string[]; flip?: boolean }) {
   );
 }
 
-/** A turn-based pixel duel: hits fill a gauge, a full gauge unlocks an ultimate with a cut-in. */
+/** A turn-based pixel duel in a gold-framed raid HUD: hits fill a gauge, a full gauge unlocks an ultimate with a cut-in. */
 export default function PixelBattle() {
   const still = useReducedMotion();
   const [hp, setHp] = useState(100);
   const [gauge, setGauge] = useState(0);
-  const [hit, setHit] = useState<{ id: number; dmg: number; big: boolean } | null>(null);
+  const [hit, setHit] = useState<{ id: number; dmg: number; big: boolean; crit: boolean } | null>(
+    null,
+  );
   const [cutin, setCutin] = useState(false);
 
   const strike = (big: boolean) => {
     const dmg = big ? 38 : 9 + Math.floor(Math.random() * 6);
+    const crit = !big && Math.random() < 0.2;
     setHp((h) => Math.max(0, h - dmg));
     setGauge((g) => (big ? 0 : Math.min(100, g + 34)));
-    setHit({ id: Date.now(), dmg, big });
+    setHit({ id: Date.now(), dmg, big, crit });
     if (big) {
       setCutin(true);
       setTimeout(() => setCutin(false), 900);
@@ -112,13 +119,16 @@ export default function PixelBattle() {
                 initial={{ y: 0, opacity: 1, scale: 1.3 }}
                 animate={{ y: still ? 0 : -30, opacity: 0, scale: 1 }}
                 transition={{ duration: 0.9 }}
-                className={`absolute left-1/2 top-0 -translate-x-1/2 font-black ${hit.big ? "text-2xl text-(--em-gold-300)" : "text-lg"}`}
+                className={`absolute left-1/2 top-0 -translate-x-1/2 text-center font-black text-(--em-gold-300) [text-shadow:0_2px_0_var(--em-ink-975)] ${hit.big || hit.crit ? "text-4xl" : "text-2xl"}`}
               >
-                {hit.dmg}
+                {hit.crit && (
+                  <small className="block text-xs text-(--em-coral-400)">คริติคอล</small>
+                )}
+                {hit.dmg.toLocaleString("en")}
               </motion.span>
             )}
           </AnimatePresence>
-          <div className="relative mx-auto mt-1 h-4 w-24 border border-(--em-ink-700) bg-black/60">
+          <div className={`relative mx-auto mt-1 h-5 w-24 p-0.5 ${FRAME}`}>
             <div
               className="h-full origin-left bg-(--em-coral-500) transition-transform"
               style={{ transform: `scaleX(${hp / 100})` }}
@@ -146,10 +156,10 @@ export default function PixelBattle() {
         )}
       </AnimatePresence>
 
-      <div className="flex flex-wrap items-center justify-center gap-3 self-end p-4">
+      <div className={`m-3 flex flex-wrap items-center justify-center gap-3 self-end p-3 ${FRAME}`}>
         <div className="h-1.5 w-24 bg-black/60" aria-label={`พลัง ${gauge} จาก 100`} role="img">
           <div
-            className="h-full origin-left bg-(--em-sky-400) transition-transform"
+            className="h-full origin-left bg-(--em-violet-500) transition-transform"
             style={{ transform: `scaleX(${gauge / 100})` }}
           />
         </div>

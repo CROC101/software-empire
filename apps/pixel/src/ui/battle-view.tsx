@@ -1,15 +1,20 @@
 import {
+  Backpack,
   BarChart3,
-  BookOpen,
+  Castle,
+  ChevronRight,
+  ChevronsRight,
   ChevronsUp,
-  FastForward,
+  Egg,
   Flame,
   Gem,
   LogOut,
+  MessageCircle,
   Plus,
   ScrollText,
   Shield,
   Sparkles,
+  Store,
   Swords,
   Timer,
   Users,
@@ -31,7 +36,7 @@ import { seeded } from "@/game/rng";
 import { COST } from "@/game/summon";
 import { waveFoes, type Wave } from "@/game/waves";
 import type { Tab } from "./app";
-import { Backdrop, Sprite, Stars } from "./sprite";
+import { Backdrop, BossBackdrop, ElementTag, Sprite, Stars } from "./sprite";
 
 type Fx =
   | { id: number; kind: "num"; uid: string; text: string; tone: "dmg" | "crit" | "heal" | "shield" }
@@ -41,10 +46,19 @@ type Fx =
 
 const BEAT = 640; // ms per action at 1x
 
-const MENU: { id: Tab; label: string; icon: typeof Swords; key: string }[] = [
-  { id: "home", label: "เล่น", icon: Swords, key: "var(--em-blue-600)" },
-  { id: "team", label: "ทีม", icon: Users, key: "var(--em-violet-600)" },
-  { id: "heroes", label: "ฮีโร่", icon: BookOpen, key: "var(--em-croc-600)" },
+/** the side menu; entries without a tab are parts of the game still to come */
+const MENU: { id?: Tab; label: string; icon: typeof Swords; key: string }[] = [
+  { id: "home", label: "ต่อสู้", icon: Swords, key: "var(--em-coral-500)" },
+  { id: "heroes", label: "ฮีโร่", icon: Users, key: "var(--em-violet-600)" },
+  {
+    label: "กระเป๋า",
+    icon: Backpack,
+    key: "color-mix(in oklab, var(--em-gold-500) 45%, var(--em-ink-900))",
+  },
+  { label: "สัตว์เลี้ยง", icon: Egg, key: "var(--em-gold-500)" },
+  { label: "กิลด์", icon: Castle, key: "var(--em-croc-600)" },
+  { label: "แชท", icon: MessageCircle, key: "var(--em-blue-600)" },
+  { label: "ร้านค้า", icon: Store, key: "var(--em-coral-500)" },
 ];
 
 const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
@@ -55,7 +69,8 @@ const clock = (s: number) =>
 function spot(u: Unit) {
   const front = u.row === "front";
   const x = u.side === "ally" ? (front ? 40 : 22) : front ? 62 : 82;
-  const y = 52 + (u.slot % 2) * 20 + (front ? 0 : -6);
+  // the boss stands lowest, so its head clears the top HUD
+  const y = u.boss ? 80 : 52 + (u.slot % 2) * 20 + (front ? 0 : -6);
   return { left: `${x}%`, top: `${y}%` };
 }
 
@@ -164,7 +179,7 @@ export function BattleView({
             id,
             kind: "num",
             uid: e.to,
-            text: String(e.dmg),
+            text: e.dmg.toLocaleString("en"),
             tone: e.crit ? "crit" : "dmg",
           });
           add.push({
@@ -246,111 +261,133 @@ export function BattleView({
   const best = Math.max(1, ...Object.values(dealt));
   const inRow = allyUnits.filter((u) => heroById(u.ref)?.role === u.row).length;
   const pulls = Math.floor(gems / COST.one);
+  const rage = boss ? Math.round((boss.gauge / GAUGE_FULL) * 100) : 0;
+  const title = boss
+    ? "บอสการบุกรุก"
+    : wave.mode === "story"
+      ? wave.chapter.name
+      : "โหมดไม่สิ้นสุด";
+  const sub = boss
+    ? `${boss.name} - ${wave.chapter.name}`
+    : `ด่าน ${wave.n} · ศัตรูรอบที่ ${wave.step}/10`;
 
   return (
     <div className="fixed inset-0 z-40 flex flex-col bg-[var(--em-ink-975)] text-white">
       <div className="relative flex-1 overflow-hidden">
-        <Backdrop chapter={wave.chapter} className="absolute inset-0 size-full" />
+        {wave.boss ? (
+          <BossBackdrop className="absolute inset-0 size-full" />
+        ) : (
+          <Backdrop chapter={wave.chapter} className="absolute inset-0 size-full" />
+        )}
 
         {/* ---------- top HUD ---------- */}
         <div className="absolute inset-x-0 top-0 z-30 flex flex-wrap items-start justify-between gap-2 p-2 sm:p-3">
           <div className="flex flex-col gap-2">
-            <div className="px-panel flex items-center gap-2 p-1.5 pr-3">
+            <div className="flex gap-1.5">
+              <button
+                type="button"
+                onClick={onLeave}
+                className="px-key px-key-gold min-h-10 px-2.5"
+                style={{ "--key": "var(--em-coral-500)" } as React.CSSProperties}
+                aria-label="ออกจากด่าน"
+              >
+                <LogOut className="size-4" aria-hidden />
+              </button>
+              <button
+                type="button"
+                onClick={() => onMenu("team")}
+                className="px-key px-key-gold min-h-10 px-2.5"
+                style={{ "--key": "var(--em-violet-600)" } as React.CSSProperties}
+                aria-label="จัดทีม"
+              >
+                <Users className="size-4" aria-hidden />
+              </button>
+            </div>
+            <div className="px-frame flex items-center gap-2 px-2.5 py-1.5">
               <span
-                className="grid size-10 place-items-center bg-[var(--em-blue-600)] font-heading text-lg font-black tabular-nums"
+                className="px-title text-xl tabular-nums sm:text-2xl"
                 aria-label={`เลเวลผู้เล่น ${account.level}`}
               >
-                {account.level}
+                Lv {account.level}
               </span>
-              <div className="w-24 sm:w-32">
-                <p className="text-xs text-white/70">เลเวลผู้เล่น</p>
+              <div className="w-28 sm:w-40">
                 <Bar
                   value={account.xp}
                   max={account.need}
-                  color="var(--em-gold-500)"
-                  text={`${account.xp}/${account.need}`}
+                  color="var(--em-violet-500)"
+                  text={`${account.xp.toLocaleString("en")} / ${account.need.toLocaleString("en")} XP`}
                   className=""
                 />
-              </div>
-            </div>
-            <div className="px-panel p-2">
-              <p className="px-tag">
-                {wave.mode === "story" ? wave.chapter.name : "โหมดไม่สิ้นสุด"}
-              </p>
-              <p className="text-xs text-white/70">ด่าน {wave.n}</p>
-              <div className="mt-2 flex flex-col gap-1.5">
-                <button
-                  type="button"
-                  onClick={onLeave}
-                  className="px-key"
-                  style={{ "--key": "var(--em-coral-500)" } as React.CSSProperties}
-                >
-                  <LogOut className="size-4" aria-hidden /> ออกจากด่าน
-                </button>
-                <button
-                  type="button"
-                  onClick={onAuto}
-                  aria-pressed={auto}
-                  className="px-key"
-                  style={
-                    {
-                      "--key": auto ? "var(--em-croc-600)" : "var(--em-ink-700)",
-                    } as React.CSSProperties
-                  }
-                >
-                  ท่าไม้ตายอัตโนมัติ: {auto ? "เปิด" : "ปิด"}
-                </button>
               </div>
             </div>
           </div>
 
           <div className="order-last flex w-full flex-col items-center gap-2 sm:order-none sm:w-auto sm:flex-1">
             <section
-              className="px-panel w-full max-w-sm px-3 py-2 text-center"
-              aria-label="ข้อมูลศัตรู"
+              className="px-frame px-banner w-full max-w-md px-4 py-2 text-center"
+              aria-label="ข้อมูลด่าน"
             >
-              <p className="px-tag text-sm">
-                {boss ? `บอส ${boss.name}` : `ศัตรูรอบที่ ${wave.step}/10`}
-              </p>
-              <div className="mt-1 flex items-center justify-center gap-4 text-xs tabular-nums">
-                <span className="inline-flex items-center gap-1" aria-label="เวลาที่สู้">
+              <h1 className="px-title text-2xl leading-tight sm:text-3xl">{title}</h1>
+              <p className="text-xs text-white/80 sm:text-sm">{sub}</p>
+              <div className="mt-1.5 flex flex-wrap items-center justify-center gap-1.5 text-xs sm:text-sm">
+                <span className="px-chip" aria-label="เวลาที่สู้">
                   <Timer className="size-4 text-white/70" aria-hidden />
                   {clock(secs)}
                 </span>
                 {boss ? (
-                  <span className="inline-flex items-center gap-1" aria-label="พลังบอส">
+                  <span className="px-chip" aria-label="ความโกรธของบอส">
                     <Flame className="size-4 text-[var(--em-coral-400)]" aria-hidden />
-                    {Math.round((boss.gauge / GAUGE_FULL) * 100)}%
+                    ความโกรธ {rage}%
                   </span>
                 ) : (
-                  <span>ศัตรูเหลือ {foesLeft}</span>
+                  <span className="px-chip">ศัตรูเหลือ {foesLeft}</span>
                 )}
-                <span className="inline-flex items-center gap-1" aria-label="ความเสียหายรวม">
-                  <Swords className="size-4 text-[var(--em-gold-300)]" aria-hidden />
-                  {compact.format(total)}
+                <span
+                  className="px-chip font-semibold text-[var(--em-gold-300)]"
+                  aria-label="ความเสียหายรวม"
+                >
+                  <Swords className="size-4" aria-hidden />
+                  {total.toLocaleString("en")}
                 </span>
               </div>
             </section>
-            <button
-              type="button"
-              onClick={onSpeed}
-              className="px-key"
-              style={{ "--key": "var(--em-ink-700)" } as React.CSSProperties}
-              aria-label={`ความเร็ว ${speed} เท่า`}
-            >
-              <FastForward className="size-4" aria-hidden /> {speed}x
-            </button>
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={onSpeed}
+                className="px-key px-key-gold px-big"
+                style={{ "--key": "var(--em-sky-500)" } as React.CSSProperties}
+                aria-label={`ความเร็ว ${speed} เท่า`}
+              >
+                <ChevronsRight className="size-5" aria-hidden /> {speed}X
+              </button>
+              <button
+                type="button"
+                onClick={onAuto}
+                aria-pressed={auto}
+                aria-label="ท่าไม้ตายอัตโนมัติ"
+                className="px-key px-key-gold px-big"
+                style={
+                  {
+                    "--key": auto ? "var(--em-croc-600)" : "var(--em-ink-700)",
+                  } as React.CSSProperties
+                }
+              >
+                อัตโนมัติ
+                <span className="text-xs font-semibold opacity-80">{auto ? "เปิด" : "ปิด"}</span>
+              </button>
+            </div>
           </div>
 
           <div className="flex flex-col items-end gap-2">
-            <div className="px-panel flex items-center gap-3 py-1 pl-3 pr-1 text-sm tabular-nums">
-              <span className="inline-flex items-center gap-1" aria-label={`อัญมณี ${gems}`}>
-                <Gem className="size-4 text-[var(--em-sky-400)]" aria-hidden />
-                {gems.toLocaleString("th-TH")}
-              </span>
+            <div className="px-frame flex items-center gap-3 py-1 pl-3 pr-1 text-sm tabular-nums">
               <span className="inline-flex items-center gap-1" aria-label={`คัมภีร์ ${scrolls}`}>
                 <ScrollText className="size-4 text-[var(--em-gold-300)]" aria-hidden />
-                {scrolls}
+                {scrolls.toLocaleString("en")}
+              </span>
+              <span className="inline-flex items-center gap-1" aria-label={`อัญมณี ${gems}`}>
+                <Gem className="size-4 text-[var(--em-sky-400)]" aria-hidden />
+                {gems.toLocaleString("en")}
               </span>
               <button
                 type="button"
@@ -362,16 +399,19 @@ export function BattleView({
                 <Plus className="size-4" aria-hidden />
               </button>
             </div>
-            <details className="px-panel w-48 text-sm">
-              <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-3">
-                <BarChart3 className="size-4 text-white/70" aria-hidden /> สถิติความเสียหาย
+            <details className="px-frame w-52 text-sm">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3">
+                <BarChart3 className="size-4 text-white/70" aria-hidden /> สถิติการต่อสู้
+                <ChevronRight className="ml-auto size-4" aria-hidden />
               </summary>
-              <ul className="flex flex-col gap-1.5 px-3 pb-3">
+              <ul className="flex flex-col gap-1.5 px-3 pb-2">
                 {allyUnits.map((u) => (
                   <li key={u.uid}>
                     <p className="flex justify-between text-xs">
                       <span className="truncate">{u.name}</span>
-                      <span className="tabular-nums">{compact.format(dealt[u.uid] ?? 0)}</span>
+                      <span className="tabular-nums">
+                        {(dealt[u.uid] ?? 0).toLocaleString("en")}
+                      </span>
                     </p>
                     <Bar
                       value={dealt[u.uid] ?? 0}
@@ -381,23 +421,28 @@ export function BattleView({
                   </li>
                 ))}
               </ul>
+              <p className="border-t border-black/50 px-3 py-2 text-xs text-white/80">
+                ยืนแถวถนัด {inRow}/{allyUnits.length} ตัว ได้พลัง +10%
+              </p>
             </details>
           </div>
         </div>
 
-        {/* ---------- left menu ---------- */}
+        {/* ---------- left menu: the parts still to come are shown, locked ---------- */}
         <nav
-          className="absolute left-2 top-1/2 z-30 hidden -translate-y-1/2 flex-col gap-2 sm:flex"
+          className="absolute bottom-2 left-1 top-32 z-30 hidden flex-col gap-2.5 overflow-y-auto p-2 pt-3 sm:flex"
           aria-label="เมนูเกม"
         >
           {MENU.map((m) => (
             <button
-              key={m.id}
+              key={m.label}
               type="button"
-              onClick={() => onMenu(m.id)}
-              className="px-tile"
+              onClick={m.id ? () => onMenu(m.id ?? "home") : undefined}
+              disabled={!m.id}
+              className="px-tile relative size-16 shrink-0"
               style={{ "--key": m.key } as React.CSSProperties}
             >
+              {!m.id && <span className="px-soon">เร็วๆ นี้</span>}
               <m.icon className="size-6" aria-hidden />
               {m.label}
             </button>
@@ -413,12 +458,51 @@ export function BattleView({
             <div
               key={u.uid}
               className="absolute -translate-x-1/2 -translate-y-full"
-              style={{ ...spot(u), zIndex: 10 + (u.slot % 2) * 2 + (u.row === "front" ? 1 : 0) }}
+              style={{
+                ...spot(u),
+                zIndex: u.boss ? 20 : 10 + (u.slot % 2) * 2 + (u.row === "front" ? 1 : 0),
+              }}
             >
               <div
                 className={`relative ${down ? "px-down" : ""}`}
                 style={{ "--dir": dir } as React.CSSProperties}
               >
+                {!down && u.boss && (
+                  <div className="mx-auto mb-1 w-44 sm:w-72">
+                    <p className="mb-0.5 flex items-center gap-1 text-xs">
+                      <Dot color={el.color} />
+                      <span className="sr-only">ธาตุ{el.th}</span>
+                      <span className="px-tag truncate">{u.name}</span>
+                      <span className="text-white/80">Lv.{u.level}</span>
+                      {u.shield > 0 && (
+                        <Shield className="size-3.5 text-[var(--em-sky-400)]" aria-label="มีโล่" />
+                      )}
+                      {u.rally > 0 && (
+                        <ChevronsUp
+                          className="size-3.5 text-[var(--em-gold-300)]"
+                          aria-label="พลังโจมตีขึ้น"
+                        />
+                      )}
+                      <span className="ml-auto flex gap-1">
+                        {rage >= 80 && <span className="px-danger">อันตราย</span>}
+                        {u.hp * 4 < u.maxHp && (
+                          <span className="px-danger bg-[var(--em-gold-500)] text-[var(--em-ink-975)]">
+                            วิกฤต
+                          </span>
+                        )}
+                      </span>
+                    </p>
+                    <div className="px-frame p-0.5">
+                      <Bar
+                        value={u.hp}
+                        max={u.maxHp}
+                        color="var(--em-coral-500)"
+                        text={`${compact.format(u.hp)} / ${compact.format(u.maxHp)}`}
+                        className=""
+                      />
+                    </div>
+                  </div>
+                )}
                 <div
                   className={`${acting === u.uid ? "px-lunge" : ""} ${hurt.has(u.uid) ? "px-hurt" : ""}`}
                 >
@@ -431,7 +515,7 @@ export function BattleView({
                       flip={u.side === "foe"}
                       className={
                         u.boss
-                          ? "mx-auto h-36 w-28 sm:h-56 sm:w-44"
+                          ? "mx-auto h-44 w-36 sm:h-72 sm:w-56"
                           : "mx-auto h-20 w-16 sm:h-28 sm:w-22"
                       }
                     />
@@ -440,26 +524,10 @@ export function BattleView({
                 {u.shield > 0 && (
                   <div className="px-shield pointer-events-none absolute inset-0" aria-hidden />
                 )}
-                {!down && u.boss && (
-                  <div className="mx-auto mt-1 w-36 sm:w-56">
-                    <p className="flex items-center gap-1 text-xs">
-                      <Dot color={el.color} />
-                      <span className="sr-only">ธาตุ{el.th}</span>
-                      <span className="px-tag truncate">{u.name}</span>
-                      <span className="ml-auto text-white/70">Lv.{u.level}</span>
-                    </p>
-                    <Bar
-                      value={u.hp}
-                      max={u.maxHp}
-                      color="var(--em-coral-500)"
-                      text={`${compact.format(u.hp)} / ${compact.format(u.maxHp)}`}
-                      className=""
-                    />
-                  </div>
-                )}
                 {!down && !u.boss && u.side === "ally" && (
                   <div className="mx-auto mt-0.5 w-20 sm:w-24">
                     <p className="flex items-center justify-center gap-1 text-[11px]">
+                      <Dot color={el.color} />
                       <span className="truncate text-white [text-shadow:0_1px_0_rgb(0_0_0/0.9)]">
                         {u.name}
                       </span>
@@ -483,7 +551,7 @@ export function BattleView({
                     <Bar
                       value={u.gauge}
                       max={GAUGE_FULL}
-                      color="var(--em-sky-400)"
+                      color="var(--em-violet-500)"
                       className="mt-px h-1"
                     />
                   </div>
@@ -498,6 +566,7 @@ export function BattleView({
                   .map((f) =>
                     f.kind === "num" ? (
                       <span key={f.id} className={`px-num px-num-${f.tone}`}>
+                        {f.tone === "crit" && <small>คริติคอล</small>}
                         {f.text}
                       </span>
                     ) : f.kind === "skill" ? (
@@ -566,28 +635,21 @@ export function BattleView({
         )}
       </div>
 
-      {/* ---------- bottom HUD: row bonus, the team (tap a full gauge), summon ---------- */}
-      <div className="flex items-stretch gap-2 border-t-2 border-black/60 bg-[var(--em-ink-950)] p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-        <div className="px-panel hidden w-44 shrink-0 flex-col justify-center p-2 lg:flex">
-          <p className="px-tag">โบนัสแถว</p>
-          <p className="text-xs tabular-nums">
-            ยืนแถวถนัด {inRow}/{allyUnits.length} ตัว
-          </p>
-          <p className="text-[11px] text-white/70">ตัวที่ยืนถูกแถวได้พลัง +10%</p>
-        </div>
-
-        <div className="grid flex-1 grid-cols-4 gap-1.5 sm:gap-2">
+      {/* ---------- bottom HUD: the team (tap a full gauge), summon ---------- */}
+      <div className="flex items-stretch gap-3 border-t-2 border-[var(--em-gold-500)] bg-[var(--em-ink-975)] p-2 pt-3.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:p-3 sm:pt-4">
+        <div className="grid flex-1 grid-cols-4 gap-2 sm:gap-3">
           {allyUnits.map((u) => {
             const ready = ultReady(u) && !b.winner;
             const hero = heroById(u.ref);
+            const el = ELEMENT_INFO[u.element];
             return (
               <button
                 key={u.uid}
                 type="button"
                 onClick={() => tap(u)}
                 disabled={!ready}
-                className={`px-panel relative flex flex-col items-center gap-1 p-1.5 text-left sm:flex-row sm:items-start ${
-                  ready ? "px-ready border-[var(--em-gold-300)]" : ""
+                className={`px-frame flex flex-col items-center gap-1 p-1.5 text-left sm:flex-row sm:gap-2.5 sm:p-2 ${
+                  ready ? "px-ready" : ""
                 } ${u.hp <= 0 ? "opacity-40" : ""}`}
                 aria-label={
                   ready
@@ -595,33 +657,39 @@ export function BattleView({
                     : `${u.name} พลัง ${u.gauge} จาก 100`
                 }
               >
-                <Sprite id={u.ref} className="h-10 w-8 shrink-0 sm:h-14 sm:w-11" />
+                <span
+                  className="px-portrait grid size-11 shrink-0 place-items-center sm:size-16"
+                  style={{
+                    background: `color-mix(in oklab, ${el.color} 35%, var(--em-ink-950))`,
+                  }}
+                >
+                  <Sprite id={u.ref} className="h-10 w-8 sm:h-14 sm:w-11" />
+                </span>
                 <div className="w-full min-w-0 flex-1">
-                  <p className="flex items-center gap-1 text-xs font-semibold">
-                    <Dot color={ELEMENT_INFO[u.element].color} />
-                    <span className="truncate">{u.name}</span>
-                  </p>
-                  <p className="hidden items-center gap-1 text-[11px] text-white/70 sm:flex">
-                    {hero && <Stars n={hero.stars} />} Lv.{u.level}
+                  <p className="truncate font-heading text-xs font-bold sm:text-sm">{u.name}</p>
+                  <p className="hidden items-center gap-2 sm:flex">
+                    <ElementTag element={u.element} />
+                    {hero && <Stars n={hero.stars} />}
+                    <span className="ml-auto text-[11px] text-white/70">Lv.{u.level}</span>
                   </p>
                   <Bar
                     value={u.hp}
                     max={u.maxHp}
                     color="var(--em-croc-400)"
-                    text={`${compact.format(u.hp)}/${compact.format(u.maxHp)}`}
-                    className="mt-0.5"
+                    text={`${compact.format(u.hp)} / ${compact.format(u.maxHp)}`}
+                    className="mt-1"
                   />
                   <Bar
                     value={u.gauge}
                     max={GAUGE_FULL}
-                    color="var(--em-sky-400)"
+                    color="var(--em-violet-500)"
                     text={`${u.gauge}/${GAUGE_FULL}`}
                     className="mt-0.5"
                   />
                 </div>
                 {ready && (
-                  <span className="px-tag absolute inset-x-0 -top-2.5 text-center">
-                    แตะ! ท่าไม้ตาย
+                  <span className="px-tag absolute inset-x-0 -top-3 text-center">
+                    แตะใช้ท่าไม้ตาย
                   </span>
                 )}
               </button>
@@ -632,15 +700,12 @@ export function BattleView({
         <button
           type="button"
           onClick={() => onMenu("summon")}
-          className="px-tile relative hidden shrink-0 self-center sm:flex"
-          style={{ "--key": "var(--em-fuchsia-500)" } as React.CSSProperties}
+          className="px-frame hidden w-24 shrink-0 flex-col items-center justify-center gap-1.5 pt-3 font-heading text-sm font-bold sm:flex lg:w-28"
         >
-          {pulls > 0 && (
-            <span className="absolute -top-2.5 bg-[var(--em-coral-500)] px-1.5 text-[11px] leading-5">
-              สุ่มได้ {pulls}
-            </span>
-          )}
-          <Sparkles className="size-6" aria-hidden />
+          <span className="px-ribbon">{pulls > 0 ? `สุ่มได้ ${pulls}` : "ไปหน้าอัญเชิญ"}</span>
+          <span className="px-orb grid size-12 place-items-center">
+            <Sparkles className="size-6" aria-hidden />
+          </span>
           อัญเชิญ
         </button>
       </div>
