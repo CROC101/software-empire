@@ -9,6 +9,7 @@ import {
   Flame,
   Gem,
   LogOut,
+  Medal,
   MessageCircle,
   Plus,
   ScrollText,
@@ -36,10 +37,17 @@ import { seeded } from "@/game/rng";
 import { COST } from "@/game/summon";
 import { waveFoes, type Wave } from "@/game/waves";
 import type { Tab } from "./app";
+import type { Panel } from "./meta-frame";
 import { Backdrop, BossBackdrop, ElementTag, Sprite, Stars } from "./sprite";
 
 type Fx =
-  | { id: number; kind: "num"; uid: string; text: string; tone: "dmg" | "crit" | "heal" | "shield" }
+  | {
+      id: number;
+      kind: "num";
+      uid: string;
+      text: string;
+      tone: "dmg" | "crit" | "heal" | "shield" | "miss";
+    }
   | { id: number; kind: "skill"; uid: string; text: string }
   | { id: number; kind: "burst"; uid: string; color: string; big: boolean }
   | { id: number; kind: "cutin"; uid: string; ref: string; name: string; color: string };
@@ -47,14 +55,16 @@ type Fx =
 const BEAT = 640; // ms per action at 1x
 
 /** the side menu; entries without a tab are parts of the game still to come */
-const MENU: { id?: Tab; label: string; icon: typeof Swords; key: string }[] = [
+const MENU: { id?: Tab | Panel; label: string; icon: typeof Swords; key: string }[] = [
   { id: "home", label: "ต่อสู้", icon: Swords, key: "var(--em-coral-500)" },
   { id: "heroes", label: "ฮีโร่", icon: Users, key: "var(--em-violet-600)" },
   {
+    id: "gear",
     label: "กระเป๋า",
     icon: Backpack,
     key: "color-mix(in oklab, var(--em-gold-500) 45%, var(--em-ink-900))",
   },
+  { id: "emblem", label: "เหรียญตรา", icon: Medal, key: "var(--em-blue-600)" },
   { label: "สัตว์เลี้ยง", icon: Egg, key: "var(--em-gold-500)" },
   { label: "กิลด์", icon: Castle, key: "var(--em-croc-600)" },
   { label: "แชท", icon: MessageCircle, key: "var(--em-blue-600)" },
@@ -130,7 +140,7 @@ export function BattleView({
   onAuto: () => void;
   onDone: (won: boolean, allies: Unit[]) => void;
   onLeave: () => void;
-  onMenu: (tab: Tab) => void;
+  onMenu: (to: Tab | Panel) => void;
 }) {
   // the engine mutates this object in place; `tick` re-renders after each beat
   const [b] = useState<Battle>(() => newBattle(allies, waveFoes(wave)));
@@ -162,7 +172,7 @@ export function BattleView({
             id,
             kind: "cutin",
             uid: u.uid,
-            ref: u.ref,
+            ref: u.art ?? u.ref,
             name: e.name,
             color: ELEMENT_INFO[u.element].color,
           });
@@ -175,6 +185,10 @@ export function BattleView({
             e.from,
           );
           if (from.side === "ally") gain[from.uid] = (gain[from.uid] ?? 0) + e.dmg;
+          if (e.miss) {
+            add.push({ id, kind: "num", uid: e.to, text: "หลบ", tone: "miss" });
+            continue;
+          }
           hit.add(e.to);
           add.push({
             id,
@@ -566,7 +580,7 @@ export function BattleView({
                     style={{ animationDelay: `${u.slot * 0.2}s` }}
                   >
                     <Sprite
-                      id={u.ref}
+                      id={u.art ?? u.ref}
                       flip={u.side === "foe"}
                       className={
                         u.boss
@@ -636,7 +650,8 @@ export function BattleView({
               />
               <div className="relative">
                 <p className="text-sm text-black/70">
-                  {heroById(cutin.ref)?.name ?? b.units.find((u) => u.uid === cutin.uid)?.name}
+                  {heroById(cutin.ref.split("~")[0] ?? "")?.name ??
+                    b.units.find((u) => u.uid === cutin.uid)?.name}
                 </p>
                 <p className="font-heading text-3xl font-semibold text-black sm:text-5xl">
                   {cutin.name}
@@ -644,6 +659,13 @@ export function BattleView({
               </div>
             </div>
           </div>
+        )}
+        {cutin && (
+          <div
+            key={`dim${cutin.id}`}
+            className="px-dim pointer-events-none absolute inset-0 z-30"
+            aria-hidden
+          />
         )}
         {cutin && (
           <div
@@ -681,7 +703,7 @@ export function BattleView({
                     background: `color-mix(in oklab, ${el.color} 35%, var(--em-ink-950))`,
                   }}
                 >
-                  <Sprite id={u.ref} className="h-10 w-8 sm:h-14 sm:w-11" />
+                  <Sprite id={u.art ?? u.ref} className="h-10 w-8 sm:h-14 sm:w-11" />
                 </span>
                 <div className="w-full min-w-0 flex-1">
                   <p className="truncate font-heading text-xs font-bold sm:text-sm">{u.name}</p>

@@ -13,7 +13,37 @@ import {
 import { BOSSES, FOES, HEROES, matchup, STARTERS } from "./data";
 import { must } from "./must";
 import { seeded } from "./rng";
-import { accountLevel, addHeroes, addXp, loadSave, newSave, writeSave } from "./save";
+import { EMBLEM_TIERS, rerollEmblem } from "./emblem";
+import {
+  BAG,
+  dropBase,
+  GEAR,
+  gearBase,
+  grade,
+  lines,
+  reforge,
+  reforgeCost,
+  roll,
+  upgradeCost,
+} from "./gear";
+import {
+  accountLevel,
+  addHeroes,
+  addXp,
+  allyOf,
+  awaken,
+  AWAKEN_LEVEL,
+  AWAKEN_ORE,
+  equip,
+  loadSave,
+  loot,
+  newSave,
+  power,
+  sell,
+  stash,
+  wearer,
+  writeSave,
+} from "./save";
 import { PITY, summon } from "./summon";
 import { reward, STORY_WAVES, waveFoes, waveInfo } from "./waves";
 
@@ -139,7 +169,7 @@ describe("save", () => {
     expect(accountLevel(100 + 200 + 50)).toEqual({ level: 3, xp: 50, need: 300 });
   });
   it("XP rolls over levels and dupes cap at 5", () => {
-    expect(addXp({ level: 1, xp: 0, dupes: 0 }, 75 + 100 + 10)).toEqual({
+    expect(addXp(must(newSave().roster.kai), 75 + 100 + 10)).toMatchObject({
       level: 3,
       xp: 10,
       dupes: 0,
@@ -148,7 +178,7 @@ describe("save", () => {
     for (let i = 0; i < 7; i++) s = addHeroes(s, ["kai"]);
     expect(s.roster.kai?.dupes).toBe(5);
     s = addHeroes(s, ["kuro"]);
-    expect(s.roster.kuro).toEqual({ level: 1, xp: 0, dupes: 0 });
+    expect(s.roster.kuro).toMatchObject({ level: 1, xp: 0, dupes: 0, gear: [null, null] });
   });
 });
 
@@ -163,5 +193,111 @@ describe("pixel painter", () => {
       expect(g.flat().filter(Boolean).length).toBeGreaterThan(200);
       expect(runs(g).length).toBeLessThan(700);
     }
+  });
+});
+
+describe("gear, forge and emblems", () => {
+  it("grades rolls and scales + levels", () => {
+    const it0 = { uid: "i1", base: "g0-4", plus: 0, rolls: [1, 1, 1], locked: false };
+    expect(grade(it0)).toBe("X");
+    expect(grade({ ...it0, rolls: [0.5, 0.5, 0.5] })).toBe("B");
+    expect(grade({ ...it0, rolls: [0, 0, 0] })).toBe("C");
+    const atk = (p: number) => must(lines({ ...it0, plus: p })[0]).value;
+    expect(atk(10)).toBeCloseTo(atk(0) * 2);
+    expect(upgradeCost({ ...it0, plus: 2 })).toBe(10 * 3 * 4);
+  });
+
+  it("bosses always drop a legend piece of their chapter", () => {
+    const rng = seeded(3);
+    for (let i = 0; i < 20; i++) expect(gearBase(must(dropBase(2, true, rng))).tier).toBe("legend");
+    expect(GEAR.filter((g) => g.chapter === 1).map((g) => g.tier)).toContain("epic");
+  });
+
+  it("reforge stops at the target grade or when the ore runs out", () => {
+    const start = roll("g0-2", seeded(1), "i1");
+    const r = reforge(start, 100000, seeded(9), "S");
+    expect(["S", "X"]).toContain(grade(r.item));
+    expect(r.spent).toBe(r.tries * reforgeCost(start));
+    const broke = reforge(start, reforgeCost(start) - 1, seeded(9), "X");
+    expect(broke.tries).toBe(0);
+    expect(broke.item).toBe(start);
+  });
+
+  it("emblem odds add to 100 and auto skips low rarities", () => {
+    expect(EMBLEM_TIERS.reduce((a, t) => a + t.odds, 0)).toBeCloseTo(100);
+    const r = rerollEmblem(500, seeded(4), 3);
+    expect(must(r.emblem).tier).toBeGreaterThanOrEqual(3);
+    expect(rerollEmblem(0, seeded(4)).emblem).toBeUndefined();
+  });
+
+  it("gear, emblem and awakening make a hero stronger, worn once", () => {
+    let s = newSave();
+    const base = must(allyOf(s, "kai", 0));
+    const got = stash(s, roll("g0-4", seeded(2), ""));
+    s = equip(got.save, "kai", 0, must(got.item).uid);
+    s = { ...s, roster: { ...s.roster, kai: { ...must(s.roster.kai), awakened: true } } };
+    const strong = must(allyOf(s, "kai", 0));
+    expect(strong.atk).toBeGreaterThan(base.atk);
+    expect(strong.life).toBeGreaterThan(0);
+    expect(power(strong)).toBeGreaterThan(power(base));
+    // moving the item to another hero takes it off the first
+    s = equip(s, "mina", 1, must(got.item).uid);
+    expect(s.roster.kai?.gear).toEqual([null, null]);
+    expect(wearer(s, must(got.item).uid)).toBe("mina");
+    // worn items cannot be sold
+    expect(sell(s, [must(got.item).uid]).gems).toBe(0);
+  });
+
+  it("a full bag turns drops into gems", () => {
+    let s = newSave();
+    for (let i = 0; i < BAG; i++) s = stash(s, roll("g0-0", seeded(i), "")).save;
+    expect(s.bag).toHaveLength(BAG);
+    const over = stash(s, roll("g0-4", seeded(1), ""));
+    expect(over.item).toBeUndefined();
+    expect(over.save.gems).toBe(s.gems + 40);
+  });
+
+  it("story wins give ore, shards, and bosses legend + emblem tokens", () => {
+    const s = newSave();
+    const boss = loot(s, waveInfo("story", 10), true, seeded(1));
+    expect(boss.save.legend).toBe(1);
+    expect(boss.save.tokens).toBe(3);
+    expect(boss.loot.item).toBeDefined();
+    expect(boss.save.shards[0]).toBe(10);
+    const again = loot(s, waveInfo("story", 10), false, seeded(1));
+    expect(again.save.legend).toBe(0);
+  });
+
+  it("old saves load with empty gear and presets", () => {
+    const mem = new Map<string, string>();
+    const store = {
+      getItem: (k: string) => mem.get(k) ?? null,
+      setItem: (k: string, v: string) => void mem.set(k, v),
+    };
+    const { bag: _b, ore: _o, presets: _p, ...old } = newSave();
+    const roster = { kai: { level: 4, xp: 0, dupes: 1 } };
+    mem.set("crocwork-pixel-save", JSON.stringify({ ...old, roster }));
+    const s = loadSave(store);
+    expect(s.bag).toEqual([]);
+    expect(s.roster.kai).toMatchObject({ level: 4, gear: [null, null], awakened: false });
+    expect(s.presets).toHaveLength(4);
+  });
+});
+
+describe("awaken", () => {
+  it("needs the level and the ore, then adds stats once", () => {
+    const s = newSave();
+    expect(awaken({ ...s, ore: AWAKEN_ORE }, "kai")).toEqual({ ...s, ore: AWAKEN_ORE });
+    const ready = {
+      ...s,
+      ore: AWAKEN_ORE,
+      roster: { ...s.roster, kai: { ...must(s.roster.kai), level: AWAKEN_LEVEL } },
+    };
+    expect(awaken({ ...ready, ore: AWAKEN_ORE - 1 }, "kai").roster.kai?.awakened).toBe(false);
+    const done = awaken(ready, "kai");
+    expect(done.ore).toBe(0);
+    expect(done.roster.kai?.awakened).toBe(true);
+    expect(must(allyOf(done, "kai", 0)).atk).toBeGreaterThan(must(allyOf(ready, "kai", 0)).atk);
+    expect(awaken({ ...done, ore: AWAKEN_ORE }, "kai").ore).toBe(AWAKEN_ORE);
   });
 });

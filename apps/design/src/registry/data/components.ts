@@ -816,4 +816,16 @@ export const components: readonly Entry[] = [
     prompt:
       "Build a turn-based pixel duel: a hero and a foe drawn as SVG rects from short string grids (one letter per palette colour, shape-rendering crispEdges so pixels stay hard at any size), the foe mirrored with scaleX(-1). An Attack button makes the hero lunge forward and back, the foe shake and flicker, and a damage number float up and fade. Each hit fills an energy gauge; when it is full an Ultimate button unlocks, sweeps a skewed colour band with the hero's portrait and the move name across the stage (aria-live), and deals big damage in gold. HP and gauge bars scale with transform only. With reduced motion, keep the numbers and the band but drop the movement. At 0 HP offer a replay button. Use your stack's design tokens for every colour. Frame the HP bar and the controls in a gold double frame (a gold border, an inset dark line, then a faint inner gold line, a hard 3px drop shadow), and show damage as large gold numbers with thousands separators; a critical hit adds a small coral label above the number. In the full game the stage is a cobbled plaza in front of a keep: each fighter stands on the stones with a name tag and HP bar above the head and a ring in its element colour under its feet that breathes with transform and opacity only.",
   },
+  {
+    ...def(
+      "2026-12-10",
+      "interaction",
+      "pixel-hero-panel",
+      "Pixel Hero Panel",
+      "หน้าเมนูเกม Pixel ในกรอบทองสองชั้น: เมนูข้างซ้าย (ฮีโร่ กระเป๋า เหรียญตรา) ป้ายชื่อสีทองด้านบน กดฮีโร่แล้วเปิดหน้ารายละเอียด สลับดูค่าพื้นฐานกับค่ารวมอุปกรณ์และตื่นรู้ ปุ่มย้อนกลับสีน้ำเงิน",
+      ["pixel art", "game menu", "inventory", "game"],
+    ),
+    prompt:
+      "Build a game meta menu as a modal: a gold double frame (gold border, inset dark line, faint inner gold line, hard 3px drop shadow) with a small gold title plate centred on the top edge, a red close button top right and a blue back button top left that appears only inside a sub-view (Escape goes back, then closes). A column of square side tabs on the left switches between Heroes, Bag and Emblems with aria-pressed. Heroes shows a team strip of four slots with presets and a team power number, then search, element and sort filters and a grid of hero chips (sprite, name, stars, level). Clicking a chip opens a detail view: portrait, stars, level and XP bar on the left; tabs for Stats, Gear, Skin and Upgrade on the right. Stats has a toggle between base and full values (with gear, emblem and awakening) and shows HP, attack, speed, defence, crit, lifesteal, dodge and power in a tabular-nums grid, plus the ultimate's text. Gear has two slots that open an equip picker. Enter views with opacity and a short rise only; with reduced motion, no movement. Use your stack's design tokens for every colour.",
+  },
 ];

@@ -5,13 +5,20 @@ import { must } from "@/game/must";
 
 const cache = new Map<string, Grid>();
 
-/** the painted grid of a hero or foe id, painted once per page */
+/** sprite key of a hero wearing skin n: skin 0 is the hero id itself */
+export const skinRef = (id: string, skin: number) => (skin ? `${id}~${skin}` : id);
+
+/** the painted grid of a hero or foe id (or a skinRef), painted once per page */
 export function gridOf(ref: string): Grid {
   let g = cache.get(ref);
   if (!g) {
-    const hero = heroById(ref);
-    const foe = hero ? undefined : foeById(ref);
-    g = hero ? paintHero(hero.look) : foe ? paintFoe(foe) : [];
+    const [id = ref, skin] = ref.split("~");
+    const hero = heroById(id);
+    const foe = hero ? undefined : foeById(id);
+    // skin 1: the outfit and its trim swap colours, same hero underneath
+    const look =
+      hero && skin ? { ...hero.look, outfit: hero.look.trim, trim: hero.look.outfit } : hero?.look;
+    g = look ? paintHero(look) : foe ? paintFoe(foe) : [];
     cache.set(ref, g);
   }
   return g;

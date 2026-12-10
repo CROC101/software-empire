@@ -676,3 +676,68 @@ svg[shape-rendering="crispEdges"] {
 button.px-frame:disabled {
   cursor: default;
 }
+
+/* ---------- meta screens: heroes, gear, forge, emblems ---------- */
+
+.px-modal {
+  background: rgb(0 0 0 / 0.6);
+}
+/* an item or hero slot: the border colour is the rarity (--rare) */
+.px-slot {
+  position: relative;
+  border: 2px solid var(--rare, var(--em-ink-700));
+  border-radius: 0.25rem;
+  background: color-mix(in oklab, var(--rare, var(--em-ink-700)) 18%, var(--em-ink-975));
+  box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.45);
+  color: white;
+}
+.px-slot[aria-pressed="true"] {
+  outline: 2px solid var(--em-gold-300);
+  outline-offset: 1px;
+}
+.px-slot:focus-visible {
+  outline: 2px solid var(--em-sky-400);
+  outline-offset: 2px;
+}
+.px-grade {
+  font-family: var(--font-heading);
+  font-weight: 900;
+  line-height: 1;
+  text-shadow:
+    0 1px 0 var(--em-ink-975),
+    1px 0 0 var(--em-ink-975),
+    -1px 0 0 var(--em-ink-975);
+}
+.px-num-miss {
+  font-size: 1.125rem;
+  color: var(--em-ink-200);
+}
+/* an ultimate greys the stage for a beat behind the cut-in */
+.px-dim {
+  background: var(--em-ink-500);
+  mix-blend-mode: saturation;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .px-dim {
+    animation: px-dim 0.7s ease-out;
+  }
+}
+@keyframes px-dim {
+  from,
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+/* the gold name plate on top of a meta screen */
+.px-plate {
+  padding: 0.25rem 1.5rem;
+  background: var(--em-gold-500);
+  color: var(--em-ink-975);
+  font-family: var(--font-heading);
+  font-weight: 900;
+  clip-path: polygon(0 0, 100% 0, 96% 50%, 100% 100%, 0 100%, 4% 50%);
+}

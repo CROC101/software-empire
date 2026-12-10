@@ -2,7 +2,7 @@ import { subsystems } from "@empire/core/subsystems";
 import { must } from "@/game/must";
 import { HubSwitcher, cn } from "@empire/ui";
 import {
-  BookOpen,
+  Backpack,
   Gem,
   Infinity as Loop,
   Play,
@@ -13,40 +13,55 @@ import {
   Users,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { makeAlly, type Unit } from "@/game/battle";
-import {
-  CHAPTERS,
-  ELEMENT_INFO,
-  HEROES,
-  heroById,
-  MAX_LEVEL,
-  xpNeed,
-  type Hero,
-} from "@/game/data";
+import type { Unit } from "@/game/battle";
+import { CHAPTERS, ELEMENT_INFO, HEROES, heroById, type Hero } from "@/game/data";
 import {
   accountLevel,
   addHeroes,
   addXp,
+  allyOf,
   loadSave,
-  SCROLL_XP,
+  loot,
+  type Loot,
   writeSave,
   type Save,
 } from "@/game/save";
 import { COST, PITY, RATES, summon } from "@/game/summon";
+import { gearBase } from "@/game/gear";
+import { seeded } from "@/game/rng";
 import { reward, STORY_WAVES, waveInfo, type Mode } from "@/game/waves";
 import { BattleView } from "./battle-view";
-import { Backdrop, ElementTag, Sprite, Stars } from "./sprite";
+import { EmblemPanel } from "./emblem-panel";
+import { GearPanel, type GearTab } from "./gear-panel";
+import { HeroesPanel, type HeroView } from "./heroes-panel";
+import { MetaFrame, type Panel } from "./meta-frame";
+import { Backdrop, Sprite, Stars } from "./sprite";
 
-export type Tab = "home" | "team" | "summon" | "heroes";
+export type Tab = "home" | "team" | "summon";
 type Run = { mode: Mode; n: number; key: number };
-type Result = { won: boolean; gems: number; xp: number; scrolls: number; firstClear: boolean };
+type Result = {
+  won: boolean;
+  gems: number;
+  xp: number;
+  scrolls: number;
+  firstClear: boolean;
+  loot?: Loot;
+};
 
-const TABS: { id: Tab; label: string; icon: typeof Play }[] = [
+const TABS: { id: Tab | Panel; label: string; icon: typeof Play }[] = [
   { id: "home", label: "ผจญภัย", icon: Swords },
   { id: "team", label: "ทีม", icon: Users },
   { id: "summon", label: "อัญเชิญ", icon: Sparkles },
-  { id: "heroes", label: "ฮีโร่", icon: BookOpen },
+  { id: "heroes", label: "ฮีโร่", icon: Users },
+  { id: "gear", label: "กระเป๋า", icon: Backpack },
 ];
+
+const PANEL_TITLE: Record<Panel, string> = {
+  heroes: "ฮีโร่",
+  gear: "กระเป๋า",
+  emblem: "เหรียญตรา",
+};
+const isPanel = (t: Tab | Panel): t is Panel => t === "heroes" || t === "gear" || t === "emblem";
 
 const hubUrl = import.meta.env.VITE_HUB_URL ?? "http://localhost:3000";
 
@@ -77,16 +92,60 @@ function Game() {
   const [tab, setTab] = useState<Tab>("home");
   const [run, setRun] = useState<Run | null>(null);
   const [result, setResult] = useState<Result | null>(null);
+  const [panel, setPanel] = useState<Panel | null>(null);
+  const [heroView, setHeroView] = useState<HeroView>({ kind: "list" });
+  const [gearTab, setGearTab] = useState<GearTab>("bag");
 
   useEffect(() => writeSave(save), [save]);
 
+  // gear, emblems, awakening and skins all come in through allyOf
   const allies = useMemo(
     () =>
       save.team.flatMap((id, slot) => {
-        const o = id ? save.roster[id] : undefined;
-        return id && o ? [makeAlly(id, o.level, o.dupes, slot)] : [];
+        const u = id ? allyOf(save, id, slot) : undefined;
+        return u ? [u] : [];
       }),
-    [save.team, save.roster],
+    [save],
+  );
+
+  const openPanel = (p: Panel) => {
+    setPanel(p);
+    if (p === "heroes") setHeroView({ kind: "list" });
+  };
+  const go = (to: Tab | Panel) => (isPanel(to) ? openPanel(to) : setTab(to));
+
+  const meta = panel && (
+    <MetaFrame
+      title={PANEL_TITLE[panel]}
+      panel={panel}
+      onPanel={openPanel}
+      onClose={() => setPanel(null)}
+      onBack={
+        panel === "heroes" && heroView.kind !== "list"
+          ? () =>
+              setHeroView(
+                heroView.kind === "equip" ? { kind: "hero", id: heroView.id } : { kind: "list" },
+              )
+          : undefined
+      }
+    >
+      {panel === "heroes" && (
+        <HeroesPanel
+          save={save}
+          setSave={setSave}
+          view={heroView}
+          onView={setHeroView}
+          onBag={() => {
+            setGearTab("bag");
+            setPanel("gear");
+          }}
+        />
+      )}
+      {panel === "gear" && (
+        <GearPanel save={save} setSave={setSave} tab={gearTab} onTab={setGearTab} />
+      )}
+      {panel === "emblem" && <EmblemPanel save={save} setSave={setSave} />}
+    </MetaFrame>
   );
 
   const start = (mode: Mode, n: number) => {
@@ -103,23 +162,26 @@ function Game() {
       return;
     }
     const r = reward(w, firstClear);
+    // seeded by the run, so a re-render never rolls the drop twice
+    const dropped = loot(save, w, firstClear, seeded(run.key));
     setSave((s) => {
       const roster = { ...s.roster };
       for (const id of s.team) {
         const o = id ? roster[id] : undefined;
         if (id && o) roster[id] = addXp(o, r.xp);
       }
+      const after = loot(s, w, firstClear, seeded(run.key)).save;
       return {
-        ...s,
+        ...after,
         roster,
-        gems: s.gems + r.gems,
+        gems: after.gems + r.gems,
         scrolls: s.scrolls + r.scrolls,
         xp: s.xp + r.xp,
         story: run.mode === "story" ? Math.max(s.story, run.n) : s.story,
         best: run.mode === "infinite" ? Math.max(s.best, run.n) : s.best,
       };
     });
-    setResult({ won, ...r, firstClear });
+    setResult({ won, ...r, firstClear, loot: dropped.loot });
   };
 
   if (run) {
@@ -143,10 +205,14 @@ function Game() {
           onAuto={() => setSave((s) => ({ ...s, auto: !s.auto }))}
           onDone={done}
           onLeave={() => setRun(null)}
-          onMenu={(t) => {
+          onMenu={(to) => {
+            if (isPanel(to)) {
+              openPanel(to);
+              return;
+            } // panels open over the fight
             setRun(null);
             setResult(null);
-            setTab(t);
+            setTab(to);
           }}
         />
         {result && (
@@ -161,6 +227,7 @@ function Game() {
             }}
           />
         )}
+        {meta}
       </>
     );
   }
@@ -200,11 +267,11 @@ function Game() {
             <button
               key={t.id}
               type="button"
-              onClick={() => setTab(t.id)}
-              aria-current={tab === t.id ? "page" : undefined}
+              onClick={() => go(t.id)}
+              aria-current={tab === t.id || panel === t.id ? "page" : undefined}
               className={cn(
                 "inline-flex flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-2 text-sm transition-colors sm:flex-none sm:px-4",
-                tab === t.id
+                tab === t.id || panel === t.id
                   ? "bg-[color-mix(in_oklab,var(--primary)_14%,transparent)] font-semibold text-[var(--primary)]"
                   : "text-[var(--muted-foreground)] hover:bg-[color-mix(in_oklab,var(--foreground)_6%,transparent)]",
               )}
@@ -220,8 +287,8 @@ function Game() {
         {tab === "home" && <Home save={save} onStart={start} />}
         {tab === "team" && <Team save={save} setSave={setSave} />}
         {tab === "summon" && <Summon save={save} setSave={setSave} />}
-        {tab === "heroes" && <Heroes save={save} setSave={setSave} />}
       </main>
+      {meta}
     </div>
   );
 }
@@ -605,126 +672,6 @@ function Summon({ save, setSave }: { save: Save; setSave: (f: (s: Save) => Save)
   );
 }
 
-/* ---------- heroes: collection, stats, scrolls for XP ---------- */
-
-function Heroes({ save, setSave }: { save: Save; setSave: (f: (s: Save) => Save) => void }) {
-  const [pick, setPick] = useState(save.team.find(Boolean) ?? must(HEROES[0]).id);
-  const h = must(heroById(pick), pick);
-  const o = save.roster[h.id];
-  const u = makeAlly(h.id, o?.level ?? 1, o?.dupes ?? 0, h.role === "front" ? 0 : 2);
-
-  const readScroll = () =>
-    setSave((s) => {
-      const have = s.roster[h.id];
-      if (!have || s.scrolls < 1 || have.level >= MAX_LEVEL) return s;
-      return {
-        ...s,
-        scrolls: s.scrolls - 1,
-        roster: { ...s.roster, [h.id]: addXp(have, SCROLL_XP) },
-      };
-    });
-
-  return (
-    <div className="grid gap-6 md:grid-cols-[1fr_20rem]">
-      <section>
-        <h1 className="font-heading text-2xl font-black">ฮีโร่ทั้งหมด</h1>
-        <p className="mt-1 text-sm text-[var(--muted-foreground)]">
-          มีแล้ว {Object.keys(save.roster).length} จาก {HEROES.length} ตัว
-        </p>
-        <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
-          {HEROES.map((x) => (
-            <HeroTile
-              key={x.id}
-              hero={x}
-              save={save}
-              onClick={() => setPick(x.id)}
-              selected={x.id === pick}
-              inTeam={save.team.includes(x.id)}
-            />
-          ))}
-        </div>
-      </section>
-
-      <aside className="h-fit rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 md:sticky md:top-32">
-        <div className="flex items-center gap-4">
-          <Sprite id={h.id} silhouette={!o} className="h-28 w-22 shrink-0" />
-          <div className="min-w-0">
-            <p className="text-xs text-[var(--muted-foreground)]">{h.title}</p>
-            <h2 className="font-heading text-xl font-black">{o ? h.name : "???"}</h2>
-            <Stars n={h.stars} />
-            <div className="mt-1 flex gap-3">
-              <ElementTag element={h.element} />
-              <span className="text-xs text-[var(--muted-foreground)]">
-                {h.role === "front" ? "แถวหน้า" : "แถวหลัง"}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {o ? (
-          <>
-            <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1 text-sm tabular-nums">
-              <dt className="text-[var(--muted-foreground)]">เลเวล</dt>
-              <dd className="text-right">
-                {o.level}/{MAX_LEVEL}
-              </dd>
-              <dt className="text-[var(--muted-foreground)]">พลังชีวิต</dt>
-              <dd className="text-right">{u.maxHp}</dd>
-              <dt className="text-[var(--muted-foreground)]">โจมตี</dt>
-              <dd className="text-right">{u.atk}</dd>
-              <dt className="text-[var(--muted-foreground)]">ป้องกัน</dt>
-              <dd className="text-right">{u.def}</dd>
-              <dt className="text-[var(--muted-foreground)]">ความเร็ว</dt>
-              <dd className="text-right">{u.spd}</dd>
-              <dt className="text-[var(--muted-foreground)]">ดาวเสริม</dt>
-              <dd className="text-right">{o.dupes}/5</dd>
-            </dl>
-            {o.level < MAX_LEVEL && (
-              <>
-                <div className="mt-3 h-1.5 bg-[var(--muted)]">
-                  <div
-                    className="h-full origin-left bg-[var(--primary)]"
-                    style={{ transform: `scaleX(${o.xp / xpNeed(o.level)})` }}
-                  />
-                </div>
-                <p className="mt-1 text-xs tabular-nums text-[var(--muted-foreground)]">
-                  ค่าประสบการณ์ {o.xp}/{xpNeed(o.level)}
-                </p>
-              </>
-            )}
-            <p className="mt-4 text-sm">
-              <span className="font-semibold">ท่าไม้ตาย: {h.ultName}</span>
-              <br />
-              <span className="text-[var(--muted-foreground)]">{ULT_TEXT[h.ult]}</span>
-            </p>
-            <button
-              type="button"
-              className="px-cta mt-4 w-full justify-center"
-              onClick={readScroll}
-              disabled={save.scrolls < 1 || o.level >= MAX_LEVEL}
-            >
-              <ScrollText className="size-4" aria-hidden /> ใช้คัมภีร์ (+{SCROLL_XP} ค่าประสบการณ์)
-              · เหลือ {save.scrolls}
-            </button>
-          </>
-        ) : (
-          <p className="mt-4 text-sm text-[var(--muted-foreground)]">
-            ยังไม่มีฮีโร่ตัวนี้ ลองอัญเชิญดู
-          </p>
-        )}
-      </aside>
-    </div>
-  );
-}
-
-const ULT_TEXT: Record<Hero["ult"], string> = {
-  blast: "โจมตีศัตรูทุกตัวพร้อมกัน",
-  strike: "โจมตีแรงมากใส่ศัตรูที่เลือดน้อยที่สุด",
-  heal: "ฟื้นพลังชีวิตให้ทั้งทีม",
-  guard: "สร้างโล่ให้ทั้งทีม แล้วโจมตี",
-  rally: "ปลุกใจทั้งทีม โจมตีแรงขึ้น 30% สองรอบ แล้วโจมตี",
-};
-
 /* ---------- result ---------- */
 
 function ResultSheet({
@@ -759,6 +706,7 @@ function ResultSheet({
             </li>
             <li>+{result.xp} ค่าประสบการณ์ให้ทุกตัวในทีม</li>
             {result.scrolls > 0 && <li>+{result.scrolls} คัมภีร์</li>}
+            {result.loot && <LootLines loot={result.loot} />}
           </ul>
         ) : (
           <p className="mt-3 text-sm text-white/75">
@@ -780,5 +728,23 @@ function ResultSheet({
         </div>
       </div>
     </div>
+  );
+}
+
+function LootLines({ loot: l }: { loot: Loot }) {
+  return (
+    <>
+      <li>
+        +{l.ore} แร่ · +{l.shards} เศษ{CHAPTERS[l.chapter]?.name ?? ""}
+      </li>
+      {l.item && (
+        <li className="font-semibold text-[var(--em-gold-300)]">
+          ได้ {gearBase(l.item.base).name}
+        </li>
+      )}
+      {l.salvaged > 0 && <li>กระเป๋าเต็ม แยกชิ้นได้ +{l.salvaged} อัญมณี</li>}
+      {l.legend > 0 && <li>+{l.legend} เหรียญตำนาน</li>}
+      {l.tokens > 0 && <li>+{l.tokens} เหรียญสุ่มเหรียญตรา</li>}
+    </>
   );
 }

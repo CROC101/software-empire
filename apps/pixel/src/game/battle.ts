@@ -3,6 +3,7 @@
 /// returned events one by one.
 import { must } from "./must";
 import { foeById, heroById, matchup, type Element, type Role, type Ult } from "./data";
+import type { Stat } from "./gear";
 import type { Rng } from "./rng";
 
 export type Side = "ally" | "foe";
@@ -28,7 +29,16 @@ export type Unit = {
   shield: number;
   /** rounds of +30% attack left */
   rally: number;
+  /** sprite key when it differs from ref (a hero skin) */
+  art?: string;
+  /** extra crit chance, lifesteal and dodge, 0..1 (gear and emblems) */
+  crit: number;
+  life: number;
+  dodge: number;
 };
+
+/** gear, emblem and awakening bonuses of one hero: percents, speed flat */
+export type Bonus = Partial<Record<Stat, number>>;
 
 export type BattleEvent =
   | { kind: "act"; from: string }
@@ -39,6 +49,8 @@ export type BattleEvent =
       to: string;
       dmg: number;
       crit: boolean;
+      /** dodged: no damage */
+      miss?: boolean;
       edge: 1 | 0 | -1;
       big: boolean;
     }
@@ -51,16 +63,25 @@ export type BattleEvent =
 export type Battle = { units: Unit[]; queue: string[]; round: number; winner?: Side };
 
 export const GAUGE_FULL = 100;
+/** every unit crits this often before gear and emblems */
+export const BASE_CRIT = 0.12;
 const growth = (level: number) => 1 + 0.09 * (level - 1);
 const rowOf = (slot: number): Role => (slot < 2 ? "front" : "back");
 
 /** a hero in a team slot; standing in the row it was made for gives +10% */
-export function makeAlly(id: string, level: number, dupes: number, slot: number): Unit {
+export function makeAlly(
+  id: string,
+  level: number,
+  dupes: number,
+  slot: number,
+  bonus: Bonus = {},
+): Unit {
   const hero = heroById(id);
   if (!hero) throw new Error(`unknown hero ${id}`);
   const row = rowOf(slot);
   const g = growth(level) * (hero.role === row ? 1.1 : 1) * (1 + 0.05 * dupes);
-  const maxHp = Math.round(hero.base.hp * g);
+  const pct = (s: Stat) => 1 + (bonus[s] ?? 0) / 100;
+  const maxHp = Math.round(hero.base.hp * g * pct("hp"));
   return {
     uid: `a${slot}`,
     side: "ally",
@@ -72,15 +93,19 @@ export function makeAlly(id: string, level: number, dupes: number, slot: number)
     level,
     maxHp,
     hp: maxHp,
-    atk: Math.round(hero.base.atk * g),
-    def: Math.round(hero.base.def * g),
-    spd: hero.base.spd + Math.floor(level / 10),
+    atk: Math.round(hero.base.atk * g * pct("atk")),
+    def: Math.round(hero.base.def * g * pct("def")),
+    spd: hero.base.spd + Math.floor(level / 10) + (bonus.spd ?? 0),
     gauge: 0,
     ult: hero.ult,
     ultName: hero.ultName,
     boss: false,
     shield: 0,
     rally: 0,
+    crit: (bonus.crit ?? 0) / 100,
+    life: (bonus.life ?? 0) / 100,
+    // a hero that never gets hit breaks the game: dodge stops at 40%
+    dodge: Math.min(0.4, (bonus.dodge ?? 0) / 100),
   };
 }
 
@@ -109,6 +134,9 @@ export function makeFoe(id: string, level: number, slot: number): Unit {
     boss: !!foe.boss,
     shield: 0,
     rally: 0,
+    crit: 0,
+    life: 0,
+    dodge: 0,
   };
 }
 
@@ -138,7 +166,12 @@ export function pickTarget(b: Battle, attacker: Unit): Unit | undefined {
 
 function hit(b: Battle, from: Unit, to: Unit, mult: number, rng: Rng, big: boolean): BattleEvent[] {
   const edge = matchup(from.element, to.element);
-  const crit = rng() < 0.12;
+  // foes never dodge, so their fights draw the same numbers as before
+  if (to.dodge > 0 && rng() < to.dodge)
+    return [
+      { kind: "hit", from: from.uid, to: to.uid, dmg: 0, crit: false, edge, big, miss: true },
+    ];
+  const crit = rng() < BASE_CRIT + from.crit;
   const raw =
     from.atk *
     (from.rally > 0 ? 1.3 : 1) *
@@ -154,6 +187,11 @@ function hit(b: Battle, from: Unit, to: Unit, mult: number, rng: Rng, big: boole
   to.gauge = Math.min(GAUGE_FULL, to.gauge + 8);
   const out: BattleEvent[] = [{ kind: "hit", from: from.uid, to: to.uid, dmg, crit, edge, big }];
   if (to.hp === 0) out.push({ kind: "down", uid: to.uid });
+  const drain = from.hp > 0 ? Math.min(from.maxHp - from.hp, Math.round(dmg * from.life)) : 0;
+  if (drain > 0) {
+    from.hp += drain;
+    out.push({ kind: "heal", to: from.uid, amount: drain });
+  }
   return out;
 }
 
