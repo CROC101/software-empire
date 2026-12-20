@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { OWNER, SITE_URL } from "@/lib/seo";
 import { getSettings } from "@/lib/site";
 import { CookieNotice } from "./cookie-notice";
-import { Sky } from "./sky";
 import "./globals.css";
 
 const TITLE = "crocwork studio · รับทำเว็บไซต์ เว็บแอป UX/UI และกราฟิก";
@@ -57,8 +56,6 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <head>
         {/* eslint-disable-next-line @next/next/no-sync-scripts -- must run before first paint */}
         <script src="/theme-boot.js" />
-        {/* eslint-disable-next-line @next/next/no-sync-scripts -- the first-visit intro, decided before paint */}
-        <script src="/intro-boot.js" />
         {/* body text font: fetched with the HTML instead of after the CSS */}
         <link
           rel="preload"
@@ -78,7 +75,6 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           </p>
         )}
         {children}
-        <Sky />
         <CookieNotice cookieDomain={process.env.NEXT_PUBLIC_COOKIE_DOMAIN} />
       </body>
     </html>
