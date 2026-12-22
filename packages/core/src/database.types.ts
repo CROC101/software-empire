@@ -4311,6 +4311,57 @@ export type Database = {
       [_ in never]: never;
     };
   };
+  versus: {
+    Tables: {
+      pcs: {
+        Row: {
+          id: string;
+          label: string;
+          scan: Json;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: string;
+          label: string;
+          scan: Json;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          id?: string;
+          label?: string;
+          scan?: Json;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+    };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      shared_pcs: {
+        Args: never;
+        Returns: {
+          id: string;
+          label: string;
+          mine: boolean;
+          online: boolean;
+          scan: Json;
+          updated_at: string;
+        }[];
+      };
+    };
+    Enums: {
+      [_ in never]: never;
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
 };
 
 type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
@@ -4440,6 +4491,9 @@ export const Constants = {
     Enums: {},
   },
   toolboxes: {
+    Enums: {},
+  },
+  versus: {
     Enums: {},
   },
 } as const;

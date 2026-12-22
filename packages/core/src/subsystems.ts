@@ -51,6 +51,12 @@ export const subsystems = [
     summary: "หนัง เพลง คลิปสั้น จาก YouTube ทางการ พับจอฟังต่อได้ ดูพร้อมเพื่อนได้",
     accent: "var(--em-violet-800)",
   },
+  {
+    slug: "versus",
+    name: "Versus",
+    summary: "เทียบ Claude Code สองเครื่อง ปลั๊กอิน MCP และสกิลต่างกันตรงไหน",
+    accent: "var(--em-blue-600)",
+  },
 ] as const;
 
 /** The owner's public contact channels, shown in every app (HubSwitcher panel, hub footer). `icon` = a BrandIcon name in @empire/ui. */
