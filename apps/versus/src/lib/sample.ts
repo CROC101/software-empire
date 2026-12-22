@@ -1,6 +1,13 @@
 import { scanSchema, type Pc } from "./scan";
 
 // Made-up setups, shown until real ones are opened. The plugins and repos exist, the computers do not.
+/** The skills that come with a plugin, listed the way the scanner lists them. */
+const from = (plugin: string, names: string) =>
+  names.split(" ").map((name) => ({ name, state: "auto", from: plugin }));
+const superpowers = from(
+  "superpowers",
+  "brainstorming requesting-code-review systematic-debugging test-driven-development writing-plans",
+);
 const first = {
   v: 1,
   model: "opusplan",
@@ -83,6 +90,13 @@ const first = {
     },
   ],
   skills: [
+    ...superpowers,
+    ...from("supabase", "supabase"),
+    ...from("postgres-best-practices", "supabase-postgres-best-practices"),
+    ...from("static-analysis", "codeql semgrep"),
+    ...from("differential-review", "differential-review"),
+    ...from("ui-ux-pro-max", "brand design-system ui-ux-pro-max"),
+    ...from("diagram-design", "diagram-design"),
     {
       name: "api-design",
       state: "auto",
@@ -157,6 +171,7 @@ const second = {
     },
   ],
   skills: [
+    ...superpowers,
     {
       name: "api-design",
       state: "auto",

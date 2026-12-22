@@ -88,6 +88,9 @@ test("signed in: open my scan, share it, then compare with someone online", asyn
     within(pc2()).getByText("ออนไลน์อยู่ 1 เครื่อง จากที่แชร์ไว้ 2 เครื่อง"),
   ).toBeInTheDocument();
   expect(screen.getByRole("button", { name: /มีแค่ โน้ตบุ๊กฟ้า/ })).toBeInTheDocument();
+  expect(screen.getByText(/เครื่องอื่นที่แชร์ไว้ 2 เครื่อง/)).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "แนะนำให้ โน้ตบุ๊กฟ้า" }));
+  expect(screen.getByLabelText("คำสั่งติดตั้งใน โน้ตบุ๊กฟ้า")).toHaveTextContent("claude plugin");
 
   await userEvent.upload(
     within(pc1()).getByLabelText(/เปิดไฟล์/),

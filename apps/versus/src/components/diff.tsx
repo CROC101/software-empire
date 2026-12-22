@@ -1,5 +1,6 @@
 import { Button, Input } from "@empire/ui";
 import { useState } from "react";
+import { CopyBox } from "@/components/copy-box";
 import { commands, compare, type Item, type Side } from "@/lib/compare";
 import { nameOf } from "@/lib/sample";
 import type { Kind, Mcp, Pc } from "@/lib/scan";
@@ -174,7 +175,6 @@ export function Diff({ a, b }: { a: Pc; b: Pc }) {
 
 /** What to run on the other computer to get the missing items. */
 function Fill({ kind, items, from, to }: { kind: Kind; items: Item[]; from: Pc; to: Pc }) {
-  const [copied, setCopied] = useState("");
   const { run, manual } = commands(kind, items);
   const skills = kind === "skills";
   const text = (skills ? manual : run).join("\n");
@@ -191,26 +191,11 @@ function Fill({ kind, items, from, to }: { kind: Kind; items: Item[]; from: Pc; 
       <h3>เติมให้ {to.label}</h3>
       <p>{note}</p>
       {text && (
-        <>
-          <textarea readOnly spellCheck={false} aria-label={`เติมให้ ${to.label}`} value={text} />
-          <Button
-            onClick={() => {
-              navigator.clipboard.writeText(text).then(
-                () => {
-                  setCopied("คัดลอกแล้ว");
-                },
-                () => {
-                  setCopied("คัดลอกไม่ได้ เลือกข้อความแล้วกด Ctrl+C");
-                },
-              );
-            }}
-          >
-            {skills ? "คัดลอกรายชื่อ" : "คัดลอกคำสั่ง"}
-          </Button>
-          <span role="status" className="vs-note ml-3">
-            {copied}
-          </span>
-        </>
+        <CopyBox
+          label={`เติมให้ ${to.label}`}
+          text={text}
+          action={skills ? "คัดลอกรายชื่อ" : "คัดลอกคำสั่ง"}
+        />
       )}
     </div>
   );

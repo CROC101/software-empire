@@ -339,3 +339,59 @@ export const MCP_CMD: Record<string, string> = {
   "cloudflare-docs":
     "claude mcp add --scope user --transport http cloudflare-docs https://docs.mcp.cloudflare.com/mcp",
 };
+
+/** A plugin to install, its marketplace, and the names from JOBS it brings. Repos read on 23 Dec 2026. */
+export type Source = { plugin: string; market: string; repo: string; names: string; note?: string };
+export const SOURCES: Source[] = [
+  {
+    plugin: "ecc",
+    market: "ecc",
+    repo: "affaan-m/ECC",
+    note: "มาทั้งชุด 329 สกิล จึงกินโทเคนเพิ่มทุกแชต",
+    names:
+      "accessibility agent-eval agent-harness-construction agentic-engineering android-clean-architecture api-design backend-patterns clickhouse-io cost-aware-llm-pipeline dart-flutter-patterns data-scraper-agent database-migrations deployment-patterns design-system django-patterns docker-patterns e2e-testing error-handling eval-harness fastapi-patterns flutter-dart-code-review frontend-a11y git-workflow github-ops jpa-patterns kotlin-patterns kubernetes-patterns mcp-server-patterns mle-workflow motion-foundations motion-patterns nestjs-patterns nextjs-turbopack postgres-patterns prisma-patterns prompt-optimizer python-patterns pytorch-patterns react-native-patterns react-patterns react-performance redis-patterns security-review swiftui-patterns typescript-patterns",
+  },
+  {
+    plugin: "superpowers",
+    market: "superpowers-marketplace",
+    repo: "obra/superpowers-marketplace",
+    names:
+      "brainstorming requesting-code-review systematic-debugging test-driven-development writing-plans",
+  },
+  {
+    plugin: "ui-ux-pro-max",
+    market: "ui-ux-pro-max-skill",
+    repo: "nextlevelbuilder/ui-ux-pro-max-skill",
+    names: "ui-ux-pro-max brand design-system",
+  },
+  {
+    plugin: "static-analysis",
+    market: "trailofbits",
+    repo: "trailofbits/skills",
+    names: "semgrep codeql",
+  },
+  ...["supply-chain-risk-auditor", "insecure-defaults", "property-based-testing"].map((plugin) => ({
+    plugin,
+    market: "trailofbits",
+    repo: "trailofbits/skills",
+    names: plugin,
+  })),
+  {
+    plugin: "graphify",
+    market: "graphify",
+    repo: "Graphify-Labs/graphify",
+    names: "graphify",
+  },
+  {
+    plugin: "diagram-design",
+    market: "diagram-design",
+    repo: "cathrynlavery/diagram-design",
+    names: "diagram-design",
+  },
+  {
+    plugin: "figma",
+    market: "claude-plugins-official",
+    repo: "anthropics/claude-plugins-official",
+    names: "figma",
+  },
+];

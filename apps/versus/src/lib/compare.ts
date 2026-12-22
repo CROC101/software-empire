@@ -1,4 +1,14 @@
-import { BENCH, MCP_CMD, MODELS, OLDER, type Bench, type Job, type Need } from "./bench";
+import {
+  BENCH,
+  JOBS,
+  MCP_CMD,
+  MODELS,
+  OLDER,
+  SOURCES,
+  type Bench,
+  type Job,
+  type Need,
+} from "./bench";
 import type { Kind, Mcp, Plugin, Scan, Skill } from "./scan";
 
 export type Item = Plugin | Mcp | Skill;
@@ -104,4 +114,52 @@ export function commands(kind: Kind, items: Item[]) {
     } else if ("from" in item && !item.from) manual.push(item.name);
   }
   return { run: [...run], manual };
+}
+
+export type JobNeed = Need & { job: string };
+export const NEEDS: JobNeed[] = JOBS.flatMap((j) => j.needs.map((n) => ({ ...n, job: j.name })));
+export const having = (scan: Scan, state: Ready) => NEEDS.filter((n) => need(scan, n) === state);
+
+export type Tip = {
+  name: string;
+  kind: "ปลั๊กอิน" | "MCP";
+  note?: string;
+  run: string[];
+  adds: JobNeed[];
+};
+
+/** What to install next: each pick is the one that fills the most needs still open after the picks before it. */
+export function advice(scan: Scan): { tips: Tip[]; rest: JobNeed[] } {
+  const pool = [
+    ...SOURCES.flatMap(({ plugin, market, repo, names, note }) => {
+      const own = scan.plugins.filter((p) => key(p) === plugin);
+      if (own.some((p) => p.on)) return [];
+      const run = own[0]
+        ? [`claude plugin enable ${plugin}@${own[0].market || market}`]
+        : [`claude plugin marketplace add ${repo}`, `claude plugin install ${plugin}@${market}`];
+      return { name: plugin, kind: "ปลั๊กอิน" as const, note, run, names: names.split(" ") };
+    }),
+    ...Object.entries(MCP_CMD).map(([name, cmd]) => ({
+      name,
+      kind: "MCP" as const,
+      note: undefined,
+      run: [cmd],
+      names: [name],
+    })),
+  ];
+  let rest = having(scan, "none");
+  const tips: Tip[] = [];
+  for (;;) {
+    const best = pool
+      .map(({ names, ...tip }) => ({
+        ...tip,
+        adds: rest.filter(
+          (n) => n.live === (tip.kind === "MCP") && n.names.some((x) => names.includes(x)),
+        ),
+      }))
+      .reduce((x, y) => (y.adds.length > x.adds.length ? y : x));
+    if (!best.adds.length) return { tips, rest };
+    tips.push(best);
+    rest = rest.filter((n) => !best.adds.includes(n));
+  }
 }

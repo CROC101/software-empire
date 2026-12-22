@@ -5,6 +5,7 @@ import { Diff } from "@/components/diff";
 import { Flock } from "@/components/flock";
 import { Jobs } from "@/components/jobs";
 import { MyPc, OtherPc } from "@/components/pcs";
+import { Power } from "@/components/power";
 import { env } from "@/lib/env";
 import { SAMPLE_A, SAMPLE_B } from "@/lib/sample";
 import type { Pc } from "@/lib/scan";
@@ -19,6 +20,7 @@ export function App() {
   const myRow = shared.rows.find((r) => r.mine);
   // a file opened now wins over what this user shared earlier
   const mine = opened ?? myRow ?? SAMPLE_A;
+  const others = shared.rows.filter((r) => !r.mine);
 
   return (
     <div className="flex min-h-dvh flex-col text-[var(--foreground)]">
@@ -55,7 +57,7 @@ export function App() {
           <MyPc pc={mine} shared={myRow} onChange={setOpened} onShared={shared.refresh} />
           <OtherPc
             pc={other}
-            rows={shared.rows.filter((r) => !r.mine)}
+            rows={others}
             ready={shared.ready}
             failed={shared.failed}
             refresh={shared.refresh}
@@ -63,11 +65,12 @@ export function App() {
           />
         </div>
         <Diff a={mine} b={other} />
+        <Power a={mine} b={other} others={others} />
         <Jobs a={mine} b={other} />
       </main>
       <footer className="vs-part vs-foot">
         <p>
-          แถบนับว่ามีเครื่องมือพร้อมใช้กี่เรื่องจาก 5 เรื่องต่อสายงาน ซึ่งหน้านี้เลือกเอง ปลั๊กอิน
+          คะแนนนับว่ามีเครื่องมือพร้อมใช้กี่เรื่องจาก 5 เรื่องต่อสายงาน ซึ่งหน้านี้เลือกเอง ปลั๊กอิน
           MCP และสกิลไม่ได้เปลี่ยนตัวโมเดล ระดับเทียบค่ายอื่นจึงมาจากคะแนนสอบของโมเดลที่ใช้
           ไม่ใช่จากจำนวนปลั๊กอิน
         </p>

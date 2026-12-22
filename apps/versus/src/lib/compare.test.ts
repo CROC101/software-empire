@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { BENCH, JOBS } from "./bench";
-import { commands, compare, count, guessModel, level, need } from "./compare";
+import {
+  advice,
+  commands,
+  compare,
+  count,
+  guessModel,
+  having,
+  level,
+  need,
+  NEEDS,
+} from "./compare";
 import { readScanFile, scanSchema, type Scan } from "./scan";
 
 const scan = (part: object = {}): Scan =>
@@ -85,5 +95,29 @@ describe("levels", () => {
 
   it("gives every field five needs", () => {
     expect(JOBS.filter((j) => j.needs.length !== 5)).toEqual([]);
+  });
+});
+
+describe("advice", () => {
+  it("fills every need once, biggest plugin first, and nothing it cannot source", () => {
+    const { tips, rest } = advice(scan());
+    const filled = tips.flatMap((t) => t.adds);
+    expect(tips[0]?.name).toBe("ecc");
+    expect(new Set([...filled, ...rest]).size).toBe(NEEDS.length);
+    expect(filled.length + rest.length).toBe(NEEDS.length);
+    expect(rest.map((n) => n.label)).toContain("Roblox");
+  });
+
+  it("turns on what is installed but off, and skips what is on", () => {
+    const own = (on: boolean) =>
+      advice(scan({ plugins: [{ name: "ecc", market: "ecc", on }] })).tips;
+    expect(own(false)[0]?.run).toEqual(["claude plugin enable ecc@ecc"]);
+    expect(own(true).map((t) => t.name)).not.toContain("ecc");
+  });
+
+  it("leaves a server that waits for sign-in out of the installs", () => {
+    const s = scan({ mcp: [{ name: "playwright", status: "auth" }] });
+    expect(advice(s).tips.map((t) => t.name)).not.toContain("playwright");
+    expect(having(s, "half")).toHaveLength(1);
   });
 });
