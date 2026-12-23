@@ -126,97 +126,21 @@ mark.g {
   pointer-events: none;
   transition: transform 1.1s cubic-bezier(0.45, 0.05, 0.3, 1);
 }
-.vs-owl {
+.vs-croc {
   position: absolute;
-  width: 3.4rem;
-  margin: -3.7rem 0 0 -1.7rem;
+  width: 4.25rem;
+  margin: -5rem 0 0 -2.3rem;
 }
-.vs-owl-art {
+/* the picture faces right; --lean -1 mirrors it for a flight to the left */
+.vs-croc img {
   display: block;
   width: 100%;
-  overflow: visible;
+  height: auto;
+  transform: scaleX(var(--lean));
   transition: transform 0.3s ease-out;
 }
-.vs-owl[data-flying] .vs-owl-art {
-  transform: translateY(-0.6rem) rotate(calc(var(--lean) * 12deg));
-}
-.vs-owl-art .wing,
-.vs-owl-art .body {
-  fill: var(--em-blue-600);
-}
-.vs-owl-art .wing {
-  transform-box: fill-box;
-  transform-origin: 90% 15%;
-  transform: scaleX(0.35);
-}
-.vs-owl-art .wing.r {
-  transform-origin: 10% 15%;
-}
-.vs-owl[data-flying] .wing {
-  animation: vs-flap 0.18s ease-in-out infinite alternate;
-}
-.vs-owl[data-flying] .wing.r {
-  animation-name: vs-flap-r;
-}
-@keyframes vs-flap {
-  from {
-    transform: rotate(38deg);
-  }
-  to {
-    transform: rotate(-26deg);
-  }
-}
-@keyframes vs-flap-r {
-  from {
-    transform: rotate(-38deg);
-  }
-  to {
-    transform: rotate(26deg);
-  }
-}
-.vs-owl-art .belly {
-  fill: var(--em-sky-400);
-}
-.vs-owl-art .mark {
-  fill: none;
-  stroke: var(--em-blue-600);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-}
-.vs-owl-art .ring,
-.vs-owl-art .glint {
-  fill: var(--em-ink-0);
-}
-.vs-owl-art .iris,
-.vs-owl-art .beak {
-  fill: var(--em-gold-300);
-}
-.vs-owl-art .beak {
-  stroke: var(--em-gold-500);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.vs-owl-art .pupil {
-  fill: var(--em-ink-975);
-}
-.vs-owl-art .eyes {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: vs-blink 5.2s linear infinite;
-}
-@keyframes vs-blink {
-  0%,
-  95%,
-  100% {
-    transform: scaleY(1);
-  }
-  97.5% {
-    transform: scaleY(0.08);
-  }
-}
-.vs-stage[data-paused] .eyes {
-  animation-play-state: paused;
+.vs-croc[data-flying] img {
+  transform: translateY(-0.6rem) rotate(calc(var(--lean) * 10deg)) scaleX(var(--lean));
 }
 .vs-say {
   position: absolute;
@@ -290,9 +214,9 @@ mark.g {
   .vs-letter {
     font-size: 1.9rem;
   }
-  .vs-owl {
-    width: 5.5rem;
-    margin: -6.1rem 0 0 -2.75rem;
+  .vs-croc {
+    width: 7rem;
+    margin: -8.4rem 0 0 -3.8rem;
   }
   .vs-head {
     position: absolute;
@@ -793,14 +717,12 @@ footer.vs-foot p {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .vs-letter > span,
-  .vs-owl-art .eyes,
-  .vs-owl[data-flying] .wing {
+  .vs-letter > span {
     animation: none;
   }
   .vs-letter,
   .vs-flight,
-  .vs-owl-art {
+  .vs-croc img {
     transition: none;
   }
 }

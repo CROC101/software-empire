@@ -4,7 +4,7 @@ import { Moustache } from "./moustache";
 
 type Action = { label: string; href: string };
 
-/** The studio at night: one clay scene fills the first screen, the words sit on its empty wall. */
+/** The studio at night: one drawn scene fills the first screen, the words sit on its empty wall. */
 export function Hero({
   lines,
   text,
@@ -32,7 +32,7 @@ export function Hero({
             <Moustache className="absolute bottom-0 left-0 h-5 w-auto text-[var(--em-gold-300)] sm:h-7" />
           </span>
         </h1>
-        <p className="mt-6 max-w-md text-base leading-relaxed text-[var(--em-ink-300)] sm:text-lg">
+        <p className="mt-6 max-w-md text-base lg:max-w-xs leading-relaxed text-[var(--em-ink-300)] sm:text-lg">
           {text}
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
@@ -54,7 +54,7 @@ export function Hero({
       <div className="relative -z-10 mt-4 min-h-80 flex-1 max-lg:[mask-image:linear-gradient(transparent,black_30%)] lg:absolute lg:inset-0 lg:mt-0">
         <Image
           src="/scenes/hero.webp"
-          alt="ห้องทำงานดินปั้นจำลองตอนกลางคืน โต๊ะไม้มีโคมไฟ โน้ตบุ๊กกับแก้วกาแฟ"
+          alt="จระเข้มีหนวดนั่งพิมพ์งานที่โต๊ะไม้ใต้โคมไฟ กลางคืน มีกระดาษปลิวรอบห้อง"
           fill
           priority
           sizes="(min-width: 64rem) 100vw, 200vw"

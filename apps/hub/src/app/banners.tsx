@@ -2,6 +2,7 @@
 
 import { useReducedMotionAfterMount } from "@empire/ui";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
@@ -19,16 +20,19 @@ const TONES = [
     box: "bg-[var(--em-ink-975)] text-[var(--em-ink-0)]",
     btn: "cw-btn-blue",
     muted: "text-[var(--em-ink-300)]",
+    croc: "type",
   },
   {
     box: "bg-[var(--em-blue-700)] text-[var(--em-ink-0)]",
     btn: "bg-[var(--em-ink-0)] text-[var(--em-blue-700)] hover:bg-[var(--em-ink-100)]",
     muted: "text-[var(--em-ink-0)]/85",
+    croc: "umbrella",
   },
   {
     box: "border bg-card text-card-foreground",
     btn: "cw-btn-blue",
     muted: "text-muted-foreground",
+    croc: "wave",
   },
 ] as const;
 
@@ -117,6 +121,14 @@ export function Banners({ slides, ticker }: { slides: Banner[]; ticker: string[]
                   data-on={i === active || undefined}
                   className={`relative flex min-h-[19rem] w-full shrink-0 snap-start overflow-hidden rounded-xl sm:min-h-[22rem] ${tone.box}`}
                 >
+                  {/* the words need the whole slide until there is room beside them */}
+                  <Image
+                    src={`/mascot/${tone.croc}.webp`}
+                    alt=""
+                    width={480}
+                    height={480}
+                    className="absolute bottom-4 right-10 hidden h-72 w-72 -scale-x-100 object-contain object-bottom lg:block"
+                  />
                   <div className="cw-banner-rise relative flex max-w-2xl flex-col justify-center gap-4 px-6 pb-16 pt-7 sm:px-12 sm:py-14">
                     <p className={`text-sm font-medium ${tone.muted}`}>{s.tag}</p>
                     <h2 className="text-3xl leading-tight font-semibold text-balance sm:text-5xl">

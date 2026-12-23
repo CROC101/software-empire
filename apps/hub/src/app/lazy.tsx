@@ -31,9 +31,6 @@ export const PolaroidLineCarousel = part(() =>
 export const LaptopPreview = part(() =>
   import("@empire/ui/components/laptop-preview").then((m) => m.LaptopPreview),
 );
-export const MeshGhost = part(() =>
-  import("@empire/ui/components/mesh-ghost").then((m) => m.MeshGhost),
-);
 export const PerspectiveTunnel = part(() =>
   import("@empire/ui/components/perspective-tunnel").then((m) => m.PerspectiveTunnel),
 );

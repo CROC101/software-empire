@@ -15,7 +15,6 @@ import {
   GlassBucket,
   Haggle,
   LaptopPreview,
-  MeshGhost,
   PerspectiveTunnel,
   PolaroidLineCarousel,
   PrintedScreen,
@@ -1043,15 +1042,31 @@ export function ServicesSection() {
 /* ── how: dark band with the steps, then the promise ───────── */
 
 const STEPS = [
-  ["สัปดาห์แรก", "ถามจนชัด", "ใครจะใช้ ใช้ตอนไหน วัดยังไงว่าสำเร็จ ได้คำตอบก่อนแล้วค่อยตีราคา"],
+  [
+    "สัปดาห์แรก",
+    "ถามจนชัด",
+    "front-right",
+    "ใครจะใช้ ใช้ตอนไหน วัดยังไงว่าสำเร็จ ได้คำตอบก่อนแล้วค่อยตีราคา",
+  ],
   [
     "ก่อนเขียนโค้ด",
     "วาดให้เห็นภาพ",
+    "point",
     "หน้าจอหลัก ข้อมูลที่ต้องเก็บ อะไรทำก่อนทำหลัง คุณดูแผนเดียวกับผม",
   ],
-  ["ทุกสัปดาห์", "ทำทีละรอบ", "จบแต่ละรอบ ส่งลิงก์ให้กดลองเอง ไม่ชอบตรงไหนก็บอก"],
-  ["วันเปิดตัว", "เปิดใช้", "ขึ้นเซิร์ฟเวอร์จริง ตั้งระบบแจ้งเตือน ไล่เช็กลิสต์วันเปิดทีละข้อ"],
-  ["รายเดือน", "ดูแลต่อ", "อ่านคอมเมนต์คนใช้ แก้บั๊ก ทำให้เร็วขึ้น ของใหม่ค่อยเพิ่มทีหลัง"],
+  ["ทุกสัปดาห์", "ทำทีละรอบ", "type", "จบแต่ละรอบ ส่งลิงก์ให้กดลองเอง ไม่ชอบตรงไหนก็บอก"],
+  [
+    "วันเปิดตัว",
+    "เปิดใช้",
+    "umbrella",
+    "ขึ้นเซิร์ฟเวอร์จริง ตั้งระบบแจ้งเตือน ไล่เช็กลิสต์วันเปิดทีละข้อ",
+  ],
+  [
+    "รายเดือน",
+    "ดูแลต่อ",
+    "front",
+    "อ่านคอมเมนต์คนใช้ แก้บั๊ก ทำให้เร็วขึ้น ของใหม่ค่อยเพิ่มทีหลัง",
+  ],
 ] as const;
 
 export function HowSection() {
@@ -1071,11 +1086,12 @@ export function HowSection() {
             </p>
           </div>
           <ol className="mt-12 flex flex-col">
-            {STEPS.map(([label, title, body]) => (
+            {STEPS.map(([label, title, pose, body]) => (
               <li
                 key={title}
-                className="grid gap-2 border-t border-[var(--em-ink-800)] py-6 sm:grid-cols-[12rem_14rem_1fr] sm:items-baseline"
+                className="grid grid-cols-[5rem_1fr] items-center gap-x-6 gap-y-1 border-t border-[var(--em-ink-800)] py-4 sm:grid-cols-[7rem_9rem_14rem_1fr]"
               >
+                <Croc pose={pose} className="size-20 max-sm:row-span-3 sm:size-28" />
                 <span className="text-sm text-[var(--em-ink-400)]">{label}</span>
                 <span className="text-2xl font-semibold">{title}</span>
                 <span className="text-sm text-[var(--em-ink-300)]">{body}</span>
@@ -1101,7 +1117,7 @@ export function HowSection() {
                   โค้ด ฐานข้อมูล และเอกสาร เป็นของคุณตั้งแต่วันแรก ทีมคุณดูแลต่อเองได้
                 </p>
               </div>
-              <Sticker className="mx-auto mt-12 w-56 rotate-6 lg:w-64" />
+              <Croc pose="point" className="mx-auto h-56 w-full -scale-x-100 lg:h-72" />
             </div>
           </TornPanel>
         </div>
@@ -1231,7 +1247,11 @@ export function ContactSection() {
   return (
     <div id="contact" className="scroll-mt-16">
       <section className="bg-[var(--em-ink-975)] text-[var(--em-ink-0)]">
-        <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
+        <div className="relative mx-auto max-w-6xl px-4 py-24 max-lg:pb-72 sm:px-6">
+          <Croc
+            pose="wave"
+            className="absolute bottom-0 right-4 h-64 w-auto -scale-x-100 lg:h-80 xl:h-[26rem]"
+          />
           <h2 className="text-4xl leading-tight font-semibold sm:text-6xl">
             ยังไม่มีสเปก
             <br />
@@ -1247,7 +1267,7 @@ export function ContactSection() {
           >
             เขียนข้อความถึงผม
           </a>
-          <ul className="mt-10 flex flex-wrap gap-x-8 gap-y-2 text-sm text-[var(--em-ink-300)]">
+          <ul className="mt-10 flex max-w-xl flex-wrap gap-x-8 gap-y-2 text-sm text-[var(--em-ink-300)]">
             {email ? <li>อีเมล {email}</li> : null}
             <li>GitHub CROC101/software-empire</li>
             <li>ตอบภายใน 1 วันทำการ</li>
@@ -1306,7 +1326,15 @@ export function SiteFooter() {
   );
 }
 
-/** The studio mascot (MeshGhost from @empire/ui): shader-filled ghost whose eyes follow the pointer. */
-export function Sticker({ className = "" }: { className?: string }) {
-  return <MeshGhost className={className} />;
+/** The studio mascot, one drawn pose per file in public/mascot, all facing right. Decoration: the words beside it carry the meaning. */
+function Croc({ pose, className }: { pose: string; className: string }) {
+  return (
+    <Image
+      src={`/mascot/${pose}.webp`}
+      alt=""
+      width={480}
+      height={480}
+      className={`object-contain ${className}`}
+    />
+  );
 }
