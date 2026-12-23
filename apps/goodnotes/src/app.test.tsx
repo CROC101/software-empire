@@ -1,0 +1,77 @@
+import { act, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { Blob as NodeBlob } from "node:buffer";
+import { beforeEach, expect, test, vi } from "vitest";
+import { App } from "./app";
+import { toHash } from "./lib/link";
+
+const look = { paper: "grid", ink: "black", size: 34, seed: 1 } as const;
+const box = () => screen.getByRole("textbox", { name: "ข้อความ" });
+const saved = () =>
+  (JSON.parse(localStorage.getItem("goodnotes") ?? "{}") as { text?: string }).text;
+
+// jsdom has a Blob without stream()
+vi.stubGlobal("Blob", NodeBlob);
+
+beforeEach(() => {
+  localStorage.clear();
+  history.replaceState(null, "", "/");
+});
+
+test("typing is written on the paper and saved", async () => {
+  const user = userEvent.setup();
+  const { container } = render(<App />);
+  await user.clear(box());
+  await user.type(box(), "ที่นี่");
+  expect(box()).toHaveValue("ที่นี่");
+  expect(saved()).toBe("ที่นี่");
+  expect(container.querySelectorAll(".gn-desk svg path").length).toBeGreaterThan(0);
+});
+
+test("a shared link leaves the own note alone until it is kept", async () => {
+  const user = userEvent.setup();
+  localStorage.setItem("goodnotes", JSON.stringify({ text: "งานเดิม", look, strokes: [] }));
+  history.replaceState(null, "", `/#${await toHash({ text: "จากเพื่อน", look })}`);
+  render(<App />);
+
+  expect(await screen.findByDisplayValue("จากเพื่อน")).toBeInTheDocument();
+  expect(saved()).toBe("งานเดิม");
+
+  await user.click(screen.getByRole("button", { name: "กลับไปงานเดิม" }));
+  expect(await screen.findByDisplayValue("งานเดิม")).toBeInTheDocument();
+  expect(saved()).toBe("งานเดิม");
+});
+
+test("a broken link says so and shows the own note", async () => {
+  localStorage.setItem("goodnotes", JSON.stringify({ text: "งานเดิม", look, strokes: [] }));
+  history.replaceState(null, "", "/#n=broken");
+  render(<App />);
+  expect(await screen.findByText(/ลิงก์นี้เปิดไม่ได้/)).toBeInTheDocument();
+  expect(box()).toHaveValue("งานเดิม");
+});
+
+test("opening a file can be undone", async () => {
+  const user = userEvent.setup();
+  localStorage.setItem("goodnotes", JSON.stringify({ text: "งานเดิม", look, strokes: [] }));
+  const { container } = render(<App />);
+  const input = container.querySelector<HTMLInputElement>('input[type="file"]');
+  if (!input) throw new Error("no file input");
+  await user.upload(input, new File(["จากไฟล์"], "a.txt", { type: "text/plain" }));
+  expect(await screen.findByDisplayValue("จากไฟล์")).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "ย้อนกลับ" }));
+  expect(box()).toHaveValue("งานเดิม");
+});
+
+test("the browser back to a plain address shows the own note", async () => {
+  localStorage.setItem("goodnotes", JSON.stringify({ text: "งานเดิม", look, strokes: [] }));
+  render(<App />);
+  const hash = await toHash({ text: "จากเพื่อน", look });
+  act(() => {
+    location.hash = hash;
+  });
+  expect(await screen.findByDisplayValue("จากเพื่อน")).toBeInTheDocument();
+  act(() => {
+    location.hash = "";
+  });
+  expect(await screen.findByDisplayValue("งานเดิม")).toBeInTheDocument();
+});

@@ -57,6 +57,12 @@ export const subsystems = [
     summary: "เทียบ Claude Code สองเครื่อง ปลั๊กอิน MCP และสกิลต่างกันตรงไหน",
     accent: "var(--em-blue-600)",
   },
+  {
+    slug: "goodnotes",
+    name: "Goodnotes",
+    summary: "พิมพ์แล้วได้เป็นลายมือ ใช้ลายมือของตัวเองได้ และให้ AI เขียนให้ผ่าน MCP",
+    accent: "var(--em-coral-400)",
+  },
 ] as const;
 
 /** The owner's public contact channels, shown in every app (HubSwitcher panel, hub footer). `icon` = a BrandIcon name in @empire/ui. */
