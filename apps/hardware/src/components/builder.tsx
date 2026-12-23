@@ -6,12 +6,13 @@ import {
   PanelRightOpen,
   Power,
   RotateCcw,
+  Sparkles,
   TriangleAlert,
   Undo2,
   X,
   type LucideIcon,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { cn } from "@empire/ui";
 import {
   check,
@@ -25,6 +26,7 @@ import {
 } from "@/lib/build";
 import { STARTERS } from "@/lib/route";
 import { brief, title } from "@/lib/specs";
+import { Buy } from "./buy";
 import { Os } from "./os";
 import { Picker } from "./picker";
 import { Stage } from "./stage";
@@ -76,6 +78,8 @@ export function Builder({
   const [home, setHome] = useState(0);
   const [note, setNote] = useState("");
   const [screen, setScreen] = useState(false);
+  const [show, setShow] = useState(0);
+  const [cheered, setCheered] = useState(0);
 
   const checks = useMemo(() => check(build), [build]);
   const use = useMemo(() => power(build), [build]);
@@ -94,6 +98,8 @@ export function Builder({
     // nobody swaps parts in a running machine
     setOn(false);
     setNote("");
+    // the last part going in, or a whole ready-made set, gets the show
+    if (!missing(next).length && !check(next).some((c) => c.level === "bad")) setShow(show + 1);
     onChange(next);
   };
   const remove = (gone: Slot) =>
@@ -126,6 +132,7 @@ export function Builder({
     { label: "แยกชิ้น", icon: Expand, pressed: apart, run: () => setApart(!apart) },
     { label: "เปิดเครื่อง", icon: Power, pressed: running, run: toggle },
     { label: "มุมเริ่มต้น", icon: RotateCcw, run: () => setHome(home + 1) },
+    { label: "ประกอบโชว์", icon: Sparkles, run: () => setShow(show + 1) },
   ];
 
   return (
@@ -134,13 +141,40 @@ export function Builder({
         aria-label="ภาพ 3 มิติ"
         className="relative h-[52dvh] shrink-0 bg-[var(--muted)] lg:order-2 lg:h-auto"
       >
+        <div className="stage-fx" aria-hidden />
         <Stage
+          show={show}
           build={build}
           view={view}
           home={home}
           label={box ? `คอมในเคส ${title(box)} ลากเพื่อหมุน กดชิ้นส่วนเพื่อเปลี่ยน` : "ยังไม่มีเคส"}
           onPick={(hit) => (hit === "power" ? toggle() : setSlot(hit))}
         />
+        {show > cheered && ready && (
+          <div
+            key={show}
+            className="cheer"
+            aria-hidden
+            // taken out when done: left in place, the thrown paper keeps the page scrollable sideways
+            onAnimationEnd={(e) => {
+              if (e.target === e.currentTarget) setCheered(show);
+            }}
+          >
+            <b>ประกอบเสร็จ!</b>
+            {Array.from({ length: 36 }, (_, i) => (
+              <i
+                key={i}
+                style={
+                  {
+                    background: `hsl(${i * 47} 90% 60%)`,
+                    "--x": `${Math.cos(i * 2.4) * (8 + (i % 7) * 3)}rem`,
+                    "--y": `${Math.sin(i * 2.4) * (6 + (i % 5) * 3)}rem`,
+                  } as CSSProperties
+                }
+              />
+            ))}
+          </div>
+        )}
         <div className="pointer-events-none absolute inset-x-4 top-4 text-sm lg:inset-x-6 lg:top-6">
           <h1 className="truncate text-base font-semibold lg:text-xl">
             {box ? title(box) : "เลือกเคสเพื่อเริ่มประกอบ"}
@@ -224,6 +258,16 @@ export function Builder({
                 </button>
               )}
             </div>
+            {ready && (
+              <details className="rise neon mx-4 mb-3 rounded-xl p-3" open>
+                <summary className="cursor-pointer text-sm font-semibold">
+                  ประกอบครบแล้ว ซื้อที่ไหนดี
+                </summary>
+                <div className="mt-3">
+                  <Buy build={build} />
+                </div>
+              </details>
+            )}
             <ul className="px-2 pb-2">
               {SLOTS.map(({ slot: s, kind, label, needed }) => {
                 const part = build[s];

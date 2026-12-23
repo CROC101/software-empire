@@ -1,9 +1,12 @@
 import {
-  Cpu,
   FileText,
   Gamepad2,
   Gauge,
   Grid2x2,
+  LayoutGrid,
+  Maximize2,
+  Minus,
+  Monitor,
   Power,
   SquareTerminal,
   X,
@@ -307,16 +310,55 @@ function Pairs() {
   );
 }
 
+type Skin = "win" | "mac" | "linux";
+const SKINS: Record<Skin, { name: string; wall: string; window: string; bar: string }> = {
+  win: {
+    name: "แบบ Windows",
+    wall: "bg-[radial-gradient(ellipse_at_50%_110%,#38bdf8,#1d4ed8_35%,#0b1437_75%)]",
+    window: "rounded-lg border-white/20 bg-[#1f2430]",
+    bar: "border-white/10 bg-[#111827]/90",
+  },
+  mac: {
+    name: "แบบ macOS",
+    wall: "bg-[linear-gradient(160deg,#4c1d95,#be185d_45%,#f59e0b)]",
+    window: "rounded-xl border-white/25 bg-[#24202b]",
+    bar: "border-white/15 bg-black/40",
+  },
+  linux: {
+    name: "แบบ Linux",
+    wall: "bg-[radial-gradient(circle_at_20%_20%,#c2410c,#581c3c_45%,#1c0b1a)]",
+    window: "rounded-2xl border-white/10 bg-[#2b2b2f]",
+    bar: "border-white/10 bg-[#141416]",
+  },
+};
+const SKIN_KEY = "crocos-skin";
+
+function loadSkin(): Skin {
+  try {
+    const saved = localStorage.getItem(SKIN_KEY);
+    if (saved === "mac" || saved === "linux") return saved;
+  } catch {
+    // blocked storage: the first skin
+  }
+  return "win";
+}
+
 function Window({
   title,
   index,
+  skin,
+  hidden,
   onFront,
+  onHide,
   onClose,
   children,
 }: {
   title: string;
   index: number;
+  skin: Skin;
+  hidden: boolean;
   onFront: () => void;
+  onHide: () => void;
   onClose: () => void;
   children: ReactNode;
 }) {
@@ -325,16 +367,30 @@ function Window({
     x: window.innerWidth < 640 ? 0 : 24 * index,
     y: 24 * index,
   }));
+  const [full, setFull] = useState(false);
   const grab = useRef<{ x: number; y: number } | null>(null);
+  const mac = skin === "mac";
+  const controls = [
+    { label: `ย่อ${title}`, icon: Minus, run: onHide, dot: "bg-[#febc2e]" },
+    { label: `ขยาย${title}`, icon: Maximize2, run: () => setFull(!full), dot: "bg-[#28c840]" },
+    { label: `ปิด${title}`, icon: X, run: onClose, dot: "bg-[#ff5f57]" },
+  ];
+  // macOS puts close first, on the left
+  if (mac) controls.sort((x, y) => y.dot.localeCompare(x.dot));
   return (
     <section
       aria-label={title}
+      hidden={hidden}
       onPointerDown={onFront}
-      style={{ translate: `${at.x}px ${at.y}px` }}
-      className="absolute left-2 top-2 w-[min(22rem,calc(100%-1rem))] rounded-2xl border border-emerald-300/25 bg-[#0d211c] shadow-2xl sm:left-6 sm:top-6"
+      style={full ? undefined : { translate: `${at.x}px ${at.y}px` }}
+      className={`rise absolute flex flex-col overflow-hidden border text-white shadow-2xl ${SKINS[skin].window} ${
+        full
+          ? "inset-0 h-full"
+          : "left-2 top-2 w-[min(22rem,calc(100%-1rem))] sm:left-6 sm:top-6 lg:w-[26rem]"
+      }`}
     >
       <header
-        className="flex cursor-grab touch-none items-center gap-2 border-b border-white/10 py-1 pl-4 pr-1"
+        className="flex cursor-grab touch-none items-center gap-2 border-b border-white/10 px-2"
         onPointerDown={(e) => {
           if ((e.target as HTMLElement).closest("button")) return;
           e.currentTarget.setPointerCapture(e.pointerId);
@@ -342,29 +398,64 @@ function Window({
         }}
         onPointerMove={(e) => {
           const g = grab.current;
-          if (g) setAt({ x: e.clientX - g.x, y: Math.max(-16, e.clientY - g.y) });
+          if (g && !full) setAt({ x: e.clientX - g.x, y: Math.max(-16, e.clientY - g.y) });
         }}
         onPointerUp={() => (grab.current = null)}
       >
-        <h2 className="flex-1 text-sm font-semibold">{title}</h2>
-        <button type="button" aria-label={`ปิด${title}`} onClick={onClose} className="p-2">
-          <X size={16} strokeWidth={1.5} aria-hidden />
-        </button>
+        <h2 className={`flex-1 py-2 text-sm font-semibold ${mac ? "order-2 text-center" : "pl-2"}`}>
+          {title}
+        </h2>
+        <span className={`flex ${mac ? "order-1" : ""}`}>
+          {controls.map(({ label, icon: Icon, run, dot }) => (
+            <button
+              key={label}
+              type="button"
+              aria-label={label}
+              onClick={run}
+              className={
+                mac
+                  ? "grid size-7 place-items-center"
+                  : "grid h-9 w-10 place-items-center hover:bg-white/15"
+              }
+            >
+              {mac ? (
+                <span className={`size-3 rounded-full ${dot}`} />
+              ) : (
+                <Icon size={14} strokeWidth={1.5} aria-hidden />
+              )}
+            </button>
+          ))}
+        </span>
       </header>
-      <div className="max-h-[55dvh] overflow-auto p-4">{children}</div>
+      <div className={`overflow-auto p-4 ${full ? "min-h-0 flex-1" : "max-h-[50dvh]"}`}>
+        {children}
+      </div>
     </section>
   );
 }
 
 type App = "about" | "files" | "term" | "bench" | "snake" | "pairs";
-const APPS: { id: App; name: string; icon: LucideIcon }[] = [
-  { id: "about", name: "เครื่องนี้", icon: Cpu },
-  { id: "files", name: "ไฟล์", icon: FileText },
-  { id: "term", name: "เทอร์มินัล", icon: SquareTerminal },
-  { id: "bench", name: "วัดคะแนน", icon: Gauge },
-  { id: "snake", name: "เกมงู", icon: Gamepad2 },
-  { id: "pairs", name: "จับคู่", icon: Grid2x2 },
+const APPS: { id: App; name: string; icon: LucideIcon; tile: string }[] = [
+  { id: "about", name: "เครื่องนี้", icon: Monitor, tile: "from-sky-400 to-blue-600" },
+  { id: "files", name: "ไฟล์", icon: FileText, tile: "from-amber-300 to-orange-500" },
+  { id: "term", name: "เทอร์มินัล", icon: SquareTerminal, tile: "from-zinc-600 to-zinc-900" },
+  { id: "bench", name: "วัดคะแนน", icon: Gauge, tile: "from-rose-400 to-red-600" },
+  { id: "snake", name: "เกมงู", icon: Gamepad2, tile: "from-emerald-400 to-green-700" },
+  { id: "pairs", name: "จับคู่", icon: Grid2x2, tile: "from-fuchsia-400 to-purple-700" },
 ];
+
+function Clock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 10_000);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <time className="text-xs tabular-nums">
+      {now.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" })}
+    </time>
+  );
+}
 
 export function Os({
   build,
@@ -378,8 +469,11 @@ export function Os({
   const dialog = useRef<HTMLDialogElement>(null);
   const [booted, setBooted] = useState(0);
   const [open, setOpen] = useState<App[]>([]);
+  const [hidden, setHidden] = useState<App[]>([]);
   const [order, setOrder] = useState<App[]>([]);
   const [files, setFiles] = useState(load);
+  const [skin, setSkin] = useState(loadSkin);
+  const [menu, setMenu] = useState(false);
   const lines = ["CrocOS", ...specLines(build), "พร้อมใช้งาน"];
   const ready = booted > lines.length;
 
@@ -401,9 +495,20 @@ export function Os({
       // full or blocked storage: the files last until the machine is closed
     }
   };
+  const pickSkin = (next: Skin) => {
+    setSkin(next);
+    setMenu(false);
+    try {
+      localStorage.setItem(SKIN_KEY, next);
+    } catch {
+      // blocked storage: the skin lasts until the machine is closed
+    }
+  };
   const front = (id: App) => setOrder([...order.filter((a) => a !== id), id]);
   const launch = (id: App) => {
     if (!open.includes(id)) setOpen([...open, id]);
+    setHidden(hidden.filter((a) => a !== id));
+    setMenu(false);
     front(id);
   };
 
@@ -415,13 +520,82 @@ export function Os({
     snake: <SnakeGame />,
     pairs: <Pairs />,
   };
+  const look = SKINS[skin];
+  const top = [...order].reverse().find((id) => open.includes(id) && !hidden.includes(id));
+  const nameOf = (id: App) => APPS.find((a) => a.id === id)?.name ?? id;
+
+  const start = (
+    <button
+      type="button"
+      aria-label="เมนูโปรแกรม"
+      aria-expanded={menu}
+      onClick={() => setMenu(!menu)}
+      className="grid size-9 shrink-0 place-items-center rounded-lg hover:bg-white/15"
+    >
+      <LayoutGrid size={18} strokeWidth={1.5} aria-hidden />
+    </button>
+  );
+  const tray = (
+    <div className="ml-auto flex items-center gap-1">
+      <select
+        aria-label="หน้าตาระบบ"
+        value={skin}
+        onChange={(e) => pickSkin(e.target.value as Skin)}
+        className="h-8 rounded-md border border-white/20 bg-black/40 px-1 text-xs text-white"
+      >
+        {Object.entries(SKINS).map(([id, { name }]) => (
+          <option key={id} value={id}>
+            {name}
+          </option>
+        ))}
+      </select>
+      <Clock />
+      <button
+        type="button"
+        aria-label="กลับไปดูเครื่อง"
+        onClick={onLeave}
+        className="grid size-8 place-items-center rounded-md hover:bg-white/15"
+      >
+        <X size={16} strokeWidth={1.5} aria-hidden />
+      </button>
+      <button
+        type="button"
+        aria-label="ปิดเครื่อง"
+        onClick={onOff}
+        className="grid size-8 place-items-center rounded-md hover:bg-white/15"
+      >
+        <Power size={16} strokeWidth={1.5} aria-hidden />
+      </button>
+    </div>
+  );
+  const launcher = APPS.map(({ id, name, icon: Icon, tile }) => (
+    <button
+      key={id}
+      type="button"
+      title={name}
+      aria-label={name}
+      onClick={() => launch(id)}
+      className="group grid shrink-0 justify-items-center gap-0.5 p-0.5"
+    >
+      <span
+        className={`grid size-9 place-items-center rounded-xl bg-gradient-to-br shadow-lg transition-transform sm:size-11 ${tile} ${
+          skin === "mac"
+            ? "group-hover:-translate-y-2 group-hover:scale-125"
+            : "group-hover:scale-110"
+        }`}
+      >
+        <Icon size={20} strokeWidth={1.5} aria-hidden />
+      </span>
+      <span className={`size-1 rounded-full ${open.includes(id) ? "bg-white" : ""}`} />
+    </button>
+  ));
 
   return (
     <dialog
       ref={dialog}
       aria-label="CrocOS"
       onClose={onLeave}
-      className="m-auto h-[92dvh] max-h-none w-[min(72rem,96vw)] max-w-none overflow-hidden rounded-2xl border border-emerald-300/25 bg-[#071310] p-0 text-emerald-50 backdrop:bg-black/70"
+      className="m-auto h-[92dvh] max-h-none w-[min(80rem,96vw)] max-w-none overflow-hidden rounded-2xl border border-white/20 bg-black p-0 text-white backdrop:bg-black/70 max-sm:h-dvh max-sm:w-screen max-sm:rounded-none"
     >
       {!ready ? (
         <button
@@ -434,53 +608,100 @@ export function Os({
               {line}
             </span>
           ))}
-          <span className="mt-4 block text-emerald-50/50">กดเพื่อข้าม</span>
+          <span className="mt-4 block text-white/50">กดเพื่อข้าม</span>
         </button>
       ) : (
-        <div className="flex size-full flex-col">
-          <header className="flex items-center gap-2 border-b border-white/10 px-4 py-2 text-sm">
-            <strong className="flex-1">CrocOS</strong>
-            <button type="button" className={button} onClick={onLeave}>
-              กลับไปดูเครื่อง
-            </button>
-            <button type="button" aria-label="ปิดเครื่อง" className={button} onClick={onOff}>
-              <Power size={16} strokeWidth={1.5} aria-hidden />
-            </button>
-          </header>
-          <div className="relative min-h-0 flex-1 overflow-hidden bg-[radial-gradient(circle_at_70%_20%,#12382d,#071310_60%)]">
-            {open.map((id, i) => (
-              // order of focus decides which window is on top, so the DOM never reorders
-              <div key={id} className="relative" style={{ zIndex: order.indexOf(id) + 1 }}>
-                <Window
-                  title={APPS.find((a) => a.id === id)?.name ?? id}
-                  index={i}
-                  onFront={() => front(id)}
-                  onClose={() => setOpen(open.filter((a) => a !== id))}
-                >
-                  {body[id]}
-                </Window>
-              </div>
-            ))}
-            {!open.length && (
-              <p className="p-6 text-sm text-emerald-50/60">เลือกโปรแกรมจากแถบด้านล่าง</p>
-            )}
-          </div>
-          <nav
-            aria-label="โปรแกรม"
-            className="grid grid-cols-6 border-t border-white/10 p-2 sm:flex sm:justify-center sm:gap-1"
+        <div className={`flex size-full flex-col ${look.wall}`}>
+          {skin !== "win" && (
+            <header className={`flex items-center gap-2 border-b px-2 py-1 ${look.bar}`}>
+              {start}
+              <strong className="truncate text-sm">{top ? nameOf(top) : "CrocOS"}</strong>
+              {tray}
+            </header>
+          )}
+          <div
+            className={`flex min-h-0 flex-1 ${skin === "linux" ? "flex-col-reverse sm:flex-row" : "flex-col"}`}
           >
-            {APPS.map(({ id, name, icon: Icon }) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => launch(id)}
-                className="grid min-w-0 justify-items-center gap-1 rounded-lg py-1.5 text-[0.6875rem] sm:min-w-16 sm:px-2 sm:text-xs hover:bg-white/10"
+            {skin === "linux" && (
+              <nav
+                aria-label="โปรแกรม"
+                className={`flex shrink-0 justify-around gap-1 p-1 sm:flex-col sm:justify-start ${look.bar}`}
               >
-                <Icon size={20} strokeWidth={1.5} aria-hidden />
-                {name}
-              </button>
-            ))}
-          </nav>
+                {launcher}
+              </nav>
+            )}
+            <div className="relative min-h-0 min-w-0 flex-1 overflow-hidden">
+              {open.map((id, i) => (
+                // order of focus decides which window is on top, so the DOM never reorders
+                <div key={id} className="contents">
+                  <div
+                    className="pointer-events-none absolute inset-0 *:pointer-events-auto"
+                    style={{ zIndex: order.indexOf(id) + 1 }}
+                  >
+                    <Window
+                      title={nameOf(id)}
+                      index={i}
+                      skin={skin}
+                      hidden={hidden.includes(id)}
+                      onFront={() => front(id)}
+                      onHide={() => setHidden([...hidden, id])}
+                      onClose={() => setOpen(open.filter((a) => a !== id))}
+                    >
+                      {body[id]}
+                    </Window>
+                  </div>
+                </div>
+              ))}
+              {!open.length && (
+                <p className="p-6 text-sm text-white/80">เลือกโปรแกรมจากแถบโปรแกรม</p>
+              )}
+              {menu && (
+                <div
+                  className={`rise absolute z-50 grid grid-cols-3 gap-2 border border-white/15 bg-black/80 p-4 ${
+                    skin === "win"
+                      ? "bottom-2 left-1/2 w-[min(22rem,94%)] -translate-x-1/2 rounded-xl"
+                      : skin === "mac"
+                        ? "left-2 top-2 w-[min(20rem,94%)] rounded-xl"
+                        : "inset-0 content-center justify-items-center"
+                  }`}
+                >
+                  {APPS.map(({ id, name, icon: Icon }) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => launch(id)}
+                      className="grid justify-items-center gap-1 rounded-lg p-3 text-xs hover:bg-white/15"
+                    >
+                      <Icon size={28} strokeWidth={1.5} aria-hidden />
+                      {name}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+          {skin === "mac" && (
+            <nav
+              aria-label="โปรแกรม"
+              className="mx-auto mb-2 flex max-w-[calc(100%-1rem)] justify-center gap-1 rounded-2xl border border-white/25 bg-white/15 px-2 pt-1"
+            >
+              {launcher}
+            </nav>
+          )}
+          {skin === "win" && (
+            <footer
+              className={`flex flex-wrap items-center gap-x-2 border-t px-2 py-1 ${look.bar}`}
+            >
+              <nav
+                aria-label="โปรแกรม"
+                className="flex flex-1 items-center justify-center gap-0.5 sm:gap-1"
+              >
+                {start}
+                {launcher}
+              </nav>
+              {tray}
+            </footer>
+          )}
         </div>
       )}
     </dialog>

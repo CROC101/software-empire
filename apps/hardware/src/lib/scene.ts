@@ -41,6 +41,7 @@ export function createScene(
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = !calm;
   controls.enablePan = false;
+  controls.autoRotateSpeed = 9;
   controls.maxPolarAngle = Math.PI / 2 - 0.02;
 
   const sun = new THREE.DirectionalLight("#fff", 2.2);
@@ -82,6 +83,9 @@ export function createScene(
   let last = 0;
   let ended = false;
   let framed = "";
+  /** the show: parts spiral in from all round, with a flash each time one lands */
+  let showing = false;
+  let flash = 0;
 
   const invalidate = () => {
     if (!queued && !ended) queued = requestAnimationFrame(tick);
@@ -98,8 +102,16 @@ export function createScene(
       const t = enter.get(slot) ?? 1;
       const [x, y, z] = APART[slot];
       const far = 1 - ease(t);
+      const turn = SLOTS.findIndex((s) => s.slot === slot);
+      const angle = turn * 2.4;
+      const swirl = showing ? far : 0;
       group.visible = t > 0;
-      group.position.set(x * pulled, y * pulled + far * 60, z * pulled + far * 420);
+      group.rotation.y = swirl * Math.PI * (turn % 2 ? 2 : -2);
+      group.position.set(
+        x * pulled + swirl * Math.cos(angle) * 900,
+        y * pulled + far * 60 + swirl * (400 + Math.sin(angle) * 300),
+        z * pulled + far * 420,
+      );
     }
     const side = parts.get("case")?.getObjectByName("side");
     if (side) {
@@ -118,7 +130,7 @@ export function createScene(
       led.emissiveIntensity = view.on ? 1.8 : 0;
     });
     glow.color.setHSL(hue, 0.7, 0.7);
-    glow.intensity = view.on ? 150000 : 0;
+    glow.intensity = view.on ? 150000 : flash * 500000;
     kit.screen.emissive.set("#2a5a9a");
     kit.screen.emissiveIntensity = view.on ? 0.9 : 0;
   }
@@ -142,10 +154,20 @@ export function createScene(
     for (const [slot, t] of enter) {
       if (t >= 1) enter.delete(slot);
       else {
-        enter.set(slot, toward(t, 1, dt * 1.7));
+        const next = toward(t, 1, dt * (showing ? 1.1 : 1.7));
+        if (showing && next >= 1) flash = 1;
+        enter.set(slot, next);
         moving = true;
       }
     }
+    if (showing && !enter.size) {
+      showing = false;
+      // the spin leaves the camera anywhere: end on the usual view
+      home();
+    }
+    controls.autoRotate = showing;
+    flash = Math.max(0, flash - dt * 3);
+    moving ||= showing || flash > 0;
     if (spin > 0) {
       hue = (hue + dt * 0.05) % 1;
       for (const rotor of rotors) rotor.rotation.z -= dt * spin * 16;
@@ -384,6 +406,17 @@ export function createScene(
       invalidate();
     },
     home,
+    assemble() {
+      if (calm) return;
+      showing = true;
+      let wait = 0;
+      for (const { slot } of SLOTS) {
+        if (!build[slot]) continue;
+        enter.set(slot, wait);
+        wait -= 0.3;
+      }
+      invalidate();
+    },
     dispose() {
       ended = true;
       cancelAnimationFrame(queued);

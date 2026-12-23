@@ -7,6 +7,7 @@ export function Stage({
   view,
   label,
   home,
+  show,
   onPick,
 }: {
   build: Build;
@@ -14,6 +15,8 @@ export function Stage({
   label: string;
   /** a new number sends the camera back to where it started */
   home: number;
+  /** a new number above zero plays the assembly */
+  show: number;
   onPick: (hit: Slot | "power") => void;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -42,6 +45,10 @@ export function Stage({
   useEffect(() => scene?.setView(view), [scene, view]);
   useEffect(() => scene?.setBuild(build), [scene, build]);
   useEffect(() => scene?.home(), [scene, home]);
+  // after setBuild, so that it takes over the plain slide-in
+  useEffect(() => {
+    if (show) scene?.assemble();
+  }, [scene, show]);
 
   return (
     <>

@@ -173,7 +173,10 @@ export const HARDWARE_HOME: CmsPage = {
         link: {
           kind: "link",
           label: "ปุ่ม (ใส่ {q} ตรงที่จะเติมชื่อรุ่น)",
-          default: { label: "ดูที่ ihavecpu", href: "https://www.ihavecpu.com/" },
+          default: {
+            label: "ดูที่ ihavecpu",
+            href: "https://www.google.com/search?q=site%3Aihavecpu.com+{q}",
+          },
         },
       },
     },
