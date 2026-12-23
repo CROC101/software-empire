@@ -6,6 +6,7 @@ import type { Kind, Part } from "@/lib/data";
 import { compareHash, MAX } from "@/lib/route";
 import { beats, best, brief, KINDS, search, show, SPECS, title } from "@/lib/specs";
 import { useList } from "@/lib/use-list";
+import { Lineup } from "./lineup";
 import { ListState } from "./list-state";
 
 /** What a list opens with: well known models that differ enough to be worth reading. */
@@ -22,6 +23,15 @@ export const FIRST: Record<Kind, string[]> = {
   case: ["73ae628d", "1f0f0b1f", "abd24b5b"],
   fan: ["cdddc308", "a6cf921a", "8ae5f7d9"],
   monitor: ["1d1d3e44", "9b36cb68"],
+  keyboard: ["245b5474", "ca0af0ad", "caf92afb"],
+  mouse: ["fb841758", "50a10fe4", "5e1efda4"],
+  headphones: ["1b40df25", "75973954", "d072078d"],
+  speaker: ["2331db01", "26728a9c", "0e0a0a1b"],
+  webcam: ["5ce7285a", "48d16a91", "eb1ad3e3"],
+  mic: ["2076877b", "8e17e10b", "6dadaf2c"],
+  mousepad: ["a73b842e", "ae3e9f6e", "a0811bc8"],
+  desk: ["f22e6283", "d68d5988", "000b14fa"],
+  chair: ["b3f43333", "2437c927", "b61d072b"],
 };
 
 const go = (kind: Kind, items: Part[]) => {
@@ -96,6 +106,8 @@ function Table({
   const main = numeric.find((s) => s.key === picked) ?? numeric[0];
   return (
     <>
+      {/* computers in the list carry no shape to draw */}
+      {kind !== "laptop" && kind !== "desktop" && <Lineup kind={kind} parts={items} />}
       <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         {main && <Chart spec={main} items={items} list={list} label={label} />}
         <Finder

@@ -24,6 +24,15 @@ export const KINDS: { kind: Kind; label: string }[] = [
   { kind: "case", label: "เคส" },
   { kind: "fan", label: "พัดลม" },
   { kind: "monitor", label: "จอภาพ" },
+  { kind: "keyboard", label: "คีย์บอร์ด" },
+  { kind: "mouse", label: "เมาส์" },
+  { kind: "headphones", label: "หูฟัง" },
+  { kind: "speaker", label: "ลำโพง" },
+  { kind: "webcam", label: "เว็บแคม" },
+  { kind: "mic", label: "ไมโครโฟน" },
+  { kind: "mousepad", label: "แผ่นรองเมาส์" },
+  { kind: "desk", label: "โต๊ะ" },
+  { kind: "chair", label: "เก้าอี้" },
 ];
 
 const round = (n: number, d = 2) => Math.round(n * 10 ** d) / 10 ** d;
@@ -211,6 +220,74 @@ export const SPECS: Record<Kind, Spec[]> = {
     ["พาเนล", (p) => p.panel],
     ["ซิงก์ภาพ", (p) => p.sync],
   ]),
+  keyboard: define<"keyboard">([
+    ["ขนาดคีย์บอร์ด", (p) => p.size ?? null],
+    ["เลย์เอาต์", (p) => p.layout ?? null],
+    ["การเชื่อมต่อ", (p) => p.conn ?? null],
+    ["สวิตช์", (p) => p.switches ?? null],
+    ["เปลี่ยนสวิตช์ได้", (p) => p.swap ?? null],
+    ["วัสดุปุ่ม", (p) => p.caps ?? null],
+    ["โพลลิงเรต", (p) => p.poll ?? null, "Hz", "high"],
+    ["สี", (p) => p.color ?? null],
+  ]),
+  mouse: define<"mouse">([
+    ["การเชื่อมต่อ", (p) => p.conn ?? null],
+    ["DPI สูงสุด", (p) => p.dpi ?? null, "", "high"],
+    ["น้ำหนัก", (p) => p.weight ?? null, "กรัม", "low"],
+    ["ทรง", (p) => p.shape ?? null],
+    ["จำนวนปุ่ม", (p) => p.buttons ?? null, "", "high"],
+    ["โพลลิงเรต", (p) => p.poll ?? null, "Hz", "high"],
+    ["แบตเตอรี่", (p) => p.battery ?? null, "ชม.", "high"],
+    ["ไฟ RGB", (p) => p.rgb ?? null],
+    ["สี", (p) => p.color ?? null],
+  ]),
+  headphones: define<"headphones">([
+    ["การเชื่อมต่อ", (p) => p.conn ?? null],
+    ["แบบสวม", (p) => p.cup ?? null],
+    ["แบบหลังหู", (p) => p.back ?? null],
+    ["ไมโครโฟน", (p) => p.mic ?? null],
+    ["ไดรเวอร์", (p) => p.driver ?? null, "มม.", "high"],
+    ["น้ำหนัก", (p) => p.weight ?? null, "กรัม", "low"],
+    ["แบตเตอรี่", (p) => p.battery ?? null, "ชม.", "high"],
+    ["สี", (p) => p.color ?? null],
+  ]),
+  speaker: define<"speaker">([
+    ["รูปแบบ", (p) => p.form ?? null],
+    ["น้ำหนัก", (p) => p.weight ?? null, "กรัม"],
+    ["สี", (p) => p.color ?? null],
+  ]),
+  webcam: define<"webcam">([
+    ["ความละเอียด", (p) => p.res ?? null],
+    ["เฟรมเรต", (p) => p.fps ?? null],
+    ["การเชื่อมต่อ", (p) => p.conn ?? null],
+  ]),
+  mic: define<"mic">([
+    ["การเชื่อมต่อ", (p) => p.conn ?? null],
+    ["ทิศทางรับเสียง", (p) => p.pattern ?? null],
+    ["ลูกเล่น", (p) => p.features ?? null],
+  ]),
+  mousepad: define<"mousepad">([
+    ["กว้าง", (p) => p.width ?? null, "มม.", "high"],
+    ["ลึก", (p) => p.depth ?? null, "มม.", "high"],
+    ["หนา", (p) => p.thick ?? null, "มม."],
+    ["ผิวหน้า", (p) => p.surface ?? null],
+    ["สี", (p) => p.color ?? null],
+  ]),
+  desk: define<"desk">([
+    ["กว้าง", (p) => p.width ?? null, "มม.", "high"],
+    ["ลึก", (p) => p.depth ?? null, "มม.", "high"],
+    ["สูงต่ำสุด", (p) => p.low ?? null, "มม."],
+    ["สูงสุด", (p) => p.high ?? null, "มม."],
+    ["ปรับระดับ", (p) => p.lift ?? null],
+    ["รับน้ำหนัก", (p) => p.load ?? null, "กก.", "high"],
+  ]),
+  chair: define<"chair">([
+    ["ผิวที่นั่ง", (p) => p.seat ?? null],
+    ["ที่วางแขน", (p) => p.arms ?? null],
+    ["หนุนหลัง", (p) => p.lumbar ?? null],
+    ["รับน้ำหนัก", (p) => p.load ?? null, "กก.", "high"],
+    ["กว้าง", (p) => p.width ?? null, "มม."],
+  ]),
 };
 
 export const show = (value: Value, unit = "") =>
@@ -257,6 +334,15 @@ export function brief(kind: Kind, part: Part) {
     case: ["การ์ดจอยาวสุด", "ฮีตซิงก์สูงสุด", "ปริมาตร"],
     fan: ["ขนาด", "จำนวนในกล่อง", "ปริมาณลม"],
     monitor: ["ขนาด", "ความละเอียด", "รีเฟรชเรต"],
+    keyboard: ["ขนาดคีย์บอร์ด", "เลย์เอาต์", "การเชื่อมต่อ"],
+    mouse: ["การเชื่อมต่อ", "DPI สูงสุด", "น้ำหนัก"],
+    headphones: ["การเชื่อมต่อ", "แบบสวม", "แบบหลังหู"],
+    speaker: ["รูปแบบ", "น้ำหนัก", "สี"],
+    webcam: ["ความละเอียด", "เฟรมเรต", "การเชื่อมต่อ"],
+    mic: ["การเชื่อมต่อ", "ทิศทางรับเสียง", "ลูกเล่น"],
+    mousepad: ["กว้าง", "ลึก", "หนา"],
+    desk: ["กว้าง", "ลึก", "สูงต่ำสุด"],
+    chair: ["ผิวที่นั่ง", "ที่วางแขน", "หนุนหลัง"],
   };
   return (
     SPECS[kind]

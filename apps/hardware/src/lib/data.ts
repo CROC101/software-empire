@@ -138,6 +138,74 @@ export interface Monitor extends Base {
   nits: N;
   sync: S;
 }
+export interface Keyboard extends Base {
+  size?: string | null;
+  layout?: string | null;
+  conn?: string | null;
+  switches?: string | null;
+  swap?: boolean | null;
+  caps?: string | null;
+  poll?: number | null;
+  color?: string | null;
+}
+export interface Mouse extends Base {
+  conn?: string | null;
+  dpi?: number | null;
+  weight?: number | null;
+  shape?: string | null;
+  buttons?: number | null;
+  poll?: number | null;
+  battery?: number | null;
+  rgb?: boolean | null;
+  color?: string | null;
+}
+export interface Headphones extends Base {
+  conn?: string | null;
+  cup?: string | null;
+  back?: string | null;
+  mic?: boolean | null;
+  driver?: number | null;
+  weight?: number | null;
+  battery?: number | null;
+  color?: string | null;
+}
+export interface Speaker extends Base {
+  form?: string | null;
+  weight?: number | null;
+  color?: string | null;
+}
+export interface Webcam extends Base {
+  res?: string | null;
+  fps?: string | null;
+  conn?: string | null;
+}
+export interface Mic extends Base {
+  conn?: string | null;
+  pattern?: string | null;
+  features?: string | null;
+}
+export interface Mousepad extends Base {
+  width?: number | null;
+  depth?: number | null;
+  thick?: number | null;
+  surface?: string | null;
+  color?: string | null;
+}
+export interface Desk extends Base {
+  width?: number | null;
+  depth?: number | null;
+  low?: number | null;
+  high?: number | null;
+  lift?: string | null;
+  load?: number | null;
+}
+export interface Chair extends Base {
+  seat?: string | null;
+  arms?: string | null;
+  lumbar?: string | null;
+  load?: number | null;
+  width?: number | null;
+}
 export interface Computer extends Base {
   form: string;
   cpu: string[];
@@ -164,6 +232,15 @@ export interface Kinds {
   case: Case;
   fan: Fan;
   monitor: Monitor;
+  keyboard: Keyboard;
+  mouse: Mouse;
+  headphones: Headphones;
+  speaker: Speaker;
+  webcam: Webcam;
+  mic: Mic;
+  mousepad: Mousepad;
+  desk: Desk;
+  chair: Chair;
 }
 export type Kind = keyof Kinds;
 export type Part = Kinds[Kind];

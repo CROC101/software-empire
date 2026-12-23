@@ -235,10 +235,84 @@ def monitor(d):
     }
 
 
+# desk gear: the source fills few fields, so a column stays if anything has it
+def words(v):
+    out = text(", ".join(x for x in v if isinstance(x, str) and x != "None") if isinstance(v, list) else v)
+    return out or None
+
+
+def flag(v):
+    return v if isinstance(v, bool) else None
+
+
+def keyboard(d):
+    return {
+        "size": text(d.get("size")), "layout": text(d.get("layout")), "conn": words(d.get("connectivity")),
+        "switches": text(d.get("switch_type")), "swap": flag(d.get("hot_swappable")), "caps": text(d.get("keycap_material")),
+        "poll": num(d.get("polling_rate"), 100, 32000), "color": color(d),
+    }  # fmt: skip
+
+
+def mouse(d):
+    return {
+        "conn": words(d.get("connectivity")), "dpi": num(d.get("max_dpi"), 400, 100000), "weight": num(d.get("weight"), 20, 400),
+        "shape": text(d.get("shape")), "buttons": num(d.get("buttons"), 2, 30), "poll": num(d.get("polling_rate"), 100, 32000),
+        "battery": num(d.get("battery_life"), 1, 5000), "rgb": flag(d.get("rgb")), "color": color(d),
+    }  # fmt: skip
+
+
+def headphones(d):
+    return {
+        "conn": words(d.get("connection_types")), "cup": text(d.get("ear_cup_type")), "back": text(d.get("headphone_type")),
+        "mic": flag(d.get("has_microphone")), "driver": num(d.get("driver_size"), 4, 120), "weight": num(d.get("weight"), 2, 1200),
+        "battery": num(d.get("battery_life"), 1, 500), "color": color(d),
+    }  # fmt: skip
+
+
+def speaker(d):
+    return {"form": text(d.get("speaker_product_kind")), "weight": num(d.get("weight"), 50, 100000), "color": color(d)}
+
+
+def webcam(d):
+    return {"res": text(d.get("resolution")), "fps": text(d.get("frame_rate")), "conn": words(d.get("connectivity_type"))}
+
+
+def mic(d):
+    return {"conn": words(d.get("connectivity_type")), "pattern": words(d.get("polar_pattern")), "features": words(d.get("features"))}
+
+
+def mousepad(d):
+    return {
+        "width": num(get(d, "dimensions_mm.width"), 100, 2000), "depth": num(get(d, "dimensions_mm.depth"), 100, 1200),
+        "thick": num(get(d, "dimensions_mm.height"), 0.5, 40), "surface": text(d.get("surface_material")), "color": color(d),
+    }  # fmt: skip
+
+
+def desk(d):
+    size = d.get("work_surface_dimensions_mm") or d.get("overall_dimensions_mm") or {}
+    return {
+        "width": num(size.get("width"), 400, 3000), "depth": num(size.get("depth"), 250, 1600),
+        "low": num(get(d, "overall_dimensions_mm.height_min"), 400, 1400), "high": num(get(d, "overall_dimensions_mm.height_max"), 600, 1600),
+        "lift": text(d.get("height_adjustment_type")), "load": num(d.get("max_supported_weight_kg"), 10, 500),
+    }  # fmt: skip
+
+
+def chair(d):
+    return {
+        "seat": words(d.get("seat_surface_materials")), "arms": text(d.get("armrest_adjustability")),
+        "lumbar": text(d.get("lumbar_support")), "load": num(d.get("max_user_weight_kg"), 50, 400),
+        "width": num(get(d, "dimensions_mm.width"), 300, 1200),
+    }  # fmt: skip
+
+
+GEAR = {"keyboard", "mouse", "headphones", "speaker", "webcam", "mic", "mousepad", "desk", "chair"}
 PARTS = {
     "CPU": ("cpu", cpu), "GPU": ("gpu", gpu), "Motherboard": ("board", board), "PCCase": ("case", case),
     "PSU": ("psu", psu), "CPUCooler": ("cooler", cooler), "RAM": ("ram", ram), "Storage": ("ssd", ssd),
     "CaseFan": ("fan", fan), "Monitor": ("monitor", monitor),
+    "Keyboard": ("keyboard", keyboard), "Mouse": ("mouse", mouse), "Headphones": ("headphones", headphones),
+    "Speaker": ("speaker", speaker), "Webcam": ("webcam", webcam), "Microphone": ("mic", mic),
+    "Mousepad": ("mousepad", mousepad), "Desk": ("desk", desk), "Chair": ("chair", chair),
 }  # fmt: skip
 # without these a part can be neither compared nor built with
 NEED = {
@@ -259,7 +333,7 @@ def parts(path):
             kind, read = PARTS[where[2]]
             name, brand = text(get(d, "metadata.name")), text(get(d, "metadata.manufacturer"))
             row = read(d)
-            if not name or not brand or any(row[k] in (None, []) for k in NEED[kind]):
+            if not name or not brand or any(row[k] in (None, []) for k in NEED.get(kind, [])):
                 continue
             head = {"id": d["opendb_id"][:8], "brand": brand, "name": name}
             year = num(get(d, "metadata.releaseYear"), 1998, 2026)
@@ -413,7 +487,7 @@ def machines(path):
 def check(files):
     """Stops the run rather than ship a broken list: ids are links, and a serial number would name somebody's machine."""
     for kind, rows in files.items():
-        assert len(rows) > 500, f"{kind}: only {len(rows)} rows"
+        assert len(rows) > (50 if kind in GEAR else 500), f"{kind}: only {len(rows)} rows"
         assert len({r["id"] for r in rows}) == len(rows), f"{kind}: repeated id"
     for row in files["laptop"] + files["desktop"]:
         assert not SERIAL.search(row["name"]), f"looks like a serial number: {row['name']}"
@@ -426,7 +500,7 @@ def main(parts_tar, dmi_tar, target):
     check(files)
     counts = {}
     for kind, rows in files.items():
-        cols = [c for c in rows[0] if sum(r[c] is None for r in rows) < 0.95 * len(rows)]
+        cols = [c for c in rows[0] if sum(r[c] is None for r in rows) < (1 if kind in GEAR else 0.95) * len(rows)]
         body = json.dumps({"cols": cols, "rows": [[r[c] for c in cols] for r in rows]}, ensure_ascii=False, separators=(",", ":"))
         (target / f"{kind}.json").write_text(body.replace("],[", "],\n[") + "\n", encoding="utf-8", newline="\n")
         counts[kind] = len(rows)
