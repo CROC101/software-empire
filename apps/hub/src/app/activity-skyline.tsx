@@ -1,9 +1,7 @@
 "use client";
 
-import { ContributionSkyline, useTokenColors, ScrollFloat } from "@empire/ui";
+import { ContributionSkyline, useTokenColors } from "@empire/ui";
 import contributions from "@/lib/contributions.json";
-
-const EYEBROW = "font-mono text-xs uppercase tracking-[0.2em]";
 
 /**
  * The real GitHub calendar (snapshot in lib/contributions.json, refreshed with
@@ -17,13 +15,10 @@ export function ActivitySkyline() {
     <section data-tide id="activity" className="mx-auto max-w-6xl scroll-mt-16 px-4 pb-24 sm:px-6">
       <div className="mb-8 grid gap-6 border-t pt-12 lg:grid-cols-[1.4fr_1fr] lg:items-end">
         <div>
-          <p className={`${EYEBROW} cw-blue`}>activity</p>
-          <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-5xl">
-            <ScrollFloat>
-              ทุกแท่งคือวันที่ส่งงานจริง
-              <br />
-              <span className="cw-blue">ไม่ได้แต่งขึ้น</span>
-            </ScrollFloat>
+          <h2 className="text-3xl leading-tight font-semibold tracking-tight sm:text-5xl">
+            ทุกแท่งคือวันที่ส่งงานจริง
+            <br />
+            <span className="cw-blue">ไม่ได้แต่งขึ้น</span>
           </h2>
         </div>
         <p className="text-sm text-muted-foreground">

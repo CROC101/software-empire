@@ -650,6 +650,32 @@ export const exclusive: readonly Entry[] = [
   },
   {
     ...def(
+      "2026-12-23",
+      "showcase",
+      "hub-client-cards",
+      "Hub Client Work · การ์ดไอคอน",
+      "section งานลูกค้าของ hub ชุดก่อนฉากดินปั้น: การ์ดห้าใบตามประเภทงาน มีไอคอน จำนวนงาน รายการงาน และการ์ดเข้มชวนคุยงานปิดท้าย",
+      ["ประวัติ", "การ์ด", "งานลูกค้า"],
+      [],
+    ),
+    prompt:
+      "Build a client-work section: a small mono label, a large two-line headline whose second line (in the accent colour) counts the types and the jobs from the list itself, and a muted note. Below, a three-column grid of cards, one per type of work: a solid accent icon tile on the left, the number of jobs large on the right, the type, a one-line note, a hairline and the list of jobs. The last cell is a dark card with a message icon, a short invitation and one button. One column on phones. Colours from design tokens only.",
+  },
+  {
+    ...def(
+      "2026-12-23",
+      "showcase",
+      "hub-services-folders",
+      "Hub Services · แฟ้มไอคอน",
+      "section บริการของ hub ชุดก่อนแบบรายการ: แฟ้มสี่แฟ้มที่ชี้หรือแตะแล้วกางไอคอนบอกว่าได้อะไรบ้าง และแผ่นสีเข้มบอกว่าเหมาะกับใคร",
+      ["ประวัติ", "แฟ้ม", "บริการ"],
+      [],
+    ),
+    prompt:
+      "Build a services section: a small mono label, a large headline that counts the services, and a muted line on how pricing works. Below, a two-column grid of folders, one per service, each under a small line with its number and terms. Hovering, focusing or tapping a folder fans out three icon tiles, and each tile names one thing the client receives. Close with a dark panel listing three kinds of client it suits. One column on phones, no fan-out motion under reduced motion. Colours from design tokens only.",
+  },
+  {
+    ...def(
       "2026-11-22",
       "studio-hero",
       "provably",

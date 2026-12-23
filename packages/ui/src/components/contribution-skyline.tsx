@@ -831,9 +831,12 @@ export function ContributionSkyline({
       const e = easeInOutCubic(t);
       const cam = camera(e, yaw, elev);
       const Hc = lerp(H2, H3, e);
-      if (Math.abs(Hc - lastH) > 0.2) {
-        stage.style.height = `${Hc.toFixed(1)}px`;
-        lastH = Hc;
+      // on the way to 3D the box takes its final height at once: growing with the bars would push
+      // the rest of the page down on every frame
+      const box = cfg.current.target === 1 ? Math.max(Hc, H3) : Hc;
+      if (Math.abs(box - lastH) > 0.2) {
+        stage.style.height = `${box.toFixed(1)}px`;
+        lastH = box;
       }
       for (let i = 0; i < n; i++) zs[i] = riseAt(t, v(wk, i), weeks, v(dy, i)) * v(hgt, i);
       const b = extent(cam, e, false);

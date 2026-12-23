@@ -1,12 +1,12 @@
-import { Code2, Gamepad2, Globe, MessageCircle, Palette, PenTool } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
-
-const EYEBROW = "font-mono text-xs uppercase tracking-[0.2em]";
 
 // Only work I still have pictures of; no client names, no prices. Counts are the list lengths.
 const WORK = [
   {
-    icon: Globe,
+    scene: "web",
+    alt: "แล็ปท็อปปั้นจากดิน มีตะกร้าใส่พัสดุวางข้าง ๆ",
+    span: "lg:col-span-7",
     type: "เว็บไซต์และเว็บแอป",
     note: "ร้านค้า เว็บลูกค้า ระบบหลังบ้าน",
     items: [
@@ -18,7 +18,9 @@ const WORK = [
     ],
   },
   {
-    icon: PenTool,
+    scene: "uxui",
+    alt: "โทรศัพท์ดินปั้นสามเครื่อง โยงกันด้วยเส้นด้ายสีแดง",
+    span: "lg:col-span-5",
     type: "UX/UI ใน Figma",
     note: "วางหน้าจอก่อนเขียนโค้ด",
     items: [
@@ -30,7 +32,9 @@ const WORK = [
     ],
   },
   {
-    icon: Palette,
+    scene: "graphic",
+    alt: "ขาตั้งภาพดินปั้น มีโปสเตอร์และหลอดสี",
+    span: "lg:col-span-4",
     type: "กราฟิก",
     note: "โปสเตอร์ แบนเนอร์ การ์ด เวกเตอร์",
     items: [
@@ -41,13 +45,17 @@ const WORK = [
     ],
   },
   {
-    icon: Code2,
+    scene: "code",
+    alt: "จอคอมดินปั้น มีแถวโค้ดเป็นก้อนสี",
+    span: "lg:col-span-4",
     type: "เขียนโปรแกรมตามโจทย์",
     note: "โจทย์จากวิชาเขียนโปรแกรม",
     items: ["โจทย์ Java ชุดที่ 9", "โจทย์ Java ชุดที่ 10"],
   },
   {
-    icon: Gamepad2,
+    scene: "game",
+    alt: "เกาะอิฐลอยดินปั้น มีจอยเกมและเหรียญ",
+    span: "lg:col-span-4",
     type: "งานเกม Roblox",
     note: "ทำในเกม รับค่าจ้างเป็น Robux",
     items: ["งานในเกม Roblox ตามที่ลูกค้าขอ"],
@@ -59,60 +67,62 @@ export function ClientWork() {
   const total = WORK.reduce((n, w) => n + w.items.length, 0);
   return (
     <section id="clients" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-24 sm:px-6">
-      <div data-tide>
-        <p className={`${EYEBROW} cw-blue`}>client work</p>
-        <h2 className="mt-3 text-4xl font-black tracking-tight sm:text-6xl">
-          งานที่ทำให้ลูกค้า
-          <br />
-          <span className="cw-blue">
-            {WORK.length} ประเภท {total} งาน
-          </span>
-        </h2>
-        <p className="mt-4 max-w-xl text-muted-foreground">
-          นับเฉพาะงานที่ยังมีภาพเก็บไว้ งานเก่าหลายชิ้นไฟล์หายไปแล้ว ไม่ใส่ชื่อลูกค้าและราคา
-          อยากดูงานแบบไหนเพิ่ม ทักมาขอดูได้
-        </p>
-      </div>
+      <h2 className="text-4xl font-semibold tracking-tight sm:text-6xl">
+        งานที่ทำให้ลูกค้า
+        <br />
+        <span className="cw-blue">
+          {WORK.length} ประเภท {total} งาน
+        </span>
+      </h2>
+      <p className="mt-4 max-w-xl text-muted-foreground">
+        นับเฉพาะงานที่ยังมีภาพเก็บไว้ งานเก่าหลายชิ้นไฟล์หายไปแล้ว ไม่ใส่ชื่อลูกค้าและราคา
+        ภาพในส่วนนี้เป็นภาพประกอบ อยากดูงานจริงแบบไหน ทักมาขอดูได้
+      </p>
 
-      <ul data-tide className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {WORK.map(({ icon: Icon, type, note, items }) => (
-          <li key={type} className="cw-glass flex flex-col gap-4 rounded-xl p-6">
-            <div className="flex items-start justify-between gap-4">
-              <span className="grid size-11 place-items-center rounded-lg bg-[var(--em-blue-600)] text-[var(--em-ink-0)]">
-                <Icon aria-hidden className="size-5" strokeWidth={2.2} />
-              </span>
-              <p className="text-right">
-                <span className="text-4xl font-black tabular-nums">{items.length}</span>
-                <span className="ml-1 text-sm font-semibold text-muted-foreground">งาน</span>
+      <ul className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-12">
+        {WORK.map(({ scene, alt, span, type, note, items }, i) => (
+          <li key={type} className={`${span} ${i === 0 ? "sm:col-span-2" : ""}`}>
+            <div
+              className={`relative overflow-hidden rounded-xl bg-[var(--em-ink-975)] ${
+                i < 2 ? "h-64 sm:h-80 lg:h-96" : "h-64"
+              }`}
+            >
+              <Image
+                src={`/scenes/${scene}.webp`}
+                alt={alt}
+                fill
+                sizes="(min-width: 64rem) 40rem, 100vw"
+                className="object-cover"
+              />
+            </div>
+            <div className="mt-5 flex items-baseline justify-between gap-4">
+              <h3 className="text-xl font-semibold">{type}</h3>
+              <p className="shrink-0 text-sm tabular-nums text-muted-foreground">
+                {items.length} งาน
               </p>
             </div>
-            <div>
-              <h3 className="text-xl font-black">{type}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{note}</p>
-            </div>
-            <ul className="flex flex-col gap-1.5 border-t pt-4 text-sm">
+            <p className="mt-1 text-sm text-muted-foreground">{note}</p>
+            <ul
+              className={`mt-4 grid gap-x-6 gap-y-2 border-t pt-4 text-sm ${
+                i === 0 ? "sm:grid-cols-2" : ""
+              }`}
+            >
               {items.map((item) => (
-                <li key={item} className="flex gap-2">
-                  <span aria-hidden className="text-[var(--em-blue-500)]">
-                    →
-                  </span>
-                  {item}
-                </li>
+                <li key={item}>{item}</li>
               ))}
             </ul>
           </li>
         ))}
-        <li className="flex flex-col justify-between gap-6 rounded-xl bg-[var(--em-ink-975)] p-6 text-[var(--em-ink-0)]">
-          <MessageCircle aria-hidden className="size-8 text-[var(--em-blue-500)]" />
+        <li className="flex flex-col gap-6 rounded-xl bg-[var(--em-ink-975)] p-6 text-[var(--em-ink-0)] sm:col-span-2 sm:flex-row sm:items-center sm:justify-between sm:p-8 lg:col-span-12">
           <div>
-            <h3 className="text-xl font-black">งานออนไลน์แบบอื่น</h3>
+            <h3 className="text-xl font-semibold">งานออนไลน์แบบอื่น</h3>
             <p className="mt-1 text-sm text-[var(--em-ink-300)]">
               ไม่อยู่ในรายการก็เล่ามาได้ ส่วนใหญ่ผมทำได้ ถ้าไม่ถนัดจะบอกตรง ๆ ตั้งแต่แรก
             </p>
           </div>
           <Link
             href="#contact"
-            className="cw-btn-blue inline-flex w-fit items-center rounded-md px-5 py-2.5 text-sm font-bold"
+            className="cw-btn-blue inline-flex w-fit shrink-0 items-center rounded-md px-5 py-2.5 text-sm font-semibold"
           >
             เล่างานให้ฟัง
           </Link>

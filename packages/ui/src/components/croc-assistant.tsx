@@ -74,35 +74,33 @@ export function CrocHead({ className }: { className?: string }) {
           <stop offset="1" style={{ stopColor: "var(--em-blue-700)" }} />
         </linearGradient>
       </defs>
-      <g className="em-croc-bob">
-        {/* snout and skull, facing left */}
-        <path
-          d="M5 42c0-6 6-9 13-9l14-1c6-4 18-5 25 0 3 2 4 6 4 10z"
-          style={{ fill: "var(--em-croc-600)" }}
-        />
-        {/* nostrils */}
-        <ellipse cx="11" cy="34" rx="4.5" ry="3" style={{ fill: "var(--em-croc-800)" }} />
-        <circle cx="9.6" cy="33.4" r="0.9" style={{ fill: "var(--em-croc-950)" }} />
-        <circle cx="12.4" cy="33.4" r="0.9" style={{ fill: "var(--em-croc-950)" }} />
-        {/* scutes along the back */}
-        <path d="M50 33l2-3 2 3zm5 1.5l1.8-2.6 1.6 3z" style={{ fill: "var(--em-croc-800)" }} />
-        {/* eye mounds: gold eyes, slit pupils, a lid that blinks */}
-        {[36, 46].map((x) => (
-          <g key={x}>
-            <ellipse cx={x} cy="30" rx="5.6" ry="5" style={{ fill: "var(--em-croc-600)" }} />
-            <circle cx={x} cy="30" r="3.2" style={{ fill: "var(--em-gold-300)" }} />
-            <ellipse cx={x} cy="30" rx="0.8" ry="2.8" style={{ fill: "var(--em-ink-975)" }} />
-            <ellipse
-              className="em-croc-lid"
-              cx={x}
-              cy="30"
-              rx="3.6"
-              ry="3.6"
-              style={{ fill: "var(--em-croc-800)", transform: "scaleY(0)" }}
-            />
-          </g>
-        ))}
-      </g>
+      {/* snout and skull, facing left */}
+      <path
+        d="M5 42c0-6 6-9 13-9l14-1c6-4 18-5 25 0 3 2 4 6 4 10z"
+        style={{ fill: "var(--em-croc-600)" }}
+      />
+      {/* nostrils */}
+      <ellipse cx="11" cy="34" rx="4.5" ry="3" style={{ fill: "var(--em-croc-800)" }} />
+      <circle cx="9.6" cy="33.4" r="0.9" style={{ fill: "var(--em-croc-950)" }} />
+      <circle cx="12.4" cy="33.4" r="0.9" style={{ fill: "var(--em-croc-950)" }} />
+      {/* scutes along the back */}
+      <path d="M50 33l2-3 2 3zm5 1.5l1.8-2.6 1.6 3z" style={{ fill: "var(--em-croc-800)" }} />
+      {/* eye mounds: gold eyes, slit pupils, a lid that blinks */}
+      {[36, 46].map((x) => (
+        <g key={x}>
+          <ellipse cx={x} cy="30" rx="5.6" ry="5" style={{ fill: "var(--em-croc-600)" }} />
+          <circle cx={x} cy="30" r="3.2" style={{ fill: "var(--em-gold-300)" }} />
+          <ellipse cx={x} cy="30" rx="0.8" ry="2.8" style={{ fill: "var(--em-ink-975)" }} />
+          <ellipse
+            className="em-croc-lid"
+            cx={x}
+            cy="30"
+            rx="3.6"
+            ry="3.6"
+            style={{ fill: "var(--em-croc-800)", transform: "scaleY(0)" }}
+          />
+        </g>
+      ))}
       {/* the water, with a V of wake ahead of the snout */}
       <path
         d="M0 41c5-2 9 2 14 0s9-2 14 0 9 2 14 0 9-2 14 0 6 1 8 0v23H0z"

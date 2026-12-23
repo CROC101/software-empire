@@ -3777,20 +3777,12 @@ html.em-intro [data-tour-root] {
   }
 }
 
-/* CrocAssistant: the croc bobs at the waterline and blinks; still water when motion is reduced */
+/* CrocAssistant: the croc blinks; still when motion is reduced */
 @media (prefers-reduced-motion: no-preference) {
-  .em-croc-bob {
-    animation: em-croc-bob 4.8s ease-in-out infinite;
-  }
   .em-croc-lid {
     transform-box: fill-box;
     transform-origin: center;
     animation: em-croc-blink 5.5s infinite;
-  }
-}
-@keyframes em-croc-bob {
-  50% {
-    transform: translateY(2px);
   }
 }
 @keyframes em-croc-blink {

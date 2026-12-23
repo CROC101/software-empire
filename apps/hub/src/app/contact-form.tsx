@@ -22,10 +22,7 @@ const TOPICS = [
 
 const heading = (
   <div>
-    <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
-      write to me
-    </p>
-    <h2 className="mt-1 font-heading text-3xl font-black">เล่าให้ผมฟังตรงนี้ก็ได้</h2>
+    <h2 className="font-heading text-3xl font-semibold">เล่าให้ผมฟังตรงนี้ก็ได้</h2>
     <p className="mt-1 text-muted-foreground">
       ข้อความถึงผมคนเดียว ไม่มีใครเห็นอีเมลของคุณ ผมตอบกลับทางอีเมลของบัญชีภายใน 1 วันทำการ
     </p>
@@ -59,7 +56,7 @@ export function ContactForm() {
             href="/login?next=%2F%23contact-form"
             className="cw-btn-blue inline-flex min-h-11 w-fit items-center rounded-lg px-5 font-bold"
           >
-            สมัคร / เข้าสู่ระบบ →
+            สมัครหรือเข้าสู่ระบบ
           </Link>
         </div>
       </div>
@@ -133,7 +130,7 @@ export function ContactForm() {
           disabled={pending || sent}
           className="cw-btn-blue min-h-11 rounded-lg px-5 font-bold disabled:opacity-60"
         >
-          {pending ? "กำลังส่ง…" : sent ? "ส่งแล้ว" : "ส่งข้อความ →"}
+          {pending ? "กำลังส่ง…" : sent ? "ส่งแล้ว" : "ส่งข้อความ"}
         </button>
         <p
           role="status"

@@ -20,7 +20,7 @@ export default async function MfaPage({ searchParams }: PageProps<"/mfa">) {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-6 px-4 py-10">
       <p className="flex items-center gap-2.5 font-heading font-bold">
-        <Image src="/crocwork-logo.webp" alt="" width={28} height={32} className="h-8 w-auto" />
+        <Image src="/crocwork-logo-sm.webp" alt="" width={28} height={32} className="h-8 w-auto" />
         crocwork.studio
       </p>
       <h1 className="font-heading text-3xl font-black">ยืนยันตัวตน 2 ขั้น</h1>

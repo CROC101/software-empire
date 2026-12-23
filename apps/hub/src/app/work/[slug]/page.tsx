@@ -55,7 +55,13 @@ export default async function WorkPage({ params }: PageProps<"/work/[slug]">) {
       <main className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
         <nav className="flex items-center justify-between gap-4 py-5 text-sm">
           <Link href="/" className="flex items-center gap-2.5 font-heading font-bold">
-            <Image src="/crocwork-logo.webp" alt="" width={28} height={32} className="h-8 w-auto" />
+            <Image
+              src="/crocwork-logo-sm.webp"
+              alt=""
+              width={28}
+              height={32}
+              className="h-8 w-auto"
+            />
             crocwork.studio
           </Link>
           <Link href="/#subsystems" className="font-semibold hover:underline">

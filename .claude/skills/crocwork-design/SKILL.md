@@ -16,8 +16,8 @@ font pair or corner style per app.
   (`--background`, `--foreground`, `--primary`, `--muted-foreground`, …).
   Accent = crocwork blue `--em-blue-500/600/700`; neutrals = `--em-ink-*`; dark bands =
   `--em-ink-975`. Helpers in hub: `cw-blue` (text), `cw-btn-blue` (solid blue button).
-- Fonts: body/headings **Noto Sans Thai UI** (heavy `font-black` for display), labels
-  **Plus Jakarta Sans UI**, mono for eyebrows/terminals. Files live in each app's `public/fonts`.
+- Fonts: body/headings **Noto Sans Thai UI** (`font-semibold` for display, never `font-black`), labels
+  **Plus Jakarta Sans UI**, mono for terminals and code only. Files live in each app's `public/fonts`.
 - Corners: crisp. Buttons and cards are square or lightly rounded (≤ 0.75rem). Pills only for
   chips/tags.
 - Imported apps with their own Tailwind classes: remap scales in the app's `globals.css` `@theme`
@@ -27,10 +27,14 @@ font pair or corner style per app.
 ## 2. Layout language (suisui-style)
 
 - Sticky header: logo + name left, nav centre/right, theme toggle + ambience button + solid
-  blue CTA (`→`). Below `lg`: hamburger `<dialog>` sheet (`apps/hub/src/app/mobile-menu.tsx`).
+  blue CTA (no arrow). Below `lg`: hamburger `<dialog>` sheet (`apps/hub/src/app/mobile-menu.tsx`).
   Desktop nav is `NimbusNavbar` (WebGL water pill, the drop follows the section on screen; hub wrapper `site-nav.tsx`) with the nine-dot `AppLauncher` at its end; the launcher stands alone on mobile.
-- Section opener: mono eyebrow (`font-mono text-xs uppercase tracking-[0.2em]`) → huge black
-  headline, second line in blue → muted paragraph.
+- Section opener: large semibold headline, second line in blue, then a muted paragraph. No eyebrow,
+  no uppercase tracked label, no arrow in lists or buttons.
+- Hub home is one world: the croc's clay freelance studio at night, navy with warm lamp light.
+  `Moustache` (`apps/hub/src/app/moustache.tsx`) is the divider and underline. Clay scenes are
+  illustrations, never shown as client work. Nothing on the home page animates while it stands
+  still: no endless rAF loop, no `infinite` animation on an SVG child.
 - Rhythm: light → dark (`--em-ink-975`) → light → blue. Bands meet with a **torn edge**
   (`TornEdge`, overlap 1px so no hairline shows).
 - Boxes that matter (promise, good-fit, info cards) are **`TornPanel`**: ripped on all four
@@ -62,9 +66,8 @@ font pair or corner style per app.
   caption of the facts. Hub `/api/sky` (Open-Meteo, no key, cached 30 min) feeds `setLiveWeather`:
   real rain switches `auto` to rain, fog thickens the mist, wind moves the tree and reeds.
   On the hub the same facts print as `$ crocwork sky --chiang-mai` in the status terminal (`sky-term.tsx`).
-- Seasons in the portfolio: hub renders `<Ambience rich />`, so rain is `DataRain` over the whole
-  page and the cool season / Christmas frost the screen's edges with `HoarfrostPane overlay`. The
-  working apps keep the light CSS particles (no `rich`).
+- Seasons: `<Ambience rich />` (`DataRain`, `HoarfrostPane overlay`) is off the hub home, it was too
+  heavy. Every app uses the light CSS particles (no `rich`).
 - Theme reveal default is `stream`: a live water curtain (no View Transition), so the page keeps
   scrolling during the switch. Never reintroduce a snapshot reveal as the default.
 - Theme switch in the hub: `LiquidThemeToggle` (`@empire/ui`, a `LiquidToggle` drop of the navbar's
@@ -93,8 +96,8 @@ anywhere water meets the page:
 8. **No boxes round scenes**: canvases fade out at their edges (`.stree` mask) so water runs off
    into the page; halos are never clipped.
 9. **The croc visits, never stays**: head ridge and eyes at the waterline, a V of wake.
-10. **Type**: `pk-depth` headlines; never letter-space Thai or set it in mono (mono is for Latin
-    eyebrows only).
+10. **Type**: `pk-depth` headlines; never letter-space Thai or set it in mono (mono is for
+    terminals and code only).
 
 ## 3. Shared across every app (wire these in, every time)
 
