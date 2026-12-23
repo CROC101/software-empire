@@ -19,6 +19,7 @@ body:
           stream,
           versus,
           goodnotes,
+          hardware,
           ui,
           core,
           config,

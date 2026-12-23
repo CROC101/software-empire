@@ -63,6 +63,12 @@ export const subsystems = [
     summary: "พิมพ์แล้วได้เป็นลายมือ ใช้ลายมือของตัวเองได้ และให้ AI เขียนให้ผ่าน MCP",
     accent: "var(--em-coral-400)",
   },
+  {
+    slug: "hardware",
+    name: "Hardware",
+    summary: "ประกอบคอมแบบ 3 มิติ เช็คว่าใส่กันได้ และเทียบสเป็กโน้ตบุ๊ก พีซี กับชิ้นส่วน",
+    accent: "var(--em-teal-400)",
+  },
 ] as const;
 
 /** The owner's public contact channels, shown in every app (HubSwitcher panel, hub footer). `icon` = a BrandIcon name in @empire/ui. */

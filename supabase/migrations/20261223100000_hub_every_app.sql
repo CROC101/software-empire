@@ -1,11 +1,11 @@
--- Every app in the back office. versus and goodnotes had no row in hub.apps, and hub.gate() keeps an
--- unknown app closed, so both would have been shut for everyone with no switch on /admin/system.
--- The overview now also counts tarot, stream and versus (goodnotes, design and crocbyte store
--- nothing in this database).
+-- Every app in the back office. versus, goodnotes and hardware had no row in hub.apps, and hub.gate() keeps an
+-- unknown app closed, so all three would have been shut for everyone with no switch on /admin/system.
+-- The overview now also counts tarot, stream and versus (goodnotes, hardware, design and crocbyte
+-- store nothing in this database).
 
 -- login: every subsystem asks for an account (the owner's rule, 20261118090000); the switch on
 -- /admin/system changes it
-insert into hub.apps (slug, login) values ('versus', true), ('goodnotes', true)
+insert into hub.apps (slug, login) values ('versus', true), ('goodnotes', true), ('hardware', true)
 on conflict (slug) do nothing;
 
 create or replace function cms.admin_overview() returns jsonb
