@@ -299,6 +299,20 @@ function drawCooler({ cooler, cpu }: Build, L: Layout, kit: Kit, g: THREE.Group)
   }
 }
 
+/** What a card's product name says about its cooler; the list has no field for this. */
+export function gpuLook(name: string, len: number) {
+  const blower = /\b(blower|turbo)\b/i.test(name);
+  const two = /\b(dual|twin|2x|2 fan)/i.test(name);
+  const three = /\b(triple|trio|3x|3 fan)/i.test(name);
+  const bySize = len > 275 ? 3 : len > 175 ? 2 : 1;
+  return {
+    blower,
+    fans: blower ? 1 : three ? 3 : two ? 2 : bySize,
+    // the series these makers sell with lighting
+    lit: /\b(rgb|strix|aorus|nitro|suprim|trio|vulcan|amp extreme)\b/i.test(name),
+  };
+}
+
 function drawGpu({ gpu }: Build, L: Layout, kit: Kit, g: THREE.Group) {
   const len = gpu?.len ?? 270;
   const thick = (gpu?.slots ?? 2) * 20.32 - 3;
@@ -337,16 +351,23 @@ function drawGpu({ gpu }: Build, L: Layout, kit: Kit, g: THREE.Group) {
   kit.box(card, [len - 6, 15, 5], [len / 2 + 3, -8, tall], shell, 2);
   for (const at of [0.04, 0.36, 0.68, 0.985])
     kit.box(card, [11, thick - 5, 6], [Math.max(10, len * at), -thick / 2, tall - 1], shell, 2);
-  const n = len > 275 ? 3 : len > 175 ? 2 : 1;
-  const size = Math.min((len - 26) / n - 3, tall - 14);
+  const look = gpuLook(gpu?.name ?? "", len);
+  const n = look.fans;
+  const size = Math.min((len - 26) / Math.max(n, look.blower ? 3 : n) - 3, tall - 14);
   for (let i = 0; i < n; i++) {
-    const cx = len / 2 + 3 + (i - (n - 1) / 2) * ((len - 22) / n);
+    // a blower has one wheel at the far end and a closed shroud
+    const cx = look.blower
+      ? len - size / 2 - 14
+      : len / 2 + 3 + (i - (n - 1) / 2) * ((len - 22) / n);
     const fan = kit.fan(card, size, 9, color, null);
     fan.position.set(cx, -thick - 0.5, tall / 2);
     fan.rotation.x = Math.PI / 2;
     const rim = kit.ring(card, size / 2 - 1, 1.6, [cx, -thick - 4, tall / 2], plate);
     rim.rotation.x = Math.PI / 2;
   }
+  if (look.lit)
+    kit.box(card, [len * 0.45, 3, 3], [len * 0.68, -thick + 4, tall + 2], kit.leds[1], 1);
+  if (gpu?.brand) kit.print(card, gpu.brand, [52, 9], [len * 0.78, -8, tall + 2.7], ink(color));
   const chip = gpu?.chip ?? gpu?.name ?? "";
   kit.print(card, chip, [Math.min(130, len * 0.5), 10], [len * 0.36, -8, tall + 2.7], ink(color));
   const back = kit.print(
