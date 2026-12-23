@@ -8,7 +8,7 @@ import { MyPc, OtherPc } from "@/components/pcs";
 import { Power } from "@/components/power";
 import { env } from "@/lib/env";
 import { SAMPLE_A, SAMPLE_B } from "@/lib/sample";
-import type { Pc } from "@/lib/scan";
+import type { Kind, Pc } from "@/lib/scan";
 import { useSession } from "@/lib/session";
 import { useShared } from "@/lib/shared";
 
@@ -17,6 +17,7 @@ export function App() {
   const shared = useShared(user?.id);
   const [opened, setOpened] = useState<Pc | null>(null);
   const [other, setOther] = useState<Pc>(SAMPLE_B);
+  const [kind, setKind] = useState<Kind>("plugins");
   const myRow = shared.rows.find((r) => r.mine);
   // a file opened now wins over what this user shared earlier
   const mine = opened ?? myRow ?? SAMPLE_A;
@@ -54,7 +55,13 @@ export function App() {
           </div>
         </div>
         <div id="pcs" className="vs-part vs-tray vs-even">
-          <MyPc pc={mine} shared={myRow} onChange={setOpened} onShared={shared.refresh} />
+          <MyPc
+            pc={mine}
+            shared={myRow}
+            onChange={setOpened}
+            onShared={shared.refresh}
+            onPick={setKind}
+          />
           <OtherPc
             pc={other}
             rows={others}
@@ -62,9 +69,10 @@ export function App() {
             failed={shared.failed}
             refresh={shared.refresh}
             onChange={setOther}
+            onPick={setKind}
           />
         </div>
-        <Diff a={mine} b={other} />
+        <Diff a={mine} b={other} kind={kind} onKind={setKind} />
         <Power a={mine} b={other} others={others} />
         <Jobs a={mine} b={other} />
       </main>

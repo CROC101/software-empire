@@ -26,6 +26,13 @@
   --font-hand: "Sriracha UI", "Noto Sans Thai UI", cursive;
 }
 
+/* registered so an em depth is measured on the block, not on the larger type inside it */
+@property --d {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
 :root {
   --vs-y: color-mix(in oklab, var(--em-gold-300) 62%, var(--card));
   --vs-g: color-mix(in oklab, var(--em-teal-400) 38%, var(--card));
@@ -267,11 +274,10 @@ mark.g {
 @media (min-width: 60rem) {
   .vs-tray {
     grid-template-columns: 24rem minmax(0, 1fr);
-    align-items: start;
+    align-items: stretch;
   }
   .vs-even {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: stretch;
   }
 }
 .vs-hand {
@@ -294,6 +300,316 @@ mark.g {
 }
 .vs-bad {
   color: var(--destructive);
+}
+
+/* the computer as an open case, one em is a fixed share of its width */
+.vs-rig {
+  --part: var(--em-gold-300);
+  --deep: var(--em-gold-500);
+  --turn: 24deg;
+  container-type: inline-size;
+}
+.vs-right {
+  --part: var(--em-teal-400);
+  --deep: var(--em-teal-600);
+  --turn: -24deg;
+}
+.vs-scene {
+  position: relative;
+  height: 29em;
+  font-size: min(2.6cqw, 0.875rem);
+  perspective: 80em;
+}
+.vs-scene :is(div, i, b, em) {
+  position: absolute;
+  display: block;
+  font-style: normal;
+}
+.vs-case,
+.vs-board,
+.vs-ram,
+.vs-block,
+.vs-wall.face,
+.vs-wall.face > i {
+  transform-style: preserve-3d;
+}
+.vs-case {
+  top: 1.5em;
+  left: calc(50% - 11.5em);
+  width: 26em;
+  height: 23em;
+  transform: rotateX(calc(-10deg - var(--py, 0) * 12deg))
+    rotateY(calc(var(--turn) + var(--px, 0) * 16deg));
+  transition: transform 200ms ease-out;
+}
+.vs-right .vs-case {
+  left: calc(50% - 14.5em);
+}
+/* the shadow on the desk */
+.vs-case::before {
+  position: absolute;
+  inset: auto 0 0;
+  height: 12em;
+  background: color-mix(in oklab, var(--em-ink-975) 40%, transparent);
+  filter: blur(1em);
+  content: "";
+  transform: translate3d(0, 1em, -6em) rotateX(-90deg);
+  transform-origin: bottom;
+}
+.vs-wall {
+  background: var(--em-ink-800);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--em-ink-0) 14%, transparent);
+}
+.vs-wall.back {
+  inset: 0;
+  background: var(--em-ink-900);
+  transform: translateZ(-6em);
+}
+.vs-wall:is(.floor, .roof) {
+  inset-inline: 0;
+  height: 12em;
+}
+.vs-wall.floor {
+  bottom: 0;
+  background: var(--em-ink-850);
+  transform: translateZ(-6em) rotateX(-90deg);
+  transform-origin: bottom;
+}
+.vs-wall.roof {
+  top: 0;
+  background: var(--em-ink-600);
+  transform: translateZ(-6em) rotateX(90deg);
+  transform-origin: top;
+}
+.vs-wall:is(.far, .face) {
+  width: 12em;
+  height: 100%;
+}
+.vs-wall.face,
+.vs-right .vs-wall.far {
+  right: auto;
+  left: 0;
+  transform: translateZ(-6em) rotateY(-90deg);
+  transform-origin: left;
+}
+.vs-wall.far,
+.vs-right .vs-wall.face {
+  right: 0;
+  left: auto;
+  transform: translateZ(-6em) rotateY(90deg);
+  transform-origin: right;
+}
+.vs-wall.face {
+  background: var(--em-ink-700);
+}
+/* two fans in the wall across from the front panel */
+.vs-wall.far::before,
+.vs-wall.far::after {
+  position: absolute;
+  top: 2em;
+  left: 2em;
+  width: 8em;
+  height: 8em;
+  border: 0.4em solid var(--em-ink-600);
+  border-radius: 50%;
+  background:
+    radial-gradient(var(--em-ink-500) 1em, transparent 1.05em),
+    repeating-conic-gradient(var(--em-ink-600) 0 28deg, var(--em-ink-900) 28deg 45deg);
+  content: "";
+}
+.vs-wall.far::after {
+  top: 12.5em;
+}
+/* front panel: power button, then one socket per MCP server */
+.vs-wall.face > b {
+  top: 2em;
+  left: 5em;
+  width: 2em;
+  height: 2em;
+  border: 0.3em solid var(--part);
+  border-radius: 50%;
+}
+.vs-wall.face > i {
+  top: calc(6.5em + var(--y) * 2.8em);
+  left: calc(2.5em + var(--x) * 4em);
+  width: 3em;
+  height: 1.4em;
+  border-radius: 0.25em;
+  background: var(--em-ink-950);
+  transition: transform 200ms ease-out;
+}
+.vs-wall.face > [data-on="true"] {
+  background: var(--deep);
+}
+/* the cable leaves the socket and hangs down to the desk */
+.vs-wall.face > [data-on="true"]::after {
+  position: absolute;
+  top: 0.35em;
+  left: 1.5em;
+  width: calc(4.6em - var(--y) * 0.75em);
+  height: calc(16em - var(--y) * 2.8em);
+  border: 0.55em solid var(--deep);
+  border-width: 0.55em 0.55em 0 0;
+  border-top-right-radius: 1.6em;
+  content: "";
+  transform: rotateY(-90deg);
+  transform-origin: left;
+}
+.vs-right .vs-wall.face > [data-on="true"]::after {
+  right: 1.5em;
+  left: auto;
+  border-width: 0.55em 0 0 0.55em;
+  border-radius: 1.6em 0 0;
+  transform: rotateY(90deg);
+  transform-origin: right;
+}
+.vs-board {
+  inset: 0 0.75em 0 6.5em;
+  transform: translateZ(-5.9em);
+}
+.vs-right .vs-board {
+  inset: 0 6.5em 0 0.75em;
+}
+.vs-block {
+  transition: transform 200ms ease-out;
+}
+.vs-block > span {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 0.2em;
+  background: var(--part);
+  color: var(--em-ink-950);
+  transform: translateZ(var(--d));
+}
+.vs-block > i {
+  background: var(--deep);
+}
+.vs-block > .top {
+  inset: 0 0 auto;
+  height: var(--d);
+  background: color-mix(in oklab, var(--deep) 80%, var(--em-ink-950));
+  transform: rotateX(90deg);
+  transform-origin: top;
+}
+.vs-block > :is(.l, .r) {
+  inset-block: 0;
+  width: var(--d);
+  background: color-mix(in oklab, var(--deep) 60%, var(--em-ink-950));
+}
+.vs-block > .l {
+  left: 0;
+  transform: rotateY(-90deg);
+  transform-origin: left;
+}
+.vs-block > .r {
+  right: 0;
+  transform: rotateY(90deg);
+  transform-origin: right;
+}
+.vs-chip {
+  --d: 1.4em;
+  --deep: var(--em-ink-400);
+  top: 1em;
+  left: 0;
+  width: 8.5em;
+  height: 7em;
+}
+.vs-chip > span {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  background: linear-gradient(160deg, var(--em-ink-50), var(--em-ink-300));
+  font-family: var(--font-heading);
+  font-size: 2em;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.vs-chip small {
+  font-size: 0.75em;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.vs-chip em {
+  position: static;
+}
+.vs-scene .vs-ram {
+  top: 1em;
+  right: 0;
+  display: flex;
+  gap: 0.35em;
+  width: 9.05em;
+  height: 7em;
+}
+.vs-scene .vs-ram > * {
+  position: relative;
+  width: 0.825em;
+  height: 100%;
+}
+.vs-ram > i {
+  border-radius: 0.2em;
+  background: var(--em-ink-975);
+}
+.vs-stick {
+  --d: 2.6em;
+}
+.vs-card {
+  --d: 4.5em;
+  top: calc(9.4em + var(--y) * 2.55em);
+  left: 0;
+  width: 100%;
+  height: 1.95em;
+}
+.vs-card > span {
+  padding-inline: 0.5em;
+  font-size: 1.5em;
+  font-weight: 500;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* pointing at a line below pulls that part out of the case */
+.vs-rig:has([data-part="model"]:is(:hover, :focus-visible)) .vs-chip,
+.vs-rig:has([data-part="plugins"]:is(:hover, :focus-visible)) .vs-card,
+.vs-rig:has([data-part="skills"]:is(:hover, :focus-visible)) .vs-stick {
+  transform: translateZ(3.5em);
+}
+.vs-rig:has([data-part="mcp"]:is(:hover, :focus-visible)) .vs-wall.face > i {
+  transform: translateZ(1.5em);
+}
+.vs-parts {
+  display: grid;
+  gap: 0.25rem;
+  margin-inline: -0.75rem;
+}
+@container (min-width: 28rem) {
+  .vs-parts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.vs-parts a {
+  display: block;
+  height: 100%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  line-height: 1.5;
+  transition: background-color 150ms ease-out;
+}
+.vs-parts a:hover {
+  background: var(--vs-tray);
+}
+.vs-parts a:focus-visible {
+  outline: 2px solid var(--ring);
+}
+.vs-parts b {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.vs-parts small {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
 }
 
 /* the two computers */
@@ -722,7 +1038,10 @@ footer.vs-foot p {
   }
   .vs-letter,
   .vs-flight,
-  .vs-croc img {
+  .vs-croc img,
+  .vs-case,
+  .vs-block,
+  .vs-wall.face > i {
     transition: none;
   }
 }

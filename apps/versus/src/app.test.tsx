@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
 import { App } from "./app";
 import { LETTERS } from "./components/flock";
+import { parts } from "./components/rig";
 import type { SharedPc } from "./lib/api";
 import { SAMPLE_A, SAMPLE_B } from "./lib/sample";
 
@@ -108,4 +109,25 @@ test("my shared setup loads by itself and can be taken back", async () => {
   expect(db.stop).toHaveBeenCalledWith("me");
   // my own row is not offered as someone else's computer
   expect(within(pc2()).queryByRole("button", { name: /เครื่องฉัน/ })).toBeNull();
+});
+
+test("the drawn case fits its slots and still counts every plugin", () => {
+  const plugin = (name: string, on: boolean) => ({ name, on, version: "", market: "", repo: "" });
+  const skill = (name: string) => ({ name, state: "auto" as const, from: "" });
+  const seven = parts({
+    ...SAMPLE_A.scan,
+    plugins: [plugin("off", false), ..."abcdef".split("").map((n) => plugin(n, true))],
+    skills: Array.from({ length: 11 }, (_, i) => skill(`s${i}`)),
+  });
+  expect(seven.cards).toEqual(["a", "b", "c", "d"]);
+  expect(seven.more).toBe(3);
+  expect(seven.sticks).toBe(2);
+  const none = parts({ ...SAMPLE_A.scan, plugins: [], mcp: [], skills: [] });
+  expect(none).toEqual({ cards: [], more: 0, sticks: 0, ports: [] });
+});
+
+test("a part of the case opens its list below", async () => {
+  render(<App />);
+  await userEvent.click(within(pc2()).getByRole("link", { name: /^MCP/ }));
+  expect(screen.getByRole("button", { name: "MCP" })).toHaveAttribute("aria-pressed", "true");
 });

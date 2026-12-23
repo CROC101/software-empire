@@ -2,9 +2,10 @@ import { Button, Input, Label, buttonVariants, cn } from "@empire/ui";
 import { Download, FileUp, RefreshCw } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import { sharePc, stopSharing, type SharedPc } from "@/lib/api";
+import { Rig } from "@/components/rig";
 import { count } from "@/lib/compare";
 import { isSample, nameOf } from "@/lib/sample";
-import { readScanFile, type Pc, type Scan } from "@/lib/scan";
+import { readScanFile, type Kind, type Pc, type Scan } from "@/lib/scan";
 import { signInUrl, useSession } from "@/lib/session";
 
 const day = new Intl.DateTimeFormat("th-TH", { dateStyle: "medium" });
@@ -16,13 +17,17 @@ function Slot({
   title,
   who,
   pc,
+  right,
   onScan,
+  onPick,
   children,
 }: {
   title: string;
   who: string;
   pc: Pc;
+  right?: boolean;
   onScan: (scan: Scan) => void;
+  onPick: (k: Kind) => void;
   children: ReactNode;
 }) {
   const [error, setError] = useState("");
@@ -57,8 +62,9 @@ function Slot({
         <span className="vs-hand">{title}</span> {who}
       </h2>
       <p className="vs-now">
-        <strong>{nameOf(pc)}</strong> {counts(pc.scan)}
+        <strong>{nameOf(pc)}</strong>
       </p>
+      <Rig pc={pc} right={right} onPick={onPick} />
       {children}
       <label className={cn(buttonVariants({ variant: "outline" }), "vs-file")}>
         <FileUp aria-hidden className="size-4" />
@@ -86,11 +92,13 @@ export function MyPc({
   pc,
   shared,
   onChange,
+  onPick,
   onShared,
 }: {
   pc: Pc;
   shared: SharedPc | undefined;
   onChange: (pc: Pc) => void;
+  onPick: (k: Kind) => void;
   onShared: () => Promise<void>;
 }) {
   const { user, ready } = useSession();
@@ -116,6 +124,7 @@ export function MyPc({
   return (
     <Slot
       title="PC1"
+      onPick={onPick}
       who="เครื่องเรา"
       pc={pc}
       onScan={(scan) => {
@@ -198,6 +207,7 @@ export function OtherPc({
   failed,
   refresh,
   onChange,
+  onPick,
 }: {
   pc: Pc;
   rows: SharedPc[];
@@ -205,12 +215,15 @@ export function OtherPc({
   failed: boolean;
   refresh: () => Promise<void>;
   onChange: (pc: Pc) => void;
+  onPick: (k: Kind) => void;
 }) {
   const session = useSession();
   const online = rows.filter((r) => r.online).length;
   return (
     <Slot
       title="PC2"
+      right
+      onPick={onPick}
       who="เครื่องคนอื่น"
       pc={pc}
       onScan={(scan) => {

@@ -30,8 +30,17 @@ function detail(item: Item): string {
 const weak = (items: Item[]) =>
   items.filter((x) => ("on" in x && !x.on) || ("status" in x && x.status !== "ok"));
 
-export function Diff({ a, b }: { a: Pc; b: Pc }) {
-  const [kind, setKind] = useState<Kind>("plugins");
+export function Diff({
+  a,
+  b,
+  kind,
+  onKind,
+}: {
+  a: Pc;
+  b: Pc;
+  kind: Kind;
+  onKind: (k: Kind) => void;
+}) {
   const [side, setSide] = useState<Side>("a");
   const [find, setFind] = useState("");
   const [max, setMax] = useState(PAGE);
@@ -76,7 +85,7 @@ export function Diff({ a, b }: { a: Pc; b: Pc }) {
                 className="vs-kind"
                 aria-pressed={k === kind}
                 onClick={() => {
-                  setKind(k);
+                  onKind(k);
                   setMax(PAGE);
                 }}
               >
