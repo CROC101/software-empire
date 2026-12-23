@@ -8,7 +8,7 @@ import "./globals.css";
 
 const TITLE = "crocwork studio · รับทำเว็บไซต์ เว็บแอป UX/UI และกราฟิก";
 const DESCRIPTION =
-  "พอร์ตโฟลิโอของ Sarawut Phusee ฟรีแลนซ์สาย Web: รับทำเว็บไซต์ เว็บแอป ระบบหลังบ้าน ออกแบบ UX/UI กราฟิก และเขียนโปรแกรมตามโจทย์ ดู 8 ระบบที่ทำเองคนเดียวได้จริง";
+  "พอร์ตโฟลิโอของ Sarawut Phusee ฟรีแลนซ์สาย Web: รับทำเว็บไซต์ เว็บแอป ระบบหลังบ้าน ออกแบบ UX/UI กราฟิก และเขียนโปรแกรมตามโจทย์ ดู 10 ระบบที่ทำเองคนเดียวได้จริง";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

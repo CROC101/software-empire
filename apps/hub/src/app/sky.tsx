@@ -11,11 +11,9 @@ const Ambience = dynamic(() => import("@empire/ui/ambience").then((m) => m.Ambie
   ssr: false,
 });
 
-/** The seasonal sky, except on sign-in (particles must never drift over form fields) and the home
- *  page (its scenes carry the mood, and the particles cost scroll time). */
+/** The seasonal sky everywhere except sign-in: particles must never drift over form fields. */
 export function Sky() {
-  const path = usePathname();
-  const off = path === "/" || path.startsWith("/login");
+  const login = usePathname().startsWith("/login");
   const [idle, setIdle] = useState(false);
 
   useEffect(() => {
@@ -37,5 +35,5 @@ export function Sky() {
       .catch(() => undefined);
   }, [idle]);
 
-  return off || !idle ? null : <Ambience rich />;
+  return login || !idle ? null : <Ambience rich />;
 }

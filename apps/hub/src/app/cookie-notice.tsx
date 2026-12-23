@@ -74,7 +74,8 @@ export function CookieNotice({ cookieDomain }: { cookieDomain?: string }) {
         <span />
         <span />
       </span>
-      <p className="relative leading-snug font-semibold">ใช้คุกกี้เท่าที่จำเป็น</p>
+      <p className="relative font-mono text-xs uppercase tracking-[0.2em] cw-blue">cookies</p>
+      <p className="relative mt-2 font-black leading-snug">ใช้คุกกี้เท่าที่จำเป็น</p>
       <p className="relative mt-1.5 text-sm text-muted-foreground">
         จำธีม บรรยากาศ และการล็อกอินของคุณเท่านั้น ไม่มีโฆษณา ไม่มีตัวติดตาม ไม่ส่งข้อมูลให้ใคร
         {/* Turnstile (login/turnstile.tsx) reads browser signals on the login forms */}

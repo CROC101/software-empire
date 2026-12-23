@@ -31,11 +31,29 @@ export const PolaroidLineCarousel = part(() =>
 export const LaptopPreview = part(() =>
   import("@empire/ui/components/laptop-preview").then((m) => m.LaptopPreview),
 );
+export const IconFolder = part(() =>
+  import("@empire/ui/components/icon-folder").then((m) => m.IconFolder),
+);
+export const MeshGhost = part(() =>
+  import("@empire/ui/components/mesh-ghost").then((m) => m.MeshGhost),
+);
+export const MeshMascot = part(() =>
+  import("@empire/ui/components/mesh-ghost").then((m) => m.MeshMascot),
+);
 export const PerspectiveTunnel = part(() =>
   import("@empire/ui/components/perspective-tunnel").then((m) => m.PerspectiveTunnel),
 );
+export const SplitFlapText = part(() =>
+  import("@empire/ui/components/split-flap-text").then((m) => m.SplitFlapText),
+);
 export const GlassBucket = part(() =>
   import("@empire/ui/components/glass-bucket").then((m) => m.GlassBucket),
+);
+export const BlueprintReveal = part(() =>
+  import("@empire/ui/components/blueprint-reveal").then((m) => m.BlueprintReveal),
+);
+export const TidelineCta = part(() =>
+  import("@empire/ui/components/tideline-cta").then((m) => m.TidelineCta),
 );
 export const CurvedLens = part(() =>
   import("@empire/ui/components/curved-lens").then((m) => m.CurvedLens),
@@ -50,5 +68,8 @@ export const RhythmRing = part(() => import("./rhythm-ring").then((m) => m.Rhyth
 export const WhereSection = part(() => import("./where-section").then((m) => m.WhereSection));
 export const CodebaseHexes = part(() => import("./codebase-hexes").then((m) => m.CodebaseHexes));
 export const PocketSection = part(() => import("./pocket-section").then((m) => m.PocketSection));
+export const SignOff = part(() => import("./sign-off").then((m) => m.SignOff));
 export const Wardrobe = part(() => import("./wardrobe").then((m) => m.Wardrobe));
+export const CrocLab = part(() => import("./croc-lab").then((m) => m.CrocLab));
 export const HiddenWork = part(() => import("./hidden-work").then((m) => m.HiddenWork));
+export const StackCard = part(() => import("./stack-card").then((m) => m.StackCard));

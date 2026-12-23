@@ -4,28 +4,45 @@ import {
   LanyardBadge,
   ScrollAssemble,
   GlowCard,
+  Meteors,
   PhoneFrame,
   BrandIcon,
   StackLogo,
+  TextLoop,
   RollingCounter,
   ScrollFloat,
   SubsystemLogo,
 } from "@empire/ui";
 import {
+  BlueprintReveal,
   GlassBucket,
   Haggle,
+  IconFolder,
   LaptopPreview,
+  MeshGhost,
+  MeshMascot,
   PerspectiveTunnel,
   PolaroidLineCarousel,
   PrintedScreen,
+  SplitFlapText,
   StringTieFooter,
+  TidelineCta,
   WaterRippleCarousel,
 } from "./lazy";
 import {
   Braces,
+  Bug,
   Cat,
   Code2,
+  Cpu,
+  Database,
+  FlaskConical,
+  KeyRound,
+  LayoutDashboard,
+  Link2,
   MonitorSmartphone,
+  PiggyBank,
+  RefreshCw,
   LayoutGrid,
   MessagesSquare,
   Palette,
@@ -269,15 +286,32 @@ export function StatusSection({
     <>
       <TornEdge color="var(--em-ink-975)" />
       <section id="status" className={`${DARK} relative scroll-mt-16 overflow-hidden`}>
+        {/* a faint blueprint grid, and a glow the terminal sits in */}
+        <div aria-hidden className="st-grid pointer-events-none absolute inset-0" />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute top-1/2 right-[-10%] size-[44rem] -translate-y-1/2 rounded-full blur-3xl"
+          style={{
+            background:
+              "radial-gradient(closest-side, color-mix(in oklab, var(--em-blue-500) 28%, transparent), color-mix(in oklab, var(--em-violet-500) 10%, transparent) 60%, transparent)",
+          }}
+        />
+        <Meteors />
         <div
           data-tide
           className="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:items-center"
         >
           <div className="flex flex-col gap-6">
-            <h2 className="text-4xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl">
-              {title1}
-              <br />
-              {title2}
+            <p className={`${EYEBROW} flex items-center gap-2 text-[var(--em-ink-400)]`}>
+              <span className="st-live" aria-hidden />
+              status · live
+            </p>
+            <h2 className="text-4xl font-black leading-[1.05] tracking-tight sm:text-6xl">
+              <ScrollFloat>
+                {title1}
+                <br />
+                <span className="text-[var(--em-blue-500)]">{title2}</span>
+              </ScrollFloat>
             </h2>
             <p className="max-w-md text-[var(--em-ink-300)]">{intro}</p>
             <dl className="mt-4 grid grid-cols-3 gap-3 sm:gap-4">
@@ -291,12 +325,21 @@ export function StatusSection({
                 <div key={label} className="st-card flex flex-col-reverse">
                   <dt className="mt-1 text-xs leading-snug text-[var(--em-ink-400)]">{label}</dt>
                   {/* the numbers roll in, and roll again when I change one at /admin */}
-                  <dd className="st-num text-3xl font-semibold tabular-nums sm:text-4xl">
+                  <dd className="st-num text-3xl font-black sm:text-4xl">
                     <RollingCounter value={value} suffix={unit || undefined} />
                   </dd>
                 </div>
               ))}
             </dl>
+            {/* a departure board of what is open right now (Latin caps: the board's own alphabet) */}
+            <SplitFlapText
+              words={live.map((x) => `${x.slug.toUpperCase()} ONLINE`)}
+              padTo={16}
+              fontSize={18}
+              gap={3}
+              cycleDelay={2600}
+              className="max-w-full overflow-hidden"
+            />
           </div>
 
           <div className="st-term font-mono text-[0.8rem]">
@@ -315,15 +358,19 @@ export function StatusSection({
                   <p key={s.slug} className="grid grid-cols-[9rem_1fr] items-center gap-2">
                     <span>{s.slug}</span>
                     <span className={`st-pill ${on ? "st-pill--on" : "st-pill--wip"}`}>
+                      <span
+                        aria-hidden
+                        className={on ? "st-live" : "size-1.5 rounded-full bg-current"}
+                      />
                       {on ? "เปิดใช้แล้ว" : "กำลังทำ"}
                     </span>
                   </p>
                 );
               })}
               <p className="mt-4">$ crocwork quote --mvp</p>
-              <p>ส่วนใหญ่ 4–8 สัปดาห์ ส่งให้ลองทุกรอบ</p>
-              <p>ราคาเหมาตามขอบเขต ไม่คิดรายชั่วโมง</p>
-              <p>โค้ดอยู่ใน repo ของคุณตั้งแต่วันแรก</p>
+              <p>→ ส่วนใหญ่ 4–8 สัปดาห์ ส่งให้ลองทุกรอบ</p>
+              <p>→ ราคาเหมาตามขอบเขต ไม่คิดรายชั่วโมง</p>
+              <p>→ โค้ดอยู่ใน repo ของคุณตั้งแต่วันแรก</p>
               <SkyTerm />
               <p className="mt-4">$ git log --short</p>
               {WORK_LOG.map(([date, note]) => (
@@ -452,76 +499,61 @@ export function WorkReel() {
   );
 }
 
-/** A real screenshot running off a dark plate, with the phone version standing in front of it. */
-function WorkShot({ slug, title, phone }: { slug: string; title: string; phone: string }) {
-  return (
-    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[var(--em-ink-975)] sm:aspect-[16/11]">
-      <div className="absolute left-[16%] top-[10%] aspect-[16/10] w-[110%] overflow-hidden rounded-lg">
-        <Image
-          src={`/previews/home-${slug}.webp`}
-          alt={`หน้าจอคอมของ ${title}`}
-          fill
-          sizes="(min-width: 64rem) 50rem, 110vw"
-          className="object-cover object-top"
-        />
-      </div>
-      <PhoneFrame className="absolute left-[6%] top-[24%] w-[26%] sm:w-[26%] md:w-[26%]">
-        <Image
-          src={phone}
-          alt={`หน้าจอมือถือของ ${title}`}
-          fill
-          sizes="12rem"
-          className="object-cover object-top"
-        />
-      </PhoneFrame>
-    </div>
-  );
-}
-
 export function WorkSection({ summaries }: { summaries: Record<string, string> }) {
   const others = subsystems.filter((s) => !WORK.some((w) => w.slug === s.slug));
   const live = subsystems.filter((s) => appUrl(s.slug)).length;
   return (
-    <section id="subsystems" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-24 sm:px-6">
-      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-end">
-        <h2 className="text-4xl font-semibold leading-[1.1] tracking-tight sm:text-6xl">
-          ระบบของผมเอง {subsystems.length} ตัว
-          <br />
-          <span className="cw-blue">เปิดให้ลองแล้ว {live} ตัว</span>
-        </h2>
+    <section
+      data-tide
+      id="subsystems"
+      className="mx-auto max-w-6xl scroll-mt-16 px-4 py-24 sm:px-6"
+    >
+      <div className="grid gap-6 border-b pb-12 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+        <div>
+          <p className={`${EYEBROW} cw-blue`}>work</p>
+          <h2 className="mt-3 text-4xl font-black leading-[1.05] tracking-tight sm:text-6xl">
+            <ScrollFloat>
+              ระบบของผมเอง {subsystems.length} ตัว
+              <br />
+              <span className="cw-blue">เปิดให้ลองแล้ว {live} ตัว</span>
+            </ScrollFloat>
+          </h2>
+        </div>
         <p className="text-muted-foreground">
-          ตัวข้างล่างคือตัวที่ผมภูมิใจที่สุด ทุกภาพคือหน้าจอจริง ไม่ใช่ภาพตัวอย่าง
+          สามตัวข้างล่างคือตัวที่ผมภูมิใจที่สุด ภาพในมือถือคือหน้าจอจริง ไม่ใช่ภาพตัวอย่าง
           ที่เหลืออยู่ท้ายส่วนนี้ สถานะตรงกับที่ระบบรายงาน
         </p>
       </div>
 
-      <div className="flex flex-col gap-20 pt-16">
+      <div className="flex flex-col gap-24 pt-16">
         {WORK.map((w, i) => {
           const url = appUrl(w.slug);
           return (
-            <article key={w.slug} className="grid items-center gap-8 lg:grid-cols-12">
-              <div className={`lg:col-span-8 ${i % 2 === 1 ? "lg:order-2" : ""}`}>
-                <WorkShot slug={w.slug} title={w.title} phone={w.shots[0] ?? ""} />
-              </div>
-              <div className="flex flex-col gap-4 lg:col-span-4">
-                <h3 className="text-3xl font-semibold tracking-tight">{w.title}</h3>
+            <article key={w.slug} className="group grid items-center gap-10 lg:grid-cols-2">
+              <Phones shots={w.shots} flip={i % 2 === 1} hue={w.hue} seed={i * 4 + 2} />
+              <div className="flex flex-col gap-4">
+                <div className="flex gap-2 text-xs">
+                  <span
+                    className={`border px-2 py-1 font-medium ${url ? "text-success" : "text-warning"}`}
+                  >
+                    {url ? "● เปิดใช้แล้ว" : "◐ กำลังทำ"}
+                  </span>
+                  <span className="border px-2 py-1 font-mono">{w.tag}</span>
+                </div>
+                <h3 className="text-4xl font-black tracking-tight sm:text-5xl">{w.title}</h3>
                 <p className="text-lg">{w.pitch}</p>
-                <p className="text-sm text-muted-foreground">{w.detail}</p>
-                <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 border-t pt-4 text-sm">
-                  <dt className="text-muted-foreground">จุดเด่น</dt>
-                  <dd>{w.label}</dd>
-                  <dt className="text-muted-foreground">สถานะ</dt>
-                  <dd className={url ? "text-success" : "text-warning"}>
-                    {url ? "เปิดใช้แล้ว" : "กำลังทำ"}
-                  </dd>
-                </dl>
-                <p className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
+                <p className="text-muted-foreground">{w.detail}</p>
+                <p className="flex gap-3 text-sm">
+                  <span className="font-mono text-xs cw-blue">จุดเด่น</span>
+                  {w.label}
+                </p>
+                <p className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-bold">
                   <a href={`/work/${w.slug}`} className="cw-blue hover:underline">
-                    อ่านเบื้องหลัง {w.title}
+                    อ่านเบื้องหลัง {w.title} →
                   </a>
                   {url && (
                     <a href={`/go/${w.slug}`} className="text-muted-foreground hover:underline">
-                      เปิด {w.title}
+                      เปิด {w.title} ↗
                     </a>
                   )}
                 </p>
@@ -531,21 +563,18 @@ export function WorkSection({ summaries }: { summaries: Record<string, string> }
         })}
       </div>
 
-      <ul className="mt-24 border-t">
+      <ul className="mt-24 grid gap-4 border-t pt-10 sm:grid-cols-2 lg:grid-cols-4">
         {others.map((s) => (
-          <li
-            key={s.slug}
-            className="grid gap-x-6 gap-y-1 border-b py-5 sm:grid-cols-[12rem_1fr_auto] sm:items-baseline"
-          >
-            <p className="font-semibold">{s.name}</p>
-            <p className="text-sm text-muted-foreground">{summaries[s.slug] ?? s.summary}</p>
+          <li key={s.slug} className="border border-dashed p-4">
             {appUrl(s.slug) ? (
-              <a href={`/go/${s.slug}`} className="text-sm font-medium cw-blue hover:underline">
-                เปิด {s.name}
+              <a href={`/go/${s.slug}`} className="text-xs text-success hover:underline">
+                ● เปิดใช้แล้ว ↗
               </a>
             ) : (
-              <p className="text-sm text-warning">กำลังทำ</p>
+              <p className="text-xs text-warning">◐ กำลังทำ</p>
             )}
+            <p className="mt-1 font-bold">{s.name}</p>
+            <p className="text-sm text-muted-foreground">{summaries[s.slug] ?? s.summary}</p>
           </li>
         ))}
       </ul>
@@ -781,30 +810,35 @@ export function StudioBadge({ className }: { className?: string }) {
             className="h-14 w-auto self-start"
             style={{ width: "auto" }}
           />
-          <p className="mt-6 text-xs text-muted-foreground">สตูดิโอคนเดียว ตั้งแต่ปี 2569</p>
-          <p className="mt-2 text-2xl leading-none font-semibold">
+          <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.2em] cw-blue">
+            solo studio · since 2569
+          </p>
+          <p className="mt-2 text-2xl font-black leading-none tracking-tight">
             crocwork<span className="cw-blue">.studio</span>
           </p>
           <p className="mt-3 text-sm text-muted-foreground">
             ทำคนเดียวทุกตำแหน่ง ตั้งแต่คุยโจทย์จนดูแลระบบ
           </p>
-          <p className="mt-auto border-t pt-4 text-xs text-muted-foreground">
-            เปิดใช้แล้ว {live} จาก {subsystems.length} ระบบ
+          <p className="mt-auto flex justify-between border-t pt-4 font-mono text-[10px] text-muted-foreground">
+            <span>PM · PL · AIE</span>
+            <span>
+              {live}/{subsystems.length} live
+            </span>
           </p>
         </div>
       }
       back={
         <div className="flex h-full flex-col p-6 pt-10">
-          <p className="text-sm text-muted-foreground">สิ่งที่ทำ</p>
+          <p className={`${EYEBROW} cw-blue`}>focus</p>
           <ol className="mt-4 flex flex-col gap-3">
             {FOCUS.map((f, n) => (
               <li key={f} className="flex gap-3 border-b pb-3">
-                <span className="text-sm tabular-nums text-muted-foreground">{n + 1}</span>
-                <span className="font-semibold">{f}</span>
+                <span className="font-mono text-xs cw-blue">0{n + 1}</span>
+                <span className="font-black">{f}</span>
               </li>
             ))}
           </ol>
-          <p className="mt-auto text-xs text-muted-foreground">github.com/CROC101</p>
+          <p className="mt-auto font-mono text-[10px] text-muted-foreground">github.com/CROC101</p>
         </div>
       }
     />
@@ -817,10 +851,13 @@ export function AboutSection() {
     <section data-tide id="about" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-24 sm:px-6">
       <div>
         <div>
-          <h2 className="text-4xl font-semibold leading-[1.1] tracking-tight sm:text-6xl">
-            ออกแบบเป็น เขียนโค้ดได้
-            <br />
-            <span className="cw-blue">แล้วส่งงานจนมีคนใช้</span>
+          <p className={`${EYEBROW} cw-blue`}>about</p>
+          <h2 className="mt-3 text-4xl font-black leading-[1.05] tracking-tight sm:text-6xl">
+            <ScrollFloat>
+              ออกแบบเป็น เขียนโค้ดได้
+              <br />
+              <span className="cw-blue">แล้วส่งงานจนมีคนใช้</span>
+            </ScrollFloat>
           </h2>
           <div className="mt-8 flex max-w-xl flex-col gap-4 text-muted-foreground">
             <p>
@@ -849,20 +886,20 @@ export function AboutSection() {
                 key={k}
                 className="flex items-center justify-between gap-4 border-b border-[var(--em-ink-800)] py-3.5 last:border-0"
               >
-                <dt className="text-sm text-[var(--em-ink-400)]">{k}</dt>
-                <dd className="text-right font-medium">{v}</dd>
+                <dt className="font-mono text-xs text-[var(--em-ink-400)]">{k}</dt>
+                <dd className="text-right font-bold">{v}</dd>
               </div>
             ))}
           </dl>
         </TornPanel>
         <div>
-          <h3 className="text-xl font-semibold">เส้นทาง</h3>
+          <p className={`${EYEBROW} text-muted-foreground`}>เส้นทาง</p>
           <ol className="mt-6 border-l-2 border-[var(--em-blue-500)]/30 pl-7">
             {ROAD.map(([when, what, note]) => (
               <li key={what} className="relative pb-8 last:pb-0">
                 <span className="absolute -left-[2.2rem] top-1 size-3 bg-[var(--em-blue-600)] ring-4 ring-background" />
-                <p className="text-sm tabular-nums text-muted-foreground">{when}</p>
-                <p className="mt-1 text-lg font-semibold">{what}</p>
+                <p className="font-mono text-xs text-muted-foreground">{when}</p>
+                <p className="mt-1 text-lg font-black">{what}</p>
                 <p className="text-sm text-muted-foreground">{note}</p>
               </li>
             ))}
@@ -964,24 +1001,28 @@ export function SkillsSection() {
 
 const SERVICES = [
   [
+    "01",
     "เว็บแอปและ MVP",
     "ตัวแรกของโปรดักต์ที่เอาไปให้ลูกค้าลองได้ พร้อมหน้าผู้ดูแลไว้ดูข้อมูล",
     ["4–8 สัปดาห์", "ราคาเหมา"],
     ["หน้าจอที่ใช้งานได้จริง", "หน้าผู้ดูแลดูข้อมูล", "ลิงก์ให้ลองทุกรอบ"],
   ],
   [
+    "02",
     "AI ที่รันในเครื่อง",
     "ให้โมเดลทำงานในเบราว์เซอร์ผู้ใช้เลย ไม่ต้องจ่ายค่า GPU รายเดือน",
     ["ราคาเหมา"],
     ["โมเดลรันในเบราว์เซอร์", "ไม่ส่งข้อมูลออกนอกเครื่อง", "ไม่มีค่า GPU รายเดือน"],
   ],
   [
+    "03",
     "ระบบหลังบ้านและสิทธิ์",
     "ฐานข้อมูล ล็อกอินครั้งเดียวหลายระบบ กฎว่าใครเห็นอะไรพร้อมเทสต์",
     ["ราคาเหมา"],
     ["ฐานข้อมูลพร้อมกฎสิทธิ์", "ล็อกอินครั้งเดียวทุกระบบ", "เทสต์สิทธิ์ทุกตาราง"],
   ],
   [
+    "04",
     "ดูแลต่อหลังเปิดใช้",
     "แก้บั๊ก อัปเดตความปลอดภัย เพิ่มของเล็ก ๆ ทุกเดือน",
     ["รายเดือน"],
@@ -989,52 +1030,88 @@ const SERVICES = [
   ],
 ] as const;
 
-export function ServicesSection() {
+// one tile per deliverable, in SERVICES order; tile colour per service
+const SERVICE_ICONS = [
+  [MonitorSmartphone, LayoutDashboard, Link2],
+  [Cpu, ShieldCheck, PiggyBank],
+  [Database, KeyRound, FlaskConical],
+  [Bug, RefreshCw, Sparkles],
+] as const;
+const SERVICE_TILES = [
+  "linear-gradient(135deg, var(--em-blue-500), var(--em-blue-700))",
+  "linear-gradient(135deg, var(--em-violet-500), var(--em-violet-700))",
+  "linear-gradient(135deg, var(--em-sky-500), var(--em-blue-600))",
+  "linear-gradient(135deg, var(--em-ink-700), var(--em-ink-950))",
+];
+
+export function ServicesSection({ aside }: { aside: ReactNode }) {
   return (
     <section data-tide id="services" className="mx-auto max-w-6xl scroll-mt-16 px-4 pb-24 sm:px-6">
-      <h2 className="text-4xl leading-tight font-semibold sm:text-5xl">
-        รับทำ {SERVICES.length} อย่าง
-      </h2>
-      <p className="mt-4 max-w-xl text-muted-foreground">
-        งานส่วนใหญ่คิดเป็นก้อนตามขอบเขตที่ตกลงกัน ไม่คิดรายชั่วโมง
-        ส่วนงานดูแลหลังเปิดใช้จ่ายรายเดือน
+      <div className="grid gap-10 lg:grid-cols-[1fr_auto] lg:items-center">
+        <div>
+          <p className={`${EYEBROW} cw-blue`}>services</p>
+          <h2 className="mt-3 text-4xl font-black tracking-tight sm:text-6xl">
+            <ScrollFloat>
+              รับทำ <span className="cw-blue">{SERVICES.length} อย่าง</span>
+            </ScrollFloat>
+          </h2>
+          <p className="mt-4 max-w-md text-muted-foreground">
+            งานส่วนใหญ่คิดเป็นก้อนตามขอบเขตที่ตกลงกัน ไม่คิดรายชั่วโมง
+            ส่วนงานดูแลหลังเปิดใช้จ่ายรายเดือน
+          </p>
+        </div>
+        <div className="w-full max-w-md">{aside}</div>
+      </div>
+
+      <div className="mt-12 grid justify-items-center gap-x-8 gap-y-12 md:grid-cols-2">
+        {SERVICES.map(([n, title, body, terms, files], i) => (
+          <div key={n} className="flex w-full max-w-[420px] flex-col gap-3">
+            <p className="flex items-baseline gap-2 text-sm text-muted-foreground">
+              <span className={`${EYEBROW} cw-blue`}>{n}</span>
+              {terms.join(" · ")}
+            </p>
+            <IconFolder
+              title={title}
+              tags={files}
+              body={body}
+              icons={files.map((label, k) => {
+                const Icon = SERVICE_ICONS[i]?.[k] ?? Sparkles;
+                return {
+                  label,
+                  node: <Icon aria-hidden strokeWidth={2.2} />,
+                  background: SERVICE_TILES[i] ?? SERVICE_TILES[0] ?? "",
+                };
+              })}
+            />
+          </div>
+        ))}
+      </div>
+      <p className="mt-6 text-center text-xs text-muted-foreground">
+        ชี้หรือแตะแฟ้มเพื่อกางไอคอน · ชี้ไอคอนเพื่อดูว่าได้อะไร
       </p>
 
-      <ul className="mt-12 border-t">
-        {SERVICES.map(([title, body, terms, files]) => (
-          <li key={title} className="grid gap-x-10 gap-y-4 border-b py-8 md:grid-cols-[5fr_4fr]">
-            <div>
-              <h3 className="text-2xl font-semibold">{title}</h3>
-              <p className="mt-2 max-w-md text-muted-foreground">{body}</p>
-            </div>
-            <div>
-              <p className="font-semibold">{terms.join(", ")}</p>
-              <ul className="mt-2 grid gap-1 text-muted-foreground">
-                {files.map((f) => (
-                  <li key={f}>{f}</li>
-                ))}
-              </ul>
-            </div>
-          </li>
-        ))}
-      </ul>
-
-      <TornPanel tone="dark" seed={7} className="mt-10 max-w-2xl">
-        <div className="px-9 py-9">
-          <h3 className="text-xl font-semibold">เหมาะกับคนที่</h3>
-          <ul className="mt-4 divide-y divide-[var(--em-ink-800)]">
-            {[
-              "มีไอเดียแล้ว อยากได้ตัวแรกไปลองกับลูกค้าก่อนลงเงินก้อนใหญ่",
-              "ระบบเดิมช้า คนเขียนไว้ลาออกไปแล้ว ไม่มีใครกล้าแตะ",
-              "อยากได้ AI ช่วยงานแต่ไม่อยากส่งข้อมูลลูกค้าออกไปข้างนอก",
-            ].map((line) => (
-              <li key={line} className="py-3 last:pb-0">
-                {line}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </TornPanel>
+      <div className="mt-10 flex items-end gap-12">
+        <TornPanel tone="dark" seed={7} className="min-w-0 max-w-2xl flex-1">
+          <div className="px-9 py-9">
+            <p className={`${EYEBROW} text-[var(--em-ink-400)]`}>good fit</p>
+            <ul className="mt-4 flex flex-col gap-3 font-semibold">
+              {[
+                "มีไอเดียแล้ว อยากได้ตัวแรกไปลองกับลูกค้าก่อนลงเงินก้อนใหญ่",
+                "ระบบเดิมช้า คนเขียนไว้ลาออกไปแล้ว ไม่มีใครกล้าแตะ",
+                "อยากได้ AI ช่วยงานแต่ไม่อยากส่งข้อมูลลูกค้าออกไปข้างนอก",
+              ].map((line) => (
+                <li key={line} className="flex gap-3">
+                  <span aria-hidden className="text-[var(--em-blue-500)]">
+                    →
+                  </span>
+                  {line}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </TornPanel>
+        <CrocSticker pose="type" className="hidden w-64 shrink-0 rotate-3 lg:block" />
+      </div>
     </section>
   );
 }
@@ -1043,28 +1120,16 @@ export function ServicesSection() {
 
 const STEPS = [
   [
-    "สัปดาห์แรก",
+    "step 01 · สัปดาห์ 1",
     "ถามจนชัด",
-    "front-right",
     "ใครจะใช้ ใช้ตอนไหน วัดยังไงว่าสำเร็จ ได้คำตอบก่อนแล้วค่อยตีราคา",
   ],
+  ["step 02", "วาดให้เห็นภาพ", "หน้าจอหลัก ข้อมูลที่ต้องเก็บ อะไรทำก่อนทำหลัง คุณดูแผนเดียวกับผม"],
+  ["step 03 · ทุกสัปดาห์", "ทำทีละรอบ", "จบแต่ละรอบ ส่งลิงก์ให้กดลองเอง ไม่ชอบตรงไหนก็บอก"],
+  ["step 04", "เปิดใช้", "ขึ้นเซิร์ฟเวอร์จริง ตั้งระบบแจ้งเตือน ไม่เช็กลิสต์วันเปิดทีละข้อ"],
   [
-    "ก่อนเขียนโค้ด",
-    "วาดให้เห็นภาพ",
-    "point",
-    "หน้าจอหลัก ข้อมูลที่ต้องเก็บ อะไรทำก่อนทำหลัง คุณดูแผนเดียวกับผม",
-  ],
-  ["ทุกสัปดาห์", "ทำทีละรอบ", "type", "จบแต่ละรอบ ส่งลิงก์ให้กดลองเอง ไม่ชอบตรงไหนก็บอก"],
-  [
-    "วันเปิดตัว",
-    "เปิดใช้",
-    "umbrella",
-    "ขึ้นเซิร์ฟเวอร์จริง ตั้งระบบแจ้งเตือน ไล่เช็กลิสต์วันเปิดทีละข้อ",
-  ],
-  [
-    "รายเดือน",
+    "step 05 · รายเดือน",
     "ดูแลต่อ",
-    "front",
     "อ่านคอมเมนต์คนใช้ แก้บั๊ก ทำให้เร็วขึ้น ของใหม่ค่อยเพิ่มทีหลัง",
   ],
 ] as const;
@@ -1074,39 +1139,53 @@ export function HowSection() {
     <>
       <TornEdge color="var(--em-ink-975)" />
       <section id="how" className={`${DARK} relative scroll-mt-16 overflow-hidden`}>
+        <Meteors count={5} />
+        {/* the night owl keeps watch over the plan; it dresses up for festivals like the ghost */}
+        <MeshMascot
+          kind="owl"
+          className="absolute right-[8%] top-14 hidden w-24 sm:block lg:right-[12%] lg:w-28"
+        />
+        {/* and the crocodile brought an umbrella for the meteors */}
+        <CrocSticker
+          pose="umbrella"
+          className="absolute right-[24%] top-6 hidden w-36 -rotate-6 lg:block"
+        />
         <div data-tide className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
           <div className="grid gap-6 lg:grid-cols-2 lg:items-end">
-            <h2 className="text-4xl font-semibold leading-[1.1] tracking-tight sm:text-6xl">
-              ผมถือว่างานจบ
-              <br />
-              <span className="text-[var(--em-blue-500)]">ตอนที่มีคนเปิดใช้</span>
+            <h2 className="text-4xl font-black leading-[1.05] tracking-tight sm:text-6xl">
+              <ScrollFloat>
+                ผมถือว่างานจบ
+                <br />
+                <span className="text-[var(--em-blue-500)]">ตอนที่มีคนเปิดใช้</span>
+              </ScrollFloat>
             </h2>
             <p className="text-[var(--em-ink-300)]">
               ทำเป็นรอบสั้น ๆ ถ้าเดินผิดทาง จะรู้ตั้งแต่รอบแรก ๆ ตอนที่เลี้ยวกลับยังง่าย
             </p>
           </div>
+          <BlueprintReveal word="BLUEPRINT" className="mt-12" />
           <ol className="mt-12 flex flex-col">
-            {STEPS.map(([label, title, pose, body]) => (
+            {STEPS.map(([label, title, body]) => (
               <li
                 key={title}
-                className="grid grid-cols-[5rem_1fr] items-center gap-x-6 gap-y-1 border-t border-[var(--em-ink-800)] py-4 sm:grid-cols-[7rem_9rem_14rem_1fr]"
+                className="grid gap-2 border-t border-[var(--em-ink-800)] py-6 sm:grid-cols-[12rem_14rem_1fr] sm:items-baseline"
               >
-                <Croc pose={pose} className="size-20 max-sm:row-span-3 sm:size-28" />
-                <span className="text-sm text-[var(--em-ink-400)]">{label}</span>
-                <span className="text-2xl font-semibold">{title}</span>
+                <span className="font-mono text-xs text-[var(--em-ink-400)]">{label}</span>
+                <span className="text-2xl font-black">{title}</span>
                 <span className="text-sm text-[var(--em-ink-300)]">{body}</span>
               </li>
             ))}
           </ol>
           {/* the plan, drawn: its frame draws itself on hover / focus */}
           <BlueprintButton href="#contact" className="mt-8">
-            เริ่มวางแผนกัน
+            เริ่มวางแผนกัน <span aria-hidden>→</span>
           </BlueprintButton>
 
           <TornPanel tone="blue" seed={11} grid className="mt-20">
             <div className="relative grid gap-8 px-8 py-12 sm:px-12 lg:grid-cols-[1.3fr_1fr] lg:items-center">
               <div>
-                <p className="text-3xl font-semibold leading-tight sm:text-5xl">
+                <p className={`${EYEBROW} opacity-80`}>my promise</p>
+                <p className="mt-3 text-3xl font-black leading-tight sm:text-5xl">
                   ถ้าราคาที่ตกลงไว้ไม่พอกับงาน ผมบอกตั้งแต่วันที่รู้
                 </p>
                 <p className="mt-8 border-t border-[var(--em-ink-0)]/25 pt-5 opacity-90">
@@ -1117,7 +1196,10 @@ export function HowSection() {
                   โค้ด ฐานข้อมูล และเอกสาร เป็นของคุณตั้งแต่วันแรก ทีมคุณดูแลต่อเองได้
                 </p>
               </div>
-              <Croc pose="point" className="mx-auto h-56 w-full -scale-x-100 lg:h-72" />
+              <div className="relative mx-auto">
+                <Sticker className="w-56 rotate-6 lg:w-64" />
+                <CrocSticker pose="wave" className="absolute -bottom-6 -left-16 w-36 -rotate-12" />
+              </div>
             </div>
           </TornPanel>
         </div>
@@ -1214,16 +1296,26 @@ export function FaqSection() {
     <section
       data-tide
       id="faq"
-      className="mx-auto grid max-w-6xl scroll-mt-16 gap-12 px-4 pt-16 pb-24 sm:px-6 lg:grid-cols-[1fr_2fr]"
+      className="mx-auto grid max-w-6xl scroll-mt-16 gap-12 px-4 pb-24 sm:px-6 lg:grid-cols-[1fr_2fr]"
     >
       <div>
-        <h2 className="text-4xl font-semibold tracking-tight sm:text-5xl">ถามกันบ่อย</h2>
+        <p className={`${EYEBROW} cw-blue`}>faq</p>
+        <h2 className="mt-3 text-4xl font-black tracking-tight sm:text-5xl">
+          <ScrollFloat>ถามกันบ่อย</ScrollFloat>
+        </h2>
+        {/* the topics people actually ask about, one at a time */}
+        <TextLoop
+          staticText="ถามเรื่อง"
+          rotatingTexts={["ราคา", "เวลา", "โค้ด", "ระบบเดิม", "ทำทันไหม"]}
+          className="mt-10 text-3xl font-black tracking-tight sm:text-4xl"
+          staticTextClassName="text-muted-foreground"
+        />
         <Haggle />
       </div>
       <div className="flex flex-col">
         {FAQ.map(([q, a], i) => (
           <details key={q} open={i === 0} className="group border-b py-5">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-xl font-semibold [&::-webkit-details-marker]:hidden">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-xl font-black [&::-webkit-details-marker]:hidden">
               {q}
               <span
                 aria-hidden
@@ -1244,37 +1336,37 @@ export function FaqSection() {
 
 export function ContactSection() {
   const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? contactEmail;
+  const live = subsystems.filter((s) => appUrl(s.slug)).length;
+  const share = live / subsystems.length;
   return (
     <div id="contact" className="scroll-mt-16">
-      <section className="bg-[var(--em-ink-975)] text-[var(--em-ink-0)]">
-        <div className="relative mx-auto max-w-6xl px-4 py-24 max-lg:pb-72 sm:px-6">
-          <Croc
-            pose="wave"
-            className="absolute bottom-0 right-4 h-64 w-auto -scale-x-100 lg:h-80 xl:h-[26rem]"
-          />
-          <h2 className="text-4xl leading-tight font-semibold sm:text-6xl">
+      <TidelineCta
+        eyebrow="start a project"
+        headline={
+          <>
             ยังไม่มีสเปก
             <br />
-            ก็ทักมาได้
-          </h2>
-          <p className="mt-6 max-w-xl text-[var(--em-ink-300)] sm:text-lg">
-            แค่อยากรู้ว่าไอเดียนี้ทำได้ไหม ทักมาได้ ไม่ต้องเตรียมสไลด์ เล่าคร่าว ๆ ว่าอยากได้อะไร
-            ใช้เมื่อไร ผมจะตอบว่าควรเริ่มตรงไหนให้พอกับงบ
-          </p>
-          <a
-            href="#contact-form"
-            className="cw-btn-blue mt-8 inline-flex min-h-12 items-center rounded-lg px-6 font-semibold"
-          >
-            เขียนข้อความถึงผม
-          </a>
-          <ul className="mt-10 flex max-w-xl flex-wrap gap-x-8 gap-y-2 text-sm text-[var(--em-ink-300)]">
-            {email ? <li>อีเมล {email}</li> : null}
-            <li>GitHub CROC101/software-empire</li>
-            <li>ตอบภายใน 1 วันทำการ</li>
-            <li>ไทยและอังกฤษ</li>
-          </ul>
-        </div>
-      </section>
+            <span className="cw-blue">ก็ทักมาได้</span>
+          </>
+        }
+        sub="แค่อยากรู้ว่าไอเดียนี้ทำได้ไหม ทักมาได้ ไม่ต้องเตรียมสไลด์ เล่าคร่าว ๆ ว่าอยากได้อะไร ใช้เมื่อไร ผมจะตอบว่าควรเริ่มตรงไหนให้พอกับงบ"
+        level={share}
+        levelLabel={`ระดับน้ำ = ระบบที่เปิดใช้แล้ว ${String(live)} จาก ${String(subsystems.length)} (${String(Math.round(share * 100))}%)`}
+        details={[
+          ...(email ? [`อีเมล ${email}`] : []),
+          "GitHub CROC101/software-empire",
+          "ตอบภายใน 1 วันทำการ",
+          "ไทย / English",
+        ]}
+        action="เขียนข้อความถึงผม"
+        href="#contact-form"
+        floating={
+          <span className="flex items-end gap-4">
+            <MeshGhost className="w-20 sm:w-28" />
+            <CrocSticker pose="top" className="w-16 rotate-[70deg] sm:w-24" />
+          </span>
+        }
+      />
       <ContactForm />
     </div>
   );
@@ -1326,15 +1418,23 @@ export function SiteFooter() {
   );
 }
 
-/** The studio mascot, one drawn pose per file in public/mascot, all facing right. Decoration: the words beside it carry the meaning. */
-function Croc({ pose, className }: { pose: string; className: string }) {
+/** The crocodile as a die-cut sticker (public/stickers); a corner lifts under the pointer. Decoration. */
+function CrocSticker({ pose, className }: { pose: string; className: string }) {
   return (
-    <Image
-      src={`/mascot/${pose}.webp`}
-      alt=""
-      width={480}
-      height={480}
-      className={`object-contain ${className}`}
-    />
+    <span aria-hidden className={`block ${className}`}>
+      <Image
+        src={`/stickers/${pose}.webp`}
+        alt=""
+        width={436}
+        height={436}
+        sizes="14rem"
+        className="cw-peel h-auto w-full"
+      />
+    </span>
   );
+}
+
+/** The studio mascot (MeshGhost from @empire/ui): shader-filled ghost whose eyes follow the pointer. */
+export function Sticker({ className = "" }: { className?: string }) {
+  return <MeshGhost className={className} />;
 }

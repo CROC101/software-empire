@@ -9,9 +9,10 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
+import { TIDE_SCAN } from "@empire/ui";
 
-/** Sections within two screens of the view stay live; the rest are put to sleep. */
-const AWAKE = "200% 0px";
+/** Sections within half a screen of the view stay live; the rest are put to sleep. */
+const AWAKE = "50% 0px";
 
 const noop = () => () => {};
 
@@ -91,7 +92,7 @@ let unfollow = () => {};
 /**
  * One portfolio section that sleeps while it is away from the screen: it is unmounted, so its
  * DOM, canvases, WebGL contexts and animation loops are gone and their memory freed, and it
- * mounts fresh when it comes back near. (Hiding it with <Activity> kept the
+ * mounts fresh, with a short mist, when it comes back near. (Hiding it with <Activity> kept the
  * DOM, but WebGL parts lose their context on hide and came back blank.) The server renders every
  * section, so search engines and the first paint still get the whole page.
  *
@@ -124,6 +125,7 @@ export function Stage({
   const frozen = useRef(!live);
   const [awake, setAwake] = useState(true);
   const [sleep, setSleep] = useState<{ height: number; id?: string }>();
+  const [fading, setFading] = useState(false);
 
   useEffect(() => {
     if (anchorUsers++ === 0) unfollow = followAnchors();
@@ -159,6 +161,7 @@ export function Stage({
             }
             if (!isAwake) {
               isAwake = true;
+              setFading(true);
               setAwake(true);
             }
           });
@@ -195,6 +198,13 @@ export function Stage({
     };
   }, []);
 
+  // the server's HTML was replaced by a real mount: let the page reveal arm the new elements
+  useEffect(() => {
+    if (!live || !frozen.current) return;
+    frozen.current = false;
+    window.dispatchEvent(new CustomEvent(TIDE_SCAN, { detail: ref.current }));
+  }, [live]);
+
   const empty = !live && defer;
   return (
     <div
@@ -210,7 +220,10 @@ export function Stage({
               } as CSSProperties)
             : undefined
       }
-      className={empty ? "em-stage-defer" : undefined}
+      className={fading ? "em-stage-wake" : empty ? "em-stage-defer" : undefined}
+      onAnimationEnd={(e) => {
+        if (e.target === e.currentTarget) setFading(false);
+      }}
     >
       {awake &&
         !empty &&
