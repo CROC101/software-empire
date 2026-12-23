@@ -38,7 +38,7 @@ select set_eq(
     where p.prosecdef and p.prorettype <> 'trigger'::regtype
       and has_schema_privilege('anon', o.oid, 'usage')
       and has_function_privilege('anon', p.oid, 'execute')$$,
-  array['cms.admin_role', 'cms.is_admin', 'hub.gate', 'hub.my_flags', 'hub.send_contact'],
+  array['cms.admin_role', 'cms.is_admin', 'hub.gate', 'hub.my_flags'],
   'visitors can run only the public security definer functions'
 );
 
