@@ -3,10 +3,10 @@
 `tools/data.py` turns two open data sets into the files in `data/`. Both allow commercial use with
 credit, and the app shows the same credit under "ที่มาของข้อมูล".
 
-| List                                                                 | Source                                                                      | Version                                    | Licence                                                    |
-| -------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------ | ---------------------------------------------------------- |
+| List                                                                       | Source                                                                      | Version                                    | Licence                                                    |
+| -------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------ | ---------------------------------------------------------- |
 | CPU, GPU, motherboard, RAM, storage, PSU, cooler, case, fan, monitor, gear | [BuildCores OpenDB](https://github.com/buildcores/buildcores-open-db)       | `ef7e601b78875a931a4ad9fa1ccce7000f3e5ecf` | [ODC-By 1.0](https://opendatacommons.org/licenses/by/1-0/) |
-| Laptop, desktop                                                      | [linuxhw/DMI](https://github.com/linuxhw/DMI) by the Linux Hardware Project | `57b21bc6fdd863380e99c228c22aafcd1509528c` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)  |
+| Laptop, desktop                                                            | [linuxhw/DMI](https://github.com/linuxhw/DMI) by the Linux Hardware Project | `57b21bc6fdd863380e99c228c22aafcd1509528c` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)  |
 
 Do not move BuildCores OpenDB past that commit: later versions use CC BY-NC-SA, which forbids
 commercial use.
