@@ -55,6 +55,7 @@ import {
   ActivitySkyline,
   CodebaseHexes,
   CrocLab,
+  FloatingMarket,
   HiddenWork,
   PocketSection,
   RhythmRing,
@@ -127,6 +128,12 @@ const LAUNCHER = {
       label: `ผลงาน ${String(subsystems.length)} ระบบ`,
       icon: <Blocks />,
       keywords: "work portfolio",
+    },
+    {
+      href: "#market",
+      label: "ตลาดน้ำของทุกระบบ",
+      icon: <Blocks />,
+      keywords: "market apps ระบบ แอป ร้าน",
     },
     {
       href: "#clients",
@@ -236,6 +243,7 @@ const DEFER: Record<string, { id?: string; height: readonly [number, number] }> 
   about: { id: "about", height: [1986, 1120] },
   "work-reel": { height: [1857, 1980] },
   work: { id: "subsystems", height: [6854, 4882] },
+  market: { id: "market", height: [912, 1126] },
   "croc-lab": { id: "croc-lab", height: [1071, 872] },
   "work-tunnel": { id: "fly", height: [2701, 2880] },
   shots: { id: "screens", height: [1732, 2018] },
@@ -312,6 +320,17 @@ export default async function HomePage() {
     about: <AboutSection />,
     "work-reel": <WorkReel />,
     work: <WorkSection summaries={summaries} />,
+    market: (
+      <FloatingMarket
+        shops={subsystems.map(({ slug, name, accent }) => ({
+          slug,
+          name,
+          accent,
+          summary: summaries[slug] ?? "",
+          live: Boolean(appUrl(slug)),
+        }))}
+      />
+    ),
     clients: <ClientWork />,
     "croc-lab": <CrocLab />,
     "work-tunnel": <WorkTunnel />,

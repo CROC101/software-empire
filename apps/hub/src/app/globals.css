@@ -86,6 +86,43 @@
   }
 }
 
+/* the floating market: day on the light theme, lantern light on the dark one */
+.cw-market {
+  --fm-water: color-mix(in oklch, var(--em-teal-400) 62%, var(--em-ink-0));
+  --fm-ripple: color-mix(in oklch, var(--em-ink-0) 62%, transparent);
+  --fm-bank: var(--em-croc-200);
+  --fm-line: var(--em-ink-850);
+  --fm-shade: color-mix(in oklch, var(--em-ink-850) 22%, transparent);
+  --fm-wood: color-mix(in oklab, var(--em-gold-500) 62%, var(--em-ink-700));
+  --fm-wood-dark: color-mix(in oklab, var(--em-gold-500) 34%, var(--em-ink-800));
+  --fm-inside: color-mix(in oklch, var(--em-gold-300) 46%, var(--em-ink-0));
+}
+.dark .cw-market {
+  --fm-water: color-mix(in oklch, var(--em-teal-600) 26%, var(--em-ink-950));
+  --fm-ripple: color-mix(in oklch, var(--em-gold-300) 24%, transparent);
+  --fm-bank: var(--em-croc-950);
+  --fm-line: var(--em-ink-975);
+  --fm-inside: var(--em-gold-300);
+}
+.cw-wake {
+  animation: cw-wake 900ms cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+@keyframes cw-wake {
+  from {
+    opacity: 1;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cw-wake {
+    animation: none;
+  }
+}
+
 /* anchor links glide instead of jumping; the sticky header never covers a section title */
 @media (prefers-reduced-motion: no-preference) {
   html {
