@@ -23,9 +23,9 @@
     "db:types": "supabase gen types typescript --local --schema public,toolboxes,canva,community,commerce,cms,tarot,hub,stream,versus > packages/core/src/database.types.ts && prettier --write packages/core/src/database.types.ts"
   },
   "devDependencies": {
-    "prettier": "^3.9.10",
-    "supabase": "^3.4.0",
-    "turbo": "^2.11.10",
+    "prettier": "^3.10.3",
+    "supabase": "^3.7.0",
+    "turbo": "^2.11.17",
     "typescript": "~6.0.3"
   },
   "license": "MIT"

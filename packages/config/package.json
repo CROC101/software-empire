@@ -16,11 +16,11 @@
   "dependencies": {
     "@eslint/js": "^10.0.1",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "typescript-eslint": "^8.72.2"
+    "typescript-eslint": "^8.76.0"
   },
   "devDependencies": {
-    "@types/node": "^25.9.12",
-    "eslint": "^10.14.0",
+    "@types/node": "^25.9.13",
+    "eslint": "^10.17.0",
     "typescript": "~6.0.3"
   }
 }
