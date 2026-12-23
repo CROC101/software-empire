@@ -25,6 +25,7 @@ import {
 } from "@/lib/build";
 import { STARTERS } from "@/lib/route";
 import { brief, title } from "@/lib/specs";
+import { Os } from "./os";
 import { Picker } from "./picker";
 import { Stage } from "./stage";
 
@@ -74,6 +75,7 @@ export function Builder({
   const [on, setOn] = useState(false);
   const [home, setHome] = useState(0);
   const [note, setNote] = useState("");
+  const [screen, setScreen] = useState(false);
 
   const checks = useMemo(() => check(build), [build]);
   const use = useMemo(() => power(build), [build]);
@@ -99,6 +101,7 @@ export function Builder({
   const toggle = () => {
     if (ready) {
       setOn(!running);
+      setScreen(!running);
       setNote(running ? "ปิดเครื่องแล้ว" : `เปิดเครื่องแล้ว กินไฟสูงสุดราว ${use.total} W`);
     } else
       setNote(
@@ -151,6 +154,15 @@ export function Builder({
           >
             {note}
           </p>
+          {running && (
+            <button
+              type="button"
+              onClick={() => setScreen(true)}
+              className="rounded-lg bg-[var(--primary)] px-4 py-2 text-sm text-[var(--primary-foreground)]"
+            >
+              เข้าใช้งานเครื่อง
+            </button>
+          )}
           <div className="flex gap-1 rounded-xl border border-[color-mix(in_oklab,var(--foreground)_8%,transparent)] bg-[var(--card)] p-1">
             {tools.map(({ label, icon: Icon, pressed, run }) => (
               <button
@@ -306,6 +318,17 @@ export function Builder({
           </div>
         )}
       </section>
+      {running && screen && (
+        <Os
+          build={build}
+          onLeave={() => setScreen(false)}
+          onOff={() => {
+            setScreen(false);
+            setOn(false);
+            setNote("ปิดเครื่องแล้ว");
+          }}
+        />
+      )}
     </div>
   );
 }
