@@ -1,10 +1,13 @@
 import { Link2 } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { HARDWARE_HOME } from "@empire/core/cms-pages";
 import { subsystems } from "@empire/core/subsystems";
 import { cn, HubSwitcher, SunMoonThemeToggle } from "@empire/ui";
+import { Ads } from "@/components/ads";
 import { Builder } from "@/components/builder";
 import { Compare } from "@/components/compare";
 import type { Build } from "@/lib/build";
+import { useCmsContent } from "@/lib/cms";
 import { env } from "@/lib/env";
 import { buildHash, fromPicks, parse, save, saved } from "@/lib/route";
 
@@ -18,6 +21,7 @@ export function App() {
   const route = parse(hash);
   const [past, setPast] = useState<Build[]>(() => [saved()]);
   const [note, setNote] = useState("");
+  const cms = useCmsContent(HARDWARE_HOME);
   const build = past.at(-1) ?? {};
 
   function change(next: Build) {
@@ -122,6 +126,7 @@ export function App() {
           <Compare
             kind={route.kind}
             ids={route.ids}
+            cms={cms}
             onUse={(slot, part) => {
               change({ ...build, [slot]: part });
               location.hash = "#v=build";
@@ -129,6 +134,7 @@ export function App() {
           />
         )}
       </main>
+      <Ads cms={cms} />
       <footer className="border-t border-[color-mix(in_oklab,var(--foreground)_8%,transparent)] px-4 py-4 text-xs text-[var(--muted-foreground)] lg:px-8">
         ที่มาของข้อมูล{" "}
         <a

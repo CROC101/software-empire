@@ -1,4 +1,4 @@
-import type { CmsPage } from "./cms";
+import type { CmsPage, CmsSection } from "./cms";
 
 /**
  * The subsystems' editable pages, shared so the hub's /admin can list them and each app can read
@@ -141,6 +141,51 @@ export const TAROT_HOME: CmsPage = {
   ],
 };
 
+// a banner with an empty title is not drawn
+const banner = (n: number, title: string): CmsSection => ({
+  key: `banner${n}`,
+  label: `แบนเนอร์โฆษณา ${n}`,
+  fields: {
+    image: { kind: "image", label: "รูป", default: { url: "/icon.png", alt: "" } },
+    title: { kind: "text", label: "หัวข้อ (เว้นว่างเพื่อซ่อน)", default: title },
+    text: { kind: "text", label: "ข้อความ", multiline: true, default: "" },
+    link: {
+      kind: "link",
+      label: "ปุ่มลิงก์",
+      default: { label: "ดูที่ร้าน", href: "https://www.ihavecpu.com/" },
+    },
+  },
+});
+
+export const HARDWARE_HOME: CmsPage = {
+  app: "hardware",
+  page: "home",
+  label: "หน้าแรกและแบนเนอร์",
+  sections: [
+    banner(1, "จัดสเป็กแล้ว ไปดูราคาที่ร้าน"),
+    banner(2, ""),
+    banner(3, ""),
+    {
+      key: "shop",
+      label: "ปุ่มดูที่ร้านของแต่ละรุ่น",
+      movable: false,
+      fields: {
+        link: {
+          kind: "link",
+          label: "ปุ่ม (ใส่ {q} ตรงที่จะเติมชื่อรุ่น)",
+          default: { label: "ดูที่ ihavecpu", href: "https://www.ihavecpu.com/" },
+        },
+      },
+    },
+  ],
+};
+
 // shortcut: community (all routes behind sign-in, no landing) and crocbyte (Firebase, TH/EN copy
 // in its i18n table) are not listed; add them when they get a public page that reads Supabase
-export const SUBSYSTEM_PAGES: CmsPage[] = [TOOLBOXES_HOME, CANVA_HOME, COMMERCE_HOME, TAROT_HOME];
+export const SUBSYSTEM_PAGES: CmsPage[] = [
+  TOOLBOXES_HOME,
+  CANVA_HOME,
+  COMMERCE_HOME,
+  TAROT_HOME,
+  HARDWARE_HOME,
+];

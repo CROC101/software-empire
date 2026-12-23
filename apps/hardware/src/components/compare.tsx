@@ -1,11 +1,13 @@
 import { Plus, X } from "lucide-react";
 import { useDeferredValue, useMemo, useState } from "react";
+import type { CmsContent } from "@empire/core/cms";
 import { Button, cn, Input } from "@empire/ui";
 import { SLOTS, type Slot } from "@/lib/build";
 import type { Kind, Part } from "@/lib/data";
 import { compareHash, MAX } from "@/lib/route";
 import { beats, best, brief, KINDS, search, show, SPECS, title } from "@/lib/specs";
 import { useList } from "@/lib/use-list";
+import { ShopLink } from "./ads";
 import { Lineup } from "./lineup";
 import { ListState } from "./list-state";
 
@@ -45,10 +47,12 @@ const line = "border-[color-mix(in_oklab,var(--foreground)_8%,transparent)]";
 export function Compare({
   kind,
   ids,
+  cms,
   onUse,
 }: {
   kind: Kind;
   ids: string[];
+  cms: CmsContent;
   onUse: (slot: Slot, part: Part) => void;
 }) {
   return (
@@ -70,7 +74,7 @@ export function Compare({
           </a>
         ))}
       </nav>
-      <Table key={kind} kind={kind} ids={ids} onUse={onUse} />
+      <Table key={kind} kind={kind} ids={ids} cms={cms} onUse={onUse} />
     </div>
   );
 }
@@ -78,10 +82,12 @@ export function Compare({
 function Table({
   kind,
   ids,
+  cms,
   onUse,
 }: {
   kind: Kind;
   ids: string[];
+  cms: CmsContent;
   onUse: (slot: Slot, part: Part) => void;
 }) {
   const got = useList(kind);
@@ -147,6 +153,7 @@ function Table({
                       </button>
                     )}
                   </div>
+                  <ShopLink cms={cms} name={title(p)} />
                   {slot && (
                     <Button
                       size="sm"

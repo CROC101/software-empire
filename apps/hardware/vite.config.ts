@@ -4,14 +4,14 @@ import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv, type Plugin } from "vite";
 
 /** Build-only CSP: the dev server needs inline scripts for HMR, the production bundle doesn't. */
-function contentSecurityPolicy(hubUrl: string): Plugin {
+function contentSecurityPolicy(hubUrl: string, supabaseUrl: string | undefined): Plugin {
   const policy = [
     "default-src 'self'",
     "script-src 'self'",
     "style-src 'self' 'unsafe-inline'",
-    // the hub serves the subsystem logos shown in HubSwitcher
-    `img-src 'self' data: ${new URL(hubUrl).origin}`,
-    "connect-src 'self'",
+    // the hub serves the subsystem logos; https: covers banner pictures set at /admin
+    `img-src 'self' data: https: ${new URL(hubUrl).origin}`,
+    `connect-src 'self'${supabaseUrl ? ` ${new URL(supabaseUrl).origin}` : ""}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -37,7 +37,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
-      contentSecurityPolicy(env.VITE_HUB_URL ?? "http://localhost:3000"),
+      contentSecurityPolicy(env.VITE_HUB_URL ?? "http://localhost:3000", env.VITE_SUPABASE_URL),
     ],
     resolve: { alias: { "@": `${import.meta.dirname}/src` } },
     test: {
