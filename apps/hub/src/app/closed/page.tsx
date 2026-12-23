@@ -20,7 +20,7 @@ export default async function ClosedPage({
   return (
     <main className="flex min-h-dvh flex-col bg-[var(--em-ink-975)] px-5 py-6 text-[var(--em-ink-0)] sm:px-12 sm:py-10">
       <p className="flex items-center gap-2.5 font-heading font-bold">
-        <Image src="/crocwork-logo.webp" alt="" width={28} height={32} className="h-8 w-auto" />
+        <Image src="/crocwork-logo-sm.webp" alt="" width={28} height={32} className="h-8 w-auto" />
         crocwork.studio
       </p>
       <div className="my-auto flex max-w-2xl flex-col gap-5 py-12">

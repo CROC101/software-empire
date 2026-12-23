@@ -13,6 +13,7 @@ import {
   Play,
   Store,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
@@ -26,6 +27,8 @@ export type Banner = {
 const SLIDE_MS = 6500;
 // one picture-free mark per slide, in the CMS order: jobs, work, clients, companies, news
 const ICONS = [BriefcaseBusiness, Blocks, Store, GraduationCap, Megaphone];
+const CROCS = ["wave", "umbrella", "type", "point", "front"];
+
 // three looks in turn: night band, crocwork water, paper
 const TONES = [
   {
@@ -169,6 +172,14 @@ export function Banners({ slides, ticker }: { slides: Banner[]; ticker: string[]
                       </Link>
                     ) : null}
                   </div>
+                  {/* the studio crocodile stands in the water, a new pose on each slide */}
+                  <Image
+                    src={`/mascot/${CROCS[i % CROCS.length] ?? "wave"}.webp`}
+                    alt=""
+                    width={480}
+                    height={480}
+                    className="pointer-events-none absolute -bottom-2 right-56 hidden h-56 w-auto lg:block"
+                  />
                   <span className="cw-water" aria-hidden>
                     <span />
                     <span />

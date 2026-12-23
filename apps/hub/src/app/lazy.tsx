@@ -70,5 +70,7 @@ export const CodebaseHexes = part(() => import("./codebase-hexes").then((m) => m
 export const PocketSection = part(() => import("./pocket-section").then((m) => m.PocketSection));
 export const SignOff = part(() => import("./sign-off").then((m) => m.SignOff));
 export const Wardrobe = part(() => import("./wardrobe").then((m) => m.Wardrobe));
+export const CrocLab = part(() => import("./croc-lab").then((m) => m.CrocLab));
+export const FloatingMarket = part(() => import("./floating-market").then((m) => m.FloatingMarket));
 export const HiddenWork = part(() => import("./hidden-work").then((m) => m.HiddenWork));
 export const StackCard = part(() => import("./stack-card").then((m) => m.StackCard));

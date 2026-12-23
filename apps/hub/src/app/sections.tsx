@@ -701,7 +701,13 @@ export function LaptopSection() {
       }
       subtitle="เลื่อนลงเพื่อเปิดฝา แล้วกดเลือกระบบที่อยากดู"
       logo={
-        <Image src="/crocwork-logo.webp" alt="" width={42} height={48} style={{ width: "auto" }} />
+        <Image
+          src="/crocwork-logo-sm.webp"
+          alt=""
+          width={42}
+          height={48}
+          style={{ width: "auto" }}
+        />
       }
       steps={LAPTOP}
       pickLabel="เลือกหน้าจอ"
@@ -796,7 +802,7 @@ export function StudioBadge({ className }: { className?: string }) {
       front={
         <div className="flex h-full flex-col p-6 pt-10">
           <Image
-            src="/crocwork-logo.webp"
+            src="/crocwork-logo-sm.webp"
             alt=""
             width={49}
             height={56}
@@ -1084,25 +1090,28 @@ export function ServicesSection({ aside }: { aside: ReactNode }) {
         ชี้หรือแตะแฟ้มเพื่อกางไอคอน · ชี้ไอคอนเพื่อดูว่าได้อะไร
       </p>
 
-      <TornPanel tone="dark" seed={7} className="mt-10 max-w-2xl">
-        <div className="px-9 py-9">
-          <p className={`${EYEBROW} text-[var(--em-ink-400)]`}>good fit</p>
-          <ul className="mt-4 flex flex-col gap-3 font-semibold">
-            {[
-              "มีไอเดียแล้ว อยากได้ตัวแรกไปลองกับลูกค้าก่อนลงเงินก้อนใหญ่",
-              "ระบบเดิมช้า คนเขียนไว้ลาออกไปแล้ว ไม่มีใครกล้าแตะ",
-              "อยากได้ AI ช่วยงานแต่ไม่อยากส่งข้อมูลลูกค้าออกไปข้างนอก",
-            ].map((line) => (
-              <li key={line} className="flex gap-3">
-                <span aria-hidden className="text-[var(--em-blue-500)]">
-                  →
-                </span>
-                {line}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </TornPanel>
+      <div className="mt-10 flex items-end gap-12">
+        <TornPanel tone="dark" seed={7} className="min-w-0 max-w-2xl flex-1">
+          <div className="px-9 py-9">
+            <p className={`${EYEBROW} text-[var(--em-ink-400)]`}>good fit</p>
+            <ul className="mt-4 flex flex-col gap-3 font-semibold">
+              {[
+                "มีไอเดียแล้ว อยากได้ตัวแรกไปลองกับลูกค้าก่อนลงเงินก้อนใหญ่",
+                "ระบบเดิมช้า คนเขียนไว้ลาออกไปแล้ว ไม่มีใครกล้าแตะ",
+                "อยากได้ AI ช่วยงานแต่ไม่อยากส่งข้อมูลลูกค้าออกไปข้างนอก",
+              ].map((line) => (
+                <li key={line} className="flex gap-3">
+                  <span aria-hidden className="text-[var(--em-blue-500)]">
+                    →
+                  </span>
+                  {line}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </TornPanel>
+        <CrocSticker pose="type" className="hidden w-64 shrink-0 rotate-3 lg:block" />
+      </div>
     </section>
   );
 }
@@ -1135,6 +1144,11 @@ export function HowSection() {
         <MeshMascot
           kind="owl"
           className="absolute right-[8%] top-14 hidden w-24 sm:block lg:right-[12%] lg:w-28"
+        />
+        {/* and the crocodile brought an umbrella for the meteors */}
+        <CrocSticker
+          pose="umbrella"
+          className="absolute right-[24%] top-6 hidden w-36 -rotate-6 lg:block"
         />
         <div data-tide className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
           <div className="grid gap-6 lg:grid-cols-2 lg:items-end">
@@ -1182,7 +1196,10 @@ export function HowSection() {
                   โค้ด ฐานข้อมูล และเอกสาร เป็นของคุณตั้งแต่วันแรก ทีมคุณดูแลต่อเองได้
                 </p>
               </div>
-              <Sticker className="mx-auto w-56 rotate-6 lg:w-64" />
+              <div className="relative mx-auto">
+                <Sticker className="w-56 rotate-6 lg:w-64" />
+                <CrocSticker pose="wave" className="absolute -bottom-6 -left-16 w-36 -rotate-12" />
+              </div>
             </div>
           </TornPanel>
         </div>
@@ -1343,7 +1360,12 @@ export function ContactSection() {
         ]}
         action="เขียนข้อความถึงผม"
         href="#contact-form"
-        floating={<MeshGhost className="w-20 sm:w-28" />}
+        floating={
+          <span className="flex items-end gap-4">
+            <MeshGhost className="w-20 sm:w-28" />
+            <CrocSticker pose="top" className="w-16 rotate-[70deg] sm:w-24" />
+          </span>
+        }
       />
       <ContactForm />
     </div>
@@ -1393,6 +1415,22 @@ export function SiteFooter() {
       fontSans="'Noto Sans Thai UI', sans-serif"
       fontScript="'Plus Jakarta Sans UI', cursive"
     />
+  );
+}
+
+/** The crocodile as a die-cut sticker (public/stickers); a corner lifts under the pointer. Decoration. */
+function CrocSticker({ pose, className }: { pose: string; className: string }) {
+  return (
+    <span aria-hidden className={`block ${className}`}>
+      <Image
+        src={`/stickers/${pose}.webp`}
+        alt=""
+        width={436}
+        height={436}
+        sizes="14rem"
+        className="cw-peel h-auto w-full"
+      />
+    </span>
   );
 }
 

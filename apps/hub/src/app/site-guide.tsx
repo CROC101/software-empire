@@ -59,5 +59,12 @@ const LITE: GuideStep = {
 
 /** The hub's walk through the portfolio; the guide itself is shared (@empire/ui site-guide). */
 export function SiteGuide() {
-  return <Guide steps={STEPS} lite={LITE} cookieDomain={process.env.NEXT_PUBLIC_COOKIE_DOMAIN} />;
+  return (
+    <Guide
+      steps={STEPS}
+      lite={LITE}
+      cookieDomain={process.env.NEXT_PUBLIC_COOKIE_DOMAIN}
+      auto={false}
+    />
+  );
 }

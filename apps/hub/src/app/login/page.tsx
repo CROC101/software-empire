@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "เข้าสู่ระบบ" }
 function Wordmark() {
   return (
     <span className="flex items-center gap-2.5 font-heading text-xl font-bold">
-      <Image src="/crocwork-logo.webp" alt="" width={28} height={32} className="h-8 w-auto" />
+      <Image src="/crocwork-logo-sm.webp" alt="" width={28} height={32} className="h-8 w-auto" />
       crocwork.studio
     </span>
   );

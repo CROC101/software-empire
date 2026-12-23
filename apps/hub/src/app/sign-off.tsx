@@ -15,7 +15,7 @@ export function SignOff() {
     <section aria-label="crocwork.studio" className="mx-auto max-w-6xl px-4 pt-8 pb-16 sm:px-6">
       {bg && (
         <GlassIconReveal
-          logo="/crocwork-logo.webp"
+          logo="/crocwork-logo-sm.webp"
           label="โลโก้ crocwork.studio กดเพื่อเล่นอีกครั้ง"
           look={dark ? "dark" : "light"}
           background={bg}

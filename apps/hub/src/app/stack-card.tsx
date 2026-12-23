@@ -126,7 +126,7 @@ function StackDiagram() {
       <div className="absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 rounded-2xl border bg-background p-2 shadow-xl">
         <div className="rounded-xl border p-2">
           <Image
-            src="/crocwork-logo.webp"
+            src="/crocwork-logo-sm.webp"
             alt=""
             width={35}
             height={40}

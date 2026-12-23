@@ -1,0 +1,136 @@
+@import "@empire/ui/styles.css";
+
+@font-face {
+  font-family: "Noto Sans Thai UI";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/NotoSansThai-Variable.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Plus Jakarta Sans UI";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/PlusJakartaSans-Variable.woff2") format("woff2");
+}
+
+@theme {
+  --font-sans: "Noto Sans Thai UI", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Plus Jakarta Sans UI", "Noto Sans Thai UI", ui-sans-serif, sans-serif;
+}
+
+body {
+  background: var(--background);
+}
+
+/* show-off layer: only transform and opacity move, and nothing moves for reduced motion */
+.stage-fx {
+  contain: strict;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.stage-fx::before {
+  content: "";
+  position: absolute;
+  inset: -30%;
+  background:
+    radial-gradient(closest-side, #22d3ee55, transparent) 20% 30% / 45% 45% no-repeat,
+    radial-gradient(closest-side, #a855f755, transparent) 80% 25% / 50% 50% no-repeat,
+    radial-gradient(closest-side, #34d39955, transparent) 60% 80% / 55% 55% no-repeat;
+}
+.stage-fx::after {
+  content: "";
+  position: absolute;
+  inset: 62% -50% -10%;
+  background:
+    repeating-linear-gradient(90deg, #22d3ee55 0 1px, transparent 1px 48px),
+    repeating-linear-gradient(0deg, #22d3ee55 0 1px, transparent 1px 48px);
+  transform: perspective(360px) rotateX(62deg);
+  mask-image: linear-gradient(transparent, #000 60%);
+}
+.neon {
+  border: 1px solid color-mix(in oklab, var(--primary) 45%, transparent);
+  box-shadow: 0 0 12px color-mix(in oklab, var(--primary) 25%, transparent);
+}
+.neon:hover {
+  background: color-mix(in oklab, var(--primary) 16%, transparent);
+}
+.cheer {
+  contain: strict;
+  overflow: hidden;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  opacity: 0;
+}
+.cheer b {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 7vw, 4.5rem);
+  background: linear-gradient(90deg, #22d3ee, #a855f7, #34d399);
+  background-clip: text;
+  color: transparent;
+}
+.cheer i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.5rem;
+  height: 1rem;
+  border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage-fx::before {
+    animation: drift 14s ease-in-out infinite alternate;
+  }
+  /* waits for the parts to land */
+  .cheer {
+    animation: cheer 2.4s ease-out 2.2s both;
+  }
+  .cheer i {
+    animation: burst 2s ease-out 2.2s both;
+  }
+  .rise {
+    animation: rise 0.25s ease-out both;
+  }
+}
+@keyframes drift {
+  to {
+    transform: translate(8%, -6%) rotate(12deg) scale(1.15);
+  }
+}
+@keyframes cheer {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  20%,
+  75% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
+@keyframes burst {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translate(var(--x), var(--y)) rotate(720deg);
+    opacity: 0;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(1rem) scale(0.96);
+  }
+}

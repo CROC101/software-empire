@@ -25,7 +25,13 @@ export default async function SoonPage() {
     <main className="flex min-h-dvh flex-col bg-[var(--em-ink-975)] px-5 py-6 text-[var(--em-ink-0)] sm:px-12 sm:py-10">
       <div className="flex items-center justify-between gap-4">
         <p className="flex items-center gap-2.5 font-heading font-bold">
-          <Image src="/crocwork-logo.webp" alt="" width={28} height={32} className="h-8 w-auto" />
+          <Image
+            src="/crocwork-logo-sm.webp"
+            alt=""
+            width={28}
+            height={32}
+            className="h-8 w-auto"
+          />
           crocwork.studio
         </p>
         {/* admins whose session ended land here too: one tap back in */}

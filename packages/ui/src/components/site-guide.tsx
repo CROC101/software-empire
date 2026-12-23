@@ -119,12 +119,15 @@ export function SiteGuide({
   steps: all,
   lite,
   cookieDomain,
+  auto = true,
 }: {
   steps: readonly GuideStep[];
   /** shown before the last step only on a device that looks like it will stutter */
   lite?: GuideStep;
   /** for the "effects off" button of the lite step: the app's COOKIE_DOMAIN env */
   cookieDomain?: string;
+  /** false: never opens by itself, only from `GuideButton` or `?tour` */
+  auto?: boolean;
 }) {
   const [steps, setSteps] = useState<readonly GuideStep[]>([]);
   const [i, setI] = useState(-1);
@@ -171,7 +174,7 @@ export function SiteGuide({
     let first: boolean;
     try {
       // read before the build tour finishes and writes its own flag
-      first = !localStorage.getItem(GUIDE_SEEN) && !localStorage.getItem("em-intro-seen");
+      first = auto && !localStorage.getItem(GUIDE_SEEN) && !localStorage.getItem("em-intro-seen");
     } catch {
       return;
     }
@@ -189,7 +192,7 @@ export function SiteGuide({
       watch.disconnect();
       clearTimeout(timer);
     };
-  }, [open]);
+  }, [open, auto]);
 
   useEffect(() => {
     addEventListener(GUIDE_EVENT, open);

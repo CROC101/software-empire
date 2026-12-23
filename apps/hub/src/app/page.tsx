@@ -54,6 +54,8 @@ import { Stage } from "./stage";
 import {
   ActivitySkyline,
   CodebaseHexes,
+  CrocLab,
+  FloatingMarket,
   HiddenWork,
   PocketSection,
   RhythmRing,
@@ -121,7 +123,18 @@ const LAUNCHER = {
     },
     { href: "#status", label: "สถานะระบบ", icon: <Terminal />, keywords: "status live" },
     { href: "#about", label: "เกี่ยวกับผม", icon: <User />, keywords: "about" },
-    { href: "#subsystems", label: "ผลงาน 8 ระบบ", icon: <Blocks />, keywords: "work portfolio" },
+    {
+      href: "#subsystems",
+      label: `ผลงาน ${String(subsystems.length)} ระบบ`,
+      icon: <Blocks />,
+      keywords: "work portfolio",
+    },
+    {
+      href: "#market",
+      label: "ตลาดน้ำของทุกระบบ",
+      icon: <Blocks />,
+      keywords: "market apps ระบบ แอป ร้าน",
+    },
     {
       href: "#clients",
       label: "งานลูกค้า",
@@ -230,6 +243,8 @@ const DEFER: Record<string, { id?: string; height: readonly [number, number] }> 
   about: { id: "about", height: [1986, 1120] },
   "work-reel": { height: [1857, 1980] },
   work: { id: "subsystems", height: [6854, 4882] },
+  market: { id: "market", height: [912, 1126] },
+  "croc-lab": { id: "croc-lab", height: [1071, 872] },
   "work-tunnel": { id: "fly", height: [2701, 2880] },
   shots: { id: "screens", height: [1732, 2018] },
   laptop: { id: "laptop", height: [1857, 1980] },
@@ -305,7 +320,19 @@ export default async function HomePage() {
     about: <AboutSection />,
     "work-reel": <WorkReel />,
     work: <WorkSection summaries={summaries} />,
+    market: (
+      <FloatingMarket
+        shops={subsystems.map(({ slug, name, accent }) => ({
+          slug,
+          name,
+          accent,
+          summary: summaries[slug] ?? "",
+          live: Boolean(appUrl(slug)),
+        }))}
+      />
+    ),
     clients: <ClientWork />,
+    "croc-lab": <CrocLab />,
     "work-tunnel": <WorkTunnel />,
     shots: <ShotsSection summaries={summaries} />,
     laptop: <LaptopSection />,
@@ -342,7 +369,7 @@ export default async function HomePage() {
             className="flex items-center gap-2.5 font-heading text-lg font-extrabold"
           >
             <Image
-              src="/crocwork-logo.webp"
+              src="/crocwork-logo-sm.webp"
               alt=""
               width={28}
               height={32}

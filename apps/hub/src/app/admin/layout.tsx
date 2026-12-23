@@ -18,7 +18,13 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     <div className="min-h-dvh bg-background">
       <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5 font-heading font-bold">
-          <Image src="/crocwork-logo.webp" alt="" width={28} height={32} className="h-8 w-auto" />
+          <Image
+            src="/crocwork-logo-sm.webp"
+            alt=""
+            width={28}
+            height={32}
+            className="h-8 w-auto"
+          />
           <span>crocwork</span>
         </Link>
         <div className="order-3 w-full 2xl:order-none 2xl:w-auto">
