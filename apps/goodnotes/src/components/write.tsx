@@ -1,9 +1,9 @@
 import { Button } from "@empire/ui";
 import type { ReactNode } from "react";
 import { decodeText, MAX_TEXT, type Doc } from "@/lib/doc";
-import { SIZE, type Hand } from "@/lib/ink";
+import { SIZE, VARY, vary, VARY_KEYS, type Hand } from "@/lib/ink";
 import { toHash } from "@/lib/link";
-import { INK_NAMES, PAPER_NAMES } from "@/lib/words";
+import { HANDS, INK_NAMES, PAPER_NAMES, VARY_NAMES } from "@/lib/words";
 import { Choice, CopyButton, FileButton, Notice, type Message } from "./controls";
 import { Paper } from "./paper";
 
@@ -125,6 +125,52 @@ export function Write({
           />
           <output>{doc.look.size}</output>
         </label>
+        <Choice
+          legend="ท่าทางการเขียน"
+          value={
+            HANDS.find((h) => VARY_KEYS.every((key) => h.vary[key] === doc.look[key]))?.value ?? ""
+          }
+          options={HANDS}
+          onChange={(value) => {
+            look(HANDS.find((h) => h.value === value)?.vary ?? {});
+          }}
+        />
+        <details className="gn-vary">
+          <summary>ปรับเองทีละอย่าง</summary>
+          {VARY_KEYS.map((key) => (
+            <label key={key} className="gn-size">
+              <span>{VARY_NAMES[key]}</span>
+              <input
+                type="range"
+                min={VARY[key].min}
+                max={VARY[key].max}
+                value={doc.look[key]}
+                onChange={(e) => {
+                  look({ [key]: Number(e.target.value) });
+                }}
+              />
+              <output>
+                {doc.look[key]}
+                {key === "slant" ? "°" : "%"}
+              </output>
+            </label>
+          ))}
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              // up to three quarters of the way to either end, where the page is still readable
+              look(
+                vary((key) => {
+                  const { min, max } = VARY[key];
+                  return Math.round((min + Math.random() * (max - min)) * 0.75);
+                }),
+              );
+            }}
+          >
+            สุ่มท่าทาง
+          </Button>
+        </details>
         <div className="gn-row">
           <Button
             size="sm"

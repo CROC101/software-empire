@@ -5,9 +5,20 @@
 import gate from "@empire/core/launch-gate-worker";
 import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { INKS, LOOK, PAPERS, SIZE, write } from "./lib/ink";
+import { INKS, LOOK, PAPERS, SIZE, VARY, VARY_KEYS, vary, write, type Vary } from "./lib/ink";
 import { toHash } from "./lib/link";
 import { NAME } from "./lib/name";
+
+const VARY_HELP: Record<keyof Vary, string> = {
+  shape: "How much a letter changes shape each time, in percent",
+  sizes: "How much letter sizes differ, in percent",
+  slant: "Lean in degrees, positive leans right",
+  gap: "How much the gaps between letters differ, in percent",
+  space: "How much the gaps between words differ, in percent",
+  line: "How far the writing wanders off the line, in percent",
+  press: "How much the pen pressure changes, in percent",
+};
+const number = ({ min, max }: { min: number; max: number }) => z.number().int().min(min).max(max);
 
 // not exported: workerd refuses to start when a Worker exports anything but handlers
 const MAX_TEXT = 4000;
@@ -28,14 +39,22 @@ const mcp = (origin: string) =>
             text: z.string().min(1).max(MAX_TEXT).describe("The text to write"),
             paper: z.enum(PAPERS).default(LOOK.paper),
             ink: z.enum(Object.keys(INKS) as (keyof typeof INKS)[]).default(LOOK.ink),
-            size: z
-              .number()
-              .int()
-              .min(SIZE.min)
-              .max(SIZE.max)
+            size: number(SIZE)
               .default(LOOK.size)
               .describe("Letter size in px on a page 794 px wide"),
             seed: z.number().int().default(LOOK.seed).describe("Another number, another hand"),
+            vary: z
+              .object(
+                Object.fromEntries(
+                  VARY_KEYS.map((key) => [
+                    key,
+                    number(VARY[key]).default(LOOK[key]).describe(VARY_HELP[key]),
+                  ]),
+                ),
+              )
+              .partial()
+              .optional()
+              .describe("How natural or untidy the hand is. Leave out for an everyday hand"),
             svg: z
               .boolean()
               .optional()
@@ -45,7 +64,8 @@ const mcp = (origin: string) =>
           }),
           annotations: { readOnlyHint: true, openWorldHint: false },
         },
-        async ({ text, svg = text.length <= SVG_TEXT, ...look }) => {
+        async ({ text, svg = text.length <= SVG_TEXT, vary: hand, ...rest }) => {
+          const look = { ...rest, ...vary((key) => hand?.[key] ?? LOOK[key]) };
           const { pages, missing } = write(text, look);
           const lines = [`${origin}/#${await toHash({ text, look })}`, `Pages: ${pages.length}`];
           if (missing.length) lines.push(`Left out, no such letter: ${missing.join(" ")}`);

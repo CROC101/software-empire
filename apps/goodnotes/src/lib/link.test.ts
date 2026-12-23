@@ -6,7 +6,7 @@ import { fromHash, toHash, toLook } from "./link";
 test("a note survives the trip through a link", async () => {
   const note = {
     text: "# ที่นี่มีน้ำ\n- 50% & <b> 😀",
-    look: { paper: "grid", ink: "red", size: 40, seed: 7 },
+    look: { ...LOOK, paper: "grid", ink: "red", size: 40, seed: 7, slant: -12 },
   } as const;
   const hash = await toHash(note);
   expect(hash).toMatch(/^n=[\w-]+$/);
@@ -21,6 +21,8 @@ test("broken links and unknown settings are harmless", async () => {
     ...LOOK,
     size: 64,
   });
+  // links made before the hand could be adjusted
+  expect(toLook({ size: 40, slant: 900 })).toEqual({ ...LOOK, size: 40, slant: 25 });
 });
 
 test("a link that unpacks into something huge is refused", async () => {

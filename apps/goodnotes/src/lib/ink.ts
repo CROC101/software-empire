@@ -26,20 +26,43 @@ export const INKS = {
   red: "#b02a24",
   pencil: "#62646b",
 } as const;
-export type Look = {
+/** How much the hand wanders. Percent, except `slant`, which is degrees to the right. */
+export const VARY = {
+  shape: { min: 0, max: 100, usual: 45 },
+  sizes: { min: 0, max: 50, usual: 10 },
+  slant: { min: -25, max: 25, usual: 0 },
+  gap: { min: 0, max: 50, usual: 12 },
+  space: { min: 0, max: 100, usual: 40 },
+  line: { min: 0, max: 100, usual: 45 },
+  press: { min: 0, max: 100, usual: 35 },
+} as const;
+export type Vary = Record<keyof typeof VARY, number>;
+export const VARY_KEYS = Object.keys(VARY) as (keyof Vary)[];
+export type Look = Vary & {
   paper: (typeof PAPERS)[number];
   ink: keyof typeof INKS;
   /** letter size in px on an A4 page 794 px wide */
   size: number;
   seed: number;
 };
-export const LOOK: Look = { paper: "lines", ink: "blue", size: 34, seed: 1 };
+/** One number for every way the hand wanders. */
+export const vary = (pick: (key: keyof Vary) => number) =>
+  Object.fromEntries(VARY_KEYS.map((key) => [key, pick(key)])) as Vary;
+export const LOOK: Look = {
+  paper: "lines",
+  ink: "blue",
+  size: 34,
+  seed: 1,
+  ...vary((key) => VARY[key].usual),
+};
 export const SIZE = { min: 24, max: 64 };
 /** A4 at 96 dpi */
 export const PAGE = { width: 794, height: 1123 };
 
 const EDGE = { left: 96, right: 48, bottom: 64 };
 const SPACE = 260;
+/** Shapes per letter. Each use is also moved, turned and scaled, so a repeat does not show. */
+const SHAPES = 12;
 const builtIn: Record<string, Glyph> = sriracha;
 
 const ABOVE = /[\u0E31\u0E34-\u0E37\u0E47\u0E4D\u0E4E]/;
@@ -70,12 +93,16 @@ function random(seed: number) {
 }
 
 /** Bends the whole outline a little, the way a hand never repeats a letter. */
-function bend(d: string, seed: number) {
+function bend(d: string, seed: number, much: number) {
   const next = random(seed);
-  const wave = () => ({ size: 7 + next() * 9, pace: 150 + next() * 130, start: next() * 6.3 });
+  const wave = () => ({
+    size: (7 + next() * 9) * much,
+    pace: 150 + next() * 130,
+    start: next() * 6.3,
+  });
   const [a, b] = [wave(), wave()];
-  const lean = (next() - 0.5) * 0.09;
-  const wide = 0.96 + next() * 0.08;
+  const lean = (next() - 0.5) * 0.09 * much;
+  const wide = 1 + (next() - 0.5) * 0.08 * much;
   return d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, sx: string, sy: string) => {
     const [x, y] = [Number(sx), Number(sy)];
     const bx = x * wide - y * lean + a.size * Math.sin(y / a.pace + a.start);
@@ -94,6 +121,8 @@ const pieces = (by: Intl.Segmenter, text: string) => Array.from(by.segment(text)
 export function write(text: string, look: Look, own: Hand = {}) {
   const missing = new Set<string>();
   const pitch = Math.round(look.size * 1.5);
+  const wander = look.line / VARY.line.usual;
+  const tilt = Math.tan((look.slant * Math.PI) / 180);
   const samples = (key: string) => own[key] ?? (builtIn[key] && [builtIn[key]]);
   const width = (word: string) => {
     let sum = 0;
@@ -153,7 +182,7 @@ export function write(text: string, look: Look, own: Hand = {}) {
   const shape = (key: string, next: () => number) => {
     const set = samples(key);
     if (!set) return;
-    const count = Math.max(4, set.length * 2);
+    const count = Math.max(SHAPES, set.length * 2);
     const last = lastVariant.get(key);
     let variant = Math.floor(next() * (last === undefined ? count : count - 1));
     if (last !== undefined && variant >= last) variant++;
@@ -162,10 +191,12 @@ export function write(text: string, look: Look, own: Hand = {}) {
     if (!glyph) return;
     const id = `h${Array.from(key, (c) => c.charCodeAt(0).toString(16)).join("")}v${variant}`;
     if (!shapes.has(id)) {
-      const d = bend(glyph.d, hash(`${look.seed} ${key} ${variant}`));
-      const pen = glyph.line
-        ? ` fill="none" stroke="currentColor" stroke-width="${glyph.line}"`
-        : "";
+      const d = bend(
+        glyph.d,
+        hash(`${look.seed} ${key} ${variant}`),
+        look.shape / VARY.shape.usual,
+      );
+      const pen = glyph.line ? ' fill="none"' : "";
       shapes.set(id, `<path id="${id}" d="${d}"${pen}/>`);
     }
     return { glyph, id };
@@ -175,9 +206,9 @@ export function write(text: string, look: Look, own: Hand = {}) {
     if (row + line.rows > rowsPerPage) turn();
     row += line.rows;
     const drift = random(hash(`${look.seed} ${line.words.join("")}`));
-    const slope = (drift() - 0.5) * 0.008;
+    const slope = (drift() - 0.5) * 0.008 * wander;
     const unit = (look.size * line.scale) / 1000;
-    const left = EDGE.left + line.indent + drift() * 5;
+    const left = EDGE.left + line.indent + drift() * 5 * wander;
     const baseline = (row + 1) * pitch - look.size * 0.06;
     let x = left;
 
@@ -187,14 +218,16 @@ export function write(text: string, look: Look, own: Hand = {}) {
       const nth = (seen.get(word) ?? 0) + 1;
       seen.set(word, nth);
       const next = random(hash(`${look.seed} ${word} ${nth}`));
-      const lift = (next() - 0.5) * 26;
+      const lift = (next() - 0.5) * 26 * wander;
+      // the pen stays heavy or light for a whole word and changes a little inside it
+      const heavy = next();
       let base: { glyph: Glyph; end: number; top: number } | undefined;
 
       // ำ is written as a circle above and า; the tone goes between them
       const chars = Array.from(word.replace(/([\u0E48-\u0E4B]?)\u0E33/g, "\u0E4D$1\u0E32"));
       chars.forEach((char, i) => {
         if (/\s/.test(char)) {
-          x += SPACE * unit * (0.85 + next() * 0.4);
+          x += SPACE * unit * (1 + ((next() - 0.5) * look.space) / 100);
           base = undefined;
           return;
         }
@@ -207,10 +240,10 @@ export function write(text: string, look: Look, own: Hand = {}) {
         }
         const { glyph, id } = drawn;
         const [, top = 0, , bottom = 0] = glyph.box;
-        let [px, dy, scale] = [x, lift + (next() - 0.5) * 18, 1];
+        let [px, dy, scale] = [x, lift + (next() - 0.5) * 18 * wander, 1];
         if (isMark(char)) {
           px = base?.end ?? x;
-          dy = lift + (next() - 0.5) * 12;
+          dy = lift + (next() - 0.5) * 12 * wander;
           if (base && BELOW.test(char)) {
             dy += Math.max(0, (base.glyph.box[3] ?? 0) - top + 24);
           } else if (base) {
@@ -224,14 +257,20 @@ export function write(text: string, look: Look, own: Hand = {}) {
           }
           px += (next() - 0.5) * 18 * unit;
         } else {
-          x += glyph.w * unit * (0.98 + next() * 0.05);
+          x += glyph.w * unit * (1 + ((next() - 0.5) * look.gap) / 100);
           base = { glyph, end: x, top: 0 };
         }
         const y = baseline + dy * unit + (px - left) * slope;
-        const turnBy = ((next() - 0.5) * (isMark(char) ? 5 : 3)).toFixed(1);
-        const s = (unit * scale * (0.97 + next() * 0.06)).toFixed(4);
+        const turnBy = ((next() - 0.5) * (isMark(char) ? 5 : 3) * wander).toFixed(1);
+        const s = (unit * scale * (1 + ((next() - 0.5) * look.sizes) / 100)).toFixed(4);
+        // a mark drawn higher leans further over
+        px -= dy * unit * tilt;
+        const lean = look.slant ? ` skewX(${-look.slant})` : "";
+        const press = (heavy * 0.7 + next() * 0.3) * look.press;
+        // a built-in letter is an outline that can only grow, a recorded one is a line
+        const pen = glyph.line ? glyph.line * (1 + (press - look.press / 2) / 150) : press * 0.25;
         marks.push(
-          `<use href="#${id}" transform="translate(${px.toFixed(1)} ${y.toFixed(1)}) rotate(${turnBy}) scale(${s})"/>`,
+          `<use href="#${id}" transform="translate(${px.toFixed(1)} ${y.toFixed(1)}) rotate(${turnBy}) scale(${s})${lean}" stroke-width="${pen.toFixed(0)}"/>`,
         );
       });
       if (word === "•") x = left;
@@ -260,6 +299,6 @@ function page(look: Look, pitch: number, defs: string, marks: string) {
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">` +
     `<rect width="${width}" height="${height}" fill="#fffefa"/>${paper}<defs>${defs}</defs>` +
-    `<g color="${INKS[look.ink]}" fill="currentColor" stroke-linecap="round" stroke-linejoin="round">${marks}</g></svg>`
+    `<g color="${INKS[look.ink]}" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${marks}</g></svg>`
   );
 }

@@ -1,11 +1,12 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Blob as NodeBlob } from "node:buffer";
 import { beforeEach, expect, test, vi } from "vitest";
 import { App } from "./app";
+import { LOOK } from "./lib/ink";
 import { toHash } from "./lib/link";
 
-const look = { paper: "grid", ink: "black", size: 34, seed: 1 } as const;
+const look = { ...LOOK, paper: "grid", ink: "black" } as const;
 const box = () => screen.getByRole("textbox", { name: "ข้อความ" });
 const saved = () =>
   (JSON.parse(localStorage.getItem("goodnotes") ?? "{}") as { text?: string }).text;
@@ -74,4 +75,17 @@ test("the browser back to a plain address shows the own note", async () => {
     location.hash = "";
   });
   expect(await screen.findByDisplayValue("งานเดิม")).toBeInTheDocument();
+});
+
+test("a set of hand settings is chosen as one, and one changed setting leaves the set", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  const usual = screen.getByRole("radio", { name: "ปกติ" });
+  const hurried = screen.getByRole("radio", { name: "รีบจด" });
+  expect(usual).toBeChecked();
+  await user.click(hurried);
+  expect(hurried).toBeChecked();
+  fireEvent.change(screen.getByLabelText(/ความเอียง/), { target: { value: "-10" } });
+  expect(hurried).not.toBeChecked();
+  expect(localStorage.getItem("goodnotes")).toContain('"slant":-10');
 });

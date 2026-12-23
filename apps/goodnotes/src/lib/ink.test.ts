@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { LOOK, write, type Hand } from "./ink";
+import { LOOK, VARY, vary, VARY_KEYS, write, type Hand } from "./ink";
 
 type Mark = { char: string; variant: string; x: number; y: number };
 
@@ -72,6 +72,48 @@ test("letters it cannot write are reported, and markup in the text never reaches
 
 test("recorded letters replace the built-in ones, sample by sample", () => {
   const line = { d: "M0 0L300 -500", w: 400, box: [0, -500, 300, 0], line: 40 };
-  const page = write("กก ข", LOOK, { ก: [line] }).pages[0];
+  const page = write("กก ข", { ...LOOK, press: 0 }, { ก: [line] }).pages[0];
   expect(page?.match(/stroke-width="40"/g)).toHaveLength(2);
+});
+
+const still = { ...LOOK, ...vary(() => 0) };
+
+test("with every setting at zero, letters share a baseline, a size and a weight", () => {
+  const page = write("กานา กานา", still).pages[0] ?? "";
+  const uses = [
+    ...page.matchAll(/translate\([\d.-]+ ([\d.-]+)\) (rotate.*?scale\(.*?\)).*?width="(\d+)"/g),
+  ].map(([, ...rest]) => rest.join(" ").replace("-0.0", "0.0"));
+  expect(uses).toHaveLength(8);
+  expect(new Set(uses).size).toBe(1);
+});
+
+test.each(VARY_KEYS)("%s changes the page on its own", (key) => {
+  const text = "กานา กานา";
+  expect(write(text, { ...still, [key]: VARY[key].max }).pages).not.toEqual(
+    write(text, still).pages,
+  );
+});
+
+test("a slant moves a high mark over with its letter", () => {
+  const x = (slant: number) => {
+    const [, , tone] = [
+      ...(write("ที่", { ...still, slant }).pages[0] ?? "").matchAll(/translate\(([\d.]+)/g),
+    ];
+    return Number(tone?.[1]);
+  };
+  expect(x(20)).toBeGreaterThan(x(0));
+  expect(x(-20)).toBeLessThan(x(0));
+});
+
+test.each([1, 2, 3, 4, 5])("the untidiest hand still stays on the paper (seed %i)", (seed) => {
+  const text = "วันนี้คุยเรื่องงานกลุ่มกับเพื่อนๆ please bring your own notes ".repeat(20);
+  for (const slant of [VARY.slant.min, VARY.slant.max]) {
+    const look = { ...LOOK, ...vary((key) => VARY[key].max), slant, seed };
+    const xs = write(text, look)
+      .pages.flatMap((page) => [...page.matchAll(/translate\((-?[\d.]+)/g)])
+      .map(([, x]) => Number(x));
+    expect(xs.length).toBeGreaterThan(500);
+    expect(Math.min(...xs)).toBeGreaterThan(70);
+    expect(Math.max(...xs)).toBeLessThan(784);
+  }
 });

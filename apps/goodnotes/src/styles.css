@@ -199,6 +199,31 @@ body {
 .gn-size output {
   font-variant-numeric: tabular-nums;
 }
+.gn-vary summary {
+  width: fit-content;
+  min-height: 2.25rem;
+  align-content: center;
+  border-radius: var(--radius);
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.gn-vary summary:hover {
+  color: var(--foreground);
+}
+.gn-vary summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.gn-vary button {
+  margin-top: 0.5rem;
+}
+.gn-vary .gn-size {
+  grid-template-columns: 6.5rem 1fr 4ch;
+}
+.gn-vary output {
+  text-align: right;
+}
 .gn-check {
   display: flex;
   align-items: center;
@@ -244,6 +269,7 @@ body {
 }
 .gn-sheets {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 1.5rem;
   padding: 1.5rem 1rem 3rem;

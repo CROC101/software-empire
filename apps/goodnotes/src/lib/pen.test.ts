@@ -29,7 +29,7 @@ describe("pen", () => {
   it("writes with the recorded letter", () => {
     const glyph = toGlyph("ก", [smooth(line, 10)]);
     if (!glyph) throw new Error("no glyph");
-    const page = write("ก", LOOK, { ก: [glyph] }).pages[0];
+    const page = write("ก", { ...LOOK, press: 0 }, { ก: [glyph] }).pages[0];
     expect(page).toContain('stroke-width="52"');
   });
 
