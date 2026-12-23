@@ -40,6 +40,11 @@ const overview = z
       .catch({ sellers: 0, services: 0, orders: 0, open_orders: 0 }),
     canva: z.object({ designs: n }).catch({ designs: 0 }),
     toolboxes: z.object({ favorites: n, people: n }).catch({ favorites: 0, people: 0 }),
+    tarot: z.object({ people: n, readings: n }).catch({ people: 0, readings: 0 }),
+    stream: z
+      .object({ people: n, comments: n, reports: n })
+      .catch({ people: 0, comments: 0, reports: 0 }),
+    versus: z.object({ pcs: n }).catch({ pcs: 0 }),
     cms: z
       .object({
         pages: z.array(z.object({ app: z.string(), page: z.string(), count: n })).catch([]),
@@ -282,6 +287,9 @@ export default async function AdminOverview() {
                 commerce: `${commerce.sellers.toLocaleString("th-TH")} ผู้ขาย · ${commerce.services.toLocaleString("th-TH")} บริการ · ${commerce.open_orders.toLocaleString("th-TH")}/${commerce.orders.toLocaleString("th-TH")} ออเดอร์ยังไม่จบ`,
                 canva: `${(o.canva?.designs ?? 0).toLocaleString("th-TH")} งานออกแบบ`,
                 toolboxes: `${(o.toolboxes?.favorites ?? 0).toLocaleString("th-TH")} ดาวจาก ${(o.toolboxes?.people ?? 0).toLocaleString("th-TH")} คน`,
+                tarot: `${(o.tarot?.people ?? 0).toLocaleString("th-TH")} คน · เปิดไพ่ ${(o.tarot?.readings ?? 0).toLocaleString("th-TH")} ครั้ง`,
+                stream: `${(o.stream?.people ?? 0).toLocaleString("th-TH")} คน · ${(o.stream?.comments ?? 0).toLocaleString("th-TH")} ความเห็น · ถูกรายงาน ${(o.stream?.reports ?? 0).toLocaleString("th-TH")}`,
+                versus: `${(o.versus?.pcs ?? 0).toLocaleString("th-TH")} เครื่องที่แชร์ไว้`,
               };
               return (
                 <li key={s.slug} className="flex items-center gap-3 py-3">

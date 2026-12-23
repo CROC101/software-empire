@@ -1,7 +1,7 @@
 -- The admin overview (cms.admin_overview) · run: pnpm db:test
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(5);
+select plan(7);
 
 insert into auth.users (id, email) values
   ('11111111-1111-1111-1111-111111111111', 'boss@test.local'),
@@ -36,6 +36,14 @@ select ok(
    where x ->> 'app' = 'hub' and x ->> 'page' = 'home') >= 1,
   'overridden fields are counted per page'
 );
+
+select ok(
+  (select bool_and(cms.admin_overview() -> a ? k)
+   from (values ('tarot', 'readings'), ('stream', 'reports'), ('versus', 'pcs')) v (a, k)),
+  'every app that stores data is counted'
+);
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated","aal":"aal1"}', true);
+select throws_ok($$select cms.admin_overview()$$, '42501', null, 'an admin without TOTP cannot read it');
 
 select * from finish();
 rollback;
