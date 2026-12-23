@@ -89,3 +89,37 @@ test("a set of hand settings is chosen as one, and one changed setting leaves th
   expect(hurried).not.toBeChecked();
   expect(localStorage.getItem("goodnotes")).toContain('"slant":-10');
 });
+
+test("a greeting is written on the chosen card and still there after a reload", async () => {
+  // jsdom has no matchMedia: less motion, so no letter has to be animated
+  vi.stubGlobal("matchMedia", () => ({
+    matches: true,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }));
+  const user = userEvent.setup();
+  const { unmount } = render(<App />);
+  await user.click(screen.getByRole("button", { name: "การ์ด" }));
+  await user.type(await screen.findByRole("textbox", { name: "คำบนการ์ด" }), "รักนะ");
+  await user.click(screen.getByRole("radio", { name: "วันเกิด" }));
+  expect(screen.getByRole("img", { name: "การ์ดวันเกิด เขียนว่า รักนะ" })).toBeInTheDocument();
+  unmount();
+  render(<App />);
+  await user.click(screen.getByRole("button", { name: "การ์ด" }));
+  expect(await screen.findByRole("textbox", { name: "คำบนการ์ด" })).toHaveValue("รักนะ");
+});
+
+test("selected words are marked, and the mark comes off again", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  await user.clear(box());
+  await user.type(box(), "จำสูตรนี้");
+  await user.pointer([
+    { target: box(), offset: 2, keys: "[MouseLeft>]" },
+    { offset: 9 },
+    { keys: "[/MouseLeft]" },
+  ]);
+  await user.click(screen.getByRole("button", { name: "เน้นคำที่เลือก" }));
+  expect(box()).toHaveValue("จำ==สูตรนี้==");
+  expect(screen.getByRole("group", { name: "สีปากกาเน้นคำ" })).toBeInTheDocument();
+});

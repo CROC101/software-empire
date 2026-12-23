@@ -32,3 +32,9 @@ export function decodeText(bytes: ArrayBuffer): string {
     return new TextDecoder("windows-874").decode(bytes);
   }
 }
+
+/** Puts == around every line of the selected words, or takes them away when they are there. */
+export const highlight = (picked: string) =>
+  picked.includes("==")
+    ? picked.replaceAll("==", "")
+    : picked.replace(/^((?:#|[-*•])\s+)?(\S.*)$/gm, "$1==$2==");

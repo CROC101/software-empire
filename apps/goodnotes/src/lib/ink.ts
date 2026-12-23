@@ -26,6 +26,9 @@ export const INKS = {
   red: "#b02a24",
   pencil: "#62646b",
 } as const;
+/** Felt pens for the words between == and == */
+export const MARKERS = { yellow: "#ffe35c", green: "#b5eca0", pink: "#ffc2d6" } as const;
+export const ALIGNS = ["left", "center", "right"] as const;
 /** How much the hand wanders. Percent, except `slant`, which is degrees to the right. */
 export const VARY = {
   shape: { min: 0, max: 100, usual: 45 },
@@ -44,6 +47,14 @@ export type Look = Vary & {
   /** letter size in px on an A4 page 794 px wide */
   size: number;
   seed: number;
+  marker: keyof typeof MARKERS;
+  align: (typeof ALIGNS)[number];
+  /** from one line to the next, in percent of the letter size */
+  leading: number;
+  /** size of the English letters, in percent of the Thai ones */
+  latin: number;
+  /** shows the fibres of the paper and the broken edge of the ink */
+  grain: boolean;
 };
 /** One number for every way the hand wanders. */
 export const vary = (pick: (key: keyof Vary) => number) =>
@@ -53,13 +64,29 @@ export const LOOK: Look = {
   ink: "blue",
   size: 34,
   seed: 1,
+  marker: "yellow",
+  align: "left",
+  leading: 150,
+  latin: 100,
+  grain: false,
   ...vary((key) => VARY[key].usual),
 };
 export const SIZE = { min: 24, max: 64 };
+export const LEADING = { min: 120, max: 220 };
+export const LATIN = { min: 70, max: 130 };
 /** A4 at 96 dpi */
 export const PAGE = { width: 794, height: 1123 };
 
-const EDGE = { left: 96, right: 48, bottom: 64 };
+/** Something to write on. A bare sheet has no paper of its own, so it can lie on a picture. */
+export type Sheet = {
+  width: number;
+  height: number;
+  left: number;
+  right: number;
+  bottom: number;
+  bare?: boolean;
+};
+const A4: Sheet = { ...PAGE, left: 96, right: 48, bottom: 64 };
 const SPACE = 260;
 /** Shapes per letter. Each use is also moved, turned and scaled, so a repeat does not show. */
 const SHAPES = 12;
@@ -68,6 +95,9 @@ const builtIn: Record<string, Glyph> = sriracha;
 const ABOVE = /[\u0E31\u0E34-\u0E37\u0E47\u0E4D\u0E4E]/;
 const TONE = /[\u0E48-\u0E4C]/;
 const BELOW = /[\u0E38-\u0E3A]/;
+const ENGLISH = /[A-Za-z]/;
+/** == turns into these two while the text is broken into words */
+const [OPEN, CLOSE] = ["\uE000", "\uE001"];
 const MARK = /[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/;
 
 /** Every letter the built-in hand can write, in recording order. */
@@ -117,28 +147,38 @@ const words = new Intl.Segmenter("th", { granularity: "word" });
 const clusters = new Intl.Segmenter("th", { granularity: "grapheme" });
 const pieces = (by: Intl.Segmenter, text: string) => Array.from(by.segment(text), (s) => s.segment);
 
-/** Writes `text` and returns one SVG document per A4 page. */
-export function write(text: string, look: Look, own: Hand = {}) {
+/** Writes `text` and returns one SVG document per page, and how many rows the last page has. */
+export function write(text: string, look: Look, own: Hand = {}, sheet: Sheet = A4) {
   const missing = new Set<string>();
-  const pitch = Math.round(look.size * 1.5);
+  const pitch = Math.round((look.size * look.leading) / 100);
   const wander = look.line / VARY.line.usual;
   const tilt = Math.tan((look.slant * Math.PI) / 180);
   const samples = (key: string) => own[key] ?? (builtIn[key] && [builtIn[key]]);
+  const fit = (char: string) => (ENGLISH.test(char) ? look.latin / 100 : 1);
   const width = (word: string) => {
     let sum = 0;
-    for (const char of word) sum += /\s/.test(char) ? SPACE : (samples(char)?.[0]?.w ?? 0);
+    for (const char of word.replaceAll("\u0E33", "\u0E32")) {
+      sum += /\s/.test(char) ? SPACE : (samples(char)?.[0]?.w ?? 0) * fit(char);
+    }
     return (sum * look.size) / 1000;
   };
 
   // 1. break the text into lines
   const lines: Line[] = [];
-  for (const raw of text.normalize("NFC").replace(/\r\n?/g, "\n").split("\n")) {
+  for (const raw of text
+    .normalize("NFC")
+    .replace(/[\uE000\uE001]/g, "")
+    .replace(/\r\n?/g, "\n")
+    .split("\n")) {
     const heading = /^#{1,6}\s+/.exec(raw);
     const bullet = /^\s*[-*]\s+/.exec(raw);
-    const body = (raw.slice((heading ?? bullet)?.[0].length ?? 0) || "").replace(/\t/g, "    ");
+    const body = raw
+      .slice((heading ?? bullet)?.[0].length ?? 0)
+      .replace(/\t/g, "    ")
+      .replace(/==(?=\S)(.+?)==/g, `${OPEN}$1${CLOSE}`);
     const scale = heading ? 1.45 : 1;
     const indent = bullet ? look.size * 0.8 : 0;
-    const room = (PAGE.width - EDGE.left - EDGE.right - indent) / scale;
+    const room = (sheet.width - sheet.left - sheet.right - indent) / scale;
     const start = (first: string[] = []): Line => ({
       words: first,
       indent,
@@ -170,13 +210,17 @@ export function write(text: string, look: Look, own: Hand = {}) {
   const pages: string[] = [];
   const lastVariant = new Map<string, number>();
   const seen = new Map<string, number>();
-  const rowsPerPage = Math.floor((PAGE.height - EDGE.bottom) / pitch) - 1;
+  const rowsPerPage = Math.floor((sheet.height - sheet.bottom) / pitch) - 1;
   let row = 0;
   let shapes = new Map<string, string>();
   let marks: string[] = [];
+  let felt: string[] = [];
+  let marked = false;
   const turn = () => {
-    pages.push(page(look, pitch, [...shapes.values()].join(""), marks.join("")));
-    [row, shapes, marks] = [0, new Map<string, string>(), []];
+    pages.push(
+      page(look, sheet, pitch, [...shapes.values()].join(""), felt.join(""), marks.join("")),
+    );
+    [row, shapes, marks, felt] = [0, new Map<string, string>(), [], []];
   };
 
   const shape = (key: string, next: () => number) => {
@@ -208,11 +252,37 @@ export function write(text: string, look: Look, own: Hand = {}) {
     const drift = random(hash(`${look.seed} ${line.words.join("")}`));
     const slope = (drift() - 0.5) * 0.008 * wander;
     const unit = (look.size * line.scale) / 1000;
-    const left = EDGE.left + line.indent + drift() * 5 * wander;
+    const free =
+      sheet.width -
+      sheet.left -
+      sheet.right -
+      line.indent -
+      width(line.words.join("").replace("•", "").trimEnd()) * line.scale;
+    const left =
+      sheet.left +
+      line.indent +
+      drift() * 5 * wander +
+      Math.max(0, free) * { left: 0, center: 0.5, right: 1 }[look.align];
     const baseline = (row + 1) * pitch - look.size * 0.06;
     let x = left;
+    let from = left;
+    const highlight = () => {
+      if (x - from < 1) return;
+      const y = (at: number) =>
+        (baseline - look.size * line.scale * 0.24 + (at - left) * slope).toFixed(1);
+      const middle = (from + x) / 2;
+      felt.push(
+        `<path d="M${from.toFixed(1)} ${y(from)}Q${middle.toFixed(1)} ${y(middle + 300)} ${x.toFixed(1)} ${y(x)}" stroke-width="${(look.size * line.scale * 0.86).toFixed(1)}"/>`,
+      );
+    };
 
     for (const word of line.words) {
+      if (word === OPEN || word === CLOSE) {
+        if (marked) highlight();
+        marked = word === OPEN;
+        from = x;
+        continue;
+      }
       if (word === "•") x = left - look.size * 0.7;
       // the same word keeps its look while the text around it changes
       const nth = (seen.get(word) ?? 0) + 1;
@@ -240,7 +310,7 @@ export function write(text: string, look: Look, own: Hand = {}) {
         }
         const { glyph, id } = drawn;
         const [, top = 0, , bottom = 0] = glyph.box;
-        let [px, dy, scale] = [x, lift + (next() - 0.5) * 18 * wander, 1];
+        let [px, dy, scale] = [x, lift + (next() - 0.5) * 18 * wander, fit(char)];
         if (isMark(char)) {
           px = base?.end ?? x;
           dy = lift + (next() - 0.5) * 12 * wander;
@@ -257,7 +327,7 @@ export function write(text: string, look: Look, own: Hand = {}) {
           }
           px += (next() - 0.5) * 18 * unit;
         } else {
-          x += glyph.w * unit * (1 + ((next() - 0.5) * look.gap) / 100);
+          x += glyph.w * unit * scale * (1 + ((next() - 0.5) * look.gap) / 100);
           base = { glyph, end: x, top: 0 };
         }
         const y = baseline + dy * unit + (px - left) * slope;
@@ -275,20 +345,27 @@ export function write(text: string, look: Look, own: Hand = {}) {
       });
       if (word === "•") x = left;
     }
+    if (marked) highlight();
   }
+  const rows = row;
   turn();
-  return { pages, missing: [...missing] };
+  return { pages, missing: [...missing], rows };
 }
 
-function page(look: Look, pitch: number, defs: string, marks: string) {
-  const { width, height } = PAGE;
+/** Fine noise that bites small holes in the ink and lays fibres on the paper. */
+const GRAIN =
+  '<filter id="bite"><feTurbulence type="fractalNoise" baseFrequency="0.45" numOctaves="2"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -5 0 0 0 3.95"/><feComposite in="SourceGraphic" operator="in"/></filter>' +
+  '<filter id="fibre" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.3 0.55" numOctaves="3"/><feColorMatrix values="0 0 0 0 0.45 0 0 0 0 0.36 0 0 0 0 0.24 0.6 0 0 0 -0.23"/></filter>';
+
+function page(look: Look, sheet: Sheet, pitch: number, defs: string, felt: string, marks: string) {
+  const { width, height, left, bare } = sheet;
   const rows = Array.from({ length: Math.floor(height / pitch) - 1 }, (_, i) => (i + 2) * pitch);
   const half = pitch / 2;
   const paper = {
     blank: "",
     lines:
       `<path d="${rows.map((y) => `M0 ${y}H${width}`).join("")}" stroke="#bccfe6"/>` +
-      `<path d="M${EDGE.left - 16} 0V${height}" stroke="#eba9a4"/>`,
+      `<path d="M${left - 16} 0V${height}" stroke="#eba9a4"/>`,
     grid:
       `<pattern id="grid${pitch}" width="${half}" height="${half}" patternUnits="userSpaceOnUse"><path d="M0 0H${half}M0 0V${half}" stroke="#cbdaec" fill="none"/></pattern>` +
       `<rect width="${width}" height="${height}" fill="url(#grid${pitch})"/>`,
@@ -298,7 +375,12 @@ function page(look: Look, pitch: number, defs: string, marks: string) {
   }[look.paper];
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">` +
-    `<rect width="${width}" height="${height}" fill="#fffefa"/>${paper}<defs>${defs}</defs>` +
-    `<g color="${INKS[look.ink]}" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${marks}</g></svg>`
+    (bare ? "" : `<rect width="${width}" height="${height}" fill="#fffefa"/>${paper}`) +
+    `<defs>${look.grain ? GRAIN : ""}${defs}</defs>` +
+    (look.grain && !bare
+      ? `<rect width="${width}" height="${height}" filter="url(#fibre)"/>`
+      : "") +
+    (felt && `<g fill="none" stroke="${MARKERS[look.marker]}" stroke-opacity="0.8">${felt}</g>`) +
+    `<g${look.grain ? ' filter="url(#bite)"' : ""} color="${INKS[look.ink]}" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${marks}</g></svg>`
   );
 }

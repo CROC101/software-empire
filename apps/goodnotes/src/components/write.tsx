@@ -1,9 +1,9 @@
 import { Button } from "@empire/ui";
-import type { ReactNode } from "react";
-import { decodeText, MAX_TEXT, type Doc } from "@/lib/doc";
-import { SIZE, VARY, vary, VARY_KEYS, type Hand } from "@/lib/ink";
+import { useRef, type ReactNode } from "react";
+import { decodeText, highlight, MAX_TEXT, type Doc } from "@/lib/doc";
+import { LATIN, LEADING, SIZE, VARY, vary, VARY_KEYS, type Hand } from "@/lib/ink";
 import { toHash } from "@/lib/link";
-import { HANDS, INK_NAMES, PAPER_NAMES, VARY_NAMES } from "@/lib/words";
+import { ALIGN_NAMES, HANDS, INK_NAMES, MARKER_NAMES, PAPER_NAMES, VARY_NAMES } from "@/lib/words";
 import { Choice, CopyButton, FileButton, Notice, type Message } from "./controls";
 import { Paper } from "./paper";
 
@@ -43,6 +43,13 @@ export function Write({
   const look = (next: Partial<Doc["look"]>) => {
     change({ look: { ...doc.look, ...next } });
   };
+  const box = useRef<HTMLTextAreaElement>(null);
+  const markWords = () => {
+    const { selectionStart: from = 0, selectionEnd: to = 0 } = box.current ?? {};
+    const text = doc.text.slice(0, from) + highlight(doc.text.slice(from, to)) + doc.text.slice(to);
+    if (text === doc.text) onMessage({ text: "ลากเลือกคำในช่องข้อความก่อน แล้วกดเน้นคำ" });
+    else if (text.length <= MAX_TEXT) change({ text });
+  };
   const recorded = Object.keys(hand).length;
 
   return (
@@ -58,6 +65,7 @@ export function Write({
         <label htmlFor="gn-text">ข้อความ</label>
         <textarea
           id="gn-text"
+          ref={box}
           value={doc.text}
           maxLength={MAX_TEXT}
           spellCheck={false}
@@ -66,6 +74,9 @@ export function Write({
           }}
         />
         <div className="gn-row">
+          <Button size="sm" variant="outline" onClick={markWords}>
+            เน้นคำที่เลือก
+          </Button>
           <FileButton
             accept=".txt,.md,text/plain,text/markdown"
             onFile={(file) => {
@@ -112,6 +123,24 @@ export function Write({
             look({ ink });
           }}
         />
+        {doc.text.includes("==") && (
+          <Choice
+            legend="สีปากกาเน้นคำ"
+            value={doc.look.marker}
+            options={MARKER_NAMES}
+            onChange={(marker) => {
+              look({ marker });
+            }}
+          />
+        )}
+        <Choice
+          legend="จัดบรรทัด"
+          value={doc.look.align}
+          options={ALIGN_NAMES}
+          onChange={(align) => {
+            look({ align });
+          }}
+        />
         <label className="gn-size">
           <span>ขนาดตัว</span>
           <input
@@ -137,6 +166,26 @@ export function Write({
         />
         <details className="gn-vary">
           <summary>ปรับเองทีละอย่าง</summary>
+          {(
+            [
+              ["leading", "ระยะบรรทัด", LEADING],
+              ["latin", "ขนาดตัวอังกฤษ", LATIN],
+            ] as const
+          ).map(([key, name, { min, max }]) => (
+            <label key={key} className="gn-size">
+              <span>{name}</span>
+              <input
+                type="range"
+                min={min}
+                max={max}
+                value={doc.look[key]}
+                onChange={(e) => {
+                  look({ [key]: Number(e.target.value) });
+                }}
+              />
+              <output>{doc.look[key]}%</output>
+            </label>
+          ))}
           {VARY_KEYS.map((key) => (
             <label key={key} className="gn-size">
               <span>{VARY_NAMES[key]}</span>
@@ -155,6 +204,16 @@ export function Write({
               </output>
             </label>
           ))}
+          <label className="gn-check">
+            <input
+              type="checkbox"
+              checked={doc.look.grain}
+              onChange={(e) => {
+                look({ grain: e.target.checked });
+              }}
+            />
+            เนื้อกระดาษและหมึกไม่เรียบ
+          </label>
           <Button
             size="sm"
             variant="outline"

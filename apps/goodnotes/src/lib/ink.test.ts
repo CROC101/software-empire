@@ -117,3 +117,38 @@ test.each([1, 2, 3, 4, 5])("the untidiest hand still stays on the paper (seed %i
     expect(Math.max(...xs)).toBeLessThan(784);
   }
 });
+
+test("lines can sit left, in the middle or right of the paper", () => {
+  const starts = (["left", "center", "right"] as const).map((align) => {
+    const page = write("กก", { ...LOOK, align }).pages[0] ?? "";
+    return Number(/translate\(([\d.-]+) /.exec(page)?.[1]);
+  });
+  const [left = 0, center = 0, right = 0] = starts;
+  expect(center).toBeGreaterThan(left + 200);
+  expect(right).toBeGreaterThan(center + 200);
+  expect(right).toBeLessThan(746);
+});
+
+test("== marks words with a felt pen, also over the end of a line, and is never written", () => {
+  const felt = (text: string) => {
+    const { pages, missing } = write(text, { ...LOOK, marker: "pink" });
+    expect(missing).toEqual([]);
+    return (pages[0] ?? "").split("stroke-opacity")[1]?.split("</g>")[0]?.match(/<path/g)?.length;
+  };
+  expect(felt("จำ ==สูตรนี้== ให้ได้")).toBe(1);
+  expect(felt(`==${"ทบทวน ".repeat(20)}==`)).toBeGreaterThan(1);
+  expect(felt("1 + 1 = 2")).toBeUndefined();
+});
+
+test("English letters and lines can be made larger without touching the Thai ones", () => {
+  const at = (look: Partial<typeof LOOK>) =>
+    [
+      ...(write("Aก\nก", { ...LOOK, ...look }).pages[0] ?? "").matchAll(
+        /translate\(([\d.-]+) ([\d.-]+)\)/g,
+      ),
+    ].map(([, x, y]) => [Number(x), Number(y)] as const);
+  const [plain, large, spaced] = [at({}), at({ latin: 130 }), at({ leading: 200 })];
+  expect(large[1]?.[0]).toBeGreaterThan((plain[1]?.[0] ?? 0) + 3);
+  expect(large[2]).toEqual(plain[2]);
+  expect(spaced[2]?.[1]).toBeGreaterThan((plain[2]?.[1] ?? 0) + 30);
+});

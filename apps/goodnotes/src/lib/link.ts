@@ -2,7 +2,19 @@
  * A note as the part of a link after `#`. Browsers never send that part to a server, so a
  * shared note is only seen by whoever has the link.
  */
-import { INKS, LOOK, PAPERS, SIZE, VARY, vary, type Look } from "./ink";
+import {
+  ALIGNS,
+  INKS,
+  LATIN,
+  LEADING,
+  LOOK,
+  MARKERS,
+  PAPERS,
+  SIZE,
+  VARY,
+  vary,
+  type Look,
+} from "./ink";
 
 export type Note = { text: string; look: Look };
 
@@ -14,14 +26,21 @@ export function toLook(value: unknown): Look {
   const raw = (typeof value === "object" && value ? value : {}) as Partial<Look>;
   const whole = (n: unknown, or: number) =>
     typeof n === "number" && Number.isFinite(n) ? Math.round(n) : or;
-  const within = (key: "size" | keyof typeof VARY, { min, max }: { min: number; max: number }) =>
-    Math.min(max, Math.max(min, whole(raw[key], LOOK[key])));
+  const within = (
+    key: "size" | "leading" | "latin" | keyof typeof VARY,
+    { min, max }: { min: number; max: number },
+  ) => Math.min(max, Math.max(min, whole(raw[key], LOOK[key])));
   return {
     ...vary((key) => within(key, VARY[key])),
     paper: PAPERS.find((paper) => paper === raw.paper) ?? LOOK.paper,
     ink: raw.ink && Object.hasOwn(INKS, raw.ink) ? raw.ink : LOOK.ink,
     size: within("size", SIZE),
     seed: whole(raw.seed, LOOK.seed),
+    marker: raw.marker && Object.hasOwn(MARKERS, raw.marker) ? raw.marker : LOOK.marker,
+    align: ALIGNS.find((align) => align === raw.align) ?? LOOK.align,
+    leading: within("leading", LEADING),
+    latin: within("latin", LATIN),
+    grain: raw.grain === true,
   };
 }
 

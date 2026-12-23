@@ -219,7 +219,7 @@ body {
   margin-top: 0.5rem;
 }
 .gn-vary .gn-size {
-  grid-template-columns: 6.5rem 1fr 4ch;
+  grid-template-columns: 6.5rem 1fr 5ch;
 }
 .gn-vary output {
   text-align: right;
@@ -422,6 +422,104 @@ body {
   text-underline-offset: 0.25em;
 }
 
+/* a card: words and choices beside the card itself */
+.gn-card,
+.gn-card > section {
+  display: grid;
+  gap: 1.5rem;
+}
+.gn-card > section {
+  align-content: center;
+  padding: 1.5rem 1rem;
+}
+.gn-greeting {
+  display: grid;
+  gap: 0.5rem;
+}
+.gn-greeting label,
+.gn-designs legend {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+.gn-greeting textarea {
+  resize: vertical;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--input);
+  border-radius: var(--radius);
+  background: var(--card);
+  font-size: 1.125rem;
+  line-height: 1.75;
+}
+.gn-greeting textarea:focus-visible,
+.gn-link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.gn-designs legend {
+  margin-bottom: 0.5rem;
+}
+.gn-designs > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.gn-designs label {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  text-align: center;
+  cursor: pointer;
+}
+.gn-designs label:is(:hover, :has(:checked)) {
+  color: var(--foreground);
+}
+.gn-designs img {
+  width: 100%;
+  height: auto;
+  border-radius: 0.25rem;
+}
+.gn-designs :checked + img {
+  outline: 2px solid var(--gn-red);
+  outline-offset: 2px;
+}
+.gn-designs :focus-visible + img {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+.gn-link {
+  justify-self: start;
+  min-height: 2.25rem;
+  color: var(--muted-foreground);
+  font-size: 0.9375rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.gn-link:hover {
+  color: var(--foreground);
+}
+.gn-card-desk {
+  display: grid;
+  place-items: center;
+  padding: 1.5rem 1rem 3rem;
+  border-top: 2px solid var(--gn-red);
+  background: var(--gn-desk);
+}
+.gn-card-desk > div {
+  width: min(100%, 37.5rem);
+  aspect-ratio: 600 / 840;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.08),
+    0 2px 6px rgb(0 0 0 / 0.08);
+}
+.gn-card-desk > div > svg {
+  width: 100%;
+  height: 100%;
+}
+
 @media (max-width: 40rem) {
   .gn-top {
     padding: 0 0.5rem;
@@ -447,6 +545,32 @@ body {
     min-height: calc(100dvh - var(--gn-top));
     border-top: 0;
     border-left: 2px solid var(--gn-red);
+  }
+  .gn-card {
+    grid-template-columns: minmax(24rem, 5fr) minmax(0, 7fr);
+    gap: 0;
+    min-height: calc(100dvh - var(--gn-top));
+  }
+  .gn-card > section {
+    padding: 2rem 1.5rem;
+  }
+  .gn-card > section > * {
+    width: 100%;
+    max-width: 28rem;
+    margin-inline: auto;
+  }
+  /* the card stays in view while the choices scroll */
+  .gn-card-desk {
+    position: sticky;
+    top: var(--gn-top);
+    align-self: start;
+    height: calc(100dvh - var(--gn-top));
+    padding: 2rem;
+    border-top: 0;
+    border-left: 2px solid var(--gn-red);
+  }
+  .gn-card-desk > div {
+    width: min(100%, (100dvh - var(--gn-top) - 4rem) * 600 / 840, 37.5rem);
   }
   .gn-hand {
     grid-template-columns: 26rem minmax(0, 1fr);

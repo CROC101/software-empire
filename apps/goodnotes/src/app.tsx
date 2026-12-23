@@ -1,6 +1,6 @@
 import { subsystems } from "@empire/core/subsystems";
 import { Button, HubSwitcher } from "@empire/ui";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Connect } from "@/components/connect";
 import type { Message } from "@/components/controls";
 import { MyHand } from "@/components/hand";
@@ -12,7 +12,10 @@ import { NAME } from "@/lib/name";
 import { toHand } from "@/lib/pen";
 import { useStored } from "@/lib/stored";
 
-const TABS = { write: "เขียน", hand: "ลายมือของฉัน", ai: "เชื่อม AI" };
+// the pictures of the cards are only loaded with this tab
+const Card = lazy(() => import("@/components/card"));
+
+const TABS = { write: "เขียน", card: "การ์ด", hand: "ลายมือของฉัน", ai: "เชื่อม AI" };
 type Tab = keyof typeof TABS;
 
 const leaveLink = () => {
@@ -128,6 +131,18 @@ export function App() {
               </div>
             )}
           </Write>
+        )}
+        {tab === "card" && (
+          <Suspense fallback={<p className="gn-note p-6">กำลังหยิบการ์ด</p>}>
+            <Card
+              hand={hand}
+              own={own}
+              onOwn={setOwn}
+              onRecord={() => {
+                setTab("hand");
+              }}
+            />
+          </Suspense>
         )}
         {tab === "hand" && <MyHand hand={hand} onChange={setHand} failed={handFailed} />}
         {tab === "ai" && <Connect />}

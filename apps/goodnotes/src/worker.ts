@@ -5,7 +5,21 @@
 import gate from "@empire/core/launch-gate-worker";
 import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { INKS, LOOK, PAPERS, SIZE, VARY, VARY_KEYS, vary, write, type Vary } from "./lib/ink";
+import {
+  ALIGNS,
+  INKS,
+  LATIN,
+  LEADING,
+  LOOK,
+  MARKERS,
+  PAPERS,
+  SIZE,
+  VARY,
+  VARY_KEYS,
+  vary,
+  write,
+  type Vary,
+} from "./lib/ink";
 import { toHash } from "./lib/link";
 import { NAME } from "./lib/name";
 
@@ -34,7 +48,7 @@ const mcp = (origin: string) =>
         {
           title: "Write as handwriting",
           description:
-            "Turns Thai or English text into natural handwriting on A4 paper. Returns a link that opens the note in the app, where the user can edit it, use their own recorded handwriting, draw on it, and save PNG, SVG or PDF. Always give the user the link. '# ' starts a heading and '- ' a bullet.",
+            "Turns Thai or English text into natural handwriting on A4 paper. Returns a link that opens the note in the app, where the user can edit it, use their own recorded handwriting, draw on it, and save PNG, SVG or PDF. Always give the user the link. '# ' starts a heading and '- ' a bullet, and ==words== are highlighted.",
           inputSchema: z.object({
             text: z.string().min(1).max(MAX_TEXT).describe("The text to write"),
             paper: z.enum(PAPERS).default(LOOK.paper),
@@ -43,6 +57,18 @@ const mcp = (origin: string) =>
               .default(LOOK.size)
               .describe("Letter size in px on a page 794 px wide"),
             seed: z.number().int().default(LOOK.seed).describe("Another number, another hand"),
+            marker: z
+              .enum(Object.keys(MARKERS) as (keyof typeof MARKERS)[])
+              .default(LOOK.marker)
+              .describe("Colour of the highlighted words"),
+            align: z.enum(ALIGNS).default(LOOK.align),
+            leading: number(LEADING)
+              .default(LOOK.leading)
+              .describe("From one line to the next, in percent of the letter size"),
+            latin: number(LATIN)
+              .default(LOOK.latin)
+              .describe("Size of English letters, in percent of the Thai ones"),
+            grain: z.boolean().default(LOOK.grain).describe("Show paper fibres and rough ink"),
             vary: z
               .object(
                 Object.fromEntries(

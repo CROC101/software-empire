@@ -25,6 +25,14 @@ test("broken links and unknown settings are harmless", async () => {
   expect(toLook({ size: 40, slant: 900 })).toEqual({ ...LOOK, size: 40, slant: 25 });
 });
 
+test("the line, marker and paper settings travel along and stay within their limits", () => {
+  const look = { ...LOOK, align: "right", marker: "green", leading: 180, latin: 90, grain: true };
+  expect(toLook(look)).toEqual(look);
+  expect(
+    toLook({ align: "up", marker: "constructor", leading: 900, latin: "x", grain: "yes" }),
+  ).toEqual({ ...LOOK, leading: 220 });
+});
+
 test("a link that unpacks into something huge is refused", async () => {
   const bomb = await toHash({ text: "a".repeat(5_000_000), look: LOOK });
   expect(await fromHash(bomb)).toBeNull();

@@ -1,7 +1,9 @@
 /** Thai names of the choices, used by more than one screen. */
-import { INKS, LOOK, PAPERS, vary, type Vary } from "./ink";
+import { ALIGNS, INKS, LOOK, MARKERS, PAPERS, vary, type Vary } from "./ink";
 
 const papers = { lines: "เส้น", grid: "ตาราง", dots: "จุด", blank: "เปล่า" };
+const aligns = { left: "ชิดซ้าย", center: "กลาง", right: "ชิดขวา" };
+const markers = { yellow: "เหลือง", green: "เขียว", pink: "ชมพู" };
 const inks = { blue: "น้ำเงิน", black: "ดำ", red: "แดง", pencil: "ดินสอ" };
 
 export const PAPER_NAMES = PAPERS.map((value) => ({ value, label: papers[value] }));
@@ -9,6 +11,13 @@ export const INK_NAMES = (Object.keys(INKS) as (keyof typeof INKS)[]).map((value
   value,
   label: inks[value],
   color: INKS[value],
+}));
+
+export const ALIGN_NAMES = ALIGNS.map((value) => ({ value, label: aligns[value] }));
+export const MARKER_NAMES = (Object.keys(MARKERS) as (keyof typeof MARKERS)[]).map((value) => ({
+  value,
+  label: markers[value],
+  color: MARKERS[value],
 }));
 
 export const VARY_NAMES: Record<keyof Vary, string> = {

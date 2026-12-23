@@ -103,14 +103,14 @@ export function withStrokes(svg: string, strokes: Stroke[]): string {
   );
 }
 
-export async function toPng(svg: string): Promise<Blob> {
+export async function toPng(svg: string, { width, height } = PAGE): Promise<Blob> {
   const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
   try {
     const image = new Image();
     image.src = url;
     await image.decode();
     const canvas = document.createElement("canvas");
-    [canvas.width, canvas.height] = [PAGE.width * 2, PAGE.height * 2];
+    [canvas.width, canvas.height] = [width * 2, height * 2];
     canvas.getContext("2d")?.drawImage(image, 0, 0, canvas.width, canvas.height);
     return await new Promise((resolve, reject) => {
       canvas.toBlob((blob) => {
