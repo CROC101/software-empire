@@ -1,4 +1,4 @@
-"""Turns Playpen Sans Thai Light (SIL OFL 1.1, apps/canva/public/fonts) into src/lib/hand.json, the default handwriting.
+"""Turns Playpen Sans Thai, thinned and narrowed, (SIL OFL 1.1, apps/canva/public/fonts) into src/lib/hand.json, the default handwriting.
 
 Run from apps/crocnotes after changing the font: python tools/hand.py   (needs: fonttools, brotli)
 Outlines are 1000 units per em, y down, baseline at 0. Marks keep the place the font draws them:
@@ -11,8 +11,10 @@ from fontTools.pens.basePen import BasePen
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
-# 300 is about as thin as a ballpoint line
-font = instantiateVariableFont(TTFont("../canva/public/fonts/PlaypenSansThai-Variable.ttf"), {"wght": 300})
+# 200 is about as thin as a fine ballpoint
+font = instantiateVariableFont(TTFont("../canva/public/fonts/PlaypenSansThai-Variable.ttf"), {"wght": 200})
+# quick notes run tall and narrow
+NARROW = 0.82
 glyph_set, cmap = font.getGlyphSet(), font.getBestCmap()
 
 
@@ -22,7 +24,7 @@ class Pen(BasePen):
         self.d, self.xy = "", []
 
     def _add(self, command, *points):
-        points = [(round(x), round(-y)) for x, y in points]
+        points = [(round(x * NARROW), round(-y)) for x, y in points]
         self.xy += points
         self.d += command + " ".join(f"{x} {y}" for x, y in points)
 
@@ -43,7 +45,7 @@ def draw(name, glyphs=glyph_set):
     pen = Pen()
     glyphs[name].draw(pen)
     xs, ys = [x for x, _ in pen.xy] or [0], [y for _, y in pen.xy] or [0]
-    return {"d": pen.d, "w": glyphs[name].width, "box": [min(xs), min(ys), max(xs), max(ys)]}
+    return {"d": pen.d, "w": round(glyphs[name].width * NARROW), "box": [min(xs), min(ys), max(xs), max(ys)]}
 
 
 def tails():
@@ -77,7 +79,7 @@ for char in "ญฐ":
 for name, up in tails():
     for char, glyph in hand.items():
         if len(char) == 1 and cmap.get(ord(char)) == name and abs(up) > 40:
-            glyph["up"] = up
+            glyph["up"] = round(up * NARROW)
 with open("src/lib/hand.json", "w", encoding="utf-8", newline="\n") as out:
     out.write("{\n" + ",\n".join(f"{json.dumps(k, ensure_ascii=False)}: {json.dumps(v)}" for k, v in hand.items()) + "\n}\n")
 print(len(hand), "letters")

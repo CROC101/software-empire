@@ -65,8 +65,8 @@ export const vary = (pick: (key: keyof Vary) => number) =>
   Object.fromEntries(VARY_KEYS.map((key) => [key, pick(key)])) as Vary;
 export const LOOK: Look = {
   paper: "lines",
-  ink: "blue",
-  size: 34,
+  ink: "black",
+  size: 32,
   seed: 1,
   marker: "yellow",
   align: "left",
