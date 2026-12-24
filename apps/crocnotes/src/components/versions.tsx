@@ -30,8 +30,7 @@ export function History({ doc, onRestore }: { doc: Doc; onRestore: (doc: Doc) =>
   });
 
   return (
-    <Dialog label={tr("ประวัติ", "History")}>
-      <h2>{tr("ประวัติการแก้ไข", "Version history")}</h2>
+    <Dialog label={tr("ประวัติ", "History")} title={tr("ประวัติการแก้ไข", "Version history")}>
       {failed && (
         <p role="alert" className="gn-error">
           {tr("พื้นที่เต็ม เก็บประวัติเพิ่มไม่ได้", "Storage is full. No more versions are kept")}

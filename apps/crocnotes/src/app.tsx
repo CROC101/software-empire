@@ -28,6 +28,8 @@ import { Preferences } from "@/components/settings";
 import { Dialog } from "@/components/controls";
 import { Write } from "@/components/write";
 import { History } from "@/components/versions";
+import { Recorder } from "@/components/recorder";
+import { addHeard } from "@/lib/speech";
 import { MAX_TEXT, newDoc, type Doc } from "@/lib/doc";
 import { addDoc, hasWork, openDoc, putDoc, SHELF_KEY, toShelf } from "@/lib/docs";
 import { env } from "@/lib/env";
@@ -360,6 +362,13 @@ export function App() {
               </h1>
               <Dialog label={tr("ตั้งค่า", "Settings")}>{preferences}</Dialog>
               {!shared && <History doc={doc} onRestore={setDoc} />}
+              {!shared && (
+                <Recorder
+                  onHeard={(heard) => {
+                    setDoc({ ...doc, text: addHeard(doc.text, heard) });
+                  }}
+                />
+              )}
               {!shared && (
                 <DocBar
                   shelf={shelf}
