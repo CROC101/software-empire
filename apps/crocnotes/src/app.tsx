@@ -1,4 +1,5 @@
 import { Invent } from "@/components/invent";
+import { Logo } from "./components/logo";
 import { tr } from "./lib/lang";
 import { subsystems } from "@empire/core/subsystems";
 import { Button, HubSwitcher } from "@empire/ui";
@@ -131,8 +132,9 @@ export function App() {
           onClick={() => {
             go("home");
           }}
+          aria-label={NAME}
         >
-          {NAME}
+          <Logo />
         </button>
         <SaveStatus
           signedIn={!!user}
