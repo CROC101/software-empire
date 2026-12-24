@@ -103,7 +103,7 @@ export function Preferences({
       />
     </label>
   );
-  const check = (key: "snow" | "center" | "sample", label: string) => (
+  const check = (key: "snow" | "stroke" | "center" | "sample", label: string) => (
     <label className="gn-field">
       <span>{label}</span>
       <input
@@ -226,6 +226,7 @@ export function Preferences({
                   onChange({ ...settings, motion });
                 }}
               />
+              {check("stroke", tr("รอยปากกาตรงเมนูที่เลือก", "Pen mark on the selected menu"))}
               {check("snow", tr("หิมะตก", "Falling snow"))}
               <p className="gn-note">
                 {tr(

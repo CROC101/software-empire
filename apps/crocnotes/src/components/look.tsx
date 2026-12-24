@@ -4,12 +4,12 @@ import type { Settings } from "@/lib/settings";
 
 /** Puts the chosen colours, background and motion on the page, and lets it snow. */
 export function Look({ settings, photo }: { settings: Settings; photo: string }) {
-  const { skin, backdrop, motion, snow } = settings;
+  const { skin, backdrop, motion, snow, stroke } = settings;
   useEffect(() => {
     const root = document.documentElement;
-    Object.assign(root.dataset, { skin, backdrop, motion });
+    Object.assign(root.dataset, { skin, backdrop, motion, stroke: stroke ? "on" : "off" });
     root.style.setProperty("--gn-photo", photo ? `url("${photo}")` : "none");
-  }, [skin, backdrop, motion, photo]);
+  }, [skin, backdrop, motion, stroke, photo]);
   return snow && motion !== "off" ? <Snow count={motion === "less" ? 12 : 34} /> : null;
 }
 

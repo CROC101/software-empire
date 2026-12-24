@@ -12,6 +12,8 @@ export type Settings = {
   backdrop: (typeof BACKDROPS)[number];
   motion: (typeof MOTIONS)[number];
   snow: boolean;
+  /** the hand-drawn pen mark on the menu that is selected */
+  stroke: boolean;
   /** ignore fingers and the side of the hand, draw with a stylus only */
   penOnly: boolean;
   /** 0–100: how much hand shake is taken out of a line */
@@ -33,6 +35,7 @@ export const DEFAULTS: Settings = {
   backdrop: "plain",
   motion: "full",
   snow: true,
+  stroke: true,
   penOnly: false,
   smooth: 45,
   center: false,
@@ -47,7 +50,7 @@ export function toSettings(value: unknown): Settings {
   const raw = (typeof value === "object" && value ? value : {}) as Partial<Settings>;
   const pick = <T extends string>(list: readonly T[], value: unknown, other: T) =>
     list.find((item) => item === value) ?? other;
-  const flag = (key: "snow" | "penOnly" | "center" | "sample") =>
+  const flag = (key: "snow" | "stroke" | "penOnly" | "center" | "sample") =>
     typeof raw[key] === "boolean" ? raw[key] : DEFAULTS[key];
   const percent = (key: "smooth" | "baseline" | "xHeight" | "ascender" | "descender") =>
     typeof raw[key] === "number" && raw[key] >= 0 && raw[key] <= 100 ? raw[key] : DEFAULTS[key];
@@ -57,6 +60,7 @@ export function toSettings(value: unknown): Settings {
     backdrop: pick(BACKDROPS, raw.backdrop, DEFAULTS.backdrop),
     motion: pick(MOTIONS, raw.motion, DEFAULTS.motion),
     snow: flag("snow"),
+    stroke: flag("stroke"),
     penOnly: flag("penOnly"),
     center: flag("center"),
     sample: flag("sample"),
