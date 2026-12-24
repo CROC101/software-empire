@@ -23,6 +23,7 @@ export const DATA = ["title", "table", "chart", "calendar", "qr"] as const;
 export const KINDS = [...SHAPES, "note", "image", ...DATA] as const;
 /** shapes a picture can be cut to */
 export const FRAMES = [
+  "rect",
   "round",
   "ellipse",
   "diamond",

@@ -181,3 +181,21 @@ export function recolour(items: Item[], page: number, fills: string[], ink: stri
     };
   });
 }
+
+/** Lays a page's pictures out in equal boxes. Each is trimmed to fill its box, not stretched. */
+export function collage(items: Item[], page: number, size: Size): Item[] {
+  const moves = (item: Item) => item.page === page && item.kind === "image" && !item.locked;
+  const count = items.filter(moves).length;
+  if (count < 2) return items;
+  const across = Math.ceil(Math.sqrt(count));
+  const down = Math.ceil(count / across);
+  const w = Math.round((size.width - EDGE * 2 - (across - 1) * 12) / across);
+  const h = Math.round((size.height - EDGE * 2 - (down - 1) * 12) / down);
+  let next = 0;
+  return items.map((item) => {
+    if (!moves(item)) return item;
+    const x = EDGE + (next % across) * (w + 12);
+    const y = EDGE + Math.floor(next++ / across) * (h + 12);
+    return { ...item, x, y, w, h, turn: 0, frame: item.frame || "rect" };
+  });
+}

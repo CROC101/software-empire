@@ -23,7 +23,7 @@ import {
   type Kind,
 } from "@/lib/items";
 import type { CHARTS, FILTERS } from "@/lib/blocks";
-import { layout, layoutNames, theme, THEMES } from "@/lib/templates";
+import { collage, layout, layoutNames, theme, THEMES } from "@/lib/templates";
 import type { EFFECTS, FONTS } from "@/lib/title";
 import { FileButton } from "./controls";
 import { PictureTools } from "./picture";
@@ -87,6 +87,7 @@ const FILTER_NAMES: Record<(typeof FILTERS)[number], string> = {
   vivid: tr("สีสด", "Vivid"),
 };
 const FRAME_NAMES: Record<(typeof FRAMES)[number], string> = {
+  rect: tr("ตัดให้เต็มกรอบ", "Fill the box"),
   round: tr("มุมมน", "Rounded"),
   ellipse: tr("วงกลม", "Circle"),
   diamond: tr("ข้าวหลามตัด", "Diamond"),
@@ -547,6 +548,16 @@ export function Layouts({
             {name}
           </Button>
         ))}
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={collage(items, page, size) === items}
+          onClick={() => {
+            onItems(collage(items, page, size), tr("จัดรูปแล้ว", "Pictures arranged"));
+          }}
+        >
+          {tr("จัดรูปเป็นกริด", "Photo grid")}
+        </Button>
       </div>
       <div className="gn-add" role="group" aria-label={tr("ชุดสีของหน้า", "Page colours")}>
         <span>{tr("ชุดสี", "Colours")}</span>
