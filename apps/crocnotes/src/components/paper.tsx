@@ -551,7 +551,7 @@ function Export({
     setBusy(true);
     try {
       if (format === "txt") download(new Blob([text], { type: "text/plain" }), `${NAME}.txt`);
-      else if (format !== "video") await exportSvg(chosen.map(composed), size, format, NAME);
+      else await exportSvg(chosen.map(composed), size, format, NAME);
     } catch {
       onMessage({
         text: tr(
@@ -565,11 +565,7 @@ function Export({
 
   return (
     <>
-      <Formats
-        value={format}
-        choices={FORMATS.filter((key) => key !== "video")}
-        onChange={setFormat}
-      />
+      <Formats value={format} choices={FORMATS} onChange={setFormat} />
       <fieldset className="gn-pages">
         <legend>{tr("หน้าที่ต้องการ", "Pages")}</legend>
         {Array.from({ length: count }, (_, page) => (

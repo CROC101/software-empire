@@ -2244,6 +2244,8 @@ body {
 @media (max-width: 40rem) {
   .gn-item-bar {
     bottom: calc(4rem + env(safe-area-inset-bottom));
+    /* leave the paper showing on a phone */
+    max-height: 28vh;
   }
 }
 @media print {

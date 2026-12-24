@@ -24,6 +24,17 @@ export function placed({ fit, zoom, x, y }: Card, width: number, height: number)
   };
 }
 
+/** H.264 first: asked only for "mp4", Chrome may put VP9 inside, which many players refuse. */
+export function recorderType() {
+  const type = ["video/mp4;codecs=avc1", "video/mp4", "video/webm"].find((t) =>
+    MediaRecorder.isTypeSupported(t),
+  );
+  if (!type) throw new Error("this browser cannot record video");
+  return type;
+}
+
+export const extension = (type: string) => (type.startsWith("video/mp4") ? "mp4" : "webm");
+
 /** Plays the video once over the canvas and records it. `overlay` is the card with a clear backdrop. */
 export async function recordCard(video: HTMLVideoElement, overlay: string, card: Card) {
   const url = URL.createObjectURL(await toPng(overlay, CARD));
@@ -35,8 +46,7 @@ export async function recordCard(video: HTMLVideoElement, overlay: string, card:
   [canvas.width, canvas.height] = [CARD.width, CARD.height];
   const brush = canvas.getContext("2d");
   if (!brush) throw new Error("no canvas");
-  const type = ["video/mp4", "video/webm"].find((t) => MediaRecorder.isTypeSupported(t));
-  if (!type) throw new Error("this browser cannot record video");
+  const type = recorderType();
   const box = placed(card, video.videoWidth, video.videoHeight);
   let frame = 0;
   const draw = () => {
@@ -59,5 +69,5 @@ export async function recordCard(video: HTMLVideoElement, overlay: string, card:
   recorder.stop();
   await stopped;
   cancelAnimationFrame(frame);
-  return { blob: new Blob(parts, { type }), ext: type.slice("video/".length) };
+  return { blob: new Blob(parts, { type }), ext: extension(type) };
 }

@@ -3,6 +3,7 @@ import { encodeGif } from "./office/gif";
 import { buildPptx } from "./office/pptx";
 import { download, toImage, toPdf, toPng } from "./pen";
 import { tr } from "./lang";
+import { extension, recorderType } from "./video";
 
 export const FORMATS = [
   "png",
@@ -43,7 +44,10 @@ export const formatInfo = (): Record<Format, [name: string, use: string]> => ({
   ],
   video: [
     tr("วิดีโอ", "Video"),
-    tr("การ์ดขยับได้ ยาวไม่เกิน 15 วินาที", "Moving card, 15 seconds at most"),
+    tr(
+      "คลิปพลิกทีละหน้า หรือการ์ดขยับได้ ลงโซเชียล",
+      "Clip that turns the pages, or a moving card, for social posts",
+    ),
   ],
   txt: [
     tr("ข้อความ", "Text"),
@@ -57,7 +61,7 @@ const TYPES = { png: "image/png", jpg: "image/jpeg", webp: "image/webp" };
 export async function exportSvg(
   pages: string[],
   size: { width: number; height: number },
-  format: Exclude<Format, "video" | "txt">,
+  format: Exclude<Format, "txt">,
   name: string,
 ) {
   const [first = ""] = pages;
@@ -70,6 +74,9 @@ export async function exportSvg(
     for (const svg of pages)
       slides.push({ png: new Uint8Array(await (await toPng(svg, size)).arrayBuffer()) });
     download(buildPptx(slides, size, name), `${name}.pptx`);
+  } else if (format === "video") {
+    const clip = await toVideo(pages, size);
+    download(clip, `${name}.${extension(clip.type)}`);
   } else if (format === "gif") {
     download(await toGif(pages, size), `${name}.gif`);
   } else if (format === "pdf" || format === "share") {
@@ -101,13 +108,49 @@ async function toGif(pages: string[], size: { width: number; height: number }) {
   if (!brush) throw new Error("no canvas");
   const frames = [];
   for (const svg of pages) {
-    const image = new Image();
-    image.src = URL.createObjectURL(await toPng(svg, size));
-    await image.decode();
-    URL.revokeObjectURL(image.src);
+    const image = await picture(svg, size);
     brush.drawImage(image, 0, 0, canvas.width, canvas.height);
     frames.push({ data: brush.getImageData(0, 0, canvas.width, canvas.height).data, delay: 1500 });
   }
   const bytes = encodeGif(canvas.width, canvas.height, frames);
   return new Blob([new Uint8Array(bytes)], { type: "image/gif" });
+}
+
+async function picture(svg: string, size: { width: number; height: number }) {
+  const image = new Image();
+  image.src = URL.createObjectURL(await toPng(svg, size));
+  await image.decode();
+  URL.revokeObjectURL(image.src);
+  return image;
+}
+
+/** Two seconds a page, each fading in over the last one. */
+async function toVideo(pages: string[], size: { width: number; height: number }) {
+  const scale = Math.min(1, 1280 / Math.max(size.width, size.height));
+  const canvas = document.createElement("canvas");
+  // H.264 takes even sides only
+  canvas.width = Math.round((size.width * scale) / 2) * 2;
+  canvas.height = Math.round((size.height * scale) / 2) * 2;
+  const brush = canvas.getContext("2d");
+  if (!brush) throw new Error("no canvas");
+  const type = recorderType();
+  const images = [];
+  for (const svg of pages) images.push(await picture(svg, size));
+  brush.fillStyle = "#fff";
+  brush.fillRect(0, 0, canvas.width, canvas.height);
+  const recorder = new MediaRecorder(canvas.captureStream(30), { mimeType: type });
+  const parts: Blob[] = [];
+  recorder.ondataavailable = (e) => parts.push(e.data);
+  const stopped = new Promise((done) => (recorder.onstop = done));
+  recorder.start();
+  // shortcut: records in real time and a hidden tab slows the timer; WebCodecs if long documents matter
+  for (const image of images)
+    for (let tick = 1; tick <= 40; tick++) {
+      brush.globalAlpha = Math.min(1, tick / 8);
+      brush.drawImage(image, 0, 0, canvas.width, canvas.height);
+      await new Promise((done) => setTimeout(done, 50));
+    }
+  recorder.stop();
+  await stopped;
+  return new Blob(parts, { type });
 }
