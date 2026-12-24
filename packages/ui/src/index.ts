@@ -29,7 +29,7 @@ export { ParallaxLayers, type ParallaxLayer } from "./components/parallax-layers
 export { LinkPreview } from "./components/link-preview";
 export { SunMoonThemeToggle } from "./components/sun-moon-theme-toggle";
 export { type ThemeEffect } from "./components/sun-moon-theme-toggle";
-export { Ambience, AmbienceButton, Meteors, useAmbience } from "./components/ambience";
+export { Ambience, AmbienceButton, Meteors, Snow, useAmbience } from "./components/ambience";
 export { MeshGhost, MeshMascot } from "./components/mesh-ghost";
 export { ScrollAssemble } from "./components/scroll-assemble";
 export { TidelineCta } from "./components/tideline-cta";
@@ -155,7 +155,6 @@ export { ShinyText } from "./components/shiny-text";
 export { SideRays, type SideRaysOrigin } from "./components/side-rays";
 export { FuzzyText } from "./components/fuzzy-text";
 export { MetallicPaint, type MetallicPaintProps } from "./components/metallic-paint";
-export { PixelSnow, type PixelSnowProps } from "./components/pixel-snow";
 export { LightRays, type LightRaysOrigin, type LightRaysProps } from "./components/light-rays";
 export { BatNight } from "./components/bat-night";
 export { DominoLettering, dominoCount } from "./components/domino-lettering";

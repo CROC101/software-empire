@@ -27,6 +27,28 @@ const CLIENTS = [
     },
   },
   {
+    name: "ChatGPT",
+    how: tr(
+      "ใช้บนเว็บ: เปิดหน้า Plugins กดปุ่มบวก เลือก Add custom MCP server วางที่อยู่นี้ใน Server URL เลือก No authentication ยอมรับคำเตือน แล้วกด Create as a plugin จากนั้นติดตั้งปลั๊กอินก่อนใช้ในแชท",
+      "On the web: open Plugins, press the plus button, choose Add custom MCP server, paste this address as the Server URL, choose No authentication, accept the warning, press Create as a plugin, then install it before using it in a chat",
+    ),
+    code: url,
+    link: { href: "https://chatgpt.com/plugins", label: tr("เปิดหน้า Plugins", "Open Plugins") },
+  },
+  {
+    name: "Codex CLI",
+    how: tr("วางคำสั่งนี้ในเทอร์มินัล", "Paste this command in a terminal"),
+    code: `codex mcp add crocnotes --url ${url}`,
+  },
+  {
+    name: "Windsurf",
+    how: tr(
+      "เปิดไฟล์ตั้งค่า MCP จาก Cascade (ปกติคือ ~/.codeium/windsurf/mcp_config.json) แล้วเพิ่มส่วน crocnotes",
+      "Open the MCP config from Cascade (usually ~/.codeium/windsurf/mcp_config.json) and add the crocnotes part",
+    ),
+    code: json({ mcpServers: { crocnotes: { serverUrl: url } } }),
+  },
+  {
     name: "Cursor",
     how: tr(
       "ใส่ในไฟล์ ~/.cursor/mcp.json ถ้ามี mcpServers อยู่แล้ว ให้เพิ่มเฉพาะส่วน crocnotes",
@@ -49,6 +71,14 @@ const CLIENTS = [
       "Paste this command in a terminal. It works in every project",
     ),
     code: `gemini mcp add --transport http --scope user crocnotes ${url}`,
+  },
+  {
+    name: tr("AI ตัวอื่นที่รองรับ MCP", "Any other AI that speaks MCP"),
+    how: tr(
+      "ใส่ที่อยู่นี้ เลือกการเชื่อมต่อแบบ Streamable HTTP ไม่ต้องล็อกอินและไม่ต้องมีคีย์",
+      "Add this address as a Streamable HTTP server. No sign-in and no key",
+    ),
+    code: url,
   },
 ];
 

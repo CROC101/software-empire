@@ -31,7 +31,6 @@ import { AmbiencePicker } from "./ambience-picker";
 import { useLiveWeather } from "./live-sky";
 import { DataRain } from "./data-rain";
 import { MurmurationWordmark } from "./murmuration-wordmark";
-import { PixelSnow } from "./pixel-snow";
 
 /**
  * Portfolio-wide ambience: meteors at night, rain / frost / golden-shower petals by Thai season.
@@ -105,9 +104,6 @@ export function useAmbience(): {
 // rain over a page: glowing light at night, deep ink by day (a pale page would swallow light)
 const RAIN_DARK = ["--em-sky-500", "--em-blue-500", "--em-violet-400"] as const;
 const RAIN_LIGHT = ["--em-blue-600", "--em-blue-700", "--em-violet-600"] as const;
-// snow: moonlit white at night, blue ink on the pale day page (white would vanish there)
-const SNOW_DARK = ["--em-ink-0"] as const;
-const SNOW_LIGHT = ["--em-blue-600"] as const;
 // bats: body, membrane, the rim the light catches (festival gold); a touch lighter by night so
 // they read against the dark page
 const BATS_DARK = ["--em-ink-800", "--em-ink-700", "--em-gold-500"] as const;
@@ -115,14 +111,11 @@ const BATS_LIGHT = ["--em-ink-950", "--em-ink-800", "--em-gold-500"] as const;
 
 /**
  * `rich` (the portfolio): the rainy season becomes DataRain over the whole page, parting round
- * the pointer, and winter (cool season, Christmas) snows over the whole page in pixel crystals
- * (PixelSnow) that the pointer brushes aside and that settle in drifts along the bottom edge, and
- * Halloween sends a flock of bats that keeps forming BOO (MurmurationWordmark, clear sky). Without it (the working apps), the light CSS particles only.
+ * the pointer, and Halloween sends a flock of bats that keeps forming BOO (MurmurationWordmark, clear sky). Without it (the working apps), the light CSS particles only.
  */
 export function Ambience({ rich = false }: { rich?: boolean }) {
   const { season, dark } = useAmbience();
   const rainColors = useTokenColors(dark ? RAIN_DARK : RAIN_LIGHT);
-  const snowColor = useTokenColors(dark ? SNOW_DARK : SNOW_LIGHT)?.[0];
   const batColors = useTokenColors(dark ? BATS_DARK : BATS_LIGHT);
   const [reduced, setReduced] = useState(true);
   useEffect(() => {
@@ -134,21 +127,6 @@ export function Ambience({ rich = false }: { rich?: boolean }) {
     const on = () => setReduced(q.matches);
     q.addEventListener("change", on);
     return () => q.removeEventListener("change", on);
-  }, []);
-  // full-screen WebGL snow fights the scroll for the GPU; it rests while the page moves
-  const [scrolling, setScrolling] = useState(false);
-  useEffect(() => {
-    let timer = 0;
-    const on = () => {
-      setScrolling(true);
-      clearTimeout(timer);
-      timer = window.setTimeout(() => setScrolling(false), 200);
-    };
-    window.addEventListener("scroll", on, { passive: true });
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener("scroll", on);
-    };
   }, []);
   if (!season || reduced) return null;
   if (rich && season === "rain") {
@@ -164,29 +142,6 @@ export function Ambience({ rich = false }: { rich?: boolean }) {
       />
     ) : null;
   }
-  const frost =
-    rich && (season === "snow" || season === "christmas") ? (
-      snowColor ? (
-        <div aria-hidden className="vt-live pointer-events-none fixed inset-0 z-[60]">
-          <PixelSnow
-            color={snowColor}
-            lightMode={!dark}
-            density={dark ? 0.1 : 0.08}
-            speed={0.8}
-            wind={0.18}
-            flakeSize={0.85}
-            glow={dark ? 0.9 : 0.4}
-            fade={0.15}
-            opacity={dark ? 0.9 : 0.75}
-            accumulate
-            paused={scrolling}
-          />
-        </div>
-      ) : null
-    ) : null;
-
-  // the pixel snow replaces the CSS flakes; two kinds of snow at once read as a glitch
-  if (frost) return frost;
   if (rich && season === "halloween") {
     // a flock of bats that keeps closing into BOO, on a clear sky over the page
     const [body = ""] = batColors ?? [];
@@ -207,28 +162,35 @@ export function Ambience({ rich = false }: { rich?: boolean }) {
       </div>
     ) : null;
   }
+  return <Particles season={season} count={COUNT[season]} />;
+}
+
+function Particles({ season, count }: { season: keyof typeof COUNT; count: number }) {
   return (
-    <>
-      <div aria-hidden className={cn("em-ambience", `em-ambience--${season}`)}>
-        {Array.from({ length: COUNT[season] }, (_, i) => (
-          <span
-            key={i}
-            style={
-              {
-                "--x": `${String(at(i, 37, 100))}%`,
-                "--y": `${String(at(i, 23, 60))}%`,
-                "--d": `${String(at(i, 53, 97) / 10)}s`,
-                "--t": `${String(season === "space" || season === "halloween" ? 7 + at(i, 3, 6) : 5 + at(i, 7, 9))}s`,
-                "--s": String(0.55 + at(i, 13, 10) / 20),
-              } as CSSProperties
-            }
-          >
-            <i />
-          </span>
-        ))}
-      </div>
-    </>
+    <div aria-hidden className={cn("em-ambience", `em-ambience--${season}`)}>
+      {Array.from({ length: count }, (_, i) => (
+        <span
+          key={i}
+          style={
+            {
+              "--x": `${String(at(i, 37, 100))}%`,
+              "--y": `${String(at(i, 23, 60))}%`,
+              "--d": `${String(at(i, 53, 97) / 10)}s`,
+              "--t": `${String(season === "space" || season === "halloween" ? 7 + at(i, 3, 6) : 5 + at(i, 7, 9))}s`,
+              "--s": String(0.55 + at(i, 13, 10) / 20),
+            } as CSSProperties
+          }
+        >
+          <i />
+        </span>
+      ))}
+    </div>
   );
+}
+
+/** Falling snow on its own, for an app with its own on/off switch. CSS hides it under reduced motion. */
+export function Snow({ count = COUNT.snow }: { count?: number }) {
+  return <Particles season="snow" count={count} />;
 }
 
 /** Meteors inside one dark band only (position: absolute), whatever the page-wide ambience. */

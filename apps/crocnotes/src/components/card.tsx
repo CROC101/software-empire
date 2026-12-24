@@ -56,7 +56,11 @@ export default function CardTab({
 
   // the pen writes again for another card or another hand, not for every key typed
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      (document.documentElement.dataset.motion ?? "full") !== "full"
+    )
+      return;
     const letters = [...(paper.current?.querySelectorAll("use") ?? [])];
     const step = Math.min(40, 1600 / letters.length);
     letters.forEach((letter, i) => {

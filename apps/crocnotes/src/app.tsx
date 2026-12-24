@@ -23,7 +23,10 @@ import { env } from "@/lib/env";
 import { blend, HANDS_KEY, openSet, putSet, toHands } from "@/lib/hands";
 import { fromHash } from "@/lib/link";
 import { NAME } from "@/lib/name";
-import { SETTINGS_KEY, toSettings } from "@/lib/settings";
+import { Look } from "@/components/look";
+import { SETTINGS_KEY, toPhoto, toSettings } from "@/lib/settings";
+import { backup, restore } from "@/lib/backup";
+import { CARD_KEY, toCard } from "@/lib/card";
 import { useStored } from "@/lib/stored";
 import { signInError, useUser } from "@/lib/supabase";
 
@@ -57,6 +60,7 @@ export function App() {
   };
   const [hands, setHands, handFailed] = useStored(HANDS_KEY, toHands);
   const [settings, setSettings] = useStored(SETTINGS_KEY, toSettings);
+  const [photo, setPhoto, photoFailed] = useStored("crocnotes-backdrop", toPhoto);
   const writing = openSet(hands);
   const hand = blend(hands);
   const [own, setOwn] = useStored("goodnotes-own", (raw) => raw !== false);
@@ -119,6 +123,8 @@ export function App() {
     <div className="flex min-h-dvh flex-col text-[var(--foreground)]">
       <header className="gn-top">
         <HubSwitcher
+          // Look draws the snow here, so the settings switch is the only one
+          ambience={false}
           hubUrl={env.hubUrl}
           apps={subsystems}
           current="crocnotes"
@@ -171,6 +177,7 @@ export function App() {
           )}
         </button>
       </header>
+      <Look settings={settings} photo={photo} />
       <div className="gn-shell" data-folded={folded || undefined}>
         <nav aria-label={tr("หน้า", "Page")} className="gn-side">
           {(Object.keys(TABS) as (keyof typeof TABS)[]).map((key) => {
@@ -404,9 +411,45 @@ export function App() {
               onHand={() => {
                 go("hand");
               }}
-            >
-              <Connect />
-            </Preferences>
+              account={user?.name}
+              onAccount={() => {
+                setTab("login");
+              }}
+              photo={photo}
+              photoFailed={photoFailed}
+              onPhoto={setPhoto}
+              onExport={() => {
+                const link = document.createElement("a");
+                const card = localStorage.getItem(CARD_KEY);
+                const text = backup(hands, shelf, card ? toCard(JSON.parse(card)) : null);
+                link.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+                link.download = `crocnotes-backup-${new Date().toISOString().slice(0, 10)}.json`;
+                link.click();
+                URL.revokeObjectURL(link.href);
+              }}
+              onImport={async (file) => {
+                try {
+                  const next = restore(hands, shelf, await file.text());
+                  setHands(next.hands);
+                  setShelf(next.shelf);
+                  if (next.card && !localStorage.getItem(CARD_KEY)) {
+                    localStorage.setItem(CARD_KEY, JSON.stringify(next.card));
+                    setCardSaves((n) => n + 1);
+                    next.added++;
+                  }
+                  const full = next.skipped
+                    ? tr(` เต็มแล้ว ข้าม ${next.skipped}`, `. No room for ${next.skipped}`)
+                    : "";
+                  return tr(`เพิ่มแล้ว ${next.added} รายการ`, `Added ${next.added}`) + full;
+                } catch {
+                  return tr(
+                    "ไฟล์นี้ไม่ใช่ไฟล์สำรองของ CrocNotes",
+                    "This is not a CrocNotes backup",
+                  );
+                }
+              }}
+              agents={<Connect />}
+            />
           )}
         </main>
       </div>
