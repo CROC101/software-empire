@@ -24,6 +24,7 @@ import {
 } from "@/lib/items";
 import type { CHARTS, FILTERS } from "@/lib/blocks";
 import { layout, layoutNames, theme, THEMES } from "@/lib/templates";
+import type { EFFECTS, FONTS } from "@/lib/title";
 import { FileButton } from "./controls";
 import { PictureTools } from "./picture";
 import { shrink } from "./look";
@@ -31,6 +32,7 @@ import { shrink } from "./look";
 type Size = { width: number; height: number };
 
 const NAMES: Record<Kind, string> = {
+  title: tr("หัวข้อ", "Headline"),
   rect: tr("สี่เหลี่ยม", "Rectangle"),
   round: tr("สี่เหลี่ยมมน", "Rounded"),
   ellipse: tr("วงกลม", "Circle"),
@@ -49,6 +51,23 @@ const NAMES: Record<Kind, string> = {
   chart: tr("กราฟ", "Chart"),
   calendar: tr("ปฏิทิน", "Calendar"),
   qr: tr("คิวอาร์โค้ด", "QR code"),
+};
+const EFFECT_NAMES: Record<(typeof EFFECTS)[number], string> = {
+  plain: tr("ธรรมดา", "Plain"),
+  shadow: tr("มีเงา", "Shadow"),
+  outline: tr("ตัวโปร่ง", "Outline"),
+  neon: tr("นีออน", "Neon"),
+  gradient: tr("ไล่สี", "Gradient"),
+  arch: tr("โค้งขึ้น", "Arch"),
+  dip: tr("โค้งลง", "Dip"),
+  circle: tr("วงกลม", "Circle"),
+};
+const FONT_NAMES: Record<(typeof FONTS)[number], string> = {
+  sans: tr("ทันสมัย", "Sans"),
+  serif: tr("มีเชิง", "Serif"),
+  mono: tr("พิมพ์ดีด", "Mono"),
+  cursive: tr("ตัวเขียน", "Script"),
+  poster: tr("โปสเตอร์", "Poster"),
 };
 const CHART_NAMES: Record<(typeof CHARTS)[number], string> = {
   column: tr("แท่งตั้ง", "Column"),
@@ -77,6 +96,7 @@ const FRAME_NAMES: Record<(typeof FRAMES)[number], string> = {
   polaroid: tr("โพลารอยด์", "Polaroid"),
 };
 const HINTS: Partial<Record<Kind, string>> = {
+  title: tr("ข้อความหัวข้อ", "Headline words"),
   table: tr("ตาราง: หนึ่งบรรทัดต่อแถว คั่นช่องด้วย |", "One row per line, cells split by |"),
   chart: tr("ข้อมูล: บรรทัดละ ชื่อ,ตัวเลข", "One per line: name,number"),
   qr: tr("ลิงก์หรือข้อความในคิวอาร์", "Link or words in the code"),
@@ -349,7 +369,9 @@ export function ItemBar({
         value={item[key]}
         disabled={item.locked}
         onChange={(e) => {
-          set({ [key]: e.target.value });
+          const value = e.target.value;
+          // words round a circle need a square box
+          set({ [key]: value, ...(value === "circle" && { h: item.w }) });
         }}
       >
         {none && <option value="">{none}</option>}
@@ -405,6 +427,12 @@ export function ItemBar({
             }}
           />
         </label>
+      )}
+      {item.kind === "title" && (
+        <>
+          {pick(tr("ลูกเล่นตัวอักษร", "Word effect"), "style", EFFECT_NAMES)}
+          {pick(tr("ฟอนต์", "Font"), "frame", FONT_NAMES)}
+        </>
       )}
       {item.kind === "chart" && pick(tr("แบบกราฟ", "Chart type"), "style", CHART_NAMES)}
       {item.kind === "image" && (

@@ -1,6 +1,7 @@
 /** Shapes, sticky notes, pictures, tables, charts and calendars placed on a page, drawn into the page's SVG. */
 import { calendar, chart, CHARTS, filter, FILTERS, table } from "./blocks";
 import { qr } from "./qr";
+import { EFFECTS, FONTS, title } from "./title";
 import { write, type Hand, type Look } from "./ink";
 import { tr } from "./lang";
 
@@ -18,7 +19,7 @@ export const SHAPES = [
   "line",
   "arrow",
 ] as const;
-export const DATA = ["table", "chart", "calendar", "qr"] as const;
+export const DATA = ["title", "table", "chart", "calendar", "qr"] as const;
 export const KINDS = [...SHAPES, "note", "image", ...DATA] as const;
 /** shapes a picture can be cut to */
 export const FRAMES = [
@@ -75,6 +76,16 @@ type Size = { width: number; height: number };
 
 /** what a new table, chart or calendar starts with, so there is something to change */
 const DATA_DEFAULTS: Partial<Record<Kind, () => Partial<Item>>> = {
+  title: () => ({
+    w: 440,
+    h: 120,
+    weight: 0,
+    fill: "#1f2937",
+    line: "#f59e0b",
+    style: "plain",
+    frame: "sans",
+    text: tr("หัวข้อใหญ่", "Headline"),
+  }),
   table: () => ({
     w: 420,
     h: 180,
@@ -170,8 +181,12 @@ export function toItems(value: unknown): Item[] {
             typeof item.text === "string"
               ? item.text.slice(0, item.kind === "note" ? MAX_NOTE : MAX_DATA)
               : "",
-          style: one(item.style, item.kind === "chart" ? CHARTS : FILTERS, base.style),
-          frame: one(item.frame, FRAMES, ""),
+          style: one(
+            item.style,
+            item.kind === "chart" ? CHARTS : item.kind === "title" ? EFFECTS : FILTERS,
+            base.style,
+          ),
+          frame: one(item.frame, item.kind === "title" ? FONTS : FRAMES, ""),
           src: item.kind === "image" ? src : "",
           group: typeof item.group === "string" ? item.group.slice(0, 40) : "",
         },
@@ -261,6 +276,8 @@ function draw(item: Item, look: Look, hand?: Hand): string {
   let body: string;
   if (kind === "image") {
     body = picture(item);
+  } else if (kind === "title") {
+    body = title(item);
   } else if (kind === "table") {
     body = table(item.text, item);
   } else if (kind === "chart") {
