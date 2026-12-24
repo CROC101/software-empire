@@ -87,3 +87,49 @@ export async function removeBackground(src: string, how: "object" | "colour"): P
 export async function paletteOf(src: string): Promise<string[]> {
   return colours((await draw(src, 96)).pixels.data);
 }
+
+/** A part of a picture, as fractions of its width and height. */
+export type Area = { x0: number; y0: number; x1: number; y1: number };
+
+/**
+ * Lifts things out of a picture, each on a see-through ground and trimmed to its own size.
+ * With an area: what is inside it, as one piece. Without: every thing found, biggest first.
+ */
+export async function pieces(src: string, rect: Area | null) {
+  const { canvas, context, pixels } = await draw(src);
+  const found = grabCut((await draw(src, WORK_MAX)).pixels, { rect, strokes: [] });
+  const ids = found.objects.map((o) => o.id);
+  const boxes = found.objects.map((o) => o.box);
+  const wanted =
+    rect && boxes.length
+      ? [
+          {
+            skip: new Set<number>(),
+            box: {
+              x0: Math.min(...boxes.map((b) => b.x0)),
+              y0: Math.min(...boxes.map((b) => b.y0)),
+              x1: Math.max(...boxes.map((b) => b.x1)),
+              y1: Math.max(...boxes.map((b) => b.y1)),
+            },
+          },
+        ]
+      : [...found.objects]
+          .sort((a, b) => b.area - a.area)
+          .slice(0, 6)
+          .map((o) => ({ skip: new Set(ids.filter((id) => id !== o.id)), box: o.box }));
+  return wanted.map(({ skip, box }) => {
+    const cut = new ImageData(new Uint8ClampedArray(pixels.data), pixels.width, pixels.height);
+    const mask = keptMask(found, skip);
+    applyCutout(cut, refineAlpha(cut, mask, found.width, found.height, 2));
+    context.putImageData(cut, 0, 0);
+    const x = Math.floor(box.x0 * canvas.width);
+    const y = Math.floor(box.y0 * canvas.height);
+    const out = document.createElement("canvas");
+    out.width = Math.max(1, Math.ceil(box.x1 * canvas.width) - x);
+    out.height = Math.max(1, Math.ceil(box.y1 * canvas.height) - y);
+    out
+      .getContext("2d")
+      ?.drawImage(canvas, x, y, out.width, out.height, 0, 0, out.width, out.height);
+    return { src: save(out), box };
+  });
+}
