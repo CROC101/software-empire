@@ -4,6 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { tr } from "@/lib/lang";
 import { clock } from "@/lib/clock";
 
+/** Items come in one after another, in the order they lie on the page. */
+function stagger(slide: HTMLDivElement | null) {
+  slide?.querySelectorAll<SVGElement>(".gn-item").forEach((item, i) => {
+    item.style.animationDelay = `${300 + i * 250}ms`;
+  });
+}
+
 export function Present({
   count,
   composed,
@@ -17,6 +24,8 @@ export function Present({
   /** when the countdown ends, and what is left of it while it stands still */
   const [ends, setEnds] = useState<number | null>(null);
   const [left, setLeft] = useState(5 * 60_000);
+  const [turn, setTurn] = useState("slide");
+  const [oneByOne, setOneByOne] = useState(false);
   const page = Math.min(at ?? 0, count - 1);
 
   useEffect(() => {
@@ -55,8 +64,8 @@ export function Present({
           setEnds(null);
         }}
         onKeyDown={(e) => {
-          // the arrows belong to the number box while it has the focus
-          if (e.target instanceof HTMLInputElement) return;
+          // the arrows belong to the box or list while it has the focus
+          if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
           if (e.key === "ArrowRight" || e.key === "PageDown") go(page + 1);
           else if (e.key === "ArrowLeft" || e.key === "PageUp") go(page - 1);
           else return;
@@ -65,8 +74,11 @@ export function Present({
       >
         {at !== null && (
           <div
-            key={page}
+            key={`${page} ${turn} ${String(oneByOne)}`}
+            ref={oneByOne ? stagger : undefined}
             className="gn-slideshow"
+            data-turn={turn}
+            data-build={oneByOne || undefined}
             role="img"
             aria-label={tr(`หน้า ${page + 1}`, `Page ${page + 1}`)}
             dangerouslySetInnerHTML={{ __html: composed(page) }}
@@ -87,6 +99,31 @@ export function Present({
           >
             {tr("ถัดไป", "Next")}
           </Button>
+          <label>
+            {tr("เปลี่ยนหน้า", "Transition")}
+            <select
+              value={turn}
+              onChange={(e) => {
+                setTurn(e.target.value);
+              }}
+            >
+              <option value="slide">{tr("เลื่อน", "Slide")}</option>
+              <option value="fade">{tr("จาง", "Fade")}</option>
+              <option value="zoom">{tr("ซูม", "Zoom")}</option>
+              <option value="flip">{tr("พลิกกระดาษ", "Flip")}</option>
+              <option value="none">{tr("ไม่มี", "None")}</option>
+            </select>
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={oneByOne}
+              onChange={(e) => {
+                setOneByOne(e.target.checked);
+              }}
+            />
+            {tr("ของโผล่ทีละชิ้น", "One item at a time")}
+          </label>
           <label>
             {tr("นาที", "Minutes")}
             <input

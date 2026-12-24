@@ -301,7 +301,7 @@ function draw(item: Item, look: Look, hand?: Hand): string {
   // a mirrored picture or shape; words are never mirrored
   const reads = kind === "note" || DATA.includes(kind as (typeof DATA)[number]);
   const mirror = flip && !reads ? ` translate(${w} 0) scale(-1 1)` : "";
-  return `<g transform="translate(${x} ${y}) rotate(${turn} ${w / 2} ${h / 2})${mirror}" opacity="${solid / 100}">${body}</g>`;
+  return `<g transform="translate(${x} ${y}) rotate(${turn} ${w / 2} ${h / 2})${mirror}" class="gn-item" opacity="${solid / 100}">${body}</g>`;
 }
 
 export function withItems(svg: string, items: Item[], look: Look, hand?: Hand): string {

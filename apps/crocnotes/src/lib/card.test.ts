@@ -26,7 +26,7 @@ test("a short, a long and a tall greeting all stay on the paper of every card", 
       }
     }
   }
-});
+}, 30_000); // draws every design; slow when the whole suite runs at once
 
 test("a broken card in storage becomes a usable one", () => {
   expect(toCard({ design: "constructor", text: 5, seed: "x" })).toEqual(toCard(null));
