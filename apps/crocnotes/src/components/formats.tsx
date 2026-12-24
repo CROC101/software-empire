@@ -1,4 +1,16 @@
-import { Copy, FileImage, FileText, Film, Globe, Image, Share2, Shapes, Type } from "lucide-react";
+import {
+  Copy,
+  FileImage,
+  FileText,
+  Film,
+  Globe,
+  Image,
+  ImagePlay,
+  Presentation,
+  Share2,
+  Shapes,
+  Type,
+} from "lucide-react";
 import { formatInfo, type Format } from "@/lib/export";
 import { tr } from "@/lib/lang";
 
@@ -8,6 +20,8 @@ const ICONS = {
   webp: Globe,
   pdf: FileText,
   svg: Shapes,
+  pptx: Presentation,
+  gif: ImagePlay,
   copy: Copy,
   share: Share2,
   video: Film,

@@ -1,4 +1,6 @@
 /** Every file the app can make from a drawn page, with a line on what each one is for. */
+import { encodeGif } from "./office/gif";
+import { buildPptx } from "./office/pptx";
 import { download, toImage, toPdf, toPng } from "./pen";
 import { tr } from "./lang";
 
@@ -8,6 +10,8 @@ export const FORMATS = [
   "webp",
   "pdf",
   "svg",
+  "pptx",
+  "gif",
   "copy",
   "share",
   "video",
@@ -23,6 +27,11 @@ export const formatInfo = (): Record<Format, [name: string, use: string]> => ({
   svg: [
     "SVG",
     tr("ขยายไม่แตก เอาไปแต่งต่อใน Figma หรือ Canva", "Never blurs; edit in Figma or Canva"),
+  ],
+  pptx: ["PowerPoint", tr("หนึ่งหน้าเป็นหนึ่งสไลด์ เอาไปนำเสนอ", "One slide per page, for talks")],
+  gif: [
+    "GIF",
+    tr("ภาพเคลื่อนไหว พลิกทีละหน้า ส่งในแชทได้", "Moving picture that flips through the pages"),
   ],
   copy: [
     tr("คัดลอก", "Copy"),
@@ -55,6 +64,14 @@ export async function exportSvg(
   if (format === "copy") {
     // the promise goes in unresolved: Safari only copies inside the click itself
     await navigator.clipboard.write([new ClipboardItem({ "image/png": toPng(first, size) })]);
+  } else if (format === "pptx") {
+    const slides = [];
+    // one after another, for the same reason as the PDF
+    for (const svg of pages)
+      slides.push({ png: new Uint8Array(await (await toPng(svg, size)).arrayBuffer()) });
+    download(buildPptx(slides, size, name), `${name}.pptx`);
+  } else if (format === "gif") {
+    download(await toGif(pages, size), `${name}.gif`);
   } else if (format === "pdf" || format === "share") {
     const blob = await toPdf(pages, size);
     const files = [new File([blob], `${name}.pdf`, { type: blob.type })];
@@ -72,4 +89,25 @@ export async function exportSvg(
       );
     }
   }
+}
+
+/** Each page is one frame, shrunk so that a chat will take the file. */
+async function toGif(pages: string[], size: { width: number; height: number }) {
+  const scale = Math.min(1, 800 / Math.max(size.width, size.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(size.width * scale);
+  canvas.height = Math.round(size.height * scale);
+  const brush = canvas.getContext("2d", { willReadFrequently: true });
+  if (!brush) throw new Error("no canvas");
+  const frames = [];
+  for (const svg of pages) {
+    const image = new Image();
+    image.src = URL.createObjectURL(await toPng(svg, size));
+    await image.decode();
+    URL.revokeObjectURL(image.src);
+    brush.drawImage(image, 0, 0, canvas.width, canvas.height);
+    frames.push({ data: brush.getImageData(0, 0, canvas.width, canvas.height).data, delay: 1500 });
+  }
+  const bytes = encodeGif(canvas.width, canvas.height, frames);
+  return new Blob([new Uint8Array(bytes)], { type: "image/gif" });
 }
