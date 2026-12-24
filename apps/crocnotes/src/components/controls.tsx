@@ -1,5 +1,5 @@
 import { Button, buttonVariants, cn } from "@empire/ui";
-import { useId, useState } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 
 /** One choice out of a few, as native radio buttons that look like a segmented control. */
 export function Choice<T extends string>({
@@ -124,5 +124,26 @@ export function Notice({ message, onClose }: { message: Message | null; onClose:
         </p>
       )}
     </div>
+  );
+}
+
+/** A button that opens a window over the page. The browser keeps the focus inside it. */
+export function Dialog({ label, children }: { label: string; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  return (
+    <>
+      <Button size="sm" variant="outline" onClick={() => ref.current?.showModal()}>
+        {label}
+      </Button>
+      <dialog ref={ref} className="gn-dialog" aria-label={label}>
+        <h2>{label}</h2>
+        {children}
+        <form method="dialog">
+          <Button size="sm" type="submit" variant="ghost">
+            ปิด
+          </Button>
+        </form>
+      </dialog>
+    </>
   );
 }

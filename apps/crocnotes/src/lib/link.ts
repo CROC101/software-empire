@@ -32,6 +32,7 @@ export function toLook(value: unknown): Look {
   ) => Math.min(max, Math.max(min, whole(raw[key], LOOK[key])));
   return {
     ...vary((key) => within(key, VARY[key])),
+    landscape: raw.landscape === true,
     paper: PAPERS.find((paper) => paper === raw.paper) ?? LOOK.paper,
     ink: raw.ink && Object.hasOwn(INKS, raw.ink) ? raw.ink : LOOK.ink,
     size: within("size", SIZE),

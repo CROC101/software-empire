@@ -1,7 +1,14 @@
 /** Thai names of the choices, used by more than one screen. */
 import { ALIGNS, INKS, LOOK, MARKERS, PAPERS, vary, type Vary } from "./ink";
 
-const papers = { lines: "เส้น", grid: "ตาราง", dots: "จุด", blank: "เปล่า" };
+const papers = {
+  lines: "เส้น",
+  grid: "ตาราง",
+  dots: "จุด",
+  blank: "เปล่า",
+  ruled: "คัดลายมือ",
+  cream: "ถนอมสายตา",
+};
 const aligns = { left: "ชิดซ้าย", center: "กลาง", right: "ชิดขวา" };
 const markers = { yellow: "เหลือง", green: "เขียว", pink: "ชมพู" };
 const inks = { blue: "น้ำเงิน", black: "ดำ", red: "แดง", pencil: "ดินสอ" };

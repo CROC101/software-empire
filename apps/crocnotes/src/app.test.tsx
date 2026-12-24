@@ -8,8 +8,14 @@ import { toHash } from "./lib/link";
 
 const look = { ...LOOK, paper: "grid", ink: "black" } as const;
 const box = () => screen.getByRole("textbox", { name: "ข้อความ" });
-const saved = () =>
-  (JSON.parse(localStorage.getItem("goodnotes") ?? "{}") as { text?: string }).text;
+const saved = () => {
+  const shelf = JSON.parse(localStorage.getItem("crocnotes-docs") ?? "null") as {
+    active: string;
+    docs: { id: string; text: string }[];
+  } | null;
+  if (shelf) return shelf.docs.find((doc) => doc.id === shelf.active)?.text;
+  return (JSON.parse(localStorage.getItem("goodnotes") ?? "{}") as { text?: string }).text;
+};
 
 // jsdom has a Blob without stream()
 vi.stubGlobal("Blob", NodeBlob);
@@ -22,7 +28,7 @@ beforeEach(() => {
 const open = () => {
   const view = render(<App />);
   // a link with a note goes to the writing page by itself
-  fireEvent.click(screen.getByRole("button", { name: "เขียน" }));
+  fireEvent.click(screen.getByRole("button", { name: "สตูดิโอ" }));
   return view;
 };
 
@@ -94,7 +100,7 @@ test("a set of hand settings is chosen as one, and one changed setting leaves th
   expect(hurried).toBeChecked();
   fireEvent.change(screen.getByLabelText(/ความเอียง/), { target: { value: "-10" } });
   expect(hurried).not.toBeChecked();
-  expect(localStorage.getItem("goodnotes")).toContain('"slant":-10');
+  expect(localStorage.getItem("crocnotes-docs")).toContain('"slant":-10');
 });
 
 test("a greeting is written on the chosen card and still there after a reload", async () => {
@@ -129,4 +135,39 @@ test("selected words are marked, and the mark comes off again", async () => {
   await user.click(screen.getByRole("button", { name: "เน้นคำที่เลือก" }));
   expect(box()).toHaveValue("จำ==สูตรนี้==");
   expect(screen.getByRole("group", { name: "สีปากกาเน้นคำ" })).toBeInTheDocument();
+});
+
+test("a new document keeps the old one, and the trash can be undone", () => {
+  localStorage.setItem("goodnotes", JSON.stringify({ text: "งานเดิม", look, strokes: [] }));
+  render(<App />);
+  fireEvent.click(screen.getByRole("button", { name: "คลัง" }));
+  fireEvent.click(screen.getByRole("button", { name: "เอกสารใหม่" }));
+  expect(screen.getByRole<HTMLTextAreaElement>("textbox", { name: "ข้อความ" }).value).toBe("");
+  fireEvent.click(screen.getByRole("button", { name: "คลัง" }));
+  fireEvent.click(screen.getByRole("button", { name: "ลบ งานเดิม" }));
+  expect(screen.queryByRole("button", { name: "ลบ งานเดิม" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "ย้อนกลับ" }));
+  expect(screen.getByRole("button", { name: "ลบ งานเดิม" })).toBeTruthy();
+});
+
+test("undo and redo walk the changes to a document", () => {
+  open();
+  const box = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "ข้อความ" });
+  const before = box.value;
+  fireEvent.change(box, { target: { value: "ใหม่" } });
+  fireEvent.click(screen.getByRole("button", { name: "เลิกทำ" }));
+  expect(box.value).toBe(before);
+  fireEvent.click(screen.getByRole("button", { name: "ทำซ้ำ" }));
+  expect(box.value).toBe("ใหม่");
+});
+
+test("a text box clicked onto the paper is written there and saved", () => {
+  const { container } = open();
+  fireEvent.click(screen.getByRole("button", { name: "เพิ่มกล่องข้อความ" }));
+  fireEvent.click(screen.getByRole("button", { name: "วางกล่องบนหน้า 1" }));
+  fireEvent.change(screen.getByRole("textbox", { name: "ข้อความในกล่อง" }), {
+    target: { value: "กล่อง" },
+  });
+  expect(container.querySelector(".gn-page svg svg use")).toBeTruthy();
+  expect(localStorage.getItem("crocnotes-docs")).toContain('"text":"กล่อง"');
 });

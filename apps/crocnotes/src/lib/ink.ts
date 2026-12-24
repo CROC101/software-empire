@@ -19,7 +19,7 @@ export type Glyph = {
 /** Recorded letters, one entry per sample. Letters without samples use the built-in hand. */
 export type Hand = Record<string, Glyph[]>;
 
-export const PAPERS = ["lines", "grid", "dots", "blank"] as const;
+export const PAPERS = ["lines", "grid", "dots", "blank", "ruled", "cream"] as const;
 export const INKS = {
   blue: "#213f99",
   black: "#23262d",
@@ -55,6 +55,8 @@ export type Look = Vary & {
   latin: number;
   /** shows the fibres of the paper and the broken edge of the ink */
   grain: boolean;
+  /** A4 turned on its side */
+  landscape: boolean;
   /** extra space between letters, in percent of their width */
   track?: number;
 };
@@ -71,6 +73,7 @@ export const LOOK: Look = {
   leading: 150,
   latin: 100,
   grain: false,
+  landscape: false,
   ...vary((key) => VARY[key].usual),
 };
 export const SIZE = { min: 24, max: 64 };
@@ -78,6 +81,8 @@ export const LEADING = { min: 120, max: 220 };
 export const LATIN = { min: 70, max: 130 };
 /** A4 at 96 dpi */
 export const PAGE = { width: 794, height: 1123 };
+export const pageOf = ({ landscape }: { landscape: boolean }) =>
+  landscape ? { width: PAGE.height, height: PAGE.width } : PAGE;
 
 /** Something to write on. A bare sheet has no paper of its own, so it can lie on a picture. */
 export type Sheet = {
@@ -88,7 +93,7 @@ export type Sheet = {
   bottom: number;
   bare?: boolean;
 };
-const A4: Sheet = { ...PAGE, left: 96, right: 48, bottom: 64 };
+const a4 = (look: Look): Sheet => ({ ...pageOf(look), left: 96, right: 48, bottom: 64 });
 const SPACE = 260;
 /** Shapes per letter. Each use is also moved, turned and scaled, so a repeat does not show. */
 const SHAPES = 12;
@@ -143,14 +148,21 @@ function bend(d: string, seed: number, much: number) {
   });
 }
 
-type Line = { words: string[]; indent: number; scale: number; rows: number };
+type Line = {
+  words: string[];
+  indent: number;
+  scale: number;
+  rows: number;
+  /** how far left of the text the list mark, the first word, is written */
+  hang?: number;
+};
 
 const words = new Intl.Segmenter("th", { granularity: "word" });
 const clusters = new Intl.Segmenter("th", { granularity: "grapheme" });
 const pieces = (by: Intl.Segmenter, text: string) => Array.from(by.segment(text), (s) => s.segment);
 
 /** Writes `text` and returns one SVG document per page, and how many rows the last page has. */
-export function write(text: string, look: Look, own: Hand = {}, sheet: Sheet = A4) {
+export function write(text: string, look: Look, own: Hand = {}, sheet: Sheet = a4(look)) {
   const missing = new Set<string>();
   const pitch = Math.round((look.size * look.leading) / 100);
   const wander = look.line / VARY.line.usual;
@@ -174,12 +186,15 @@ export function write(text: string, look: Look, own: Hand = {}, sheet: Sheet = A
     .split("\n")) {
     const heading = /^#{1,6}\s+/.exec(raw);
     const bullet = /^\s*[-*]\s+/.exec(raw);
+    const number = /^\s*(\d{1,3}\.)\s+/.exec(raw);
+    const mark = bullet ? "•" : number?.[1];
     const body = raw
-      .slice((heading ?? bullet)?.[0].length ?? 0)
+      .slice((heading ?? bullet ?? number)?.[0].length ?? 0)
       .replace(/\t/g, "    ")
       .replace(/==(?=\S)(.+?)==/g, `${OPEN}$1${CLOSE}`);
     const scale = heading ? 1.45 : 1;
-    const indent = bullet ? look.size * 0.8 : 0;
+    const hang = number?.[1] ? width(number[1]) + look.size * 0.3 : look.size * 0.7;
+    const indent = mark ? Math.max(look.size * 0.8, hang + look.size * 0.1) : 0;
     const room = (sheet.width - sheet.left - sheet.right - indent) / scale;
     const start = (first: string[] = []): Line => ({
       words: first,
@@ -187,7 +202,7 @@ export function write(text: string, look: Look, own: Hand = {}, sheet: Sheet = A
       scale,
       rows: heading ? 2 : 1,
     });
-    let line = start(bullet ? ["•"] : []);
+    let line: Line = mark ? { ...start([mark]), hang } : start();
     let used = 0;
     const put = (word: string) => {
       const w = width(word);
@@ -259,7 +274,13 @@ export function write(text: string, look: Look, own: Hand = {}, sheet: Sheet = A
       sheet.left -
       sheet.right -
       line.indent -
-      width(line.words.join("").replace("•", "").trimEnd()) * line.scale;
+      width(
+        line.words
+          .slice(line.hang ? 1 : 0)
+          .join("")
+          .trimEnd(),
+      ) *
+        line.scale;
     const left =
       sheet.left +
       line.indent +
@@ -278,14 +299,15 @@ export function write(text: string, look: Look, own: Hand = {}, sheet: Sheet = A
       );
     };
 
-    for (const word of line.words) {
+    for (const [i, word] of line.words.entries()) {
       if (word === OPEN || word === CLOSE) {
         if (marked) highlight();
         marked = word === OPEN;
         from = x;
         continue;
       }
-      if (word === "•") x = left - look.size * 0.7;
+      const hung = i === 0 && line.hang !== undefined;
+      if (hung) x = left - (line.hang ?? 0);
       // the same word keeps its look while the text around it changes
       const nth = (seen.get(word) ?? 0) + 1;
       seen.set(word, nth);
@@ -349,7 +371,7 @@ export function write(text: string, look: Look, own: Hand = {}, sheet: Sheet = A
           `<use href="#${id}" transform="translate(${px.toFixed(1)} ${y.toFixed(1)}) rotate(${turnBy}) scale(${s})${lean}" stroke-width="${pen.toFixed(0)}"/>`,
         );
       });
-      if (word === "•") x = left;
+      if (hung) x = left;
     }
     if (marked) highlight();
   }
@@ -378,10 +400,18 @@ function page(look: Look, sheet: Sheet, pitch: number, defs: string, felt: strin
     dots:
       `<pattern id="dots${pitch}" width="${half}" height="${half}" patternUnits="userSpaceOnUse"><circle cx="1.2" cy="1.2" r="1.2" fill="#b3c0d1"/></pattern>` +
       `<rect width="${width}" height="${height}" fill="url(#dots${pitch})"/>`,
+    // Thai handwriting guides: the writing line, and dashes at the head of a letter
+    ruled:
+      `<path d="${rows.map((y) => `M0 ${y}H${width}`).join("")}" stroke="#a9bfe0"/>` +
+      `<path d="${rows.map((y) => `M0 ${y - Math.round(look.size * 0.55)}H${width}`).join("")}" stroke="#c9d6ea" stroke-dasharray="6 5"/>` +
+      `<path d="M${left - 16} 0V${height}" stroke="#eba9a4"/>`,
+    cream: `<path d="${rows.map((y) => `M0 ${y}H${width}`).join("")}" stroke="#d9cca8"/>`,
   }[look.paper];
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">` +
-    (bare ? "" : `<rect width="${width}" height="${height}" fill="#fffefa"/>${paper}`) +
+    (bare
+      ? ""
+      : `<rect width="${width}" height="${height}" fill="${look.paper === "cream" ? "#f8f0da" : "#fffefa"}"/>${paper}`) +
     `<defs>${look.grain ? GRAIN : ""}${defs}</defs>` +
     (look.grain && !bare
       ? `<rect width="${width}" height="${height}" filter="url(#fibre)"/>`

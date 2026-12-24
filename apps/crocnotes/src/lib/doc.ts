@@ -3,7 +3,23 @@ import { LOOK } from "./ink";
 import { toLook, type Note } from "./link";
 import { toStrokes, type Stroke } from "./pen";
 
-export type Doc = Note & { strokes: Stroke[] };
+/** Words placed by hand on one page, at CSS px from its top left corner. */
+export type Box = { id: string; page: number; x: number; y: number; text: string };
+
+export type Doc = Note & {
+  strokes: Stroke[];
+  boxes: Box[];
+  id: string;
+  /** empty: the first line of the text names the document */
+  title: string;
+  updatedAt: number;
+  /** when it went to the trash */
+  deletedAt: number | null;
+};
+
+export const MAX_BOXES = 40;
+export const MAX_BOX_TEXT = 500;
+export const BOX_WIDTH = 300;
 
 /** About 20 pages: more would make every key press wait. */
 export const MAX_TEXT = 20_000;
@@ -17,12 +33,60 @@ const SAMPLE = `# จดก่อนสอบพรุ่งนี้
 
 English works too, 1234567890 และ ๑๒๓๔๕๖๗๘๙๐`;
 
+export const newDoc = (parts: Partial<Doc> = {}): Doc => ({
+  id: crypto.randomUUID(),
+  title: "",
+  updatedAt: Date.now(),
+  deletedAt: null,
+  text: "",
+  look: LOOK,
+  strokes: [],
+  boxes: [],
+  ...parts,
+});
+
+const toBoxes = (value: unknown): Box[] =>
+  (Array.isArray(value) ? (value as unknown[]) : [])
+    .filter((box): box is Box => {
+      const { id, page, x, y, text } = (box ?? {}) as Partial<Box>;
+      return (
+        typeof id === "string" &&
+        typeof text === "string" &&
+        [page, x, y].every((n) => Number.isInteger(n) && (n as number) >= 0 && (n as number) < 2000)
+      );
+    })
+    .slice(0, MAX_BOXES)
+    .map((box) => ({ ...box, text: box.text.slice(0, MAX_BOX_TEXT) }));
+
 /** Work from storage: anything unusable becomes the default. */
 export function toDoc(value: unknown): Doc {
   const raw = (typeof value === "object" && value ? value : {}) as Partial<Doc>;
-  if (typeof raw.text !== "string") return { text: SAMPLE, look: LOOK, strokes: [] };
-  return { text: raw.text, look: toLook(raw.look), strokes: toStrokes(raw.strokes) };
+  if (typeof raw.text !== "string") return newDoc({ text: SAMPLE });
+  return newDoc({
+    ...(typeof raw.id === "string" && { id: raw.id }),
+    title: typeof raw.title === "string" ? raw.title.slice(0, 80) : "",
+    updatedAt: typeof raw.updatedAt === "number" ? raw.updatedAt : Date.now(),
+    deletedAt: typeof raw.deletedAt === "number" ? raw.deletedAt : null,
+    text: raw.text,
+    look: toLook(raw.look),
+    strokes: toStrokes(raw.strokes),
+    boxes: toBoxes(raw.boxes),
+  });
 }
+
+export const titleOf = (doc: Doc) =>
+  doc.title.trim() ||
+  doc.text
+    .split("\n")
+    .map((line) =>
+      line
+        .replace(/^\s*(#{1,6}|[-*•]|\d{1,3}\.)\s+/, "")
+        .replaceAll("==", "")
+        .trim(),
+    )
+    .find(Boolean)
+    ?.slice(0, 40) ||
+  "ไม่มีชื่อ";
 
 /** Thai text files from older Windows programs are not UTF-8. */
 export function decodeText(bytes: ArrayBuffer): string {
@@ -37,4 +101,4 @@ export function decodeText(bytes: ArrayBuffer): string {
 export const highlight = (picked: string) =>
   picked.includes("==")
     ? picked.replaceAll("==", "")
-    : picked.replace(/^((?:#|[-*•])\s+)?(\S.*)$/gm, "$1==$2==");
+    : picked.replace(/^((?:#|[-*•]|\d{1,3}\.)\s+)?(\S.*)$/gm, "$1==$2==");

@@ -129,27 +129,36 @@ async function toImage(svg: string, { width, height }: typeof PAGE, type: string
 
 export const toPng = (svg: string, size = PAGE) => toImage(svg, size, "image/png");
 
-export async function toPdf(svg: string, size = PAGE): Promise<Blob> {
-  const jpeg = await (await toImage(svg, size, "image/jpeg")).arrayBuffer();
-  return pdfOf(new Uint8Array(jpeg), size);
+/** Pages of one size in one PDF. */
+export async function toPdf(svgs: string | string[], size = PAGE): Promise<Blob> {
+  const jpegs: Uint8Array<ArrayBuffer>[] = [];
+  // one after another: a canvas per page at once is too much memory for a phone
+  for (const svg of [svgs].flat()) {
+    jpegs.push(new Uint8Array(await (await toImage(svg, size, "image/jpeg")).arrayBuffer()));
+  }
+  return pdfOf(jpegs, size);
 }
 
-/** One page holding one JPEG drawn at twice `size`; the page is `size` in CSS pixels at 96 dpi. */
-export function pdfOf(jpeg: Uint8Array<ArrayBuffer>, { width, height }: typeof PAGE): Blob {
+/** Each JPEG was drawn at twice `size`; a page is `size` in CSS pixels at 96 dpi. */
+export function pdfOf(jpegs: Uint8Array<ArrayBuffer>[], { width, height }: typeof PAGE): Blob {
   const [w, h] = [width * 0.75, height * 0.75];
   const draw = `q ${w} 0 0 ${h} 0 0 cm /I Do Q`;
+  const kids = jpegs.map((_, i) => `${3 + i * 3} 0 R`).join(" ");
+  // objects 1 and 2 are the catalog and the page list, then three for every page
   const objects: (string | Uint8Array<ArrayBuffer>)[][] = [
     ["<</Type/Catalog/Pages 2 0 R>>"],
-    ["<</Type/Pages/Kids[3 0 R]/Count 1>>"],
-    [
-      `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${w} ${h}]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>`,
-    ],
-    [
-      `<</Type/XObject/Subtype/Image/Width ${width * 2}/Height ${height * 2}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpeg.length}>>stream\n`,
-      jpeg,
-      "\nendstream",
-    ],
-    [`<</Length ${draw.length}>>stream\n${draw}\nendstream`],
+    [`<</Type/Pages/Kids[${kids}]/Count ${jpegs.length}>>`],
+    ...jpegs.flatMap((jpeg, i) => [
+      [
+        `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${w} ${h}]/Resources<</XObject<</I ${4 + i * 3} 0 R>>>>/Contents ${5 + i * 3} 0 R>>`,
+      ],
+      [
+        `<</Type/XObject/Subtype/Image/Width ${width * 2}/Height ${height * 2}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpeg.length}>>stream\n`,
+        jpeg,
+        "\nendstream",
+      ],
+      [`<</Length ${draw.length}>>stream\n${draw}\nendstream`],
+    ]),
   ];
   const parts: (string | Uint8Array<ArrayBuffer>)[] = ["%PDF-1.4\n"];
   // every string here is ASCII, so its length is its size in bytes
@@ -160,9 +169,10 @@ export function pdfOf(jpeg: Uint8Array<ArrayBuffer>, { width, height }: typeof P
     return at;
   });
   const xref = size();
+  const count = objects.length + 1;
   parts.push(
-    `xref\n0 6\n0000000000 65535 f \n${offsets.map((at) => `${String(at).padStart(10, "0")} 00000 n \n`).join("")}`,
-    `trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`,
+    `xref\n0 ${count}\n0000000000 65535 f \n${offsets.map((at) => `${String(at).padStart(10, "0")} 00000 n \n`).join("")}`,
+    `trailer\n<</Size ${count}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`,
   );
   return new Blob(parts, { type: "application/pdf" });
 }

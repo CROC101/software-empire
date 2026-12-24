@@ -57,7 +57,7 @@ describe("pen", () => {
 
 test("the PDF points at each of its objects, around the picture as it came", async () => {
   const jpeg = new Uint8Array([0xff, 0xd8, 0, 200, 0xff, 0xd9]);
-  const bytes = new Uint8Array(await pdfOf(jpeg, { width: 600, height: 840 }).arrayBuffer());
+  const bytes = new Uint8Array(await pdfOf([jpeg], { width: 600, height: 840 }).arrayBuffer());
   const text = String.fromCharCode(...bytes);
   const offsets = [...text.matchAll(/(\d{10}) 00000 n/g)].map(([, at]) => Number(at));
   expect(offsets.map((at) => text.slice(at, at + 7))).toEqual(

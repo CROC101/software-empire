@@ -69,6 +69,7 @@ const mcp = (origin: string) =>
               .default(LOOK.latin)
               .describe("Size of English letters, in percent of the Thai ones"),
             grain: z.boolean().default(LOOK.grain).describe("Show paper fibres and rough ink"),
+            landscape: z.boolean().default(LOOK.landscape).describe("Turn the A4 page on its side"),
             vary: z
               .object(
                 Object.fromEntries(
