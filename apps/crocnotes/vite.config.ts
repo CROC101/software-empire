@@ -46,6 +46,16 @@ export default defineConfig(({ mode }) => {
       },
       contentSecurityPolicy(env.VITE_HUB_URL ?? "http://localhost:3000"),
     ],
+    // in development the Worker is not running: the same pass-through for font files
+    server: {
+      proxy: {
+        "/f0nt-file": {
+          target: "https://www.f0nt.com",
+          changeOrigin: true,
+          rewrite: (path: string) => path.replace("/f0nt-file", "/wp-content/files"),
+        },
+      },
+    },
     resolve: { alias: { "@": `${import.meta.dirname}/src` } },
     test: {
       environment: "jsdom",

@@ -100,9 +100,11 @@ export function blend(hands: Hands, ids: readonly string[] = []): Hand {
     : open.writer || open.font
       ? [open]
       : live.filter((set) => !set.font);
-  for (const { hand } of used) {
+  for (const { hand, font } of used) {
     for (const [char, samples] of Object.entries(hand)) {
-      all[char] = [...(all[char] ?? []), ...samples];
+      // two fonts in one word would look broken: a later font only fills what is missing
+      if (font) all[char] ??= samples;
+      else all[char] = [...(all[char] ?? []), ...samples];
     }
   }
   // invented letters only fill what nobody wrote; with no set chosen, the open one decides

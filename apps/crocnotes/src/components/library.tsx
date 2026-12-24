@@ -16,7 +16,7 @@ import {
   type Hands,
   type HandSet,
 } from "@/lib/hands";
-import { LETTERS } from "@/lib/ink";
+import { LETTERS, type Hand } from "@/lib/ink";
 import { toHand } from "@/lib/pen";
 import { daysLeft, KEEP_DAYS, mark } from "@/lib/trash";
 import { fontHand } from "@/lib/font";
@@ -64,7 +64,9 @@ export default function Library({
   const create = (set: HandSet) => {
     onHands(addSet(hands, set));
   };
-  const importFont = (file: File) => {
+  const importFont = (files: File[]) => {
+    const [file] = files;
+    if (!file) return;
     if (fullSets) {
       setMessage({
         text: tr(
@@ -75,30 +77,39 @@ export default function Library({
       return;
     }
     setMessage({ text: tr(`กำลังแปลง ${file.name}`, `Converting ${file.name}`) });
-    void fontHand(file)
-      .catch(() => ({}))
-      .then((hand) => {
-        const name = file.name.replace(/\.[^.]+$/, "").slice(0, 40);
-        if (Object.keys(hand).length) {
-          create({ ...newSet(name, hand), font: true });
-          setMessage({
-            text: tr(
-              `เพิ่มฟอนต์ ${name} แล้ว เปิดสตูดิโอพิมพ์ได้เลย`,
-              `Added ${name}. Open the studio and type`,
-            ),
-          });
-        } else
-          setMessage({
-            text: tr(
-              `${file.name} ไม่ใช่ไฟล์ฟอนต์ที่เปิดได้`,
-              `${file.name} is not a font that can be opened`,
-            ),
-          });
-      });
+    // one at a time: every conversion registers its font under the same family name
+    const read = async () => {
+      const hands: Hand[] = [];
+      for (const each of files) hands.push(await fontHand(each).catch((): Hand => ({})));
+      return hands;
+    };
+    void read().then((hands) => {
+      // the first font wins; the rest only fill what it lacks
+      const hand = hands.reduce<Hand>((all, next) => ({ ...next, ...all }), {});
+      const lacking = LETTERS.filter((char) => !hand[char]).length;
+      const name = file.name.replace(/\.[^.]+$/, "").slice(0, 40);
+      if (Object.keys(hand).length) {
+        create({ ...newSet(name, hand), font: true });
+        setMessage({
+          text: tr(
+            `เพิ่มฟอนต์ ${name} แล้ว เปิดสตูดิโอพิมพ์ได้เลย` +
+              (lacking ? ` (ขาด ${lacking} ตัว ใช้ลายมือตั้งต้นแทน)` : ""),
+            `Added ${name}. Open the studio and type` +
+              (lacking ? ` (${lacking} letters missing, the built-in hand writes them)` : ""),
+          ),
+        });
+      } else
+        setMessage({
+          text: tr(
+            `${file.name} ไม่ใช่ไฟล์ฟอนต์ที่เปิดได้`,
+            `${file.name} is not a font that can be opened`,
+          ),
+        });
+    });
   };
   const importHand = (file: File) => {
     if (!/\.json$/i.test(file.name)) {
-      importFont(file);
+      importFont([file]);
       return;
     }
     void file
@@ -166,7 +177,7 @@ export default function Library({
             </Button>
             {tab === "fonts" && (
               <F0nt
-                onFile={importFont}
+                onFiles={importFont}
                 message={message}
                 onClose={() => {
                   setMessage(null);

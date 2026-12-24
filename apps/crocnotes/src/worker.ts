@@ -173,9 +173,31 @@ const mcp = (origin: string) =>
     { maxRequestBodySize: 64 * 1024 },
   );
 
+/**
+ * f0nt.com sends no CORS header, so a font the person asks for is passed through here. Nothing is
+ * stored, only font files under f0nt's own folder, and only for this site's own pages.
+ */
+async function fontFile(request: Request, path: string): Promise<Response> {
+  const url = new URL(`https://www.f0nt.com/wp-content/files/${path}`);
+  if (
+    request.method !== "GET" ||
+    request.headers.get("sec-fetch-site") !== "same-origin" ||
+    !url.pathname.startsWith("/wp-content/files/") ||
+    !/\.(zip|ttf|otf)$/i.test(url.pathname)
+  )
+    return new Response(null, { status: 404 });
+  const file = await fetch(url);
+  return new Response(file.ok ? file.body : null, {
+    status: file.ok ? 200 : 502,
+    headers: { "content-type": "application/octet-stream", "x-content-type-options": "nosniff" },
+  });
+}
+
 export default {
   fetch(request: Request, env: Parameters<typeof gate.fetch>[1]): Promise<Response> {
     const { origin, pathname } = new URL(request.url);
+    if (pathname.startsWith("/f0nt-file/"))
+      return fontFile(request, pathname.slice("/f0nt-file/".length));
     return pathname === "/mcp" ? mcp(origin).fetch(request) : gate.fetch(request, env);
   },
 };

@@ -88,3 +88,20 @@ test("offers skills as prompts, and writes with a made-up hand unless told not t
   expect(mixed).not.toBe(await svg("off"));
   expect(mixed).toBe(await svg("mixed"));
 });
+
+test("a font file is passed through for this site only, and nothing else is", async () => {
+  const get = vi.spyOn(globalThis, "fetch").mockImplementation(async () => new Response("zip"));
+  const ask = (path: string, site = "same-origin") =>
+    worker.fetch(
+      new Request(`https://notes.test${path}`, { headers: { "sec-fetch-site": site } }),
+      env,
+    );
+  expect(await (await ask("/f0nt-file/a/b.zip")).text()).toBe("zip");
+  expect((get.mock.calls[0]?.[0] as URL).href).toBe(
+    "https://www.f0nt.com/wp-content/files/a/b.zip",
+  );
+  expect((await ask("/f0nt-file/a/b.zip", "cross-site")).status).toBe(404);
+  expect((await ask("/f0nt-file/..%2f..%2fwp-login.php")).status).toBe(404);
+  expect((await ask("/f0nt-file/x.php")).status).toBe(404);
+  expect(get).toHaveBeenCalledTimes(1);
+});

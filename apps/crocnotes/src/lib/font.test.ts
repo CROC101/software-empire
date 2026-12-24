@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { companions } from "../components/f0nt";
+import { describe, expect, it, test } from "vitest";
 import { outline, unzipFont } from "./font";
 import { toHand } from "./pen";
 import { buildZip } from "./office/zip";
@@ -21,4 +22,10 @@ describe("font import", () => {
     const glyph = { d: "M0 0L10 0L10 -10", w: 500, box: [0, -10, 10, 0] };
     expect(toHand({ ก: [glyph] })).toEqual({ ก: [glyph] });
   });
+});
+
+test("a set comes from the same maker and never from a demo", () => {
+  const font = (i: number, a: number, l = "c") => ({ i, a, l, t: [13], dl: ["m/f.zip"] });
+  const all = [font(1, 7), font(2, 7), font(3, 7, "cd"), font(4, 8)];
+  expect(companions(all, all[0] ?? font(1, 7)).map((f) => f.i)).toEqual([2]);
 });
