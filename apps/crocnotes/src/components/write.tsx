@@ -361,6 +361,10 @@ export function Write({
             </Button>
           </>
         }
+        onItems={(items, undoText) => {
+          if (undoText) replace({ items }, undoText);
+          else change({ items });
+        }}
         onBoxes={(boxes, undoText) => {
           if (undoText) replace({ boxes }, undoText);
           else change({ boxes });

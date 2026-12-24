@@ -1,0 +1,257 @@
+/** Shapes, sticky notes and pictures placed on a page, drawn into the page's SVG. */
+import { write, type Hand, type Look } from "./ink";
+
+export const SHAPES = [
+  "rect",
+  "round",
+  "ellipse",
+  "triangle",
+  "diamond",
+  "pentagon",
+  "hexagon",
+  "star",
+  "heart",
+  "bubble",
+  "line",
+  "arrow",
+] as const;
+export const KINDS = [...SHAPES, "note", "image"] as const;
+export type Kind = (typeof KINDS)[number];
+
+/** One thing on a page, in CSS px from its top left corner. Later in the list: nearer the front. */
+export type Item = {
+  id: string;
+  page: number;
+  kind: Kind;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** degrees around the middle */
+  turn: number;
+  /** #rrggbb, or empty for none */
+  fill: string;
+  line: string;
+  weight: number;
+  /** 10 to 100 percent */
+  solid: number;
+  flip: boolean;
+  locked: boolean;
+  /** words on a sticky note */
+  text: string;
+  /** a picture, as a data URL */
+  src: string;
+};
+
+export const MAX_ITEMS = 60;
+export const MAX_NOTE = 300;
+/** A synced document may hold 2 MB: pictures get most of it. */
+export const MAX_PICTURES = 1_500_000;
+const MIN = 16;
+const PICTURE = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/;
+
+type Size = { width: number; height: number };
+
+export function newItem(kind: Kind, page: number, size: Size, parts: Partial<Item> = {}): Item {
+  const flat = kind === "line" || kind === "arrow";
+  const w = parts.w ?? (kind === "note" ? 260 : 200);
+  const h = parts.h ?? (flat ? 40 : kind === "note" ? 220 : 200);
+  return {
+    id: crypto.randomUUID(),
+    page,
+    kind,
+    x: Math.round((size.width - w) / 2),
+    y: Math.round((size.height - h) / 3),
+    turn: 0,
+    fill: kind === "note" ? "#fff2a8" : flat || kind === "image" ? "" : "#bfe3ff",
+    line: kind === "note" || kind === "image" ? "" : "#1f2937",
+    weight: 4,
+    solid: 100,
+    flip: false,
+    locked: false,
+    text: "",
+    src: "",
+    ...parts,
+    w,
+    h,
+  };
+}
+
+const colour = (value: unknown, other: string) =>
+  value === "" || (typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value)) ? value : other;
+const within = (value: unknown, low: number, high: number, other: number) =>
+  typeof value === "number" && Number.isFinite(value)
+    ? Math.round(Math.min(high, Math.max(low, value)))
+    : other;
+
+/** Items from storage or the account. All of it ends up in SVG: nothing unchecked gets through. */
+export function toItems(value: unknown): Item[] {
+  let room = MAX_PICTURES;
+  return (Array.isArray(value) ? (value as unknown[]) : [])
+    .flatMap((raw) => {
+      const item = (raw ?? {}) as Partial<Item>;
+      if (typeof item.id !== "string" || !KINDS.includes(item.kind as Kind)) return [];
+      const src = typeof item.src === "string" && PICTURE.test(item.src) ? item.src : "";
+      if (item.kind === "image" && (!src || src.length > room)) return [];
+      if (item.kind === "image") room -= src.length;
+      const base = newItem(item.kind as Kind, 0, { width: 0, height: 0 });
+      return [
+        {
+          ...base,
+          id: item.id,
+          page: within(item.page, 0, 1999, 0),
+          x: within(item.x, -2000, 2000, 0),
+          y: within(item.y, -2000, 2000, 0),
+          w: within(item.w, MIN, 2000, base.w),
+          h: within(item.h, MIN, 2000, base.h),
+          turn: within(item.turn, 0, 359, 0),
+          fill: colour(item.fill, base.fill),
+          line: colour(item.line, base.line),
+          weight: within(item.weight, 0, 40, base.weight),
+          solid: within(item.solid, 10, 100, 100),
+          flip: item.flip === true,
+          locked: item.locked === true,
+          text: typeof item.text === "string" ? item.text.slice(0, MAX_NOTE) : "",
+          src: item.kind === "image" ? src : "",
+        },
+      ];
+    })
+    .slice(0, MAX_ITEMS);
+}
+
+const POINTS: Partial<Record<Kind, [number, number][]>> = {
+  triangle: [
+    [50, 0],
+    [100, 100],
+    [0, 100],
+  ],
+  diamond: [
+    [50, 0],
+    [100, 50],
+    [50, 100],
+    [0, 50],
+  ],
+  pentagon: [
+    [50, 0],
+    [100, 38],
+    [82, 100],
+    [18, 100],
+    [0, 38],
+  ],
+  hexagon: [
+    [25, 0],
+    [75, 0],
+    [100, 50],
+    [75, 100],
+    [25, 100],
+    [0, 50],
+  ],
+  star: [
+    [50, 0],
+    [61, 35],
+    [98, 35],
+    [68, 57],
+    [79, 91],
+    [50, 70],
+    [21, 91],
+    [32, 57],
+    [2, 35],
+    [39, 35],
+  ],
+};
+
+/** The outline of a shape inside a w by h box. */
+export function outline(kind: Kind, w: number, h: number): string {
+  const points = POINTS[kind];
+  if (points) return `M${points.map(([x, y]) => `${(x * w) / 100} ${(y * h) / 100}`).join("L")}Z`;
+  if (kind === "line") return `M0 ${h / 2}H${w}`;
+  if (kind === "arrow") {
+    const head = Math.min(w / 3, Math.max(h / 2, 12));
+    return `M0 ${h / 2}H${w}M${w - head} ${h / 2 - head / 2}L${w} ${h / 2}L${w - head} ${h / 2 + head / 2}`;
+  }
+  if (kind === "ellipse")
+    return `M0 ${h / 2}a${w / 2} ${h / 2} 0 1 0 ${w} 0a${w / 2} ${h / 2} 0 1 0 ${-w} 0Z`;
+  if (kind === "heart")
+    return `M${w / 2} ${h}C${-w * 0.25} ${h * 0.55} ${w * 0.05} ${-h * 0.2} ${w / 2} ${h * 0.22}C${w * 0.95} ${-h * 0.2} ${w * 1.25} ${h * 0.55} ${w / 2} ${h}Z`;
+  const r = kind === "round" || kind === "bubble" ? Math.min(w, h) / 6 : 0;
+  const b = kind === "bubble" ? h * 0.8 : h;
+  const box = `M${r} 0H${w - r}Q${w} 0 ${w} ${r}V${b - r}Q${w} ${b} ${w - r} ${b}`;
+  const tail = kind === "bubble" ? `H${w * 0.4}L${w * 0.15} ${h}L${w * 0.2} ${b}` : "";
+  return `${box}${tail}H${r}Q0 ${b} 0 ${b - r}V${r}Q0 0 ${r} 0Z`;
+}
+
+function draw(item: Item, look: Look, hand?: Hand): string {
+  const { x, y, w, h, turn, solid, flip, kind } = item;
+  const paint = `fill="${item.fill || "none"}" stroke="${item.line || "none"}" stroke-width="${item.weight}" stroke-linejoin="round" stroke-linecap="round"`;
+  let body: string;
+  if (kind === "image") {
+    body = `<image href="${item.src}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
+  } else if (kind === "note") {
+    const sheet = { width: w, height: h, left: 14, right: 14, bottom: 0, bare: true };
+    // the first line of a sheet is written two lines down: bring it up to the top of the note
+    const up = Math.round((look.size * look.leading) / 100) - 8;
+    const words = item.text ? (write(item.text, look, hand, sheet).pages[0] ?? "") : "";
+    body =
+      `<rect width="${w}" height="${h}" ${paint}/>` +
+      words.replace("<svg", `<svg x="0" y="${-up}"`);
+  } else {
+    body = `<path d="${outline(kind, w, h)}" ${paint}/>`;
+  }
+  // a mirrored picture or shape; words are never mirrored
+  const mirror = flip && kind !== "note" ? ` translate(${w} 0) scale(-1 1)` : "";
+  return `<g transform="translate(${x} ${y}) rotate(${turn} ${w / 2} ${h / 2})${mirror}" opacity="${solid / 100}">${body}</g>`;
+}
+
+export function withItems(svg: string, items: Item[], look: Look, hand?: Hand): string {
+  if (!items.length) return svg;
+  const layers = items.map((item) => draw(item, look, hand)).join("");
+  return svg.replace(/<\/svg>$/, () => `${layers}</svg>`);
+}
+
+/** New width and height while the top left corner stays where it is on a turned item. */
+export function resize(item: Item, w: number, h: number): Item {
+  const [wide, high] = [within(w, MIN, 2000, item.w), within(h, MIN, 2000, item.h)];
+  const a = (item.turn * Math.PI) / 180;
+  const [dx, dy] = [(wide - item.w) / 2, (high - item.h) / 2];
+  return {
+    ...item,
+    w: wide,
+    h: high,
+    x: Math.round(item.x + dx * Math.cos(a) - dy * Math.sin(a) - dx),
+    y: Math.round(item.y + dx * Math.sin(a) + dy * Math.cos(a) - dy),
+  };
+}
+
+/** Pulls a moved item to the middle of the page or to its margins when it is close. */
+export function snap(item: Item, size: Size): Item {
+  const near = (at: number, span: number, page: number) => {
+    const spots = [48, (page - span) / 2, page - 48 - span];
+    return Math.round(spots.find((spot) => Math.abs(spot - at) < 8) ?? at);
+  };
+  return { ...item, x: near(item.x, item.w, size.width), y: near(item.y, item.h, size.height) };
+}
+
+export type Align = "left" | "centre" | "right" | "top" | "middle" | "bottom";
+
+export function align(item: Item, to: Align, size: Size): Item {
+  const x = { left: 0, centre: (size.width - item.w) / 2, right: size.width - item.w };
+  const y = { top: 0, middle: (size.height - item.h) / 2, bottom: size.height - item.h };
+  return to in x
+    ? { ...item, x: Math.round(x[to as keyof typeof x]) }
+    : { ...item, y: Math.round(y[to as keyof typeof y]) };
+}
+
+/** Moves one item a step, or all the way, towards the front (1) or the back (-1). */
+export function reorder(items: Item[], id: string, way: 1 | -1, all = false): Item[] {
+  const item = items.find((i) => i.id === id);
+  if (!item) return items;
+  const onPage = items.filter((i) => i.page === item.page);
+  const at = onPage.indexOf(item);
+  const to = all ? (way > 0 ? onPage.length - 1 : 0) : at + way;
+  if (to < 0 || to >= onPage.length) return items;
+  onPage.splice(at, 1);
+  onPage.splice(to, 0, item);
+  // other pages keep their places: only this page's slots are refilled
+  let next = 0;
+  return items.map((i) => (i.page === item.page ? (onPage[next++] as Item) : i));
+}

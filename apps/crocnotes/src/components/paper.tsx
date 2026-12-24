@@ -10,6 +10,7 @@ import {
 } from "react";
 import { withBoxes } from "@/lib/compose";
 import { BOX_WIDTH, MAX_BOX_TEXT, MAX_BOXES, type Box, type Doc } from "@/lib/doc";
+import { withItems, type Item } from "@/lib/items";
 import { nib } from "@/lib/nib";
 import { INKS, pageOf, write, type Hand } from "@/lib/ink";
 import { NAME } from "@/lib/name";
@@ -19,6 +20,7 @@ import { Formats } from "./formats";
 import { INK_NAMES } from "@/lib/words";
 import { Choice, Dialog, type Message } from "./controls";
 import { Ink } from "./ink";
+import { AddItems, ItemBar, ItemHandles } from "./items";
 
 const ZOOMS = [50, 75, 100, 125, 150];
 const MOVES: Record<string, [number, number]> = {
@@ -40,6 +42,7 @@ export function Paper({
   under,
   onStrokes,
   onBoxes,
+  onItems,
   onMessage,
   tools,
 }: {
@@ -50,6 +53,7 @@ export function Paper({
   under: (svg: string) => string;
   onStrokes: (strokes: Stroke[], undoText?: string) => void;
   onBoxes: (boxes: Box[], undoText?: string) => void;
+  onItems: (items: Item[], undoText?: string) => void;
   onMessage: (message: Message) => void;
 }) {
   const [pen, setPen] = useState(false);
@@ -62,6 +66,7 @@ export function Paper({
     pages.length,
     ...doc.strokes.map((stroke) => stroke.page + 1),
     ...doc.boxes.map((box) => box.page + 1),
+    ...doc.items.map((item) => item.page + 1),
   );
   const empty = useMemo(() => write("", look).pages[0] ?? "", [look]);
   const size = pageOf(look);
@@ -69,12 +74,21 @@ export function Paper({
   const [placing, setPlacing] = useState(false);
   const [picked, setPicked] = useState("");
   const box = doc.boxes.find((b) => b.id === picked);
+  const item = doc.items.find((i) => i.id === picked);
+  const [adding, setAdding] = useState(false);
+  const [target, setTarget] = useState(0);
+  const targetPage = Math.min(target, count - 1);
   /** the page as it is taken out: text, boxes and pen lines */
   const composed = (page: number) =>
     under(
       withStrokes(
         withBoxes(
-          pages[page] ?? empty,
+          withItems(
+            pages[page] ?? empty,
+            doc.items.filter((i) => i.page === page),
+            look,
+            hand,
+          ),
           doc.boxes.filter((b) => b.page === page),
           look,
           hand,
@@ -164,6 +178,17 @@ export function Paper({
         >
           {tr("เพิ่มกล่องข้อความ", "Add text box")}
         </Button>
+        <Button
+          size="sm"
+          variant={adding ? "default" : "outline"}
+          aria-expanded={adding}
+          onClick={() => {
+            setAdding(!adding);
+            setPen(false);
+          }}
+        >
+          {tr("รูปทรง โน้ต รูปภาพ", "Shapes, notes, pictures")}
+        </Button>
         <label className="gn-zoom">
           {tr("ซูม", "Zoom")}
           <select
@@ -199,6 +224,40 @@ export function Paper({
           {tr("พิมพ์หรือเก็บเป็น PDF", "Print or save as PDF")}
         </Button>
       </div>
+      {adding && (
+        <div className="gn-box-edit">
+          {count > 1 && (
+            <label className="gn-zoom">
+              {tr("ใส่ในหน้า", "Add to page")}
+              <select
+                value={targetPage}
+                onChange={(e) => {
+                  setTarget(Number(e.target.value));
+                }}
+              >
+                {Array.from({ length: count }, (_, page) => (
+                  <option key={page} value={page}>
+                    {page + 1}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <AddItems
+            page={targetPage}
+            size={size}
+            items={doc.items}
+            onAdd={(next) => {
+              setPicked(next.id);
+              setPen(false);
+              onItems([...doc.items, next]);
+            }}
+            onFail={(text) => {
+              onMessage({ text });
+            }}
+          />
+        </div>
+      )}
       {box && (
         <div className="gn-box-edit">
           <label>
@@ -266,7 +325,21 @@ export function Paper({
               }}
             >
               <div className="gn-paper" style={{ aspectRatio: `${size.width} / ${size.height}` }}>
-                <Page svg={under(boxes.length ? withBoxes(svg, boxes, look, hand) : svg)} />
+                <Page
+                  svg={under(
+                    withBoxes(
+                      withItems(
+                        svg,
+                        doc.items.filter((i) => i.page === page),
+                        look,
+                        hand,
+                      ),
+                      boxes,
+                      look,
+                      hand,
+                    ),
+                  )}
+                />
                 <Ink
                   box={[0, 0, size.width, size.height]}
                   step={1.5}
@@ -318,6 +391,24 @@ export function Paper({
                         ...doc.boxes,
                         { id, page, x: Math.round(x), y: Math.round(y), text: "" },
                       ]);
+                    }}
+                  />
+                )}
+                {!pen && !placing && (
+                  <ItemHandles
+                    items={doc.items.filter((i) => i.page === page)}
+                    size={size}
+                    picked={picked}
+                    onPick={setPicked}
+                    onItem={(next) => {
+                      onItems(doc.items.map((i) => (i.id === next.id ? next : i)));
+                    }}
+                    onRemove={(gone) => {
+                      setPicked("");
+                      onItems(
+                        doc.items.filter((i) => i !== gone),
+                        tr("ลบแล้ว", "Deleted"),
+                      );
                     }}
                   />
                 )}
@@ -397,6 +488,17 @@ export function Paper({
           );
         })}
       </div>
+      {item && (
+        <ItemBar
+          item={item}
+          items={doc.items}
+          size={size}
+          onItems={onItems}
+          onClose={() => {
+            setPicked("");
+          }}
+        />
+      )}
     </section>
   );
 }

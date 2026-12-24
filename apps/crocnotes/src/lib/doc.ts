@@ -1,6 +1,7 @@
 import { tr } from "./lang";
 /** The open work: the note, plus the pen lines that stay in this browser. */
 import { LOOK } from "./ink";
+import { toItems, type Item } from "./items";
 import { toLook, type Note } from "./link";
 import { toStrokes, type Stroke } from "./pen";
 
@@ -10,6 +11,7 @@ export type Box = { id: string; page: number; x: number; y: number; text: string
 export type Doc = Note & {
   strokes: Stroke[];
   boxes: Box[];
+  items: Item[];
   /** ids of the handwriting sets to write with, empty: all of them */
   sets: string[];
   id: string;
@@ -41,6 +43,7 @@ export const newDoc = (parts: Partial<Doc> = {}): Doc => ({
   look: LOOK,
   strokes: [],
   boxes: [],
+  items: [],
   sets: [],
   ...parts,
 });
@@ -71,6 +74,7 @@ export function toDoc(value: unknown): Doc {
     look: toLook(raw.look),
     strokes: toStrokes(raw.strokes),
     boxes: toBoxes(raw.boxes),
+    items: toItems(raw.items),
     sets: Array.isArray(raw.sets) ? raw.sets.filter((id) => typeof id === "string") : [],
   });
 }

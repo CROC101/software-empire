@@ -14,13 +14,13 @@ export function Look({ settings, photo }: { settings: Settings; photo: string })
 }
 
 /** A chosen picture, shrunk so it fits in browser storage. */
-export async function shrink(file: File) {
+export async function shrink(file: File, max = 1600, type = "image/jpeg") {
   const image = await createImageBitmap(file);
-  const scale = Math.min(1, 1600 / Math.max(image.width, image.height));
+  const scale = Math.min(1, max / Math.max(image.width, image.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(image.width * scale);
   canvas.height = Math.round(image.height * scale);
   canvas.getContext("2d")?.drawImage(image, 0, 0, canvas.width, canvas.height);
   image.close();
-  return canvas.toDataURL("image/jpeg", 0.8);
+  return canvas.toDataURL(type, 0.8);
 }

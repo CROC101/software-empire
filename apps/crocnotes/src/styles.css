@@ -2165,3 +2165,90 @@ body {
     padding: 1rem;
   }
 }
+
+/* shapes, notes and pictures on the page */
+.gn-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+}
+.gn-add > button[title] {
+  width: 2.75rem;
+  height: 2.5rem;
+  padding: 0.25rem;
+  border: 1px solid var(--gn-line);
+  border-radius: 0.5rem;
+  background: var(--background);
+}
+.gn-add > button[title]:hover {
+  border-color: var(--gn-red);
+}
+.gn-add > button[title]:disabled {
+  opacity: 0.4;
+}
+.gn-add svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.gn-item {
+  position: absolute;
+  z-index: 1;
+  cursor: move;
+  touch-action: none;
+}
+.gn-item[aria-pressed="true"] {
+  z-index: 2;
+  outline: 2px solid var(--gn-red);
+}
+.gn-item:hover {
+  outline: 1px dashed rgb(0 0 0 / 0.4);
+}
+.gn-corner {
+  position: absolute;
+  right: -0.625rem;
+  bottom: -0.625rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid var(--gn-red);
+  border-radius: 50%;
+  background: #fff;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+.gn-colour {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.gn-box-edit .gn-colour label {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+.gn-box-edit .gn-slide {
+  flex: 0 1 10rem;
+}
+/* below the sheets, so that choosing something never pushes the paper away from the pointer */
+.gn-item-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  max-height: 40vh;
+  overflow-y: auto;
+  border-top: 1px solid var(--gn-line);
+}
+@media (max-width: 40rem) {
+  .gn-item-bar {
+    bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+}
+@media print {
+  .gn-item,
+  .gn-add {
+    display: none !important;
+  }
+}

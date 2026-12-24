@@ -1,0 +1,363 @@
+/** Putting shapes, notes and pictures on a page and changing them. */
+import { Button } from "@empire/ui";
+import type { PointerEvent } from "react";
+import { tr } from "@/lib/lang";
+import {
+  align,
+  MAX_ITEMS,
+  MAX_NOTE,
+  MAX_PICTURES,
+  newItem,
+  outline,
+  reorder,
+  resize,
+  SHAPES,
+  snap,
+  type Align,
+  type Item,
+  type Kind,
+} from "@/lib/items";
+import { FileButton } from "./controls";
+import { shrink } from "./look";
+
+type Size = { width: number; height: number };
+
+const NAMES: Record<Kind, string> = {
+  rect: tr("สี่เหลี่ยม", "Rectangle"),
+  round: tr("สี่เหลี่ยมมน", "Rounded"),
+  ellipse: tr("วงกลม", "Circle"),
+  triangle: tr("สามเหลี่ยม", "Triangle"),
+  diamond: tr("ข้าวหลามตัด", "Diamond"),
+  pentagon: tr("ห้าเหลี่ยม", "Pentagon"),
+  hexagon: tr("หกเหลี่ยม", "Hexagon"),
+  star: tr("ดาว", "Star"),
+  heart: tr("หัวใจ", "Heart"),
+  bubble: tr("กล่องคำพูด", "Speech bubble"),
+  line: tr("เส้นตรง", "Line"),
+  arrow: tr("ลูกศร", "Arrow"),
+  note: tr("กระดาษโน้ต", "Sticky note"),
+  image: tr("รูปภาพ", "Picture"),
+};
+const ALIGNS: [Align, string][] = [
+  ["left", tr("ชิดซ้าย", "Left")],
+  ["centre", tr("กลางแนวนอน", "Centre")],
+  ["right", tr("ชิดขวา", "Right")],
+  ["top", tr("ชิดบน", "Top")],
+  ["middle", tr("กลางแนวตั้ง", "Middle")],
+  ["bottom", tr("ชิดล่าง", "Bottom")],
+];
+
+/** The things that can be added. New ones go on `page`. */
+export function AddItems({
+  page,
+  size,
+  items,
+  onAdd,
+  onFail,
+}: {
+  page: number;
+  size: Size;
+  items: Item[];
+  onAdd: (item: Item) => void;
+  onFail: (text: string) => void;
+}) {
+  const full = items.length >= MAX_ITEMS;
+  /** each new thing lands a little further on, so that none hides another */
+  const put = (item: Item) => {
+    const step = (items.filter((i) => i.page === page).length % 8) * 24;
+    onAdd({ ...item, x: item.x + step, y: item.y + step });
+  };
+  async function picture(file: File) {
+    try {
+      const src = await shrink(file, 900, "image/webp");
+      const used = items.reduce((sum, item) => sum + item.src.length, 0);
+      if (used + src.length > MAX_PICTURES) {
+        onFail(tr("รูปในเอกสารนี้เต็มแล้ว", "This document has no room for more pictures"));
+        return;
+      }
+      const image = new Image();
+      image.src = src;
+      await image.decode();
+      const scale = Math.min(1, 360 / Math.max(image.width, image.height));
+      put(
+        newItem("image", page, size, {
+          src,
+          w: Math.round(image.width * scale),
+          h: Math.round(image.height * scale),
+        }),
+      );
+    } catch {
+      onFail(
+        tr("เปิดไฟล์นี้ไม่ได้ ลองเป็น JPG หรือ PNG", "Can't open this file. Try a JPG or PNG"),
+      );
+    }
+  }
+  return (
+    <div className="gn-add" role="group" aria-label={tr("ของที่เพิ่มได้", "Things to add")}>
+      {SHAPES.map((kind) => (
+        <button
+          key={kind}
+          type="button"
+          title={NAMES[kind]}
+          aria-label={tr(`เพิ่ม${NAMES[kind]}`, `Add ${NAMES[kind]}`)}
+          disabled={full}
+          onClick={() => {
+            put(newItem(kind, page, size));
+          }}
+        >
+          <svg viewBox="-3 -3 38 30" aria-hidden>
+            <path d={outline(kind, 32, 24)} />
+          </svg>
+        </button>
+      ))}
+      <Button
+        size="sm"
+        variant="outline"
+        disabled={full}
+        onClick={() => {
+          put(newItem("note", page, size));
+        }}
+      >
+        {NAMES.note}
+      </Button>
+      {!full && (
+        <FileButton accept="image/*" onFile={(file) => void picture(file)}>
+          {NAMES.image}
+        </FileButton>
+      )}
+    </div>
+  );
+}
+
+/** Handles over the items of one page: drag to move, the corner to resize, arrow keys too. */
+export function ItemHandles({
+  items,
+  size,
+  picked,
+  onPick,
+  onItem,
+  onRemove,
+}: {
+  items: Item[];
+  size: Size;
+  picked: string;
+  onPick: (id: string) => void;
+  onItem: (item: Item) => void;
+  onRemove: (item: Item) => void;
+}) {
+  const drag = (e: PointerEvent<HTMLElement>, item: Item, corner: boolean) => {
+    e.stopPropagation();
+    onPick(item.id);
+    if (item.locked) return;
+    const handle = e.currentTarget;
+    const frame = handle.closest(".gn-paper")?.getBoundingClientRect();
+    const scale = size.width / (frame?.width || size.width);
+    const box = (corner ? handle.parentElement : handle) as HTMLElement;
+    const [fromX, fromY] = [e.clientX, e.clientY];
+    const moved = (at: globalThis.PointerEvent): Item => {
+      const [dx, dy] = [(at.clientX - fromX) * scale, (at.clientY - fromY) * scale];
+      if (!corner) return snap({ ...item, x: item.x + dx, y: item.y + dy }, size);
+      // the corner is pulled along the item's own axes, however it is turned
+      const a = (item.turn * Math.PI) / 180;
+      const w = item.w + dx * Math.cos(a) + dy * Math.sin(a);
+      const h = item.h + dy * Math.cos(a) - dx * Math.sin(a);
+      // a picture keeps its shape
+      return resize(item, w, item.kind === "image" ? (w * item.h) / item.w : h);
+    };
+    const show = (next: Item) => {
+      box.style.left = `${(next.x / size.width) * 100}%`;
+      box.style.top = `${(next.y / size.height) * 100}%`;
+      box.style.width = `${(next.w / size.width) * 100}%`;
+      box.style.height = `${(next.h / size.height) * 100}%`;
+    };
+    handle.setPointerCapture(e.pointerId);
+    handle.onpointermove = (at) => {
+      show(moved(at));
+    };
+    handle.onpointerup = handle.onpointercancel = (at) => {
+      handle.onpointermove = handle.onpointerup = handle.onpointercancel = null;
+      const next = at.type === "pointerup" ? moved(at) : item;
+      show(next);
+      if (Math.abs(at.clientX - fromX) + Math.abs(at.clientY - fromY) > 3) onItem(next);
+    };
+  };
+
+  return items.map((item, i) => (
+    <div
+      key={item.id}
+      role="button"
+      tabIndex={0}
+      className="gn-item"
+      aria-label={tr(
+        `${NAMES[item.kind]} ชิ้นที่ ${i + 1} ลากหรือกดลูกศรเพื่อย้าย กด Delete เพื่อลบ`,
+        `${NAMES[item.kind]} ${i + 1}. Drag or use arrow keys to move, Delete to remove`,
+      )}
+      aria-pressed={item.id === picked}
+      style={{
+        left: `${(item.x / size.width) * 100}%`,
+        top: `${(item.y / size.height) * 100}%`,
+        width: `${(item.w / size.width) * 100}%`,
+        height: `${(item.h / size.height) * 100}%`,
+        rotate: `${item.turn}deg`,
+      }}
+      onPointerDown={(e) => {
+        drag(e, item, false);
+      }}
+      onKeyDown={(e) => {
+        const step = e.shiftKey ? 1 : 8;
+        const move = {
+          ArrowLeft: [-step, 0],
+          ArrowRight: [step, 0],
+          ArrowUp: [0, -step],
+          ArrowDown: [0, step],
+        }[e.key];
+        if (e.key === "Enter" || e.key === " ") onPick(item.id);
+        else if (e.key === "Delete" && !item.locked) onRemove(item);
+        else if (move && !item.locked) {
+          onItem({ ...item, x: item.x + (move[0] ?? 0), y: item.y + (move[1] ?? 0) });
+        } else return;
+        e.preventDefault();
+      }}
+    >
+      {item.id === picked && !item.locked && (
+        <span
+          aria-hidden
+          className="gn-corner"
+          onPointerDown={(e) => {
+            drag(e, item, true);
+          }}
+        />
+      )}
+    </div>
+  ));
+}
+
+/** Everything that can be changed on the chosen item. */
+export function ItemBar({
+  item,
+  items,
+  size,
+  onItems,
+  onClose,
+}: {
+  item: Item;
+  items: Item[];
+  size: Size;
+  onItems: (items: Item[], undoText?: string) => void;
+  onClose: () => void;
+}) {
+  const set = (parts: Partial<Item>) => {
+    onItems(items.map((i) => (i === item ? { ...i, ...parts } : i)));
+  };
+  const act = (label: string, run: () => void, off = false) => (
+    <Button size="sm" variant="outline" disabled={off} onClick={run}>
+      {label}
+    </Button>
+  );
+  const slide = (label: string, key: "turn" | "solid" | "weight", min: number, max: number) => (
+    <label className="gn-slide">
+      {label}
+      <input
+        type="range"
+        min={min}
+        max={max}
+        value={item[key]}
+        disabled={item.locked}
+        onChange={(e) => {
+          set({ [key]: Number(e.target.value) });
+        }}
+      />
+    </label>
+  );
+  const colour = (label: string, key: "fill" | "line") => (
+    <span className="gn-colour">
+      <label>
+        {label}
+        <input
+          type="color"
+          value={item[key] || "#ffffff"}
+          disabled={item.locked}
+          onChange={(e) => {
+            set({ [key]: e.target.value });
+          }}
+        />
+      </label>
+      {act(tr(`ไม่มี${label}`, `No ${label.toLowerCase()}`), () => set({ [key]: "" }), !item[key])}
+    </span>
+  );
+  return (
+    <div className="gn-box-edit gn-item-bar" role="group" aria-label={NAMES[item.kind]}>
+      {item.kind === "note" && (
+        <label>
+          {tr("ข้อความบนโน้ต", "Words on the note")}
+          <textarea
+            key={item.id}
+            value={item.text}
+            maxLength={MAX_NOTE}
+            spellCheck={false}
+            readOnly={item.locked}
+            onChange={(e) => {
+              set({ text: e.target.value });
+            }}
+          />
+        </label>
+      )}
+      {item.kind !== "image" && (
+        <>
+          {item.kind !== "line" && item.kind !== "arrow" && colour(tr("สีพื้น", "Fill"), "fill")}
+          {colour(tr("สีเส้น", "Line"), "line")}
+          {slide(tr("ความหนาเส้น", "Line width"), "weight", 0, 40)}
+        </>
+      )}
+      {slide(tr("หมุน", "Turn"), "turn", 0, 359)}
+      {slide(tr("ความทึบ", "Opacity"), "solid", 10, 100)}
+      {act(tr("ขึ้นหน้า", "Forward"), () => onItems(reorder(items, item.id, 1)))}
+      {act(tr("ลงหลัง", "Back"), () => onItems(reorder(items, item.id, -1)))}
+      {act(tr("หน้าสุด", "To front"), () => onItems(reorder(items, item.id, 1, true)))}
+      {act(tr("หลังสุด", "To back"), () => onItems(reorder(items, item.id, -1, true)))}
+      {ALIGNS.map(([to, label]) => (
+        <Button
+          key={to}
+          size="sm"
+          variant="ghost"
+          disabled={item.locked}
+          onClick={() => {
+            set(align(item, to, size));
+          }}
+        >
+          {label}
+        </Button>
+      ))}
+      {act(
+        tr("ทำสำเนา", "Duplicate"),
+        () => {
+          onItems([
+            ...items,
+            { ...item, id: crypto.randomUUID(), x: item.x + 24, y: item.y + 24, locked: false },
+          ]);
+        },
+        items.length >= MAX_ITEMS ||
+          items.reduce((sum, i) => sum + i.src.length, item.src.length) > MAX_PICTURES,
+      )}
+      {item.kind !== "note" &&
+        act(tr("กลับด้าน", "Flip"), () => set({ flip: !item.flip }), item.locked)}
+      {act(item.locked ? tr("ปลดล็อก", "Unlock") : tr("ล็อก", "Lock"), () => {
+        set({ locked: !item.locked });
+      })}
+      {act(
+        tr("ลบ", "Delete"),
+        () => {
+          onClose();
+          onItems(
+            items.filter((i) => i !== item),
+            tr("ลบแล้ว", "Deleted"),
+          );
+        },
+        item.locked,
+      )}
+      <Button size="sm" variant="ghost" onClick={onClose}>
+        {tr("เสร็จแล้ว", "Done")}
+      </Button>
+    </div>
+  );
+}
