@@ -22,7 +22,39 @@ export type Glyph = {
 /** Recorded letters, one entry per sample. Letters without samples use the built-in hand. */
 export type Hand = Record<string, Glyph[]>;
 
-export const PAPERS = ["lines", "grid", "dots", "blank", "ruled", "cream"] as const;
+export const PAPERS = [
+  "lines",
+  "grid",
+  "dots",
+  "blank",
+  "ruled",
+  "cream",
+  "cornell",
+  "todo",
+  "french",
+  "graph",
+  "iso",
+  "practice",
+  "music",
+  "kraft",
+  "pink",
+  "sky",
+  "photo",
+] as const;
+const TINTS: Partial<Record<(typeof PAPERS)[number], string>> = {
+  cream: "#f8f0da",
+  kraft: "#dcc199",
+  pink: "#ffeef3",
+  sky: "#eaf5ff",
+};
+/** The person's own picture behind a "photo" page. `photo` is a data URL from toPhoto. */
+export const withPaper = (svg: string, photo: string, solid: number) =>
+  photo
+    ? svg.replace(
+        "<defs>",
+        `<image href="${photo}" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" opacity="${solid / 100}"/><defs>`,
+      )
+    : svg;
 export const INKS = {
   blue: "#213f99",
   black: "#23262d",
@@ -387,8 +419,78 @@ function page(look: Look, sheet: Sheet, pitch: number, defs: string, felt: strin
   const { width, height, left, bare } = sheet;
   const rows = Array.from({ length: Math.floor(height / pitch) - 1 }, (_, i) => (i + 2) * pitch);
   const half = pitch / 2;
+  const across = (ys: number[], stroke: string, extra = "") =>
+    `<path d="${ys.map((y) => `M0 ${y}H${width}`).join("")}" stroke="${stroke}"${extra}/>`;
+  const tile = (id: string, w: number, h: number, inner: string, y = 0) =>
+    `<pattern id="${id}${pitch}" y="${y}" width="${w}" height="${h}" patternUnits="userSpaceOnUse">${inner}</pattern>` +
+    `<rect width="${width}" height="${height}" fill="url(#${id}${pitch})"/>`;
+  const margin = `<path d="M${left - 16} 0V${height}" stroke="#eba9a4"/>`;
+  const minor = pitch / 4;
   const paper = {
     blank: "",
+    photo: "",
+    cornell:
+      across(rows, "#c4d3e8") +
+      margin +
+      across([pitch, height - 4 * pitch], "#8aa4cc", ' stroke-width="2"'),
+    todo:
+      across(rows, "#c4d3e8") +
+      rows
+        .map(
+          (y) =>
+            `<rect x="${left - 40}" y="${y - 18}" width="14" height="14" rx="3" fill="none" stroke="#8aa4cc"/>`,
+        )
+        .join(""),
+    french:
+      tile(
+        "french",
+        pitch,
+        pitch,
+        `<path d="M0 ${minor}H${pitch}M0 ${minor * 2}H${pitch}M0 ${minor * 3}H${pitch}" stroke="#dbe3f4"/><path d="M0 0H${pitch}M0 0V${pitch}" stroke="#aabbe0" fill="none"/>`,
+      ) + margin,
+    graph:
+      tile(
+        "fine",
+        pitch / 8,
+        pitch / 8,
+        `<path d="M0 0H${pitch / 8}M0 0V${pitch / 8}" stroke="#e3efe4" fill="none"/>`,
+      ) +
+      tile(
+        "bold",
+        pitch,
+        pitch,
+        `<path d="M0 0H${pitch}M0 0V${pitch}" stroke="#a9ccae" fill="none"/>`,
+      ),
+    iso: tile(
+      "iso",
+      half,
+      half * 1.732,
+      [
+        [0, 0],
+        [half, 0],
+        [half / 2, half * 0.866],
+        [0, half * 1.732],
+        [half, half * 1.732],
+      ]
+        .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#b3c0d1"/>`)
+        .join(""),
+    ),
+    // the square with a cross that Chinese and Japanese children copy characters into
+    practice: tile(
+      "practice",
+      pitch,
+      pitch,
+      `<rect width="${pitch}" height="${pitch}" fill="none" stroke="#e2938c"/>` +
+        `<path d="M0 ${half}H${pitch}M${half} 0V${pitch}M0 0L${pitch} ${pitch}M${pitch} 0L0 ${pitch}" stroke="#f0c4c0" stroke-dasharray="4 4"/>`,
+      Math.round(look.size * 0.2),
+    ),
+    music: across(
+      rows.flatMap((y) => [0, 1, 2, 3, 4].map((n) => y - n * (pitch / 7))),
+      "#9aa0ab",
+    ),
+    kraft: across(rows, "#b59a72"),
+    pink: across(rows, "#f2c3d0"),
+    sky: across(rows, "#bcdaf2"),
     lines:
       `<path d="${rows.map((y) => `M0 ${y}H${width}`).join("")}" stroke="#bccfe6"/>` +
       `<path d="M${left - 16} 0V${height}" stroke="#eba9a4"/>`,
@@ -409,7 +511,7 @@ function page(look: Look, sheet: Sheet, pitch: number, defs: string, felt: strin
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">` +
     (bare
       ? ""
-      : `<rect width="${width}" height="${height}" fill="${look.paper === "cream" ? "#f8f0da" : "#fffefa"}"/>${paper}`) +
+      : `<rect width="${width}" height="${height}" fill="${TINTS[look.paper] ?? "#fffefa"}"/>${paper}`) +
     `<defs>${look.grain ? GRAIN : ""}${defs}</defs>` +
     (look.grain && !bare
       ? `<rect width="${width}" height="${height}" filter="url(#fibre)"/>`

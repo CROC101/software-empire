@@ -9,6 +9,17 @@ const papers = {
   blank: tr("เปล่า", "Blank"),
   ruled: tr("คัดลายมือ", "Practice"),
   cream: tr("ถนอมสายตา", "Easy on the eyes"),
+  cornell: tr("คอร์เนลจดเลคเชอร์", "Cornell notes"),
+  todo: tr("เช็กลิสต์", "Checklist"),
+  french: tr("ฝรั่งเศส", "French ruled"),
+  graph: tr("กราฟ", "Graph"),
+  iso: tr("ไอโซเมตริก", "Isometric"),
+  practice: tr("ช่องคัดจีน/ญี่ปุ่น", "Character squares"),
+  music: tr("โน้ตดนตรี", "Music staff"),
+  kraft: tr("คราฟต์", "Kraft"),
+  pink: tr("ชมพูอ่อน", "Pink"),
+  sky: tr("ฟ้าอ่อน", "Sky blue"),
+  photo: tr("รูปของฉัน", "My picture"),
 };
 const aligns = {
   left: tr("ชิดซ้าย", "Left"),

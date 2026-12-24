@@ -10,6 +10,31 @@ const SOURCES = [
   ["Pixabay", (q: string) => `https://pixabay.com/images/search/${q}/`],
 ] as const;
 
+/** Links to picture sites, and how to bring a picture back. */
+export function Finder({ topic }: { topic: string }) {
+  return (
+    <p className="gn-note">
+      {tr("หารูปสวย ๆ ได้ที่", "Find pictures on")}{" "}
+      {SOURCES.map(([name, url]) => (
+        <a
+          key={name}
+          className="gn-link"
+          href={url(encodeURIComponent(topic))}
+          target="_blank"
+          rel="noreferrer"
+        >
+          {name}
+        </a>
+      ))}
+      {". "}
+      {tr(
+        "คลิกขวาที่รูป เลือกคัดลอกรูปภาพ แล้วกลับมากด Ctrl+V รูปเป็นของเจ้าของ ใช้ส่วนตัวเท่านั้น",
+        "Right-click a picture, copy it, come back and press Ctrl+V. Pictures belong to their owners; keep them for personal use",
+      )}
+    </p>
+  );
+}
+
 export function Scenery({
   card,
   onChange,
@@ -58,25 +83,7 @@ export function Scenery({
           }}
         />
       </label>
-      <p className="gn-note">
-        {tr("หารูปสวย ๆ ได้ที่", "Find pictures on")}{" "}
-        {SOURCES.map(([name, url]) => (
-          <a
-            key={name}
-            className="gn-link"
-            href={url(encodeURIComponent(topic))}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {name}
-          </a>
-        ))}
-        {". "}
-        {tr(
-          "คลิกขวาที่รูป เลือกคัดลอกรูปภาพ แล้วกลับมากด Ctrl+V รูปเป็นของเจ้าของ ใช้ส่วนตัวเท่านั้น",
-          "Right-click a picture, copy it, come back and press Ctrl+V. Pictures belong to their owners; keep them for personal use",
-        )}
-      </p>
+      <Finder topic={topic} />
       {has && (
         <>
           <label className="gn-check">

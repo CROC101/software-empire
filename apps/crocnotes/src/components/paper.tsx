@@ -37,6 +37,7 @@ const Page = memo(function Page({ svg }: { svg: string }) {
 export function Paper({
   doc,
   hand,
+  under,
   onStrokes,
   onBoxes,
   onMessage,
@@ -45,6 +46,8 @@ export function Paper({
   doc: Doc;
   tools?: ReactNode;
   hand: Hand | undefined;
+  /** puts the person's own paper picture under a finished page */
+  under: (svg: string) => string;
   onStrokes: (strokes: Stroke[], undoText?: string) => void;
   onBoxes: (boxes: Box[], undoText?: string) => void;
   onMessage: (message: Message) => void;
@@ -68,14 +71,16 @@ export function Paper({
   const box = doc.boxes.find((b) => b.id === picked);
   /** the page as it is taken out: text, boxes and pen lines */
   const composed = (page: number) =>
-    withStrokes(
-      withBoxes(
-        pages[page] ?? empty,
-        doc.boxes.filter((b) => b.page === page),
-        look,
-        hand,
+    under(
+      withStrokes(
+        withBoxes(
+          pages[page] ?? empty,
+          doc.boxes.filter((b) => b.page === page),
+          look,
+          hand,
+        ),
+        doc.strokes.filter((stroke) => stroke.page === page),
       ),
-      doc.strokes.filter((stroke) => stroke.page === page),
     );
   const move = (id: string, x: number, y: number) => {
     const inside = (n: number, max: number) => Math.round(Math.min(max - 24, Math.max(0, n)));
@@ -261,7 +266,7 @@ export function Paper({
               }}
             >
               <div className="gn-paper" style={{ aspectRatio: `${size.width} / ${size.height}` }}>
-                <Page svg={boxes.length ? withBoxes(svg, boxes, look, hand) : svg} />
+                <Page svg={under(boxes.length ? withBoxes(svg, boxes, look, hand) : svg)} />
                 <Ink
                   box={[0, 0, size.width, size.height]}
                   step={1.5}

@@ -2,11 +2,14 @@ import { tr } from "../lib/lang";
 import { Button } from "@empire/ui";
 import { useRef, useState, type ReactNode } from "react";
 import { decodeText, highlight, MAX_TEXT, type Doc } from "@/lib/doc";
-import { LATIN, LEADING, SIZE, VARY, vary, VARY_KEYS, type Hand } from "@/lib/ink";
+import { LATIN, LEADING, SIZE, VARY, vary, VARY_KEYS, withPaper, type Hand } from "@/lib/ink";
+import { toPhoto } from "@/lib/settings";
+import { useStored } from "@/lib/stored";
 import { toHash } from "@/lib/link";
 import { ALIGN_NAMES, HANDS, INK_NAMES, MARKER_NAMES, PAPER_NAMES, VARY_NAMES } from "@/lib/words";
 import { Choice, CopyButton, Dialog, FileButton, Notice, type Message } from "./controls";
 import { Paper } from "./paper";
+import { PaperPhoto } from "./paper-photo";
 
 export function Write({
   doc,
@@ -30,6 +33,11 @@ export function Write({
   // the caller keys this component by document, so each one has its own history
   const [history, setHistory] = useState<{ past: Doc[]; future: Doc[] }>({ past: [], future: [] });
   const [wide, setWide] = useState(false);
+  // one paper picture for the device: documents only remember that they use it
+  const [photo, setPhoto, photoFailed] = useStored("crocnotes-paper-photo", toPhoto);
+  const [solid, setSolid] = useStored("crocnotes-paper-solid", (raw) =>
+    typeof raw === "number" && raw >= 10 && raw <= 100 ? raw : 60,
+  );
   const last = useRef(0);
   const save = (next: Doc) => {
     // one burst of typing is one step back
@@ -152,6 +160,9 @@ export function Write({
             look({ paper });
           }}
         />
+        {doc.look.paper === "photo" && (
+          <PaperPhoto solid={solid} failed={photoFailed} onSolid={setSolid} onPhoto={setPhoto} />
+        )}
         <Choice
           legend={tr("แนวกระดาษ", "Orientation")}
           value={doc.look.landscape ? "wide" : "tall"}
@@ -312,6 +323,7 @@ export function Write({
       </section>
       <Paper
         doc={doc}
+        under={(svg) => (doc.look.paper === "photo" ? withPaper(svg, photo, solid) : svg)}
         hand={own ? hand : undefined}
         onMessage={onMessage}
         tools={
