@@ -12,6 +12,9 @@ import {
   ROUGH,
   toCard,
   WISHES,
+  CARD_KEY,
+  stamped,
+  type Card,
 } from "@/lib/card";
 import type { Hand } from "@/lib/ink";
 import { download, toPdf, toPng } from "@/lib/pen";
@@ -36,7 +39,10 @@ export default function CardTab({
   onOwn: (own: boolean) => void;
   onRecord: () => void;
 }) {
-  const [card, setCard, failed] = useStored("goodnotes-card", toCard);
+  const [card, store, failed] = useStored(CARD_KEY, toCard);
+  const setCard = (next: Card) => {
+    store(stamped(next));
+  };
   const [error, setError] = useState("");
   const [format, setFormat] = useState<Format>("png");
   const recorded = Object.keys(hand).length;

@@ -128,15 +128,32 @@ export function Notice({ message, onClose }: { message: Message | null; onClose:
 }
 
 /** A button that opens a window over the page. The browser keeps the focus inside it. */
-export function Dialog({ label, children }: { label: string; children: ReactNode }) {
+export function Dialog({
+  label,
+  title = label,
+  onOpen,
+  children,
+}: {
+  label: string;
+  title?: string;
+  onOpen?: () => void;
+  children: ReactNode;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   return (
     <>
-      <Button size="sm" variant="outline" onClick={() => ref.current?.showModal()}>
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={() => {
+          onOpen?.();
+          ref.current?.showModal();
+        }}
+      >
         {label}
       </Button>
-      <dialog ref={ref} className="gn-dialog" aria-label={label}>
-        <h2>{label}</h2>
+      <dialog ref={ref} className="gn-dialog" aria-label={title}>
+        <h2>{title}</h2>
         {children}
         <form method="dialog">
           <Button size="sm" type="submit" variant="ghost">

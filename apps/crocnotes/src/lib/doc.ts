@@ -9,6 +9,8 @@ export type Box = { id: string; page: number; x: number; y: number; text: string
 export type Doc = Note & {
   strokes: Stroke[];
   boxes: Box[];
+  /** ids of the handwriting sets to write with, empty: all of them */
+  sets: string[];
   id: string;
   /** empty: the first line of the text names the document */
   title: string;
@@ -42,6 +44,7 @@ export const newDoc = (parts: Partial<Doc> = {}): Doc => ({
   look: LOOK,
   strokes: [],
   boxes: [],
+  sets: [],
   ...parts,
 });
 
@@ -71,6 +74,7 @@ export function toDoc(value: unknown): Doc {
     look: toLook(raw.look),
     strokes: toStrokes(raw.strokes),
     boxes: toBoxes(raw.boxes),
+    sets: Array.isArray(raw.sets) ? raw.sets.filter((id) => typeof id === "string") : [],
   });
 }
 

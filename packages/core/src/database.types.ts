@@ -2912,6 +2912,47 @@ export type Database = {
       [_ in never]: never;
     };
   };
+  crocnotes: {
+    Tables: {
+      items: {
+        Row: {
+          data: Json;
+          id: string;
+          kind: string;
+          updated_at: number;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          data: Json;
+          id: string;
+          kind: string;
+          updated_at: number;
+          user_id?: string;
+        };
+        Update: {
+          data?: Json;
+          id?: string;
+          kind?: string;
+          updated_at?: number;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+    };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      [_ in never]: never;
+    };
+    Enums: {
+      [_ in never]: never;
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
   hub: {
     Tables: {
       admin_actions: {
@@ -4476,6 +4517,9 @@ export const Constants = {
     Enums: {},
   },
   community: {
+    Enums: {},
+  },
+  crocnotes: {
     Enums: {},
   },
   hub: {

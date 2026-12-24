@@ -2,6 +2,8 @@ import { Button } from "@empire/ui";
 import { useState } from "react";
 import { builtInGlyph, isMark, LETTERS, type Glyph, type Hand } from "@/lib/ink";
 import { CELL, download, LINE, MAX_SAMPLES, toGlyph, toHand, UNDER_MARK } from "@/lib/pen";
+import type { Settings } from "@/lib/settings";
+import { smoothStep } from "@/lib/settings";
 import { Choice, FileButton, Notice, type Message } from "./controls";
 import { Ink } from "./ink";
 
@@ -37,10 +39,15 @@ export function MyHand({
   hand,
   onChange,
   failed,
+  name,
+  settings,
 }: {
   hand: Hand;
   onChange: (hand: Hand) => void;
   failed: boolean;
+  /** the set being written */
+  name: string;
+  settings: Settings;
 }) {
   const [group, setGroup] = useState<Group>("thai");
   const [char, setChar] = useState("ก");
@@ -58,7 +65,7 @@ export function MyHand({
     setLines([]);
   };
   const keep = (next: string) => {
-    const glyph = toGlyph(char, lines);
+    const glyph = toGlyph(char, lines, baseY);
     if (!glyph) return;
     onChange({ ...hand, [char]: [...samples, glyph] });
     setMessage(null);
@@ -73,6 +80,8 @@ export function MyHand({
       },
     });
   };
+  const lineY = (percent: number) => Math.round(CELL[1] + (percent / 100) * CELL[3]);
+  const baseY = lineY(settings.baseline);
   const nextLetter =
     letters.slice(letters.indexOf(char) + 1).find((letter) => !hand[letter]) ??
     letters.find((letter) => !hand[letter] && letter !== char) ??
@@ -81,13 +90,14 @@ export function MyHand({
   return (
     <div className="gn-hand">
       <div className="gn-lead">
-        <h1>ลายมือของฉัน</h1>
+        <h1>{name}</h1>
         <p>
           เขียนทีละตัวด้วยปากกา นิ้ว หรือเมาส์ ตัวที่ยังไม่เขียนจะใช้ลายมือเริ่มต้นไปก่อน
           เขียนตัวเดียวกันหลายแบบแล้วข้อความจะดูเป็นธรรมชาติขึ้น
         </p>
         <p className="gn-note">
-          เขียนแล้ว {done} จาก {LETTERS.length} ตัว เก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น
+          เขียนแล้ว {done} จาก {LETTERS.length} ตัว เก็บไว้ในเบราว์เซอร์นี้
+          และในบัญชีของคุณเมื่อซิงก์
         </p>
         {failed && (
           <p role="alert" className="gn-error">
@@ -105,7 +115,8 @@ export function MyHand({
       <section className="gn-cell" aria-label={`เขียนตัว ${char}`}>
         <Ink
           box={CELL}
-          step={12}
+          step={smoothStep(12, settings.smooth)}
+          penOnly={settings.penOnly}
           width={LINE}
           color="currentColor"
           label={`ช่องเขียนตัว ${char}`}
@@ -113,10 +124,22 @@ export function MyHand({
             setLines([...lines, d]);
           }}
         >
-          <path className="gn-rule" d={`M${CELL[0]} 0h${CELL[2]}M${CELL[0]} -560h${CELL[2]}`} />
+          <path
+            className="gn-rule"
+            d={[settings.baseline, settings.xHeight, settings.ascender, settings.descender]
+              .map((percent) => `M${CELL[0]} ${lineY(percent)}h${CELL[2]}`)
+              .join("")}
+          />
           <path className="gn-red" d={`M0 ${CELL[1]}v${CELL[3]}`} />
-          {under && <Letter char={UNDER_MARK} glyph={under} ghost />}
-          {model && lines.length === 0 && <Letter char={char} glyph={model} ghost />}
+          {settings.center && (
+            <path className="gn-mid" d={`M${CELL[0] + CELL[2] / 2} ${CELL[1]}v${CELL[3]}`} />
+          )}
+          {settings.sample && (
+            <g transform={`translate(0 ${baseY})`}>
+              {under && <Letter char={UNDER_MARK} glyph={under} ghost />}
+              {model && lines.length === 0 && <Letter char={char} glyph={model} ghost />}
+            </g>
+          )}
           {lines.map((d, i) => (
             <path
               key={i}

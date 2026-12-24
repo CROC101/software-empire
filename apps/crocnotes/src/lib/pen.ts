@@ -38,8 +38,13 @@ export function smooth(points: Point[], step: number): string {
 }
 
 /** Turns what was drawn in the cell into a letter the engine can write with. */
-export function toGlyph(char: string, lines: string[]): Glyph | null {
-  const d = lines.join("");
+/** `baseY` is where the baseline was drawn in the recording cell. */
+export function toGlyph(char: string, lines: string[], baseY = 0): Glyph | null {
+  let isY = true;
+  const d = lines.join("").replace(/-?[\d.]+/g, (n) => {
+    isY = !isY;
+    return isY ? String(Math.round((Number(n) - baseY) * 10) / 10) : n;
+  });
   const numbers = (d.match(/-?[\d.]+/g) ?? []).map(Number);
   if (numbers.length < 2) return null;
   const xs = numbers.filter((_, i) => i % 2 === 0);

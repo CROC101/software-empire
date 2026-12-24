@@ -14,7 +14,7 @@ export const supabase = import.meta.env.VITE_SUPABASE_URL
     )
   : null;
 
-export type User = { name: string; picture: string };
+export type User = { id: string; email: string; name: string; picture: string };
 
 /** Who is signed in, for the screen only; nothing here grants access to anything. */
 export function useUser(): User | null {
@@ -26,6 +26,8 @@ export function useUser(): User | null {
       setUser(
         session
           ? {
+              id: session.user.id,
+              email: session.user.email ?? "",
               name: String(meta?.["full_name"] ?? session.user.email ?? "บัญชีของฉัน"),
               picture: String(meta?.["avatar_url"] ?? ""),
             }

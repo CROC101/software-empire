@@ -1,19 +1,25 @@
 import { subsystems } from "@empire/core/subsystems";
 import { Button, HubSwitcher } from "@empire/ui";
-import { Gift, House, Library as Books, PanelLeft, PenLine, Settings } from "lucide-react";
+import { Gift, House, Library as Books, PanelLeft, PenLine, Settings, User } from "lucide-react";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Connect } from "@/components/connect";
-import { Notice, type Message } from "@/components/controls";
-import { DocBar, Home, Library } from "@/components/docs";
+import type { Message } from "@/components/controls";
+import { DocBar, Home } from "@/components/docs";
 import { MyHand } from "@/components/hand";
+import Library, { SetPicker } from "@/components/library";
 import { Login } from "@/components/login";
+import { liveDocs } from "@/lib/docs";
+import { liveSets } from "@/lib/hands";
+import { useSync } from "@/lib/sync";
+import { Preferences } from "@/components/settings";
 import { Write } from "@/components/write";
 import { MAX_TEXT, newDoc, type Doc } from "@/lib/doc";
-import { addDoc, hasWork, openDoc, putDoc, SHELF_KEY, toShelf, trashDoc } from "@/lib/docs";
+import { addDoc, hasWork, openDoc, putDoc, SHELF_KEY, toShelf } from "@/lib/docs";
 import { env } from "@/lib/env";
+import { blend, HANDS_KEY, openSet, putSet, toHands } from "@/lib/hands";
 import { fromHash } from "@/lib/link";
 import { NAME } from "@/lib/name";
-import { toHand } from "@/lib/pen";
+import { SETTINGS_KEY, toSettings } from "@/lib/settings";
 import { useStored } from "@/lib/stored";
 import { signInError, useUser } from "@/lib/supabase";
 
@@ -45,8 +51,15 @@ export function App() {
   const setDoc = (next: Doc) => {
     setShelf(putDoc(shelf, next));
   };
-  const [hand, setHand, handFailed] = useStored("goodnotes-hand", toHand);
+  const [hands, setHands, handFailed] = useStored(HANDS_KEY, toHands);
+  const [settings, setSettings] = useStored(SETTINGS_KEY, toSettings);
+  const writing = openSet(hands);
+  const hand = blend(hands);
   const [own, setOwn] = useStored("goodnotes-own", (raw) => raw !== false);
+  const cloud = useSync(user?.id, { hands, shelf }, (next) => {
+    setHands(next.hands);
+    setShelf(next.shelf);
+  });
   // a note from a link never touches the work in this browser until the user says so
   const [shared, setShared] = useState<Doc | null>(null);
   const [message, setMessage] = useState<Message | null>(null);
@@ -153,6 +166,17 @@ export function App() {
           })}
           <button
             type="button"
+            className="gn-me"
+            title={user ? user.name : "เข้าสู่ระบบ"}
+            onClick={() => {
+              setTab("login");
+            }}
+          >
+            <b aria-hidden>{user ? user.name.slice(0, 1) : <User size={16} />}</b>
+            <span>{user ? user.name : "เข้าสู่ระบบ"}</span>
+          </button>
+          <button
+            type="button"
             className="gn-fold"
             aria-label="พับเมนู"
             aria-pressed={folded}
@@ -181,7 +205,9 @@ export function App() {
           {tab === "home" && (
             <Home
               shelf={shelf}
-              recorded={Object.keys(hand).length}
+              hand={hand}
+              setName={writing.name}
+              name={user?.name}
               onOpen={open}
               onAdd={add}
               onCard={() => {
@@ -190,39 +216,35 @@ export function App() {
               onHand={() => {
                 go("hand");
               }}
+              onLibrary={() => {
+                go("library");
+              }}
             />
           )}
           {tab === "library" && (
-            <>
-              <Notice
-                message={message}
-                onClose={() => {
-                  setMessage(null);
-                }}
-              />
-              <Library
-                shelf={shelf}
-                onOpen={open}
-                onAdd={add}
-                onHand={() => {
-                  go("hand");
-                }}
-                onTrash={(gone) => {
-                  setShelf(trashDoc(shelf, gone.id));
-                  setMessage({
-                    text: "ย้ายเอกสารไปถังขยะแล้ว",
-                    undo: () => {
-                      setShelf(shelf);
-                    },
-                  });
-                }}
-              />
-            </>
+            <Library
+              shelf={shelf}
+              hands={hands}
+              onShelf={setShelf}
+              onHands={setHands}
+              onOpen={open}
+              onAdd={add}
+              onWrite={(id) => {
+                setHands({ ...hands, active: id });
+                go("hand");
+              }}
+            />
           )}
           {tab === "login" && (
             <Login
               user={user}
               failed={authError}
+              cloud={cloud}
+              summary={() => ({
+                documents: liveDocs(shelf).length,
+                handwritingSets: liveSets(hands).length,
+                recordedLetters: Object.keys(hand).length,
+              })}
               onBack={() => {
                 leaveLink();
                 setTab(hasWork() ? "home" : "landing");
@@ -233,7 +255,7 @@ export function App() {
             <Write
               key={(shared ?? doc).id}
               doc={shared ?? doc}
-              hand={hand}
+              hand={blend(hands, (shared ?? doc).sets)}
               own={own}
               onOwn={setOwn}
               onChange={shared ? setShared : setDoc}
@@ -249,6 +271,15 @@ export function App() {
                   onAdd={add}
                   onRename={(title) => {
                     setDoc({ ...doc, title });
+                  }}
+                />
+              )}
+              {!shared && (
+                <SetPicker
+                  hands={hands}
+                  chosen={doc.sets}
+                  onChange={(sets) => {
+                    setDoc({ ...doc, sets });
                   }}
                 />
               )}
@@ -303,8 +334,29 @@ export function App() {
               />
             </Suspense>
           )}
-          {tab === "hand" && <MyHand hand={hand} onChange={setHand} failed={handFailed} />}
-          {tab === "settings" && <Connect />}
+          {tab === "hand" && (
+            <MyHand
+              key={writing.id}
+              name={writing.name}
+              hand={writing.hand}
+              onChange={(next) => {
+                setHands(putSet(hands, { ...writing, hand: next }));
+              }}
+              failed={handFailed}
+              settings={settings}
+            />
+          )}
+          {tab === "settings" && (
+            <Preferences
+              settings={settings}
+              onChange={setSettings}
+              onHand={() => {
+                go("hand");
+              }}
+            >
+              <Connect />
+            </Preferences>
+          )}
         </main>
       </div>
     </div>

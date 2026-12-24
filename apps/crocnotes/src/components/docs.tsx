@@ -1,146 +1,203 @@
-/** The documents: the home page, the library and the tabs above the studio. */
+/** The documents: the home page and the tabs above the studio. */
 import { Button } from "@empire/ui";
-import { FileText, Gift, PenLine, Plus, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { PenLine, Plus } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Lights } from "@/components/lights";
+import { CHRISTMAS_END, countdown, DESIGN_KEYS, drawCard, toCard } from "@/lib/card";
 import { MAX_TEXT, newDoc, titleOf, type Doc } from "@/lib/doc";
 import { liveDocs, MAX_DOCS, type Shelf } from "@/lib/docs";
+import { LETTERS, pageOf, write, type Hand } from "@/lib/ink";
+import { NAME } from "@/lib/name";
+import { download, toPng } from "@/lib/pen";
 
 const when = new Intl.DateTimeFormat("th-TH", { dateStyle: "medium", timeStyle: "short" });
 const recent = (shelf: Shelf) => liveDocs(shelf).sort((a, b) => b.updatedAt - a.updatedAt);
 
-function Row({ doc, onOpen }: { doc: Doc; onOpen: (id: string) => void }) {
-  return (
-    <button
-      type="button"
-      className="gn-row-doc"
-      onClick={() => {
-        onOpen(doc.id);
-      }}
-    >
-      <FileText size={18} strokeWidth={1.5} aria-hidden />
-      <span>{titleOf(doc)}</span>
-      <time dateTime={new Date(doc.updatedAt).toISOString()}>{when.format(doc.updatedAt)}</time>
-    </button>
-  );
-}
+const GROUPS = [
+  ["พยัญชนะ", /[ก-ฮ]/],
+  ["สระ", /[ฯ-็์-๎]/],
+  ["วรรณยุกต์", /[่-๋]/],
+] as const;
 
 export function Home({
   shelf,
-  recorded,
+  hand,
+  setName,
+  name,
   onOpen,
   onAdd,
   onCard,
   onHand,
+  onLibrary,
 }: {
   shelf: Shelf;
-  recorded: number;
+  hand: Hand;
+  setName: string;
+  name: string | undefined;
   onOpen: (id: string) => void;
   onAdd: (doc: Doc) => void;
   onCard: () => void;
   onHand: () => void;
+  onLibrary: () => void;
 }) {
   const [quick, setQuick] = useState("");
+  const [left] = useState(() => CHRISTMAS_END - Date.now());
+  const [problem, setProblem] = useState("");
   const full = liveDocs(shelf).length >= MAX_DOCS;
+  const recorded = LETTERS.filter((char) => hand[char]?.length);
+  const share = Math.floor((recorded.length / LETTERS.length) * 100);
+  const thumbs = useMemo(
+    () =>
+      DESIGN_KEYS.slice(0, 3).map((design) => ({
+        design,
+        svg: drawCard(toCard({ design }), undefined).svg,
+      })),
+    [],
+  );
+
+  async function savePng() {
+    const { look } = newDoc();
+    const own = Object.keys(hand).length ? hand : undefined;
+    try {
+      const svg = write(quick, look, own).pages[0] ?? "";
+      download(await toPng(svg, pageOf(look)), `${NAME}.png`);
+      setProblem("");
+    } catch {
+      setProblem("ส่งออกไม่สำเร็จ ลองเปิดในสตูดิโอแทน");
+    }
+  }
+
   return (
     <div className="gn-dash">
-      <h1>หน้าแรก</h1>
-      <button type="button" className="gn-banner" onClick={onCard}>
-        <Gift size={24} strokeWidth={1.5} aria-hidden />
-        <span>
-          <strong>การ์ดคริสต์มาสในลายมือของคุณ</strong>
-          เลือกแบบ เขียนคำอวยพร แล้วส่งให้ใครก็ได้
-        </span>
-      </button>
+      <h1>{name ? `สวัสดี ${name}!` : "หน้าแรก"}</h1>
+      <Lights />
+      <section className="gn-banner" aria-label="การ์ดคริสต์มาส">
+        <div>
+          <h2>
+            ส่งการ์ดคริสต์มาส
+            <br />
+            ด้วยลายมือของคุณ
+          </h2>
+          <p>ฟรี กี่ใบก็ได้</p>
+          <Button onClick={onCard}>เลือกการ์ด</Button>
+          {left > 0 && <p className="gn-note">{countdown(left)}</p>}
+        </div>
+        {/* safe: built-in designs drawn as paths, no typed text */}
+        <div className="gn-thumbs" aria-hidden>
+          {thumbs.map(({ design, svg }) => (
+            <div key={design} dangerouslySetInnerHTML={{ __html: svg }} />
+          ))}
+        </div>
+      </section>
 
       <form
+        className="gn-box-quick"
         onSubmit={(e) => {
           e.preventDefault();
           onAdd(newDoc({ text: quick }));
         }}
       >
-        <label htmlFor="gn-quick">เขียนด่วน</label>
+        <header>
+          <label htmlFor="gn-quick">เขียนด่วน</label>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            disabled={!quick.trim()}
+            onClick={() => void savePng()}
+          >
+            ส่งออก PNG
+          </Button>
+          <Button size="sm" type="submit" disabled={full || !quick.trim()}>
+            เปิดในสตูดิโอ
+          </Button>
+        </header>
         <textarea
           id="gn-quick"
           value={quick}
           maxLength={MAX_TEXT}
+          placeholder="วันนี้เขียนอะไรด้วยลายมือดี"
           onChange={(e) => {
             setQuick(e.target.value);
           }}
         />
-        <Button size="sm" type="submit" disabled={full || !quick.trim()}>
-          เขียนในสตูดิโอ
-        </Button>
+        {problem && (
+          <p role="alert" className="gn-error">
+            {problem}
+          </p>
+        )}
       </form>
 
-      <section aria-label="เอกสารล่าสุด">
-        <h2>เอกสารล่าสุด</h2>
-        {recent(shelf)
-          .slice(0, 4)
-          .map((doc) => (
-            <Row key={doc.id} doc={doc} onOpen={onOpen} />
+      <section aria-label="ลายมือของคุณ" className="gn-progress">
+        <header>
+          <h2>ลายมือของคุณ</h2>
+          <strong>{share}%</strong>
+        </header>
+        <p>
+          {recorded.length
+            ? `บันทึกไว้แล้ว ${recorded.length} จาก ${LETTERS.length} ตัว`
+            : "ยังไม่ได้บันทึกลายมือ"}
+        </p>
+        <progress value={recorded.length} max={LETTERS.length} aria-label="ความคืบหน้าลายมือ" />
+        <ul>
+          {GROUPS.map(([label, pattern]) => (
+            <li key={label}>
+              {label} {recorded.filter((c) => pattern.test(c)).length}/
+              {LETTERS.filter((c) => pattern.test(c)).length}
+            </li>
           ))}
-      </section>
-
-      <section aria-label="ลายมือของคุณ">
-        <h2>ลายมือของคุณ</h2>
-        <p>{recorded ? `บันทึกไว้แล้ว ${recorded} ตัว` : "ยังไม่ได้บันทึกลายมือ"}</p>
-        <Button size="sm" variant="outline" onClick={onHand}>
+        </ul>
+        <p>{setName}</p>
+        <Button size="sm" onClick={onHand}>
           <PenLine size={16} strokeWidth={1.5} aria-hidden />
-          {recorded ? "เขียนเพิ่ม" : "เริ่มเขียนลายมือ"}
+          {recorded.length ? "เขียนต่อ" : "เริ่มเขียนลายมือ"}
+        </Button>
+        <Button size="sm" variant="ghost" onClick={onLibrary}>
+          จัดการชุดลายมือ
         </Button>
       </section>
-    </div>
-  );
-}
 
-export function Library({
-  shelf,
-  onOpen,
-  onAdd,
-  onTrash,
-  onHand,
-}: {
-  shelf: Shelf;
-  onOpen: (id: string) => void;
-  onAdd: (doc: Doc) => void;
-  onTrash: (doc: Doc) => void;
-  onHand: () => void;
-}) {
-  return (
-    <div className="gn-dash">
-      <h1>คลัง</h1>
-      <div className="gn-row">
-        <Button
-          size="sm"
-          disabled={liveDocs(shelf).length >= MAX_DOCS}
-          onClick={() => {
-            onAdd(newDoc());
-          }}
-        >
-          <Plus size={16} strokeWidth={1.5} aria-hidden />
-          เอกสารใหม่
-        </Button>
-        <Button size="sm" variant="outline" onClick={onHand}>
-          ลายมือของฉัน
-        </Button>
-      </div>
-      <ul>
-        {recent(shelf).map((doc) => (
-          <li key={doc.id}>
-            <Row doc={doc} onOpen={onOpen} />
-            <Button
-              size="sm"
-              variant="ghost"
-              aria-label={`ลบ ${titleOf(doc)}`}
-              onClick={() => {
-                onTrash(doc);
-              }}
-            >
-              <Trash2 size={16} strokeWidth={1.5} aria-hidden />
-            </Button>
-          </li>
-        ))}
-      </ul>
+      <section aria-label="เอกสารล่าสุด" className="gn-recent">
+        <header>
+          <h2>เอกสารล่าสุด</h2>
+          <button type="button" className="gn-link" onClick={onLibrary}>
+            ดูทั้งหมด
+          </button>
+        </header>
+        <div className="gn-cards">
+          <button
+            type="button"
+            className="gn-new"
+            disabled={full}
+            onClick={() => {
+              onAdd(newDoc());
+            }}
+          >
+            <Plus size={20} strokeWidth={1.5} aria-hidden />
+            เอกสารใหม่
+          </button>
+          {recent(shelf)
+            .slice(0, 3)
+            .map((doc) => (
+              <button
+                key={doc.id}
+                type="button"
+                className="gn-recent-doc"
+                onClick={() => {
+                  onOpen(doc.id);
+                }}
+              >
+                <span className="gn-doc-face" aria-hidden>
+                  {doc.text.slice(0, 120)}
+                </span>
+                <span>{titleOf(doc)}</span>
+                <time dateTime={new Date(doc.updatedAt).toISOString()}>
+                  {when.format(doc.updatedAt)}
+                </time>
+              </button>
+            ))}
+        </div>
+      </section>
     </div>
   );
 }

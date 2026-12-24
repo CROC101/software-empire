@@ -1,5 +1,6 @@
 /** Every document kept in this browser, and which one is open. */
 import { newDoc, toDoc, type Doc } from "./doc";
+import { kept, mark } from "./trash";
 
 export type Shelf = { active: string; docs: Doc[] };
 
@@ -25,7 +26,7 @@ function oldNote(): unknown {
 /** Always gives at least one document that is not in the trash. */
 export function toShelf(value: unknown): Shelf {
   const raw = (typeof value === "object" && value ? value : {}) as Partial<Shelf>;
-  const docs = Array.isArray(raw.docs) ? raw.docs.map(toDoc) : [toDoc(oldNote())];
+  const docs = Array.isArray(raw.docs) ? kept(raw.docs.map(toDoc)) : [toDoc(oldNote())];
   const shelf = { active: typeof raw.active === "string" ? raw.active : "", docs };
   if (!liveDocs(shelf).length) shelf.docs.push(newDoc());
   return { ...shelf, active: openDoc(shelf).id };
@@ -44,10 +45,7 @@ export const addDoc = (shelf: Shelf, doc: Doc): Shelf => ({
 
 /** To the trash, never gone: there is always one document left to write in. */
 export function trashDoc(shelf: Shelf, id: string): Shelf {
-  const next = {
-    ...shelf,
-    docs: shelf.docs.map((doc) => (doc.id === id ? { ...doc, deletedAt: Date.now() } : doc)),
-  };
+  const next = { ...shelf, docs: mark(shelf.docs, id, Date.now()) };
   if (!liveDocs(next).length) return addDoc(next, newDoc());
   return { ...next, active: openDoc(next).id };
 }

@@ -41,6 +41,7 @@ test("a card saved before names and sliders existed still opens", () => {
     from: "",
     rough: 45,
     gap: 0,
+    updatedAt: 0,
   });
 });
 

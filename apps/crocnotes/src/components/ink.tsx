@@ -10,6 +10,7 @@ export function Ink({
   label,
   className,
   onLine,
+  penOnly,
   children,
 }: {
   box: readonly [left: number, top: number, width: number, height: number];
@@ -20,6 +21,8 @@ export function Ink({
   className?: string;
   /** without it the surface only shows its children */
   onLine?: ((d: string) => void) | undefined;
+  /** fingers and the side of the hand draw nothing */
+  penOnly?: boolean;
   children: ReactNode;
 }) {
   const live = useRef<SVGPathElement>(null);
@@ -51,8 +54,10 @@ export function Ink({
       aria-label={label}
       className={className}
       data-on={onLine ? "" : undefined}
+      data-pen={penOnly ? "" : undefined}
       onPointerDown={(e) => {
         if (!onLine || e.button !== 0 || points.current) return;
+        if (penOnly && e.pointerType === "touch") return;
         e.currentTarget.setPointerCapture(e.pointerId);
         points.current = [];
         add(e);

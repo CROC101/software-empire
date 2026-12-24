@@ -141,9 +141,11 @@ test("a new document keeps the old one, and the trash can be undone", () => {
   localStorage.setItem("goodnotes", JSON.stringify({ text: "งานเดิม", look, strokes: [] }));
   render(<App />);
   fireEvent.click(screen.getByRole("button", { name: "คลัง" }));
-  fireEvent.click(screen.getByRole("button", { name: "เอกสารใหม่" }));
+  fireEvent.click(screen.getByRole("button", { name: /คลังเอกสาร/ }));
+  fireEvent.click(screen.getByRole("button", { name: "เพิ่มเอกสาร" }));
   expect(screen.getByRole<HTMLTextAreaElement>("textbox", { name: "ข้อความ" }).value).toBe("");
   fireEvent.click(screen.getByRole("button", { name: "คลัง" }));
+  fireEvent.click(screen.getByRole("button", { name: /คลังเอกสาร/ }));
   fireEvent.click(screen.getByRole("button", { name: "ลบ งานเดิม" }));
   expect(screen.queryByRole("button", { name: "ลบ งานเดิม" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "ย้อนกลับ" }));
@@ -170,4 +172,16 @@ test("a text box clicked onto the paper is written there and saved", () => {
   });
   expect(container.querySelector(".gn-page svg svg use")).toBeTruthy();
   expect(localStorage.getItem("crocnotes-docs")).toContain('"text":"กล่อง"');
+});
+
+test("a second handwriting set starts empty and a trashed one comes back", () => {
+  localStorage.setItem("crocnotes-docs", JSON.stringify({ docs: [] }));
+  render(<App />);
+  fireEvent.click(screen.getByRole("button", { name: "คลัง" }));
+  fireEvent.click(screen.getByRole("button", { name: "สร้างฟอนต์ใหม่" }));
+  fireEvent.click(screen.getByRole("button", { name: "ลบ ลายมือของฉัน 02" }));
+  fireEvent.click(screen.getByRole("button", { name: /ถังขยะ/ }));
+  fireEvent.click(screen.getByRole("button", { name: "กู้คืน" }));
+  fireEvent.click(screen.getByRole("button", { name: /คลังฟอนต์/ }));
+  expect(screen.getByRole("button", { name: "ลบ ลายมือของฉัน 02" })).toBeTruthy();
 });

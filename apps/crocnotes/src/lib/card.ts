@@ -345,7 +345,20 @@ export type Card = {
   rough: number;
   /** extra space between letters, percent */
   gap: number;
+  /** 0 until someone changes it */
+  updatedAt: number;
 };
+
+export const CARD_KEY = "goodnotes-card";
+export const stamped = (card: Card): Card => ({ ...card, updatedAt: Date.now() });
+
+/** The end of 25 December 2026 in Thailand. */
+export const CHRISTMAS_END = Date.parse("2026-12-26T00:00:00+07:00");
+export function countdown(left: number) {
+  const hours = Math.ceil(left / 3_600_000);
+  const [days, rest] = [Math.floor(hours / 24), hours % 24];
+  return `คริสต์มาสปีนี้เหลืออีก ${days ? `${days} วัน ` : ""}${rest} ชั่วโมง`;
+}
 
 export function toCard(value: unknown): Card {
   const raw = (typeof value === "object" && value ? value : {}) as Partial<Card>;
@@ -361,6 +374,7 @@ export function toCard(value: unknown): Card {
     from: words(raw.from, MAX_NAME),
     rough: within(raw.rough, ROUGH),
     gap: within(raw.gap, GAP),
+    updatedAt: typeof raw.updatedAt === "number" ? raw.updatedAt : 0,
   };
 }
 
