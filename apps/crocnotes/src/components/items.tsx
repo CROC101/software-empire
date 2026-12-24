@@ -29,6 +29,7 @@ import { collage, layout, layoutNames, recolour, theme, THEMES } from "@/lib/tem
 import { loadBrand, saveBrand } from "@/lib/brand";
 import type { EFFECTS, FONTS } from "@/lib/title";
 import { FileButton } from "./controls";
+import { chartText, csv, decode, tableText } from "@/lib/csv";
 import type { MenuItem } from "./desk";
 import { PictureTools } from "./picture";
 import { SignaturePad } from "./signature";
@@ -588,6 +589,21 @@ export function ItemBar({
             }}
           />
         </label>
+      )}
+      {(item.kind === "table" || item.kind === "chart") && !item.locked && (
+        <FileButton
+          accept=".csv,.tsv,.txt,text/csv"
+          onFile={(file) => {
+            const to = item.kind === "table" ? tableText : chartText;
+            void file.arrayBuffer().then((bytes) => {
+              const text = to(csv(decode(bytes))).slice(0, MAX_DATA);
+              // nothing usable in the file: keep what is typed
+              if (text) set({ text });
+            });
+          }}
+        >
+          {tr("นำเข้า CSV (12 แถวแรก)", "Import CSV (first 12 rows)")}
+        </FileButton>
       )}
       {item.kind === "calendar" && (
         <label className="gn-slide">
