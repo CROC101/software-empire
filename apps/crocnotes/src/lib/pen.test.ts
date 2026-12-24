@@ -30,7 +30,9 @@ describe("pen", () => {
     const glyph = toGlyph("ก", [smooth(line, 10)]);
     if (!glyph) throw new Error("no glyph");
     const page = write("ก", { ...LOOK, press: 0 }, { ก: [glyph] }).pages[0];
-    expect(page).toContain('stroke-width="52"');
+    const built = write("ก", { ...LOOK, press: 0 }).pages[0];
+    expect(page).toContain('<path id="he01v');
+    expect(page).not.toBe(built);
   });
 
   it("refuses letters and lines that are not plain paths", () => {
@@ -48,7 +50,7 @@ describe("pen", () => {
   it("puts the pen lines into the file", () => {
     const [page = ""] = write("ก", LOOK).pages;
     const svg = withStrokes(page, [{ page: 0, ink: "red", d: "M0 0L10 10" }]);
-    expect(svg).toMatch(/<path d="M0 0L10 10" stroke="#b02a24"\/><\/g><\/svg>$/);
+    expect(svg).toMatch(/<path d="M[^"]+z" fill="#b02a24"\/><\/g><\/svg>$/);
     expect(new DOMParser().parseFromString(svg, "image/svg+xml").querySelector("parsererror")).toBe(
       null,
     );
@@ -65,4 +67,15 @@ test("the PDF points at each of its objects, around the picture as it came", asy
   );
   expect(text).toContain(String.fromCharCode(...jpeg));
   expect(text.slice(Number(/startxref\n(\d+)/.exec(text)?.[1]))).toMatch(/^xref/);
+});
+
+describe("pen pressure", () => {
+  const letter = { d: "M0 0L100 0", w: 100, box: [0, 0, 100, 10], line: 52 };
+
+  it("keeps real readings and drops anything else", () => {
+    expect(toHand({ a: [{ ...letter, press: [0.2, 0.9] }] }).a?.[0]?.press).toEqual([0.2, 0.9]);
+    for (const press of ['"/><script>', [2], [null], []]) {
+      expect(toHand({ a: [{ ...letter, press }] }).a?.[0]).toEqual(letter);
+    }
+  });
 });

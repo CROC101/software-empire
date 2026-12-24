@@ -72,8 +72,10 @@ test("letters it cannot write are reported, and markup in the text never reaches
 
 test("recorded letters replace the built-in ones, sample by sample", () => {
   const line = { d: "M0 0L300 -500", w: 400, box: [0, -500, 300, 0], line: 40 };
-  const page = write("กก ข", { ...LOOK, press: 0 }, { ก: [line] }).pages[0];
-  expect(page?.match(/stroke-width="40"/g)).toHaveLength(2);
+  const own = write("กก ข", { ...LOOK, shape: 0 }, { ก: [line] }).pages[0] ?? "";
+  // the recorded line is inked as a filled outline: both ก differ, neither is the built-in one
+  expect(own.match(/<path id="he01v\d+" d="M/g)).toHaveLength(2);
+  expect(own).not.toContain('d="M0 0L300 -500"');
 });
 
 const still = { ...LOOK, ...vary(() => 0) };

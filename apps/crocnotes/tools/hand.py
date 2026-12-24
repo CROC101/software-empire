@@ -1,12 +1,13 @@
-"""Turns Playpen Sans Thai, thinned and narrowed, (SIL OFL 1.1, apps/canva/public/fonts) into src/lib/hand.json, the default handwriting.
+"""Turns the centre lines of Playpen Sans Thai, thinned and narrowed, (SIL OFL 1.1, apps/canva/public/fonts) into src/lib/hand.json, the default handwriting.
 
-Run from apps/crocnotes after changing the font: python tools/hand.py   (needs: fonttools, brotli)
-Outlines are 1000 units per em, y down, baseline at 0. Marks keep the place the font draws them:
+Run from apps/crocnotes after changing the font: python tools/hand.py   (needs: fonttools, brotli,
+numpy, opencv-python). Glyphs are pen strokes (see centre.py) with their width in "line", 1000 units per em, y down, baseline at 0. Marks keep the place the font draws them:
 left of the pen, over the letter before them. "up" moves the marks of a letter with a tall tail
 (ป ฝ ฟ) away from that tail. "ญ-" and "ฐ-" are the forms without a foot.
 """
 import json
 import re
+from centre import centre
 from fontTools.pens.basePen import BasePen
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
@@ -80,6 +81,16 @@ for name, up in tails():
     for char, glyph in hand.items():
         if len(char) == 1 and cmap.get(ord(char)) == name and abs(up) > 40:
             glyph["up"] = round(up * NARROW)
+widths = []
+for glyph in hand.values():
+    if glyph["d"]:
+        glyph["d"], width = centre(glyph["d"])
+        widths.append(width)
+# one pen for the whole hand
+pen_width = round(sorted(widths)[len(widths) // 2])
+for glyph in hand.values():
+    glyph["line"] = pen_width
+print("pen width", pen_width)
 with open("src/lib/hand.json", "w", encoding="utf-8", newline="\n") as out:
     out.write("{\n" + ",\n".join(f"{json.dumps(k, ensure_ascii=False)}: {json.dumps(v)}" for k, v in hand.items()) + "\n}\n")
 print(len(hand), "letters")

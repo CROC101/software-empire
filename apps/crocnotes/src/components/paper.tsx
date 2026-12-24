@@ -10,6 +10,7 @@ import {
 } from "react";
 import { withBoxes } from "@/lib/compose";
 import { BOX_WIDTH, MAX_BOX_TEXT, MAX_BOXES, type Box, type Doc } from "@/lib/doc";
+import { nib } from "@/lib/nib";
 import { INKS, pageOf, write, type Hand } from "@/lib/ink";
 import { NAME } from "@/lib/name";
 import { download, PEN, toPdf, toPng, withStrokes, type Stroke } from "@/lib/pen";
@@ -272,22 +273,15 @@ export function Paper({
                   className="gn-pen"
                   onLine={
                     pen
-                      ? (d) => {
-                          onStrokes([...doc.strokes, { page, ink: color, d }]);
+                      ? (d, press) => {
+                          const real = press.length ? { press } : {};
+                          onStrokes([...doc.strokes, { page, ink: color, d, ...real }]);
                         }
                       : undefined
                   }
                 >
                   {strokes.map((stroke, i) => (
-                    <path
-                      key={i}
-                      d={stroke.d}
-                      fill="none"
-                      stroke={INKS[stroke.ink]}
-                      strokeWidth={PEN}
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
+                    <path key={i} d={nib(stroke.d, PEN, 0, stroke.press)} fill={INKS[stroke.ink]} />
                   ))}
                 </Ink>
                 {placing && (

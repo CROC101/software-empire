@@ -2,6 +2,7 @@ import { tr } from "../lib/lang";
 import { Button } from "@empire/ui";
 import { useState } from "react";
 import { builtInGlyph, isMark, LETTERS, type Glyph, type Hand } from "@/lib/ink";
+import { nib } from "@/lib/nib";
 import { CELL, download, LINE, MAX_SAMPLES, toGlyph, toHand, UNDER_MARK } from "@/lib/pen";
 import type { Settings } from "@/lib/settings";
 import { smoothStep } from "@/lib/settings";
@@ -52,7 +53,7 @@ export function MyHand({
 }) {
   const [group, setGroup] = useState<Group>("thai");
   const [char, setChar] = useState("ก");
-  const [lines, setLines] = useState<string[]>([]);
+  const [lines, setLines] = useState<{ d: string; press: number[] }[]>([]);
   const [message, setMessage] = useState<Message | null>(null);
 
   const letters = LETTERS.filter((letter) => groupOf(letter) === group);
@@ -66,7 +67,12 @@ export function MyHand({
     setLines([]);
   };
   const keep = (next: string) => {
-    const glyph = toGlyph(char, lines, baseY);
+    const glyph = toGlyph(
+      char,
+      lines.map((line) => line.d),
+      baseY,
+      lines.map((line) => line.press),
+    );
     if (!glyph) return;
     onChange({ ...hand, [char]: [...samples, glyph] });
     setMessage(null);
@@ -129,8 +135,8 @@ export function MyHand({
           width={LINE}
           color="currentColor"
           label={tr(`ช่องเขียนตัว ${char}`, `Writing box for ${char}`)}
-          onLine={(d) => {
-            setLines([...lines, d]);
+          onLine={(d, press) => {
+            setLines([...lines, { d, press }]);
           }}
         >
           <path
@@ -149,15 +155,11 @@ export function MyHand({
               {model && lines.length === 0 && <Letter char={char} glyph={model} ghost />}
             </g>
           )}
-          {lines.map((d, i) => (
+          {lines.map(({ d, press }, i) => (
             <path
               key={i}
-              d={d}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={LINE}
-              strokeLinecap="round"
-              strokeLinejoin="round"
+              d={nib(d, LINE, 0, press.length ? press : undefined)}
+              fill="currentColor"
             />
           ))}
         </Ink>

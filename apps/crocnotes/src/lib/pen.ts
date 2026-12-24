@@ -1,8 +1,9 @@
 /** Lines drawn by hand: on a page with the pen, or in a cell to record a letter. */
 import { builtInGlyph, INKS, isMark, LETTERS, PAGE, type Glyph, type Hand } from "./ink";
+import { nib, strokesOf } from "./nib";
 
 export type Point = [x: number, y: number];
-export type Stroke = { page: number; ink: keyof typeof INKS; d: string };
+export type Stroke = { page: number; ink: keyof typeof INKS; d: string; press?: number[] };
 
 export const PEN = 2.4;
 /** The cell a letter is recorded in, in glyph units: left, top, width, height */
@@ -37,9 +38,48 @@ export function smooth(points: Point[], step: number): string {
   return `${d}L${at(rest.at(-1) ?? first)}`;
 }
 
+/** how many pressure readings are kept for one letter or one page line */
+const READINGS = 48;
+
+/** Thins pressure readings to `count`, so a long line does not store thousands. */
+export function sample(press: number[], count = READINGS): number[] {
+  if (!press.length) return [];
+  return Array.from({ length: count }, (_, i) => {
+    const n = press[Math.round((i / Math.max(1, count - 1)) * (press.length - 1))] ?? 0.5;
+    return Math.round(n * 100) / 100;
+  });
+}
+
+const isPress = (value: unknown): value is number[] =>
+  Array.isArray(value) &&
+  value.length > 0 &&
+  value.length <= READINGS * 2 &&
+  value.every((n) => typeof n === "number" && n >= 0 && n <= 1);
+
+/** Readings of several lines as one list, each line taking room by its length. */
+function joined(lines: string[], press: number[][]): number[] {
+  if (!press.some((p) => p.length)) return [];
+  const long = lines.map((d) =>
+    (strokesOf(d)[0] ?? []).reduce((sum, p, i, all) => {
+      const before = all[i - 1] ?? p;
+      return sum + Math.hypot(p[0] - before[0], p[1] - before[1]);
+    }, 1),
+  );
+  const total = long.reduce((a, b) => a + b, 0);
+  return lines.flatMap((_, i) => {
+    const own = press[i]?.length ? press[i] : [0.5];
+    return sample(own, Math.max(1, Math.round(((long[i] ?? 0) / total) * READINGS)));
+  });
+}
+
 /** Turns what was drawn in the cell into a letter the engine can write with. */
 /** `baseY` is where the baseline was drawn in the recording cell. */
-export function toGlyph(char: string, lines: string[], baseY = 0): Glyph | null {
+export function toGlyph(
+  char: string,
+  lines: string[],
+  baseY = 0,
+  press: number[][] = [],
+): Glyph | null {
   let isY = true;
   const d = lines.join("").replace(/-?[\d.]+/g, (n) => {
     isY = !isY;
@@ -59,7 +99,9 @@ export function toGlyph(char: string, lines: string[], baseY = 0): Glyph | null 
     return isX ? String(round(Number(n) + shift)) : n;
   });
   const up = builtInGlyph(char)?.up;
+  const readings = joined(lines, press);
   return {
+    ...(readings.length ? { press: readings } : {}),
     d: moved,
     w: mark ? 0 : Math.round(right - left + SIDE * 2),
     box: [left + shift, Math.min(...ys) - half, right + shift, Math.max(...ys) + half].map(
@@ -80,10 +122,11 @@ export function toHand(value: unknown): Hand {
   for (const [char, samples] of Object.entries(value)) {
     if (!LETTERS.includes(char) || !Array.isArray(samples)) continue;
     const good = (samples as (Partial<Glyph> | null)[]).flatMap((raw): Glyph[] => {
-      const { d, w, box, up, line } = raw ?? {};
+      const { d, w, box, up, line, press } = raw ?? {};
       if (typeof d !== "string" || !PATH.test(d) || !isNumber(w) || !isNumber(line)) return [];
       if (!Array.isArray(box) || box.length !== 4 || !box.every(isNumber)) return [];
-      return [{ d, w, box, line, ...(isNumber(up) ? { up } : {}) }];
+      const own = { ...(isNumber(up) ? { up } : {}), ...(isPress(press) ? { press } : {}) };
+      return [{ d, w, box, line, ...own }];
     });
     if (good.length) hand[char] = good.slice(0, MAX_SAMPLES);
   }
@@ -93,19 +136,18 @@ export function toHand(value: unknown): Hand {
 export function toStrokes(value: unknown): Stroke[] {
   if (!Array.isArray(value)) return [];
   return (value as (Partial<Stroke> | null)[]).flatMap((raw) => {
-    const { page, ink, d } = raw ?? {};
+    const { page, ink, d, press } = raw ?? {};
     const ok = Number.isInteger(page) && ink && Object.hasOwn(INKS, ink) && d && PATH.test(d);
-    return ok ? [{ page, ink, d } as Stroke] : [];
+    return ok ? [{ page, ink, d, ...(isPress(press) ? { press } : {}) } as Stroke] : [];
   });
 }
 
 /** The page with the pen lines on it, as one SVG file. */
 export function withStrokes(svg: string, strokes: Stroke[]): string {
-  const lines = strokes.map(({ ink, d }) => `<path d="${d}" stroke="${INKS[ink]}"/>`).join("");
-  return svg.replace(
-    /<\/svg>$/,
-    `<g fill="none" stroke-width="${PEN}" stroke-linecap="round" stroke-linejoin="round">${lines}</g></svg>`,
-  );
+  const lines = strokes
+    .map(({ ink, d, press }) => `<path d="${nib(d, PEN, 0, press)}" fill="${INKS[ink]}"/>`)
+    .join("");
+  return svg.replace(/<\/svg>$/, `<g>${lines}</g></svg>`);
 }
 
 async function toImage(svg: string, { width, height }: typeof PAGE, type: string): Promise<Blob> {

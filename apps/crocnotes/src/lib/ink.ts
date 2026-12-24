@@ -3,6 +3,7 @@
  * Pure strings and numbers, so the page in the browser and the MCP tool in the Worker share it.
  */
 import sriracha from "./hand.json";
+import { nib } from "./nib";
 
 /** 1000 units per em, y down, baseline 0. Marks are drawn left of 0, over the letter before. */
 export type Glyph = {
@@ -13,8 +14,10 @@ export type Glyph = {
   box: number[];
   /** x offset of the marks above a letter with a tall tail */
   up?: number;
-  /** stroke width of a recorded letter; without it `d` is a filled outline */
+  /** pen width: `d` is the line the pen took. Without it `d` is a filled outline */
   line?: number;
+  /** what a real pen reported along the line, 0..1 */
+  press?: number[];
 };
 /** Recorded letters, one entry per sample. Letters without samples use the built-in hand. */
 export type Hand = Record<string, Glyph[]>;
@@ -252,13 +255,10 @@ export function write(text: string, look: Look, own: Hand = {}, sheet: Sheet = a
     if (!glyph) return;
     const id = `h${Array.from(key, (c) => c.charCodeAt(0).toString(16)).join("")}v${variant}`;
     if (!shapes.has(id)) {
-      const d = bend(
-        glyph.d,
-        hash(`${look.seed} ${key} ${variant}`),
-        look.shape / VARY.shape.usual,
-      );
-      const pen = glyph.line ? ' fill="none"' : "";
-      shapes.set(id, `<path id="${id}" d="${d}"${pen}/>`);
+      const seed = hash(`${look.seed} ${key} ${variant}`);
+      const bent = bend(glyph.d, seed, look.shape / VARY.shape.usual);
+      const d = glyph.line ? nib(bent, glyph.line, seed, glyph.press) : bent;
+      shapes.set(id, `<path id="${id}" d="${d}"/>`);
     }
     return { glyph, id };
   };
@@ -365,10 +365,8 @@ export function write(text: string, look: Look, own: Hand = {}, sheet: Sheet = a
         px -= dy * unit * tilt;
         const lean = look.slant ? ` skewX(${-look.slant})` : "";
         const press = (heavy * 0.7 + next() * 0.3) * look.press;
-        // a built-in letter is an outline that can only grow, a recorded one is a line
-        const pen = glyph.line ? glyph.line * (1 + (press - look.press / 2) / 150) : press * 0.25;
         marks.push(
-          `<use href="#${id}" transform="translate(${px.toFixed(1)} ${y.toFixed(1)}) rotate(${turnBy}) scale(${s})${lean}" stroke-width="${pen.toFixed(0)}"/>`,
+          `<use href="#${id}" transform="translate(${px.toFixed(1)} ${y.toFixed(1)}) rotate(${turnBy}) scale(${s})${lean}" stroke-width="${(press * 0.25).toFixed(0)}"/>`,
         );
       });
       if (hung) x = left;
