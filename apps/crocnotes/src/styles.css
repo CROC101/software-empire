@@ -2456,3 +2456,57 @@ body {
     0 0 3px #fff,
     0 0 3px #fff;
 }
+.gn-sheets {
+  overflow-x: auto;
+  justify-items: safe center;
+}
+.gn-tools button svg {
+  margin-right: 0.25rem;
+}
+.gn-menu {
+  position: fixed;
+  z-index: 40;
+  display: grid;
+  width: 13rem;
+  padding: 0.25rem;
+  border: 1px solid var(--gn-line);
+  border-radius: 0.75rem;
+  background: var(--background);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.16);
+}
+.gn-menu button {
+  min-height: 2.5rem;
+  padding: 0 0.75rem;
+  border-radius: 0.5rem;
+  text-align: left;
+}
+.gn-menu button:hover:not(:disabled),
+.gn-menu button:focus-visible {
+  background: var(--gn-desk);
+}
+.gn-menu button:disabled {
+  opacity: 0.4;
+}
+.gn-dialog:has(.gn-settings) {
+  width: min(52rem, calc(100vw - 2rem));
+}
+.gn-thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.gn-thumbs label {
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+}
+.gn-thumbs svg {
+  width: 100%;
+  height: auto;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.12);
+}
+.gn-dialog:has(.gn-thumbs) {
+  width: min(40rem, calc(100vw - 2rem));
+}

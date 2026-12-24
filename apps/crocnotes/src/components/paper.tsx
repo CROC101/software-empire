@@ -1,5 +1,7 @@
 import { tr } from "../lib/lang";
 import { Button } from "@empire/ui";
+import { FilePlus, PenLine, Shapes, Type } from "lucide-react";
+import { clampZoom, ContextMenu, useFreeView, ZOOM, type MenuItem } from "./desk";
 import {
   memo,
   useDeferredValue,
@@ -7,9 +9,11 @@ import {
   useState,
   type PointerEvent,
   type ReactNode,
+  useCallback,
+  useRef,
 } from "react";
 import { withBoxes } from "@/lib/compose";
-import { BOX_WIDTH, MAX_BOX_TEXT, MAX_BOXES, type Box, type Doc } from "@/lib/doc";
+import { BOX_WIDTH, MAX_BOX_TEXT, MAX_BOXES, MAX_PAGES, type Box, type Doc } from "@/lib/doc";
 import { place, withItems, type Item } from "@/lib/items";
 import { nib } from "@/lib/nib";
 import { INKS, pageOf, write, type Hand } from "@/lib/ink";
@@ -23,7 +27,6 @@ import { Ink } from "./ink";
 import { Present } from "./present";
 import { AddItems, ItemBar, ItemHandles, Layouts } from "./items";
 
-const ZOOMS = [50, 75, 100, 125, 150];
 const MOVES: Record<string, [number, number]> = {
   ArrowLeft: [-8, 0],
   ArrowRight: [8, 0],
@@ -44,8 +47,10 @@ export function Paper({
   onStrokes,
   onBoxes,
   onItems,
+  onPages,
   onMessage,
   tools,
+  history,
 }: {
   doc: Doc;
   tools?: ReactNode;
@@ -55,6 +60,8 @@ export function Paper({
   onStrokes: (strokes: Stroke[], undoText?: string) => void;
   onBoxes: (boxes: Box[], undoText?: string) => void;
   onItems: (items: Item[], undoText?: string) => void;
+  onPages: (pages: number) => void;
+  history: { undo: () => void; redo: () => void; canUndo: boolean; canRedo: boolean };
   onMessage: (message: Message) => void;
 }) {
   const [pen, setPen] = useState(false);
@@ -65,6 +72,7 @@ export function Paper({
   // a page with pen lines or boxes stays when the text gets shorter
   const count = Math.max(
     pages.length,
+    doc.pages,
     ...doc.strokes.map((stroke) => stroke.page + 1),
     ...doc.boxes.map((box) => box.page + 1),
     ...doc.items.map((item) => item.page + 1),
@@ -72,6 +80,17 @@ export function Paper({
   const empty = useMemo(() => write("", look).pages[0] ?? "", [look]);
   const size = pageOf(look);
   const [zoom, setZoom] = useState(100);
+  const desk = useRef<HTMLElement>(null);
+  const zoomBy = useCallback((factor: number) => {
+    setZoom((now) => clampZoom(now * factor));
+  }, []);
+  useFreeView(desk, zoomBy);
+  const [menu, setMenu] = useState<{ x: number; y: number; items: MenuItem[] } | null>(null);
+  const closeMenu = useCallback(() => {
+    setMenu(null);
+  }, []);
+  // thumbnails are only worth drawing while the export box is open
+  const [previewing, setPreviewing] = useState(false);
   const [placing, setPlacing] = useState(false);
   const [picked, setPicked] = useState("");
   const box = doc.boxes.find((b) => b.id === picked);
@@ -124,7 +143,7 @@ export function Paper({
   };
 
   return (
-    <section className="gn-desk" aria-label={tr("กระดาษ", "Paper")}>
+    <section ref={desk} className="gn-desk" aria-label={tr("กระดาษ", "Paper")}>
       <div className="gn-tools">
         {tools}
         <Button
@@ -136,6 +155,7 @@ export function Paper({
             setPlacing(false);
           }}
         >
+          <PenLine size={16} aria-hidden />
           {pen ? tr("ปิดปากกา", "Put pen away") : tr("เปิดปากกา", "Use pen")}
         </Button>
         {pen && (
@@ -178,6 +198,7 @@ export function Paper({
             setPen(false);
           }}
         >
+          <Type size={16} aria-hidden />
           {tr("เพิ่มกล่องข้อความ", "Add text box")}
         </Button>
         <Button
@@ -189,26 +210,54 @@ export function Paper({
             setPen(false);
           }}
         >
+          <Shapes size={16} aria-hidden />
           {tr("รูปทรง โน้ต รูปภาพ", "Shapes, notes, pictures")}
         </Button>
-        <label className="gn-zoom">
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={count >= MAX_PAGES}
+          onClick={() => {
+            onPages(count + 1);
+          }}
+        >
+          <FilePlus size={16} aria-hidden />
+          {tr("เพิ่มหน้า", "Add page")}
+        </Button>
+        <span className="gn-zoom">
           {tr("ซูม", "Zoom")}
-          <select
+          <input
+            type="range"
+            aria-label={tr("ซูม", "Zoom")}
+            min={ZOOM.min}
+            max={ZOOM.max}
             value={zoom}
             onChange={(e) => {
               setZoom(Number(e.target.value));
             }}
+          />
+          <button
+            type="button"
+            title={tr("กลับเป็น 100%", "Back to 100%")}
+            onClick={() => {
+              setZoom(100);
+            }}
           >
-            {ZOOMS.map((percent) => (
-              <option key={percent} value={percent}>
-                {percent}%
-              </option>
-            ))}
-          </select>
-        </label>
+            {zoom}%
+          </button>
+        </span>
         <Present count={count} composed={composed} />
-        <Dialog label={tr("ส่งออก", "Export")}>
+        <Dialog
+          label={tr("ส่งออก", "Export")}
+          onOpen={() => {
+            setPreviewing(true);
+          }}
+          onClose={() => {
+            setPreviewing(false);
+          }}
+        >
           <Export
+            previewing={previewing}
             count={count}
             composed={composed}
             text={[doc.text, ...doc.boxes.map((box) => box.text)].join("\n\n").trim()}
@@ -333,6 +382,39 @@ export function Paper({
               key={page}
               className="gn-sheet"
               aria-label={label}
+              onContextMenu={(e) => {
+                e.preventDefault();
+                const paper = e.currentTarget.querySelector(".gn-paper")?.getBoundingClientRect();
+                const spot = paper && {
+                  x: Math.round(Math.max(0, (e.clientX - paper.left) * (size.width / paper.width))),
+                  y: Math.round(Math.max(0, (e.clientY - paper.top) * (size.width / paper.width))),
+                };
+                setMenu({
+                  x: e.clientX,
+                  y: e.clientY,
+                  items: [
+                    {
+                      label: tr("เพิ่มกล่องข้อความตรงนี้", "Add a text box here"),
+                      disabled: !spot || doc.boxes.length >= MAX_BOXES,
+                      run: () => {
+                        if (!spot) return;
+                        const id = crypto.randomUUID();
+                        onBoxes([...doc.boxes, { id, page, ...spot, text: "" }]);
+                        setPicked(id);
+                      },
+                    },
+                    {
+                      label: tr("เพิ่มหน้า", "Add page"),
+                      disabled: count >= MAX_PAGES,
+                      run: () => {
+                        onPages(count + 1);
+                      },
+                    },
+                    { label: tr("เลิกทำ", "Undo"), disabled: !history.canUndo, run: history.undo },
+                    { label: tr("ทำซ้ำ", "Redo"), disabled: !history.canRedo, run: history.redo },
+                  ],
+                });
+              }}
               style={{
                 width: `${(size.width * zoom) / 100}px`,
                 maxWidth: zoom > 100 ? "none" : "100%",
@@ -522,18 +604,21 @@ export function Paper({
           }}
         />
       )}
+      {menu && <ContextMenu at={menu} items={menu.items} onClose={closeMenu} />}
     </section>
   );
 }
 
 /** Which pages to take, and as what. */
 function Export({
+  previewing,
   count,
   composed,
   text,
   size,
   onMessage,
 }: {
+  previewing: boolean;
   count: number;
   composed: (page: number) => string;
   text: string;
@@ -567,20 +652,25 @@ function Export({
   return (
     <>
       <Formats value={format} choices={FORMATS} onChange={setFormat} />
-      <fieldset className="gn-pages">
-        <legend>{tr("หน้าที่ต้องการ", "Pages")}</legend>
+      <fieldset className="gn-thumbs">
+        <legend>
+          {tr("ตัวอย่างก่อนส่งออก", "Preview")} · {chosen.length}/{count} {tr("หน้า", "pages")}
+        </legend>
         {Array.from({ length: count }, (_, page) => (
-          <label key={page} className="gn-check">
-            <input
-              type="checkbox"
-              checked={!skipped.includes(page)}
-              onChange={(e) => {
-                setSkipped(
-                  e.target.checked ? skipped.filter((n) => n !== page) : [...skipped, page],
-                );
-              }}
-            />
-            {tr("หน้า", "pages")} {page + 1}
+          <label key={page}>
+            {previewing && <Page svg={composed(page)} />}
+            <span className="gn-check">
+              <input
+                type="checkbox"
+                checked={!skipped.includes(page)}
+                onChange={(e) => {
+                  setSkipped(
+                    e.target.checked ? skipped.filter((n) => n !== page) : [...skipped, page],
+                  );
+                }}
+              />
+              {tr("หน้า", "Page")} {page + 1}
+            </span>
           </label>
         ))}
       </fieldset>

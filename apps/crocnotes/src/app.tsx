@@ -25,6 +25,7 @@ import { liveSets } from "@/lib/hands";
 import { useSync } from "@/lib/sync";
 import { SaveStatus } from "@/components/status";
 import { Preferences } from "@/components/settings";
+import { Dialog } from "@/components/controls";
 import { Write } from "@/components/write";
 import { MAX_TEXT, newDoc, type Doc } from "@/lib/doc";
 import { addDoc, hasWork, openDoc, putDoc, SHELF_KEY, toShelf } from "@/lib/docs";
@@ -129,6 +130,51 @@ export function App() {
     setShelf(addDoc(shelf, next));
     go("write");
   };
+
+  const preferences = (
+    <Preferences
+      settings={settings}
+      onChange={setSettings}
+      onHand={() => {
+        go("hand");
+      }}
+      account={user?.name}
+      onAccount={() => {
+        setTab("login");
+      }}
+      photo={photo}
+      photoFailed={photoFailed}
+      onPhoto={setPhoto}
+      onExport={() => {
+        const link = document.createElement("a");
+        const card = localStorage.getItem(CARD_KEY);
+        const text = backup(hands, shelf, card ? toCard(JSON.parse(card)) : null);
+        link.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+        link.download = `crocnotes-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        link.click();
+        URL.revokeObjectURL(link.href);
+      }}
+      onImport={async (file) => {
+        try {
+          const next = restore(hands, shelf, await file.text());
+          setHands(next.hands);
+          setShelf(next.shelf);
+          if (next.card && !localStorage.getItem(CARD_KEY)) {
+            localStorage.setItem(CARD_KEY, JSON.stringify(next.card));
+            setCardSaves((n) => n + 1);
+            next.added++;
+          }
+          const full = next.skipped
+            ? tr(` เต็มแล้ว ข้าม ${next.skipped}`, `. No room for ${next.skipped}`)
+            : "";
+          return tr(`เพิ่มแล้ว ${next.added} รายการ`, `Added ${next.added}`) + full;
+        } catch {
+          return tr("ไฟล์นี้ไม่ใช่ไฟล์สำรองของ CrocNotes", "This is not a CrocNotes backup");
+        }
+      }}
+      agents={<Connect />}
+    />
+  );
 
   return (
     <div className="flex min-h-dvh flex-col text-[var(--foreground)]">
@@ -311,6 +357,7 @@ export function App() {
               <h1 className="sr-only">
                 {tr("พิมพ์ข้อความแล้วได้ลายมือบนกระดาษ", "Type, and get handwriting on paper")}
               </h1>
+              <Dialog label={tr("ตั้งค่า", "Settings")}>{preferences}</Dialog>
               {!shared && (
                 <DocBar
                   shelf={shelf}
@@ -428,53 +475,7 @@ export function App() {
               settings={settings}
             />
           )}
-          {tab === "settings" && (
-            <Preferences
-              settings={settings}
-              onChange={setSettings}
-              onHand={() => {
-                go("hand");
-              }}
-              account={user?.name}
-              onAccount={() => {
-                setTab("login");
-              }}
-              photo={photo}
-              photoFailed={photoFailed}
-              onPhoto={setPhoto}
-              onExport={() => {
-                const link = document.createElement("a");
-                const card = localStorage.getItem(CARD_KEY);
-                const text = backup(hands, shelf, card ? toCard(JSON.parse(card)) : null);
-                link.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
-                link.download = `crocnotes-backup-${new Date().toISOString().slice(0, 10)}.json`;
-                link.click();
-                URL.revokeObjectURL(link.href);
-              }}
-              onImport={async (file) => {
-                try {
-                  const next = restore(hands, shelf, await file.text());
-                  setHands(next.hands);
-                  setShelf(next.shelf);
-                  if (next.card && !localStorage.getItem(CARD_KEY)) {
-                    localStorage.setItem(CARD_KEY, JSON.stringify(next.card));
-                    setCardSaves((n) => n + 1);
-                    next.added++;
-                  }
-                  const full = next.skipped
-                    ? tr(` เต็มแล้ว ข้าม ${next.skipped}`, `. No room for ${next.skipped}`)
-                    : "";
-                  return tr(`เพิ่มแล้ว ${next.added} รายการ`, `Added ${next.added}`) + full;
-                } catch {
-                  return tr(
-                    "ไฟล์นี้ไม่ใช่ไฟล์สำรองของ CrocNotes",
-                    "This is not a CrocNotes backup",
-                  );
-                }
-              }}
-              agents={<Connect />}
-            />
-          )}
+          {tab === "settings" && preferences}
         </main>
       </div>
     </div>

@@ -6,12 +6,15 @@ import { toLook, type Note } from "./link";
 import { toStrokes, type Stroke } from "./pen";
 
 /** Words placed by hand on one page, at CSS px from its top left corner. */
+export const MAX_PAGES = 20;
 export type Box = { id: string; page: number; x: number; y: number; text: string };
 
 export type Doc = Note & {
   strokes: Stroke[];
   boxes: Box[];
   items: Item[];
+  /** blank pages added by hand are kept up to this number */
+  pages: number;
   /** ids of the handwriting sets to write with, empty: all of them */
   sets: string[];
   id: string;
@@ -44,6 +47,7 @@ export const newDoc = (parts: Partial<Doc> = {}): Doc => ({
   strokes: [],
   boxes: [],
   items: [],
+  pages: 1,
   sets: [],
   ...parts,
 });
@@ -75,6 +79,7 @@ export function toDoc(value: unknown): Doc {
     strokes: toStrokes(raw.strokes),
     boxes: toBoxes(raw.boxes),
     items: toItems(raw.items),
+    pages: Number.isInteger(raw.pages) ? Math.min(MAX_PAGES, Math.max(1, raw.pages as number)) : 1,
     sets: Array.isArray(raw.sets) ? raw.sets.filter((id) => typeof id === "string") : [],
   });
 }

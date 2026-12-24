@@ -329,6 +329,10 @@ export function Write({
         under={(svg) => (doc.look.paper === "photo" ? withPaper(svg, photo, solid) : svg)}
         hand={own ? hand : undefined}
         onMessage={onMessage}
+        history={history}
+        onPages={(pages) => {
+          change({ pages });
+        }}
         tools={
           <>
             <Button size="sm" variant="ghost" disabled={!history.canUndo} onClick={history.undo}>

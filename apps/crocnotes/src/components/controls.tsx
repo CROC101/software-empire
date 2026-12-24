@@ -138,11 +138,13 @@ export function Dialog({
   label,
   title = label,
   onOpen,
+  onClose,
   children,
 }: {
   label: string;
   title?: string;
   onOpen?: () => void;
+  onClose?: () => void;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -158,7 +160,7 @@ export function Dialog({
       >
         {label}
       </Button>
-      <dialog ref={ref} className="gn-dialog" aria-label={title}>
+      <dialog ref={ref} className="gn-dialog" aria-label={title} onClose={onClose}>
         <h2>{title}</h2>
         {children}
         <form method="dialog">
