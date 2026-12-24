@@ -1,6 +1,6 @@
 /** Putting shapes, notes and pictures on a page and changing them. */
 import { Button } from "@empire/ui";
-import type { PointerEvent } from "react";
+import { useState, type PointerEvent } from "react";
 import { tr } from "@/lib/lang";
 import {
   align,
@@ -23,10 +23,12 @@ import {
   type Kind,
 } from "@/lib/items";
 import type { CHARTS, FILTERS } from "@/lib/blocks";
-import { collage, layout, layoutNames, theme, THEMES } from "@/lib/templates";
+import { collage, layout, layoutNames, recolour, theme, THEMES } from "@/lib/templates";
+import { loadBrand, saveBrand } from "@/lib/brand";
 import type { EFFECTS, FONTS } from "@/lib/title";
 import { FileButton } from "./controls";
 import { PictureTools } from "./picture";
+import { SignaturePad } from "./signature";
 import { shrink } from "./look";
 
 type Size = { width: number; height: number };
@@ -192,6 +194,25 @@ export function AddItems({
           {NAMES.image}
         </FileButton>
       )}
+      {!full && (
+        <SignaturePad
+          onUse={({ src, w, h }) => {
+            const used = items.reduce((sum, item) => sum + item.src.length, 0);
+            if (used + src.length > MAX_PICTURES) {
+              onFail(tr("รูปในเอกสารนี้เต็มแล้ว", "This document has no room for more pictures"));
+              return;
+            }
+            const scale = Math.min(1, 240 / w);
+            put(
+              newItem("image", page, size, {
+                src,
+                w: Math.round(w * scale),
+                h: Math.round(h * scale),
+              }),
+            );
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -319,6 +340,7 @@ export function ItemBar({
   onItems: (items: Item[], undoText?: string) => void;
   onClose: () => void;
 }) {
+  const [brand, setBrand] = useState(loadBrand);
   const set = (parts: Partial<Item>) => {
     onItems(place(items, { ...item, ...parts }));
   };
@@ -356,6 +378,26 @@ export function ItemBar({
         />
       </label>
       {act(tr(`ไม่มี${label}`, `No ${label.toLowerCase()}`), () => set({ [key]: "" }), !item[key])}
+      {brand.map((c) => (
+        <button
+          key={c}
+          type="button"
+          className="gn-swatch"
+          style={{ background: c }}
+          aria-label={tr(`ใช้${label} ${c}`, `${label}: ${c}`)}
+          disabled={item.locked}
+          onClick={() => {
+            set({ [key]: c });
+          }}
+        />
+      ))}
+      {act(
+        tr("จำสีนี้", "Keep colour"),
+        () => {
+          setBrand(saveBrand([...brand, item[key]]));
+        },
+        !item[key] || brand.includes(item[key]),
+      )}
     </span>
   );
   const pick = (
@@ -448,6 +490,19 @@ export function ItemBar({
           {item.kind !== "line" && item.kind !== "arrow" && colour(tr("สีพื้น", "Fill"), "fill")}
           {colour(tr("สีเส้น", "Line"), "line")}
           {slide(tr("ความหนาเส้น", "Line width"), "weight", 0, 40)}
+          {brand.length > 0 && (
+            <>
+              {act(tr("ใช้สีของฉันทั้งหน้า", "My colours on this page"), () =>
+                onItems(
+                  recolour(items, item.page, brand, "#1f2933"),
+                  tr("เปลี่ยนสีแล้ว", "Recoloured"),
+                ),
+              )}
+              {act(tr("ลืมสีที่จำไว้", "Forget my colours"), () => {
+                setBrand(saveBrand([]));
+              })}
+            </>
+          )}
         </>
       )}
       {slide(tr("หมุน", "Turn"), "turn", 0, 359)}

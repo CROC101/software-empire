@@ -2306,6 +2306,28 @@ body {
     transform: translateX(1.5rem);
   }
 }
+.gn-swatch {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+.gn-sign canvas {
+  display: block;
+  width: min(100%, 22rem);
+  aspect-ratio: 600 / 220;
+  margin-block: 0.5rem;
+  border: 1px dashed var(--border);
+  border-radius: 0.5rem;
+  background: #fff;
+  touch-action: none;
+  cursor: crosshair;
+}
+.gn-sign > span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
 .gn-slideshow[data-turn="fade"] {
   animation-name: gn-fade-in;
 }
