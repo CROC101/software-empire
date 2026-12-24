@@ -5,11 +5,14 @@ import {
   Eraser,
   FilePlus,
   Highlighter,
+  Lasso,
   PenLine,
   Printer,
   Shapes,
+  Trash2,
   Type,
 } from "lucide-react";
+import { caught, dragged, frame, shift, tidy } from "@/lib/shape";
 import { clampZoom, ContextMenu, useFreeView, ZOOM, type MenuItem } from "./desk";
 import {
   memo,
@@ -52,6 +55,8 @@ const MOVES: Record<string, [number, number]> = {
 };
 
 /** The markup comes from write(): letters are paths from a fixed list, never the text itself. */
+const boxed = ([x, y, width, height]: number[]) => ({ x, y, width, height });
+
 const Page = memo(function Page({ svg }: { svg: string }) {
   return <div aria-hidden className="gn-page" dangerouslySetInnerHTML={{ __html: svg }} />;
 });
@@ -87,7 +92,34 @@ export function Paper({
   const [pen, setPen] = useState(false);
   const [color, setColor] = useState<keyof typeof INKS>("red");
   const [felt, setFelt] = useState<keyof typeof MARKERS>("yellow");
-  const [tool, setTool] = useState<"pen" | "felt" | "rubber">("pen");
+  const [tool, setTool] = useState<"pen" | "felt" | "rubber" | "shape" | "lasso">("pen");
+  // the lines themselves: after an undo they are gone and so is the selection
+  const [lassoed, setLassoed] = useState<Stroke[]>([]);
+  const selected = lassoed.filter((stroke) => doc.strokes.includes(stroke));
+  /** one stroke of the pen, whatever tool is in the hand */
+  const draw = (page: number, d: string, press: number[]) => {
+    if (tool === "rubber") {
+      const left = erase(doc.strokes, page, d);
+      if (left.length < doc.strokes.length) onStrokes(left);
+      return;
+    }
+    if (tool === "lasso") {
+      const by = selected[0]?.page === page ? dragged(selected, d) : null;
+      if (!by) {
+        setLassoed(caught(doc.strokes, page, d));
+        return;
+      }
+      const moved = new Map(selected.map((s) => [s, { ...s, d: shift(s.d, ...by) }]));
+      setLassoed([...moved.values()]);
+      onStrokes(doc.strokes.map((s) => moved.get(s) ?? s));
+      return;
+    }
+    const ink = tool === "felt" ? felt : color;
+    // a highlighter is flat and a tidied shape is even: pen force does not change them
+    const real = tool === "pen" && press.length ? { press } : {};
+    const w = PEN_SIZES[nibSize];
+    onStrokes([...doc.strokes, { page, ink, d: tool === "shape" ? tidy(d) : d, w, ...real }]);
+  };
   const [nibSize, setNibSize] = useState<keyof typeof PEN_SIZES>("medium");
   const text = useDeferredValue(doc.text);
   const look = useDeferredValue(doc.look);
@@ -227,10 +259,26 @@ export function Paper({
                     </>
                   ),
                 },
+                {
+                  value: "shape",
+                  label: (
+                    <>
+                      <Shapes size={16} aria-hidden /> {tr("วาดเป็นรูปทรง", "Shape pen")}
+                    </>
+                  ),
+                },
+                {
+                  value: "lasso",
+                  label: (
+                    <>
+                      <Lasso size={16} aria-hidden /> {tr("เลือกเส้น", "Lasso")}
+                    </>
+                  ),
+                },
               ]}
               onChange={setTool}
             />
-            {tool === "pen" && (
+            {(tool === "pen" || tool === "shape") && (
               <Choice
                 legend={tr("สีปากกา", "Pen colour")}
                 value={color}
@@ -246,13 +294,25 @@ export function Paper({
                 onChange={setFelt}
               />
             )}
-            {tool !== "rubber" && (
+            {tool !== "rubber" && tool !== "lasso" && (
               <Choice
                 legend={tr("ขนาดหัว", "Nib size")}
                 value={nibSize}
                 options={NIB_NAMES}
                 onChange={setNibSize}
               />
+            )}
+            {tool === "lasso" && selected.length > 0 && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  onStrokes(doc.strokes.filter((s) => !selected.includes(s)));
+                }}
+              >
+                <Trash2 size={16} aria-hidden />
+                {tr("ลบเส้นที่เลือก", "Delete selected")}
+              </Button>
             )}
           </>
         )}
@@ -539,13 +599,21 @@ export function Paper({
                 <Ink
                   box={[0, 0, size.width, size.height]}
                   step={1.5}
-                  width={tool === "rubber" ? 18 : PEN_SIZES[nibSize] * (tool === "felt" ? FELT : 1)}
+                  width={
+                    tool === "rubber"
+                      ? 18
+                      : tool === "lasso"
+                        ? 2
+                        : PEN_SIZES[nibSize] * (tool === "felt" ? FELT : 1)
+                  }
                   color={
                     tool === "rubber"
                       ? "#8886"
-                      : tool === "felt"
-                        ? `${MARKERS[felt]}73`
-                        : INKS[color]
+                      : tool === "lasso"
+                        ? "#2563eb99"
+                        : tool === "felt"
+                          ? `${MARKERS[felt]}73`
+                          : INKS[color]
                   }
                   label={
                     pen
@@ -562,22 +630,21 @@ export function Paper({
                   onLine={
                     pen
                       ? (d, press) => {
-                          if (tool === "rubber") {
-                            const left = erase(doc.strokes, page, d);
-                            if (left.length < doc.strokes.length) onStrokes(left);
-                            return;
-                          }
-                          const ink = tool === "felt" ? felt : color;
-                          // a highlighter is flat: pen force does not change it
-                          const real = tool === "pen" && press.length ? { press } : {};
-                          const w = PEN_SIZES[nibSize];
-                          onStrokes([...doc.strokes, { page, ink, d, w, ...real }]);
+                          draw(page, d, press);
                         }
                       : undefined
                   }
                 >
                   {/* strokeSvg builds from checked data only: see toStrokes */}
                   <g dangerouslySetInnerHTML={{ __html: strokes.map(strokeSvg).join("") }} />
+                  {pen && tool === "lasso" && selected[0]?.page === page && (
+                    <rect
+                      {...boxed(frame(selected))}
+                      fill="none"
+                      stroke="#2563eb"
+                      strokeDasharray="6 4"
+                    />
+                  )}
                 </Ink>
                 {grid && <Ruler width={size.width} height={size.height} />}
                 {placing && (
