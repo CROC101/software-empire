@@ -63,7 +63,17 @@ const table = () => {
   return supabase.schema("crocnotes").from("items");
 };
 
-async function run(user: string, local: () => Work, apply: (next: Work) => void) {
+/** Work last synced to someone else's account is never uploaded without a click. */
+export function otherAccount(user: string): boolean {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SYNC_KEY) ?? "null") as Synced | null;
+    return !!saved && saved.user !== user;
+  } catch {
+    return false;
+  }
+}
+
+export async function run(user: string, local: () => Work, apply: (next: Work) => void) {
   const { data, error } = await table().select("id,kind,data,updated_at").eq("user_id", user);
   if (error) throw error;
 
@@ -159,31 +169,53 @@ export async function eraseAll(user: string) {
   }
 }
 
-export function useSync(user: string | undefined, work: Work, apply: (next: Work) => void) {
-  const latest = useRef(work);
+/** `card` only has to change whenever the card is saved; the card itself is read from storage. */
+export function useSync(
+  user: string | undefined,
+  work: Work,
+  apply: (next: Work) => void,
+  card: number,
+) {
+  const latest = useRef({ ...work, card });
   const applyRef = useRef(apply);
   useEffect(() => {
-    latest.current = work;
+    latest.current = { ...work, card };
     applyRef.current = apply;
   });
   const busy = useRef(false);
+  const again = useRef(false);
+  const started = useRef<string | undefined>(undefined);
   const [state, setState] = useState<"idle" | "busy" | "failed">("idle");
+  // what the server has acknowledged, and for whom
+  const [done, setDone] = useState<(Work & { card: number; user: string }) | null>(null);
 
   const sync = useCallback(async () => {
-    if (!user || busy.current) return;
+    if (!user) return;
+    if (busy.current) {
+      again.current = true;
+      return;
+    }
     busy.current = true;
     setState("busy");
     try {
-      await run(
-        user,
-        () => latest.current,
-        (next) => {
-          // applying an equal copy would start another sync, for ever
-          if (JSON.stringify(next) === JSON.stringify(latest.current)) return;
-          latest.current = next;
-          applyRef.current(next);
-        },
-      );
+      let sent = latest.current;
+      do {
+        again.current = false;
+        sent = latest.current;
+        await run(
+          user,
+          () => (sent = latest.current),
+          (next) => {
+            // applying an equal copy would start another sync, for ever
+            const { hands, shelf } = sent;
+            if (JSON.stringify(next) === JSON.stringify({ hands, shelf })) return;
+            sent = latest.current = { ...next, card: sent.card };
+            applyRef.current(next);
+          },
+        );
+        setDone({ ...sent, user });
+        // a change made while this was running goes up too
+      } while ((again.current as boolean) && latest.current !== sent);
       setState("idle");
     } catch {
       setState("failed");
@@ -192,15 +224,44 @@ export function useSync(user: string | undefined, work: Work, apply: (next: Work
     }
   }, [user]);
 
-  // the first sync of an account on this browser is the user's own click; after that it is automatic
   const { hands, shelf } = work;
+  const held = !!user && done?.user !== user && otherAccount(user);
+  const pending =
+    !done ||
+    done.user !== user ||
+    done.hands !== hands ||
+    done.shelf !== shelf ||
+    done.card !== card;
+
+  // at once after signing in, then a few seconds after the last change
   useEffect(() => {
-    if (!user || !lastSync(user)) return;
-    const timer = setTimeout(() => void sync(), 5000);
+    if (!user || otherAccount(user)) return;
+    const timer = setTimeout(
+      () => {
+        started.current = user;
+        void sync();
+      },
+      started.current === user ? 5000 : 0,
+    );
     return () => {
       clearTimeout(timer);
     };
-  }, [user, hands, shelf, sync]);
+  }, [user, hands, shelf, card, sync]);
 
-  return { sync, state };
+  // whatever is still waiting goes when the tab is left or the network comes back
+  useEffect(() => {
+    if (!user || held || !pending) return;
+    const flush = () => void sync();
+    const hidden = () => {
+      if (document.visibilityState === "hidden") flush();
+    };
+    addEventListener("online", flush);
+    document.addEventListener("visibilitychange", hidden);
+    return () => {
+      removeEventListener("online", flush);
+      document.removeEventListener("visibilitychange", hidden);
+    };
+  }, [user, held, pending, sync]);
+
+  return { sync, state, pending, held };
 }

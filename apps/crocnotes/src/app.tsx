@@ -13,6 +13,7 @@ import { Login } from "@/components/login";
 import { liveDocs } from "@/lib/docs";
 import { liveSets } from "@/lib/hands";
 import { useSync } from "@/lib/sync";
+import { SaveStatus } from "@/components/status";
 import { Preferences } from "@/components/settings";
 import { Write } from "@/components/write";
 import { MAX_TEXT, newDoc, type Doc } from "@/lib/doc";
@@ -58,10 +59,16 @@ export function App() {
   const writing = openSet(hands);
   const hand = blend(hands);
   const [own, setOwn] = useStored("goodnotes-own", (raw) => raw !== false);
-  const cloud = useSync(user?.id, { hands, shelf }, (next) => {
-    setHands(next.hands);
-    setShelf(next.shelf);
-  });
+  const [cardSaves, setCardSaves] = useState(0);
+  const cloud = useSync(
+    user?.id,
+    { hands, shelf },
+    (next) => {
+      setHands(next.hands);
+      setShelf(next.shelf);
+    },
+    cardSaves,
+  );
   // a note from a link never touches the work in this browser until the user says so
   const [shared, setShared] = useState<Doc | null>(null);
   const [message, setMessage] = useState<Message | null>(null);
@@ -127,6 +134,16 @@ export function App() {
         >
           {NAME}
         </button>
+        <SaveStatus
+          signedIn={!!user}
+          cloud={cloud}
+          failed={docFailed || handFailed}
+          onRetry={() => {
+            if (docFailed) setShelf(shelf);
+            if (handFailed) setHands(hands);
+            void cloud.sync();
+          }}
+        />
         <button
           type="button"
           className="gn-account"
@@ -349,6 +366,9 @@ export function App() {
               fallback={<p className="gn-note p-6">{tr("กำลังหยิบการ์ด", "Fetching the card")}</p>}
             >
               <Card
+                onSaved={() => {
+                  setCardSaves((n) => n + 1);
+                }}
                 hand={hand}
                 own={own}
                 onOwn={setOwn}

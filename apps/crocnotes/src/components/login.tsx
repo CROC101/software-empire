@@ -47,12 +47,14 @@ function Account({
                 "ซิงก์ไม่สำเร็จ งานในเบราว์เซอร์นี้ยังอยู่ครบ ลองใหม่อีกครั้ง",
                 "Sync failed. Your work in this browser is safe. Please try again",
               )
-            : last
-              ? tr(`ซิงก์ล่าสุด ${when.format(last.at)}`, `Last synced ${when.format(last.at)}`)
-              : tr(
-                  "กดซิงก์เพื่อคัดลอกลายมือ เอกสาร และการ์ดในเบราว์เซอร์นี้เข้าบัญชีนี้",
-                  "Sync to copy this browser's handwriting, documents and cards into this account",
-                )}
+            : cloud.held
+              ? tr(
+                  "งานในเบราว์เซอร์นี้เคยซิงก์กับบัญชีอื่น กดซิงก์ถ้าต้องการคัดลอกเข้าบัญชีนี้ด้วย",
+                  "This browser's work was synced to another account. Press sync to copy it into this one too",
+                )
+              : last
+                ? tr(`ซิงก์ล่าสุด ${when.format(last.at)}`, `Last synced ${when.format(last.at)}`)
+                : tr("กำลังเตรียมซิงก์", "Getting ready to sync")}
       </p>
       <div className="gn-two">
         <Button disabled={cloud.state === "busy"} onClick={() => void cloud.sync()}>
@@ -161,12 +163,23 @@ export function Login({
             </h1>
             <p className="gn-note">
               {tr(
-                "ไม่ต้องเข้าสู่ระบบก็ใช้ได้ งานจะอยู่ในเบราว์เซอร์นี้ เข้าสู่ระบบเมื่ออยากซิงก์ข้ามเครื่อง",
-                "You can use it without signing in. Work stays in this browser. Sign in when you want to sync across devices",
+                "ไม่ต้องเข้าสู่ระบบก็ใช้ได้ งานจะอยู่ในเบราว์เซอร์นี้ เมื่อเข้าสู่ระบบแล้ว ลายมือ เอกสาร และการ์ดจะขึ้นบัญชีเองโดยอัตโนมัติ",
+                "You can use it without signing in. Work stays in this browser. Once you sign in, handwriting, documents and cards upload to your account automatically",
               )}
             </p>
             <Button variant="outline" onClick={() => void signIn()}>
               {tr("ดำเนินการต่อด้วย Google", "Continue with Google")}
+            </Button>
+            {/* the hub signs in to the same accounts and sends the person back here */}
+            <Button
+              variant="outline"
+              onClick={() => {
+                const url = new URL("/login", env.hubUrl);
+                url.searchParams.set("next", env.siteUrl);
+                location.assign(url);
+              }}
+            >
+              {tr("ดำเนินการต่อด้วยบัญชี crocwork", "Continue with your crocwork account")}
             </Button>
           </>
         )}

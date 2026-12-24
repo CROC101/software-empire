@@ -1727,3 +1727,21 @@ body {
   gap: 1rem;
   padding: 1rem 1rem 0;
 }
+
+/* where the work is saved */
+.gn-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+  font-size: 0.8125rem;
+  opacity: 0.75;
+  white-space: nowrap;
+}
+.gn-status[data-failed] {
+  color: var(--gn-red);
+  opacity: 1;
+}
+.gn-top .gn-status + .gn-account {
+  margin-left: 0;
+}

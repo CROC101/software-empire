@@ -34,15 +34,18 @@ export default function CardTab({
   own,
   onOwn,
   onRecord,
+  onSaved,
 }: {
   hand: Hand;
   own: boolean;
   onOwn: (own: boolean) => void;
   onRecord: () => void;
+  onSaved: () => void;
 }) {
   const [card, store, failed] = useStored(CARD_KEY, toCard);
   const setCard = (next: Card) => {
     store(stamped(next));
+    onSaved();
   };
   const [error, setError] = useState("");
   const [format, setFormat] = useState<Format>("png");
