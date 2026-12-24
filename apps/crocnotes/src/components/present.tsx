@@ -26,7 +26,8 @@ export function Present({
   const [ends, setEnds] = useState<number | null>(null);
   const [left, setLeft] = useState(5 * 60_000);
   const [turn, setTurn] = useState("slide");
-  const [oneByOne, setOneByOne] = useState(false);
+  /** how the items of a page come in one after another, empty: all at once */
+  const [build, setBuild] = useState("");
   const page = Math.min(at ?? 0, count - 1);
 
   useEffect(() => {
@@ -77,11 +78,11 @@ export function Present({
       >
         {at !== null && (
           <div
-            key={`${page} ${turn} ${String(oneByOne)}`}
-            ref={oneByOne ? stagger : undefined}
+            key={`${page} ${turn} ${build}`}
+            ref={build ? stagger : undefined}
             className="gn-slideshow"
             data-turn={turn}
-            data-build={oneByOne || undefined}
+            data-build={build || undefined}
             role="img"
             aria-label={tr(`หน้า ${page + 1}`, `Page ${page + 1}`)}
             dangerouslySetInnerHTML={{ __html: composed(page) }}
@@ -118,14 +119,20 @@ export function Present({
             </select>
           </label>
           <label>
-            <input
-              type="checkbox"
-              checked={oneByOne}
+            {tr("ของโผล่ทีละชิ้น", "Items one by one")}
+            <select
+              value={build}
               onChange={(e) => {
-                setOneByOne(e.target.checked);
+                setBuild(e.target.value);
               }}
-            />
-            {tr("ของโผล่ทีละชิ้น", "One item at a time")}
+            >
+              <option value="">{tr("ไม่ใช้", "Off")}</option>
+              <option value="fade">{tr("จาง", "Fade")}</option>
+              <option value="rise">{tr("ลอยขึ้น", "Rise")}</option>
+              <option value="drop">{tr("หล่นลง", "Drop")}</option>
+              <option value="side">{tr("สไลด์จากซ้าย", "From the left")}</option>
+              <option value="blur">{tr("ค่อย ๆ ชัด", "Sharpen")}</option>
+            </select>
           </label>
           <label>
             {tr("นาที", "Minutes")}

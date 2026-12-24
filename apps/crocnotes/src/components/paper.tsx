@@ -48,6 +48,7 @@ import { Ink } from "./ink";
 import { Present } from "./present";
 import { AddItems, ItemBar, ItemHandles, Layouts, itemMenu, pasteMenu } from "./items";
 import { PageManager } from "./page-manager";
+import { LayerList } from "./layers";
 import type { Layers } from "@/lib/arrange";
 
 const MOVES: Record<string, [number, number]> = {
@@ -460,6 +461,7 @@ export function Paper({
                 onArrange(next, undoText);
               }}
             />
+            <LayerList items={doc.items} picked={picked} onPick={setPicked} onItems={onItems} />
             <Present count={count} composed={composed} />
           </>
         )}

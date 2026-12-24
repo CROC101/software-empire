@@ -18,6 +18,8 @@ export const SHAPES = [
   "bubble",
   "line",
   "arrow",
+  "elbow",
+  "curve",
 ] as const;
 export const DATA = ["title", "table", "chart", "calendar", "qr"] as const;
 export const KINDS = [...SHAPES, "note", "image", ...DATA] as const;
@@ -112,8 +114,12 @@ const DATA_DEFAULTS: Partial<Record<Kind, () => Partial<Item>>> = {
   qr: () => ({ w: 240, h: 240, text: "https://" }),
 };
 
+/** Lines have an outline only: nothing to fill. */
+export const isOpen = (kind: Kind) => ["line", "arrow", "elbow", "curve"].includes(kind);
+
 export function newItem(kind: Kind, page: number, size: Size, parts: Partial<Item> = {}): Item {
   const flat = kind === "line" || kind === "arrow";
+  const open = isOpen(kind);
   const w = parts.w ?? (kind === "note" ? 260 : 200);
   const h = parts.h ?? (flat ? 40 : kind === "note" ? 220 : 200);
   const wide = DATA_DEFAULTS[kind]?.().w ?? w;
@@ -126,7 +132,7 @@ export function newItem(kind: Kind, page: number, size: Size, parts: Partial<Ite
     x: Math.round((size.width - (parts.w ?? wide)) / 2),
     y: Math.round((size.height - (parts.h ?? tall)) / 3),
     turn: 0,
-    fill: kind === "note" ? "#fff2a8" : flat || kind === "image" ? "" : "#bfe3ff",
+    fill: kind === "note" ? "#fff2a8" : open || kind === "image" ? "" : "#bfe3ff",
     line: kind === "note" || kind === "image" ? "" : "#1f2937",
     weight: 4,
     solid: 100,
@@ -246,6 +252,8 @@ export function outline(kind: Kind, w: number, h: number): string {
   const points = POINTS[kind];
   if (points) return `M${points.map(([x, y]) => `${(x * w) / 100} ${(y * h) / 100}`).join("L")}Z`;
   if (kind === "line") return `M0 ${h / 2}H${w}`;
+  if (kind === "elbow") return `M0 0H${w / 2}V${h}H${w}`;
+  if (kind === "curve") return `M0 ${h}C${w / 2} ${h} ${w / 2} 0 ${w} 0`;
   if (kind === "arrow") {
     const head = Math.min(w / 3, Math.max(h / 2, 12));
     return `M0 ${h / 2}H${w}M${w - head} ${h / 2 - head / 2}L${w} ${h / 2}L${w - head} ${h / 2 + head / 2}`;

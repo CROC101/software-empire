@@ -2365,6 +2365,39 @@ body {
 .gn-slideshow[data-build] .gn-item {
   animation: gn-fade-in 360ms ease-out backwards;
 }
+/* translate, not transform: each item already carries its place in a transform */
+.gn-slideshow[data-build="rise"] .gn-item {
+  animation-name: gn-fade-in, gn-rise;
+}
+.gn-slideshow[data-build="drop"] .gn-item {
+  animation-name: gn-fade-in, gn-drop;
+}
+.gn-slideshow[data-build="side"] .gn-item {
+  animation-name: gn-fade-in, gn-side-in;
+}
+.gn-slideshow[data-build="blur"] .gn-item {
+  animation-name: gn-fade-in, gn-sharpen;
+}
+@keyframes gn-rise {
+  from {
+    translate: 0 40px;
+  }
+}
+@keyframes gn-drop {
+  from {
+    translate: 0 -60px;
+  }
+}
+@keyframes gn-side-in {
+  from {
+    translate: -80px 0;
+  }
+}
+@keyframes gn-sharpen {
+  from {
+    filter: blur(8px);
+  }
+}
 @keyframes gn-fade-in {
   from {
     opacity: 0;
@@ -2393,7 +2426,7 @@ body {
   .gn-slideshow,
   .gn-slideshow[data-turn],
   .gn-slideshow[data-build] .gn-item {
-    animation: none;
+    animation: none !important;
   }
 }
 .gn-stage-bar {
@@ -2495,6 +2528,25 @@ body {
   grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
   gap: 0.75rem;
   margin-bottom: 0.75rem;
+}
+.gn-layers {
+  list-style: none;
+  padding: 0;
+}
+.gn-layers li {
+  display: flex;
+  align-items: center;
+}
+.gn-layers li > button:first-child {
+  flex: 1;
+  min-height: 2.5rem;
+  text-align: left;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.gn-layers button[aria-pressed="true"] {
+  font-weight: 700;
 }
 .gn-thumbs figure {
   margin: 0;

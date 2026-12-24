@@ -7,6 +7,7 @@ import {
   DATA,
   type FRAMES,
   group,
+  isOpen,
   MAX_DATA,
   MAX_ITEMS,
   MAX_NOTE,
@@ -37,7 +38,7 @@ import { shrink } from "./look";
 
 type Size = { width: number; height: number };
 
-const NAMES: Record<Kind, string> = {
+export const NAMES: Record<Kind, string> = {
   title: tr("หัวข้อ", "Headline"),
   rect: tr("สี่เหลี่ยม", "Rectangle"),
   round: tr("สี่เหลี่ยมมน", "Rounded"),
@@ -51,6 +52,8 @@ const NAMES: Record<Kind, string> = {
   bubble: tr("กล่องคำพูด", "Speech bubble"),
   line: tr("เส้นตรง", "Line"),
   arrow: tr("ลูกศร", "Arrow"),
+  elbow: tr("เส้นหักศอก", "Elbow line"),
+  curve: tr("เส้นโค้ง", "Curved line"),
   note: tr("กระดาษโน้ต", "Sticky note"),
   image: tr("รูปภาพ", "Picture"),
   table: tr("ตาราง", "Table"),
@@ -640,7 +643,7 @@ export function ItemBar({
       )}
       {item.kind !== "image" && (
         <>
-          {item.kind !== "line" && item.kind !== "arrow" && colour(tr("สีพื้น", "Fill"), "fill")}
+          {!isOpen(item.kind) && colour(tr("สีพื้น", "Fill"), "fill")}
           {colour(tr("สีเส้น", "Line"), "line")}
           {slide(tr("ความหนาเส้น", "Line width"), "weight", 0, 40)}
           {brand.length > 0 && (
