@@ -231,7 +231,7 @@ export function Invent({ hands, onHands }: { hands: Hands; onHands: (next: Hands
                 setOpen(false);
               }}
             >
-              {tr("บันทึกเป็นชุดใหม่", "Save as a new set")}
+              {tr("ใช้ลายมือนี้เลย", "Use this handwriting")}
             </Button>
             <Button
               size="sm"

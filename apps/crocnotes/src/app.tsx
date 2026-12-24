@@ -407,7 +407,13 @@ export function App() {
           )}
           {tab === "hand" && (
             <div className="gn-hand-invent">
-              <Invent hands={hands} onHands={setHands} />
+              <Invent
+                hands={hands}
+                onHands={(next) => {
+                  setHands(next);
+                  setOwn(true);
+                }}
+              />
             </div>
           )}
           {tab === "hand" && (

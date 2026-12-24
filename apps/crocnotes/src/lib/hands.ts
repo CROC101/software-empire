@@ -90,13 +90,17 @@ export function blend(hands: Hands, ids: readonly string[] = []): Hand {
   const live = liveSets(hands);
   const chosen = live.filter((set) => ids.includes(set.id));
   const all: Hand = {};
-  for (const { hand } of chosen.length ? chosen : live) {
+  // with no set chosen, a made-up hand in the open set writes alone: recorded letters of
+  // the other sets would otherwise cover it up
+  const open = openSet(hands);
+  const used = chosen.length ? chosen : open.writer ? [open] : live;
+  for (const { hand } of used) {
     for (const [char, samples] of Object.entries(hand)) {
       all[char] = [...(all[char] ?? []), ...samples];
     }
   }
   // invented letters only fill what nobody wrote; with no set chosen, the open one decides
-  const writer = (chosen.length ? chosen : [openSet(hands)]).find((set) => set.writer)?.writer;
+  const writer = (chosen.length ? chosen : [open]).find((set) => set.writer)?.writer;
   if (writer) {
     for (const [char, samples] of Object.entries(invent(writer))) all[char] ??= samples;
   }

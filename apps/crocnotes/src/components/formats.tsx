@@ -1,5 +1,6 @@
 import {
   Copy,
+  FileCode,
   FileImage,
   FileText,
   Film,
@@ -25,6 +26,7 @@ const ICONS = {
   copy: Copy,
   share: Share2,
   video: Film,
+  md: FileCode,
   txt: Type,
 };
 

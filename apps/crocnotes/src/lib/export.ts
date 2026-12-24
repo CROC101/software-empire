@@ -17,6 +17,7 @@ export const FORMATS = [
   "share",
   "video",
   "txt",
+  "md",
 ] as const;
 export type Format = (typeof FORMATS)[number];
 
@@ -49,6 +50,13 @@ export const formatInfo = (): Record<Format, [name: string, use: string]> => ({
       "Clip that turns the pages, or a moving card, for social posts",
     ),
   ],
+  md: [
+    "Markdown",
+    tr(
+      "ข้อความพร้อมกล่องข้อความ ให้ AI อ่านต่อได้",
+      "Text and text boxes, ready for an AI to read",
+    ),
+  ],
   txt: [
     tr("ข้อความ", "Text"),
     tr("เฉพาะตัวอักษรที่พิมพ์ แก้ต่อได้ทุกโปรแกรม", "Just the typed words, editable anywhere"),
@@ -61,7 +69,7 @@ const TYPES = { png: "image/png", jpg: "image/jpeg", webp: "image/webp" };
 export async function exportSvg(
   pages: string[],
   size: { width: number; height: number },
-  format: Exclude<Format, "txt">,
+  format: Exclude<Format, "txt" | "md">,
   name: string,
 ) {
   const [first = ""] = pages;

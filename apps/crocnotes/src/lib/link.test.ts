@@ -19,7 +19,7 @@ test("broken links and unknown settings are harmless", async () => {
   expect(await fromHash("#n=not-a-note")).toBeNull();
   expect(toLook({ paper: "x", ink: "constructor", size: 9999, seed: Infinity })).toEqual({
     ...LOOK,
-    size: 64,
+    size: 160,
   });
   // links made before the hand could be adjusted
   expect(toLook({ size: 40, slant: 900 })).toEqual({ ...LOOK, size: 40, slant: 25 });

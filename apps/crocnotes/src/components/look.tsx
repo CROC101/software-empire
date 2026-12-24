@@ -8,9 +8,14 @@ export function Look({ settings, photo }: { settings: Settings; photo: string })
   useEffect(() => {
     const root = document.documentElement;
     Object.assign(root.dataset, { skin, backdrop, motion, stroke: stroke ? "on" : "off" });
-    root.style.setProperty("--gn-photo", photo ? `url("${photo}")` : "none");
-  }, [skin, backdrop, motion, stroke, photo]);
-  return snow && motion !== "off" ? <Snow count={motion === "less" ? 12 : 34} /> : null;
+  }, [skin, backdrop, motion, stroke]);
+  // a real element: a CSS custom property drops a data URL over 2 MB, and iOS ignores a fixed background
+  return (
+    <>
+      {backdrop === "photo" && photo && <img className="gn-backdrop" src={photo} alt="" />}
+      {snow && motion !== "off" && <Snow count={motion === "less" ? 12 : 34} />}
+    </>
+  );
 }
 
 /** A chosen picture, shrunk so it fits in browser storage. */

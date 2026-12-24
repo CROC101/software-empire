@@ -1955,14 +1955,21 @@ body {
   background-image: linear-gradient(var(--gn-line) 1px, transparent 1px);
   background-size: 100% 30px;
 }
-/* a veil over the picture keeps the text readable */
-:root[data-backdrop="photo"] body {
-  --gn-veil: color-mix(in oklab, var(--background) 55%, transparent);
-  background:
-    linear-gradient(var(--gn-veil), var(--gn-veil)),
-    var(--gn-photo) center / cover,
-    var(--background);
-  background-attachment: fixed;
+/* faded so the text stays readable */
+.gn-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.45;
+  pointer-events: none;
+}
+@media print {
+  .gn-backdrop {
+    display: none;
+  }
 }
 
 /* motion chosen in settings */

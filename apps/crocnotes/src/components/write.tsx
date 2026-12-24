@@ -1,6 +1,7 @@
 import { tr } from "../lib/lang";
 import { Button } from "@empire/ui";
 import { useRef, useState, type ReactNode } from "react";
+import { useHistory } from "@/lib/history";
 import { decodeText, highlight, MAX_TEXT, type Doc } from "@/lib/doc";
 import { LATIN, LEADING, SIZE, VARY, vary, VARY_KEYS, withPaper, type Hand } from "@/lib/ink";
 import { toPhoto } from "@/lib/settings";
@@ -31,32 +32,19 @@ export function Write({
   children: ReactNode;
 }) {
   // the caller keys this component by document, so each one has its own history
-  const [history, setHistory] = useState<{ past: Doc[]; future: Doc[] }>({ past: [], future: [] });
   const [wide, setWide] = useState(false);
   // one paper picture for the device: documents only remember that they use it
   const [photo, setPhoto, photoFailed] = useStored("crocnotes-paper-photo", toPhoto);
   const [solid, setSolid] = useStored("crocnotes-paper-solid", (raw) =>
     typeof raw === "number" && raw >= 10 && raw <= 100 ? raw : 60,
   );
-  const last = useRef(0);
-  const save = (next: Doc) => {
-    // one burst of typing is one step back
-    const now = Date.now();
-    const joined = now - last.current < 600 && history.past.length > 0;
-    last.current = now;
-    setHistory({ past: joined ? history.past : [...history.past.slice(-49), doc], future: [] });
-    onChange(next);
-  };
-  const step = (back: boolean) => {
-    const [from, to] = back ? [history.past, history.future] : [history.future, history.past];
-    const target = from.at(-1);
-    if (!target) return;
-    last.current = 0;
-    const rest = from.slice(0, -1);
-    const kept = [...to, doc];
-    setHistory(back ? { past: rest, future: kept } : { past: kept, future: rest });
+  const history = useHistory(doc, (was) => {
     onMessage(null);
-    onChange(target);
+    onChange(was);
+  });
+  const save = (next: Doc) => {
+    history.keep();
+    onChange(next);
   };
   const change = (next: Partial<Doc>) => {
     onMessage(null);
@@ -64,8 +52,8 @@ export function Write({
   };
   /** For changes that throw work away: the old work stays one click away. */
   const replace = (next: Partial<Doc>, text: string) => {
-    last.current = 0;
-    save({ ...doc, ...next });
+    history.keep(true);
+    onChange({ ...doc, ...next });
     onMessage({
       text,
       undo: () => {
@@ -211,7 +199,22 @@ export function Write({
               look({ size: Number(e.target.value) });
             }}
           />
-          <output>{doc.look.size}</output>
+          <input
+            type="number"
+            aria-label={tr("ขนาดตัว", "Text size")}
+            min={SIZE.min}
+            max={SIZE.max}
+            // uncontrolled until left, so a half-typed number is not clamped mid-way
+            key={doc.look.size}
+            defaultValue={doc.look.size}
+            onBlur={(e) => {
+              const size = Number(e.target.value);
+              if (size) look({ size: Math.min(SIZE.max, Math.max(SIZE.min, size)) });
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") e.currentTarget.blur();
+            }}
+          />
         </label>
         <Choice
           legend={tr("ท่าทางการเขียน", "Writing mood")}
@@ -328,24 +331,10 @@ export function Write({
         onMessage={onMessage}
         tools={
           <>
-            <Button
-              size="sm"
-              variant="ghost"
-              disabled={!history.past.length}
-              onClick={() => {
-                step(true);
-              }}
-            >
+            <Button size="sm" variant="ghost" disabled={!history.canUndo} onClick={history.undo}>
               {tr("เลิกทำ", "Undo")}
             </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              disabled={!history.future.length}
-              onClick={() => {
-                step(false);
-              }}
-            >
+            <Button size="sm" variant="ghost" disabled={!history.canRedo} onClick={history.redo}>
               {tr("ทำซ้ำ", "Redo")}
             </Button>
             <Button

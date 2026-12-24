@@ -170,7 +170,7 @@ export default function Learn() {
             exportSvg(
               pages.map((_, i) => whole(i)),
               PAGE,
-              format as Exclude<Format, "video" | "txt">,
+              format as Exclude<Format, "video" | "txt" | "md">,
               "CrocNotes-practice",
             ).catch(() => {
               setNote(tr("ทำไฟล์ไม่สำเร็จ", "Couldn't make the file"));

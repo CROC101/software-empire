@@ -550,7 +550,8 @@ function Export({
   async function save() {
     setBusy(true);
     try {
-      if (format === "txt") download(new Blob([text], { type: "text/plain" }), `${NAME}.txt`);
+      if (format === "txt" || format === "md")
+        download(new Blob([text], { type: "text/plain;charset=utf-8" }), `${NAME}.${format}`);
       else await exportSvg(chosen.map(composed), size, format, NAME);
     } catch {
       onMessage({

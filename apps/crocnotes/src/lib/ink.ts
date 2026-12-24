@@ -111,7 +111,7 @@ export const LOOK: Look = {
   landscape: false,
   ...vary((key) => VARY[key].usual),
 };
-export const SIZE = { min: 24, max: 64 };
+export const SIZE = { min: 12, max: 160 };
 export const LEADING = { min: 120, max: 220 };
 export const LATIN = { min: 70, max: 130 };
 /** A4 at 96 dpi */

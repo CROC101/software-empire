@@ -3,6 +3,7 @@ import { Button } from "@empire/ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Designs } from "@/components/designs";
 import { Lights } from "@/components/lights";
+import { useHistory } from "@/lib/history";
 import {
   CARD,
   DESIGNS,
@@ -42,6 +43,7 @@ export default function CardTab({
 }) {
   const [card, store, failed] = useStored(CARD_KEY, toCard);
   const setCard = (next: Card) => {
+    history.keep();
     store(stamped(next));
     onSaved();
   };
@@ -52,6 +54,14 @@ export default function CardTab({
   // a video is too big to keep in browser storage: it lasts until the page closes
   const [video, setVideo] = useState("");
   const film = useRef<HTMLVideoElement>(null);
+  // a pasted picture takes the card's place, so card, picture and video step back together
+  const history = useHistory({ card, photo, video }, (was) => {
+    store(stamped(was.card));
+    setPhoto(was.photo);
+    setVideo(was.video);
+    if (!was.video && format === "video") setFormat("png");
+    onSaved();
+  });
   const [busy, setBusy] = useState(false);
   const written = own ? hand : undefined;
   const { svg, missing } = useMemo(
@@ -86,10 +96,15 @@ export default function CardTab({
     setError("");
     try {
       if (file.type.startsWith("video/")) {
+        history.keep(true);
         setPhoto("");
-        setVideo(URL.createObjectURL(file));
+        const url = URL.createObjectURL(file);
+        videos.current.push(url);
+        setVideo(url);
       } else {
-        setPhoto(await shrink(file));
+        const picture = await shrink(file);
+        history.keep(true);
+        setPhoto(picture);
         setVideo("");
       }
     } catch {
@@ -98,7 +113,9 @@ export default function CardTab({
       );
     }
   }
-  useEffect(() => () => URL.revokeObjectURL(video), [video]);
+  // undo may bring a video back, so none is released until the card page closes
+  const videos = useRef<string[]>([]);
+  useEffect(() => () => videos.current.forEach((url) => URL.revokeObjectURL(url)), []);
   useEffect(() => {
     const paste = (e: ClipboardEvent) => {
       const file = [...(e.clipboardData?.files ?? [])].find((f) => /^(image|video)\//.test(f.type));
@@ -118,7 +135,7 @@ export default function CardTab({
       if (format === "video" && film.current) {
         const clip = await recordCard(film.current, svg, card);
         download(clip.blob, `${name}.${clip.ext}`);
-      } else if (format !== "video" && format !== "txt")
+      } else if (format !== "video" && format !== "txt" && format !== "md")
         await exportSvg([still()], CARD, format, name);
     } catch (reason) {
       if ((reason as Error).name !== "AbortError")
@@ -177,6 +194,12 @@ export default function CardTab({
       <section aria-label={tr("ทำการ์ด", "Make a card")}>
         <div className="gn-row gn-between">
           <h1>{tr("เขียนการ์ด", "Write a card")}</h1>
+          <Button variant="ghost" disabled={!history.canUndo} onClick={history.undo}>
+            {tr("เลิกทำ", "Undo")}
+          </Button>
+          <Button variant="ghost" disabled={!history.canRedo} onClick={history.redo}>
+            {tr("ทำซ้ำ", "Redo")}
+          </Button>
           <Button
             variant="outline"
             onClick={() => {
@@ -286,6 +309,7 @@ export default function CardTab({
           has={Boolean(photo || video)}
           onFile={(file) => void take(file)}
           onClear={() => {
+            history.keep(true);
             setPhoto("");
             setVideo("");
             if (format === "video") setFormat("png");
@@ -301,7 +325,9 @@ export default function CardTab({
         )}
         <Formats
           value={format}
-          choices={FORMATS.filter((key) => key !== "txt" && (key !== "video" || video))}
+          choices={FORMATS.filter(
+            (key) => key !== "txt" && key !== "md" && (key !== "video" || video),
+          )}
           onChange={setFormat}
         />
         <Button disabled={busy} onClick={() => void save()}>
