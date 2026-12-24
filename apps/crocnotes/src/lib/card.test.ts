@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { DESIGN_KEYS, drawCard, MAX_GREETING, toCard } from "./card";
+import { countdown, DESIGN_KEYS, drawCard, MAX_GREETING, toCard } from "./card";
 
 /** Where the letters end up on the card. */
 function letters(svg: string) {
@@ -55,4 +55,11 @@ test("what a person types never reaches the SVG as markup", () => {
   const { svg } = drawCard(toCard({ text: hostile, to: hostile, from: hostile }));
   expect(svg).not.toContain("<script");
   expect(svg).not.toContain("href=x");
+});
+
+test("the countdown leaves out a part that is zero", () => {
+  const hour = 3_600_000;
+  expect(countdown(24 * hour)).toBe("คริสต์มาสปีนี้เหลืออีก 1 วัน");
+  expect(countdown(25 * hour)).toBe("คริสต์มาสปีนี้เหลืออีก 1 วัน 1 ชั่วโมง");
+  expect(countdown(5 * hour)).toBe("คริสต์มาสปีนี้เหลืออีก 5 ชั่วโมง");
 });

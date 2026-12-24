@@ -48,8 +48,10 @@ export function useLiveRoom(
       },
     });
     setRoom(next);
+    window.addEventListener("pagehide", next.leave);
     if (next.has()) onDoc(id, next.read);
     return () => {
+      window.removeEventListener("pagehide", next.leave);
       next.close();
       setRoom(null);
       setPeers([]);

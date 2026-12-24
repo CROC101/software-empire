@@ -1,9 +1,10 @@
 import { lang, tr } from "../lib/lang";
 /** The documents: the home page and the tabs above the studio. */
 import { Button } from "@empire/ui";
-import { ImageDown, PenLine, Plus } from "lucide-react";
-import { useMemo, useState } from "react";
+import { Files, ImageDown, PenLine, Plus } from "lucide-react";
+import { useDeferredValue, useMemo, useState, type CSSProperties } from "react";
 import { Lights } from "@/components/lights";
+import { Strip } from "@/components/strip";
 import { CHRISTMAS_END, countdown, DESIGN_KEYS, drawCard, toCard } from "@/lib/card";
 import { MAX_TEXT, newDoc, titleOf, type Doc } from "@/lib/doc";
 import { liveDocs, MAX_DOCS, type Shelf } from "@/lib/docs";
@@ -27,7 +28,6 @@ export function Home({
   shelf,
   hand,
   setName,
-  name,
   onOpen,
   onAdd,
   onCard,
@@ -37,7 +37,6 @@ export function Home({
   shelf: Shelf;
   hand: Hand;
   setName: string;
-  name: string | undefined;
   onOpen: (id: string) => void;
   onAdd: (doc: Doc) => void;
   onCard: () => void;
@@ -52,15 +51,19 @@ export function Home({
   const share = Math.floor((recorded.length / LETTERS.length) * 100);
   const thumbs = useMemo(
     () =>
-      DESIGN_KEYS.slice(0, 3).map((design) => ({
+      DESIGN_KEYS.slice(0, 5).map((design) => ({
         design,
         svg: drawCard(toCard({ design }), undefined).svg,
       })),
     [],
   );
 
+  const [{ look }] = useState(() => newDoc());
+  const ask = tr("วันนี้เขียนอะไรด้วยลายมือดี", "What will you handwrite today?");
+  const typed = useDeferredValue(quick);
+  const sheet = useMemo(() => ({ text: typed.trim() ? typed : ask, look }), [typed, ask, look]);
+
   async function savePng() {
-    const { look } = newDoc();
     const own = Object.keys(hand).length ? hand : undefined;
     try {
       const svg = write(quick, look, own).pages[0] ?? "";
@@ -75,7 +78,7 @@ export function Home({
 
   return (
     <div className="gn-dash">
-      <h1>{name ? tr(`สวัสดี ${name}!`, `Hi ${name}!`) : tr("หน้าแรก", "Home")}</h1>
+      <h1>{tr("หน้าแรก", "Home")}</h1>
       <Lights />
       <section className="gn-banner" aria-label={tr("การ์ดคริสต์มาส", "Christmas cards")}>
         <div>
@@ -89,9 +92,13 @@ export function Home({
           {left > 0 && <p className="gn-note">{countdown(left)}</p>}
         </div>
         {/* safe: built-in designs drawn as paths, no typed text */}
-        <div className="gn-thumbs" aria-hidden>
-          {thumbs.map(({ design, svg }) => (
-            <div key={design} dangerouslySetInnerHTML={{ __html: svg }} />
+        <div className="gn-fan" aria-hidden>
+          {thumbs.map(({ design, svg }, i) => (
+            <div
+              key={design}
+              style={{ "--i": i } as CSSProperties}
+              dangerouslySetInnerHTML={{ __html: svg }}
+            />
           ))}
         </div>
       </section>
@@ -112,23 +119,25 @@ export function Home({
             disabled={!quick.trim()}
             onClick={() => void savePng()}
           >
-            <ImageDown size={16} aria-hidden />
-
+            <ImageDown size={16} strokeWidth={1.5} aria-hidden />
             {tr("ส่งออก PNG", "Export PNG")}
           </Button>
           <Button size="sm" type="submit" disabled={full || !quick.trim()}>
             {tr("เปิดในสตูดิโอ", "Open in studio")}
           </Button>
         </header>
-        <textarea
-          id="gn-quick"
-          value={quick}
-          maxLength={MAX_TEXT}
-          placeholder={tr("วันนี้เขียนอะไรด้วยลายมือดี", "What will you handwrite today?")}
-          onChange={(e) => {
-            setQuick(e.target.value);
-          }}
-        />
+        <div className="gn-quick">
+          <textarea
+            id="gn-quick"
+            value={quick}
+            maxLength={MAX_TEXT}
+            placeholder={ask}
+            onChange={(e) => {
+              setQuick(e.target.value);
+            }}
+          />
+          <Strip doc={sheet} hand={hand} height={340} faint={!typed.trim()} />
+        </div>
         {problem && (
           <p role="alert" className="gn-error">
             {problem}
@@ -157,8 +166,11 @@ export function Home({
         <ul>
           {GROUPS.map(([label, pattern]) => (
             <li key={label}>
-              {label} {recorded.filter((c) => pattern.test(c)).length}/
-              {LETTERS.filter((c) => pattern.test(c)).length}
+              <span>{label}</span>
+              <span>
+                {recorded.filter((c) => pattern.test(c)).length}/
+                {LETTERS.filter((c) => pattern.test(c)).length}
+              </span>
             </li>
           ))}
         </ul>
@@ -170,8 +182,7 @@ export function Home({
             : tr("เริ่มเขียนลายมือ", "Start writing")}
         </Button>
         <Button size="sm" variant="ghost" onClick={onLibrary}>
-          <PenLine size={16} aria-hidden />
-
+          <Files size={16} strokeWidth={1.5} aria-hidden />
           {tr("จัดการชุดลายมือ", "Manage handwriting sets")}
         </Button>
       </section>
@@ -206,9 +217,7 @@ export function Home({
                   onOpen(doc.id);
                 }}
               >
-                <span className="gn-doc-face" aria-hidden>
-                  {doc.text.slice(0, 120)}
-                </span>
+                <Strip doc={doc} hand={hand} />
                 <span>{titleOf(doc)}</span>
                 <time dateTime={new Date(doc.updatedAt).toISOString()}>
                   {when.format(doc.updatedAt)}

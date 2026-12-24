@@ -14,7 +14,7 @@ export function FindReplace({
   const [to, setTo] = useState("");
   return (
     <Dialog label={tr("ค้นหาและแทนที่", "Find and replace")} icon={icon}>
-      <label className="gn-field">
+      <label className="gn-stack">
         {tr("ค้นหา", "Find")}
         <input
           value={find}
@@ -23,7 +23,7 @@ export function FindReplace({
           }}
         />
       </label>
-      <label className="gn-field">
+      <label className="gn-stack">
         {tr("แทนที่ด้วย", "Replace with")}
         <input
           value={to}

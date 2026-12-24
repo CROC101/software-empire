@@ -193,8 +193,8 @@ export default function CardTab({
         </div>
       </div>
       <section aria-label={tr("ทำการ์ด", "Make a card")}>
-        <div className="gn-row gn-between">
-          <h1>{tr("เขียนการ์ด", "Write a card")}</h1>
+        <h1>{tr("เขียนการ์ด", "Write a card")}</h1>
+        <div className="gn-row">
           <Button variant="ghost" disabled={!history.canUndo} onClick={history.undo}>
             <Undo2 size={16} aria-hidden />
 
@@ -287,8 +287,7 @@ export default function CardTab({
           </label>
         ) : (
           <button type="button" className="gn-link" onClick={onRecord}>
-            <PenLine size={16} aria-hidden />
-
+            <PenLine size={16} strokeWidth={1.5} aria-hidden />
             {tr("ใช้ลายมือของฉันเอง", "Use my own handwriting")}
           </button>
         )}

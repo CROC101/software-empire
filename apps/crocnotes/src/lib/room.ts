@@ -303,6 +303,10 @@ export function openRoom(options: {
   }, 4000);
 
   let moved = 0;
+  const leave = () => {
+    flush();
+    send({ t: "bye", id: me });
+  };
   return {
     ydoc,
     has,
@@ -333,11 +337,12 @@ export function openRoom(options: {
         return mine.redoStack.length > 0;
       },
     },
+    /** the page is going away: hand over the last edits and take the name off the list */
+    leave,
     close: () => {
       closed = true;
       clearInterval(beat);
-      flush();
-      send({ t: "bye", id: me });
+      leave();
       wire.close();
       ydoc.destroy();
     },

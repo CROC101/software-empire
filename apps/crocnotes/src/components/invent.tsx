@@ -104,17 +104,17 @@ export function Invent({ hands, onHands }: { hands: Hands; onHands: (next: Hands
 
   if (!open) {
     return (
-      <Button
-        className="gn-invent-open"
+      <button
+        type="button"
+        className="gn-new"
         onClick={() => {
           setOpen(true);
           if (!writers.length) deal();
         }}
       >
-        <Sparkle size={16} aria-hidden />
-
+        <Sparkle size={18} strokeWidth={1.5} aria-hidden />
         {tr("ให้จระเข้คิดลายมือ", "Let the crocodile invent a hand")}
-      </Button>
+      </button>
     );
   }
   const chosen = picked && { ...picked, ...knobs };

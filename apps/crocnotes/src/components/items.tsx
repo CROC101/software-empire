@@ -517,7 +517,7 @@ export function ItemBar({
         <button
           key={c}
           type="button"
-          className="gn-swatch"
+          className="gn-swatch-pick"
           style={{ background: c }}
           aria-label={tr(`ใช้${label} ${c}`, `${label}: ${c}`)}
           disabled={item.locked}

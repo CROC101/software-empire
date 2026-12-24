@@ -373,9 +373,11 @@ export const CHRISTMAS_END = Date.parse("2026-12-26T00:00:00+07:00");
 export function countdown(left: number) {
   const hours = Math.ceil(left / 3_600_000);
   const [days, rest] = [Math.floor(hours / 24), hours % 24];
+  const parts = (day: string, hour: string) =>
+    [days && `${days} ${day}`, rest && `${rest} ${hour}`].filter(Boolean).join(" ");
   return tr(
-    `คริสต์มาสปีนี้เหลืออีก ${days ? `${days} วัน ` : ""}${rest} ชั่วโมง`,
-    `${days ? `${days} ${days === 1 ? "day" : "days"} ` : ""}${rest} hours left until Christmas`,
+    `คริสต์มาสปีนี้เหลืออีก ${parts("วัน", "ชั่วโมง")}`,
+    `${parts(days === 1 ? "day" : "days", rest === 1 ? "hour" : "hours")} left of Christmas`,
   );
 }
 

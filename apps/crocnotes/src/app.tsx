@@ -326,7 +326,6 @@ export function App() {
               shelf={shelf}
               hand={hand}
               setName={writing.name}
-              name={user?.name}
               onOpen={open}
               onAdd={add}
               onCard={() => {
@@ -388,28 +387,6 @@ export function App() {
               <h1 className="sr-only">
                 {tr("พิมพ์ข้อความแล้วได้ลายมือบนกระดาษ", "Type, and get handwriting on paper")}
               </h1>
-              <Dialog label={tr("ตั้งค่า", "Settings")} icon={<Settings size={16} aria-hidden />}>
-                {preferences}
-              </Dialog>
-              {!shared && (
-                <Live
-                  inRoom={live.id === doc.id}
-                  waiting={!room?.has()}
-                  peers={live.peers}
-                  onShare={() => {
-                    live.share(doc);
-                  }}
-                  onLeave={live.leave}
-                />
-              )}
-              {!shared && <History doc={doc} onRestore={setDoc} />}
-              {!shared && (
-                <Recorder
-                  onHeard={(heard) => {
-                    setDoc({ ...doc, text: addHeard(doc.text, heard) });
-                  }}
-                />
-              )}
               {!shared && (
                 <DocBar
                   shelf={shelf}
@@ -421,6 +398,30 @@ export function App() {
                   }}
                 />
               )}
+              <div className="gn-actions">
+                <Dialog label={tr("ตั้งค่า", "Settings")} icon={<Settings size={16} aria-hidden />}>
+                  {preferences}
+                </Dialog>
+                {!shared && (
+                  <Live
+                    inRoom={live.id === doc.id}
+                    waiting={!room?.has()}
+                    peers={live.peers}
+                    onShare={() => {
+                      live.share(doc);
+                    }}
+                    onLeave={live.leave}
+                  />
+                )}
+                {!shared && <History doc={doc} onRestore={setDoc} />}
+                {!shared && (
+                  <Recorder
+                    onHeard={(heard) => {
+                      setDoc({ ...doc, text: addHeard(doc.text, heard) });
+                    }}
+                  />
+                )}
+              </div>
               {!shared && (
                 <SetPicker
                   hands={hands}

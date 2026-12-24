@@ -12,20 +12,24 @@ import {
   trashDoc,
   type Shelf,
 } from "@/lib/docs";
+import type { Hand } from "@/lib/ink";
 import { lang, tr } from "@/lib/lang";
 import { useStored } from "@/lib/stored";
 import { ContextMenu } from "./desk";
+import { Strip } from "./strip";
 
 const day = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "th-TH", { dateStyle: "medium" });
 
 export function Folders({
   shelf,
+  hand,
   onShelf,
   onOpen,
   onAdd,
   onTrashed,
 }: {
   shelf: Shelf;
+  hand: Hand;
   onShelf: (next: Shelf) => void;
   onOpen: (docId: string) => void;
   onAdd: (doc: Doc) => void;
@@ -158,7 +162,7 @@ export function Folders({
                 onOpen(doc.id);
               }}
             >
-              <span aria-hidden>{doc.text.slice(0, 160)}</span>
+              <Strip doc={doc} hand={hand} />
               <strong>{titleOf(doc)}</strong>
               <time dateTime={new Date(doc.updatedAt).toISOString()}>
                 {day.format(doc.updatedAt)}

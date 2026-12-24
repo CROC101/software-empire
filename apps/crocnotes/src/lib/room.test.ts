@@ -60,6 +60,11 @@ describe("a shared room", () => {
     await settle();
     expect(guest.room.read(newDoc()).text).toBe("oh hello");
     expect(host.box.peers).toHaveLength(1);
+
+    // a closed page takes its name along
+    guest.room.leave();
+    await settle();
+    expect(host.box.peers).toHaveLength(0);
     host.room.close();
     guest.room.close();
   });

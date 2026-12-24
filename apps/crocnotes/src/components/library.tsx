@@ -2,11 +2,12 @@ import { tr } from "../lib/lang";
 /** Everything kept in this browser: handwriting sets, documents and the trash. */
 import { Button } from "@empire/ui";
 import { Archive, Clock, Copy, FileText, Files, PenLine, Pencil, Plus, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { MAX_TEXT, newDoc, titleOf, type Doc } from "@/lib/doc";
 import { liveDocs, MAX_DOCS, type Shelf } from "@/lib/docs";
 import {
   addSet,
+  blend,
   liveSets,
   MAX_SETS,
   newSet,
@@ -23,6 +24,7 @@ import { fontHand } from "@/lib/font";
 import { F0nt, FONT_FILES } from "./f0nt";
 import { Folders } from "./folders";
 import { Invent } from "./invent";
+import { Strip } from "./strip";
 import { Dialog, FileButton, Notice, type Message } from "./controls";
 
 const TABS = [
@@ -31,6 +33,18 @@ const TABS = [
   ["trash", tr("ถังขยะ", "Trash"), Trash2],
 ] as const;
 type Tab = (typeof TABS)[number][0];
+
+const LOOK = newDoc().look;
+
+/** What a set looks like on paper; pale while nothing in it is written yet. */
+function Specimen({ set }: { set: HandSet }) {
+  const hand = useMemo(() => blend({ sets: [set], active: set.id }), [set]);
+  const doc = useMemo(
+    () => ({ text: tr("สวัสดี นี่คือลายมือของฉัน", "Hello, this is my writing"), look: LOOK }),
+    [],
+  );
+  return <Strip doc={doc} hand={hand} height={200} faint={!Object.keys(hand).length} />;
+}
 
 export default function Library({
   shelf,
@@ -54,6 +68,7 @@ export default function Library({
   const [message, setMessage] = useState<Message | null>(null);
   const sets = liveSets(hands);
   const docs = liveDocs(shelf);
+  const hand = useMemo(() => blend(hands), [hands]);
   const goneSets = hands.sets.filter((set) => set.deletedAt !== null);
   const goneDocs = shelf.docs.filter((doc) => doc.deletedAt !== null);
   const gone = goneSets.length + goneDocs.length;
@@ -195,15 +210,17 @@ export default function Library({
         }}
       />
 
-      {tab === "fonts" && <Invent hands={hands} onHands={onHands} />}
-
       {tab === "fonts" && (
         <ul className="gn-cards">
+          <li className="gn-invent-cell">
+            <Invent hands={hands} onHands={onHands} />
+          </li>
           {sets.map((set) => {
             const done = Object.keys(set.hand).length;
             const share = Math.round((done / LETTERS.length) * 100);
             return (
               <li key={set.id}>
+                <Specimen set={set} />
                 <div className="gn-card-head">
                   {naming === set.id ? (
                     <form
@@ -312,6 +329,7 @@ export default function Library({
       {tab === "docs" && (
         <Folders
           shelf={shelf}
+          hand={hand}
           onShelf={onShelf}
           onOpen={onOpen}
           onAdd={onAdd}
@@ -406,7 +424,7 @@ export function SetPicker({
       icon={<PenLine size={16} aria-hidden />}
       label={tr(
         `ลายมือ ${current.length || sets.length} ชุด`,
-        `${current.length || sets.length} handwriting sets`,
+        `${current.length || sets.length} handwriting ${(current.length || sets.length) === 1 ? "set" : "sets"}`,
       )}
       title={tr("ลายมือในเอกสารนี้", "Handwriting in this document")}
       onOpen={() => {
