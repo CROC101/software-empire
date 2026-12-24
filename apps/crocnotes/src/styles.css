@@ -24,6 +24,12 @@
   /* the margin line of a school notebook */
   --gn-red: oklch(0.68 0.15 22);
   --gn-top: 3.75rem;
+  /* the ink desk that frames every page; it stays dark in both themes */
+  --gn-ink: oklch(0.18 0 0);
+  --gn-ink-up: oklch(0.27 0 0);
+  --gn-ink-line: oklch(1 0 0 / 0.14);
+  --gn-on-ink: oklch(0.98 0 0);
+  --gn-on-ink-soft: oklch(0.74 0 0);
 }
 
 body {
@@ -47,10 +53,19 @@ body .em-ambience {
   gap: 0.5rem;
   height: var(--gn-top);
   padding: 0 1rem;
-  border-bottom: 1px solid var(--gn-line);
-  background: var(--background);
+  background: var(--gn-ink);
+  color: var(--gn-on-ink);
 }
-:is(.gn-side, .gn-docs, .gn-dash, .gn-grid, .gn-samples) button:focus-visible,
+.gn-top > button:hover {
+  background: var(--gn-ink-up);
+  color: var(--gn-on-ink);
+}
+.gn-top > button:focus-visible,
+.gn-side button:focus-visible {
+  outline: 2px solid var(--gn-on-ink);
+  outline-offset: -2px;
+}
+:is(.gn-docs, .gn-dash, .gn-grid, .gn-samples) button:focus-visible,
 .gn-connect :is(pre, a):focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: -2px;
@@ -628,7 +643,7 @@ body .em-ambience {
     border-left: 1px solid var(--gn-line);
   }
   .gn-designs {
-    padding: 1rem 0.75rem;
+    padding: 1.5rem 0.75rem;
     height: calc(100dvh - var(--gn-top));
   }
   .gn-designs > div {
@@ -891,79 +906,192 @@ body .em-ambience {
 .gn-side {
   position: sticky;
   top: var(--gn-top);
+  z-index: 20;
   display: flex;
   flex-direction: column;
   flex: none;
-  gap: 0.125rem;
+  gap: 0.25rem;
   align-self: flex-start;
-  width: 15rem;
+  width: 5.5rem;
   height: calc(100dvh - var(--gn-top));
   padding: 0.75rem 0.5rem;
-  border-right: 1px solid var(--gn-line);
+  background: var(--gn-ink);
 }
 .gn-side button {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.75rem;
-  min-height: 2.25rem;
-  padding: 0 0.75rem;
-  border-radius: 0.5rem;
-  color: var(--muted-foreground);
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 3.5rem;
+  border-radius: 0.75rem;
+  color: var(--gn-on-ink-soft);
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+}
+.gn-side button > span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gn-side button[aria-current] > span {
+  overflow: visible;
 }
 .gn-side button:hover,
 .gn-side button[aria-current] {
-  background: color-mix(in oklab, var(--foreground) 8%, transparent);
-  color: var(--foreground);
+  background: var(--gn-ink-up);
+  color: var(--gn-on-ink);
 }
 .gn-side .gn-fold {
+  min-height: 2.25rem;
   margin-top: auto;
+}
+/* the page is a sheet on the desk: these fill the square corners beside it with ink */
+.gn-side::before,
+.gn-side::after {
+  content: "";
+  position: absolute;
+  left: 100%;
+  width: 1.25rem;
+  height: 1.25rem;
+  pointer-events: none;
+}
+.gn-side::before {
+  top: 0;
+  background: radial-gradient(circle at 100% 100%, transparent 1.25rem, var(--gn-ink) 1.28rem);
+}
+.gn-side::after {
+  bottom: 0;
+  background: radial-gradient(circle at 100% 0, transparent 1.25rem, var(--gn-ink) 1.28rem);
 }
 .gn-shell[data-folded] .gn-side {
   width: 3.5rem;
 }
 .gn-shell[data-folded] .gn-side button {
-  padding: 0;
-  justify-content: center;
+  min-height: 2.75rem;
 }
 .gn-shell[data-folded] .gn-side span {
   display: none;
 }
 
 /* home */
-.gn-dash {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.5rem;
-  max-width: 84rem;
-  margin: 0 auto;
-  padding: 1.5rem 1rem 3rem;
-}
-.gn-dash h1 {
+.gn-dash h2 {
   font-size: 1.5rem;
   font-weight: 500;
+  line-height: 2.25rem;
 }
-.gn-dash h2,
-.gn-dash form > label {
-  display: block;
-  margin-bottom: 0.5rem;
+.gn-dash header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+.gn-dash > section {
+  width: min(100%, 90rem);
+  margin-inline: auto;
+  padding: 3rem 1rem 0;
+}
+.gn-dash > section:last-child {
+  padding-bottom: 5rem;
+}
+/* the ink desk runs on from the menu, and a sheet of paper rises out of it */
+.gn-ask {
+  position: relative;
+  display: grid;
+  gap: 2rem;
+  overflow: hidden;
+  padding: 4rem 1rem 0;
+  background: var(--gn-ink);
+  color: var(--gn-on-ink);
+}
+.gn-ask-words {
+  display: grid;
+  align-content: center;
+  gap: 1.25rem;
+  min-width: 0;
+}
+.gn-ask h1 {
+  white-space: pre-line;
+  font-size: clamp(2rem, 4.2vw, 3.75rem);
   font-weight: 500;
+  line-height: 1.3;
+  text-wrap: balance;
 }
-.gn-dash textarea {
+.gn-ask label {
+  color: var(--gn-on-ink-soft);
+  font-size: 0.875rem;
+}
+.gn-ask textarea {
   display: block;
   width: 100%;
+  min-height: 9rem;
+  padding: 0.75rem;
+  border: 8px solid transparent;
+  border-image: var(--gn-frame) 12 / 8px round;
+  background: transparent;
+  color: inherit;
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+  resize: none;
 }
-.gn-dash li {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
+.gn-ask textarea::placeholder {
+  color: var(--gn-on-ink-soft);
 }
-.gn-dash > p,
-.gn-dash section > p {
-  margin-bottom: 0.5rem;
-  color: var(--muted-foreground);
+.gn-ask textarea:focus-visible {
+  outline: 2px solid var(--gn-on-ink);
+  outline-offset: 2px;
+}
+.gn-ask .gn-row button {
+  border-color: var(--gn-ink-line);
+  background: transparent;
+  color: var(--gn-on-ink);
+}
+.gn-ask .gn-row button:hover {
+  background: var(--gn-ink-up);
+}
+.gn-ask .gn-row button[type="submit"] {
+  background: var(--gn-on-ink);
+  color: var(--gn-ink);
+}
+.gn-ask .gn-row button[type="submit"]:hover {
+  background: oklch(0.9 0 0);
+}
+.gn-ask .gn-error {
+  color: oklch(0.78 0.13 22);
+}
+.gn-ask > .gn-strip {
+  align-self: end;
+  justify-self: center;
+  width: min(100%, 40rem);
+  margin-bottom: -2.5rem;
+  rotate: 1.5deg;
+  box-shadow: 0 -8px 40px rgb(0 0 0 / 0.4);
+  animation: gn-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+@keyframes gn-rise {
+  from {
+    rotate: 0deg;
+    translate: 0 6rem;
+  }
+}
+@media (min-width: 60rem) {
+  .gn-ask {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 4rem;
+    min-height: min(44rem, 88dvh);
+    padding: 5rem max(3rem, calc((100% - 84rem) / 2)) 0;
+  }
+  .gn-ask-words {
+    padding-bottom: 5rem;
+  }
+  .gn-dash > section {
+    padding: 5rem 3rem 0;
+  }
 }
 
-/* studio: document tabs, text boxes, windows */
 .gn-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1098,19 +1226,17 @@ body .em-ambience {
     width: auto;
     height: auto;
     padding: 0.25rem 0.25rem calc(0.25rem + env(safe-area-inset-bottom));
-    border-top: 1px solid var(--gn-line);
-    border-right: 0;
-    background: var(--background);
+  }
+  .gn-side::before,
+  .gn-side::after {
+    display: none;
   }
   .gn-side button,
   .gn-shell[data-folded] .gn-side button {
     flex: 1;
-    flex-direction: column;
-    justify-content: center;
-    gap: 0.125rem;
-    min-height: 3rem;
-    padding: 0;
-    font-size: 0.75rem;
+    min-width: 0;
+    gap: 0;
+    min-height: 3.25rem;
   }
   .gn-shell[data-folded] .gn-side span {
     display: inline;
@@ -1159,11 +1285,26 @@ body .em-ambience {
 }
 .gn-library h1,
 .gn-settings > h1 {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 1.5rem;
+  gap: 0.75rem;
+  width: fit-content;
+  font-size: clamp(2rem, 3vw, 2.75rem);
   font-weight: 500;
+  line-height: 1.4;
+}
+/* the same pen line that marks the menu */
+:root:not([data-stroke="off"])
+  :is(.gn-library, .gn-settings)
+  > :is(h1, div:first-child > h1)::after,
+:root:not([data-stroke="off"]) .gn-library-top h1::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -0.5rem;
+  height: 0.625rem;
+  background: currentColor;
+  mask: var(--gn-underline) 0 0 / 100% 100% no-repeat;
 }
 .gn-pills {
   display: flex;
@@ -1310,9 +1451,9 @@ body .em-ambience {
   border-radius: 1.5rem 1rem 1.75rem 1rem;
 }
 .gn-settings {
-  width: min(100%, 72rem);
+  width: min(100%, 96rem);
   margin-inline: auto;
-  padding: 2rem 1rem;
+  padding: 2rem clamp(1rem, 3vw, 2rem);
   display: grid;
   gap: 1.25rem;
 }
@@ -1371,35 +1512,14 @@ body .em-ambience {
 .gn-dash > * {
   min-width: 0;
 }
-.gn-dash > h1,
-.gn-dash .gn-lights,
-.gn-banner,
-.gn-recent {
-  grid-column: 1 / -1;
-}
 .gn-dash .gn-lights {
-  position: static;
-}
-@media (min-width: 60rem) {
-  .gn-dash {
-    grid-template-columns: minmax(0, 2.5fr) minmax(18rem, 1fr);
-    padding: 2rem 2rem 4rem;
-  }
-}
-.gn-box-quick,
-.gn-progress {
-  padding: 1.5rem;
-  border: 1px solid var(--gn-line);
-  border-radius: 1rem;
+  position: absolute;
+  inset: 0 0 auto;
 }
 .gn-banner {
   display: grid;
   align-items: center;
-  gap: 1.5rem;
-  overflow: hidden;
-  padding: 2rem 1.5rem;
-  border: 1px solid var(--gn-line);
-  border-radius: 1.25rem;
+  gap: 1rem;
 }
 .gn-banner > div:first-child {
   display: grid;
@@ -1407,17 +1527,15 @@ body .em-ambience {
   justify-items: start;
 }
 .gn-dash .gn-banner h2 {
-  margin: 0;
-  font-size: clamp(1.75rem, 3.4vw, 3rem);
-  line-height: 1.3;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1.35;
 }
 .gn-banner p {
   color: var(--muted-foreground);
 }
 @media (min-width: 60rem) {
   .gn-banner {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-    padding: 2.5rem 3rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
   }
 }
 /* the cards held out like a hand of cards; they open once */
@@ -1459,33 +1577,6 @@ body .em-ambience {
     animation: none;
   }
 }
-.gn-dash header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-bottom: 0.75rem;
-}
-.gn-box-quick header label {
-  margin: 0 auto 0 0;
-  font-weight: 500;
-}
-.gn-quick {
-  display: grid;
-  gap: 1rem;
-}
-@media (min-width: 48rem) {
-  .gn-quick {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-  }
-}
-.gn-dash .gn-box-quick textarea {
-  min-height: 9rem;
-  padding: 0.75rem 1rem;
-  line-height: 1.75rem;
-  resize: none;
-}
 /* what the pen makes of it, on a sheet that is always white */
 .gn-strip {
   display: block;
@@ -1507,44 +1598,106 @@ body .em-ambience {
 .gn-strip[data-empty] svg {
   opacity: 0.35;
 }
+/* your letters beside the whole set: grey until you have written them */
+.gn-progress {
+  display: grid;
+  gap: 2rem;
+}
+.gn-progress header {
+  margin-bottom: 0.5rem;
+}
 .gn-progress strong {
-  font-size: 2rem;
+  font-size: 3.5rem;
   font-weight: 500;
+  line-height: 1.2;
   font-variant-numeric: tabular-nums;
+}
+.gn-progress p {
+  color: var(--muted-foreground);
 }
 .gn-progress progress {
   width: 100%;
+  margin-block: 0.75rem;
   accent-color: var(--foreground);
 }
 .gn-progress ul {
-  margin: 0.75rem 0;
+  margin-bottom: 1rem;
 }
-.gn-dash .gn-progress li {
+.gn-progress li {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
-  min-height: 2.25rem;
+  min-height: 2.5rem;
   border-bottom: 1px solid var(--gn-line);
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
+}
+.gn-progress .gn-row {
+  margin-top: 1rem;
+}
+.gn-chart {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(2.25rem, 1fr));
+  align-content: start;
+  overflow: hidden;
+  border-top: 1px solid var(--gn-line);
+  border-left: 1px solid var(--gn-line);
+  border-radius: 1rem;
+  background: var(--card);
+}
+.gn-chart svg {
+  width: 100%;
+  height: auto;
+  border-right: 1px solid var(--gn-line);
+  border-bottom: 1px solid var(--gn-line);
+  fill: color-mix(in oklab, var(--foreground) 26%, transparent);
+}
+.gn-chart svg[data-mine] {
+  background: var(--foreground);
+  fill: var(--background);
+}
+@media (min-width: 60rem) {
+  .gn-progress {
+    grid-template-columns: minmax(16rem, 1fr) minmax(0, 3fr);
+    gap: 4rem;
+  }
+  .gn-chart {
+    grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
+  }
 }
 .gn-new,
 .gn-recent-doc {
   display: grid;
   gap: 0.25rem;
-  align-content: center;
+  align-content: start;
   justify-items: start;
   min-width: 0;
-  padding: 0.75rem;
-  border: 1px solid var(--gn-line);
-  border-radius: 0.75rem;
   text-align: left;
 }
 .gn-new {
+  align-content: center;
   justify-items: center;
-  border: 1px dashed var(--muted-foreground);
+}
+.gn-recent-doc .gn-strip {
+  margin-bottom: 0.5rem;
+}
+.gn-recent-doc span:not(.gn-strip) {
+  font-weight: 500;
 }
 .gn-recent-doc time {
   color: var(--muted-foreground);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
+}
+/* sheets lift a little when you reach for one */
+:is(.gn-recent-doc, .gn-doc-face) .gn-strip {
+  transition: translate 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+:is(.gn-recent-doc, .gn-doc-face):hover .gn-strip {
+  translate: 0 -0.25rem;
+}
+.gn-recent .gn-cards {
+  grid-template-columns: repeat(auto-fill, minmax(min(45%, 15rem), 1fr));
+  gap: 1.5rem;
 }
 
 /* account */
@@ -1597,6 +1750,8 @@ body .em-ambience {
   margin-top: auto;
 }
 .gn-side .gn-me b {
+  background: var(--gn-ink-up);
+  color: var(--gn-on-ink);
   width: 1.75rem;
   height: 1.75rem;
   font-size: 0.875rem;
@@ -1801,6 +1956,8 @@ body .em-ambience {
     --muted: oklch(0.25 0 0);
     --border: oklch(0.32 0 0);
     --ring: oklch(0.75 0 0);
+    --gn-ink: oklch(0.11 0 0);
+    --gn-ink-up: oklch(0.2 0 0);
   }
 }
 :root.dark {
@@ -1813,27 +1970,21 @@ body .em-ambience {
   --muted: oklch(0.25 0 0);
   --border: oklch(0.32 0 0);
   --ring: oklch(0.75 0 0);
+  --gn-ink: oklch(0.11 0 0);
+  --gn-ink-up: oklch(0.2 0 0);
 }
-.gn-top,
-.gn-side,
-.gn-tools,
-.gn-banner,
-.gn-box-quick,
-.gn-progress,
-.gn-recent-doc,
-.gn-dash textarea {
+.gn-tools {
   background-color: var(--card);
 }
 .gn-logo {
   display: flex;
   align-items: center;
 }
-.gn-new,
-.gn-dash .gn-box-quick textarea {
+.gn-new {
   border: 8px solid transparent;
   border-image: var(--gn-frame) 12 / 8px round;
 }
-:root:not([data-stroke="off"]) .gn-side button[aria-current] {
+:root:not([data-stroke="off"]) .gn-side button[aria-current]:not(:hover) {
   background: transparent;
 }
 :root:not([data-stroke="off"]) .gn-side button[aria-current] span {
@@ -1896,20 +2047,27 @@ body .em-ambience {
     position: fixed;
     inset: 0 auto auto 0;
     z-index: 31;
-    flex-wrap: wrap;
-    align-content: start;
-    width: 15rem;
+    flex-direction: column;
+    gap: 0.25rem;
+    width: 5.5rem;
     height: auto;
     padding: 0.75rem 0.5rem 0;
-    border: 0;
   }
-  .gn-top .gn-logo {
-    margin: 0;
+  .gn-top .gn-logo svg {
+    width: 4.5rem;
+    height: auto;
   }
   .gn-top .gn-status {
-    flex-basis: 100%;
+    flex-direction: column;
+    gap: 0;
     margin: 0;
-    padding: 0 0.75rem;
+    color: var(--gn-on-ink-soft);
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    opacity: 1;
+    text-align: center;
+    text-wrap: balance;
+    white-space: normal;
   }
   .gn-top:has(~ .gn-shell[data-folded]) {
     width: 3.5rem;
@@ -1919,14 +2077,10 @@ body .em-ambience {
     display: none;
   }
   .gn-side {
-    padding-top: 6rem;
+    padding-top: 9.5rem;
   }
-  .gn-side .gn-me {
-    min-height: 3.25rem;
-    border: 1px solid var(--gn-line);
-  }
-  .gn-shell[data-folded] .gn-side .gn-me {
-    border: 0;
+  .gn-shell[data-folded] .gn-side {
+    padding-top: 4.5rem;
   }
   .gn-zoom {
     position: fixed;
@@ -1974,6 +2128,8 @@ body .em-ambience {
   --secondary: oklch(0.915 0.04 var(--gn-h));
   --muted: oklch(0.94 0.03 var(--gn-h));
   --border: oklch(0.885 0.035 var(--gn-h));
+  --gn-ink: oklch(0.24 0.045 var(--gn-h));
+  --gn-ink-up: oklch(0.33 0.055 var(--gn-h));
 }
 :root.dark:is(
     [data-skin="cream"],
@@ -1989,6 +2145,8 @@ body .em-ambience {
   --secondary: oklch(0.3 0.035 var(--gn-h));
   --muted: oklch(0.26 0.03 var(--gn-h));
   --border: oklch(0.34 0.035 var(--gn-h));
+  --gn-ink: oklch(0.13 0.02 var(--gn-h));
+  --gn-ink-up: oklch(0.22 0.03 var(--gn-h));
 }
 
 /* backgrounds */
@@ -2168,9 +2326,7 @@ body .em-ambience {
 /* learn a language */
 .gn-learn {
   display: grid;
-  grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
-  gap: 1.5rem;
-  padding: 1.5rem;
+  grid-template-columns: minmax(0, 28rem) minmax(0, 1fr);
 }
 .gn-learn section,
 .gn-learn label,
@@ -2182,7 +2338,7 @@ body .em-ambience {
 }
 .gn-learn section {
   gap: 1rem;
-  align-content: start;
+  padding: 1.5rem;
 }
 .gn-learn select,
 .gn-learn textarea {
@@ -2207,6 +2363,9 @@ body .em-ambience {
 }
 .gn-learn-desk {
   align-items: center;
+  min-height: calc(100dvh - var(--gn-top));
+  padding: 1.5rem 1.5rem 3rem;
+  border-left: 2px solid var(--gn-red);
 }
 .gn-learn-desk .gn-paper {
   width: 100%;
@@ -2215,7 +2374,14 @@ body .em-ambience {
 @media (max-width: 800px) {
   .gn-learn {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .gn-learn section {
     padding: 1rem;
+  }
+  .gn-learn-desk {
+    padding: 1rem;
+    border-top: 2px solid var(--gn-red);
+    border-left: 0;
   }
 }
 
@@ -2785,5 +2951,174 @@ body .em-ambience {
 @media print {
   .gn-page-note {
     display: none;
+  }
+}
+
+/* paper always lies on ink: inside a desk every token reads as in the dark theme */
+.gn-desk,
+.gn-card-desk,
+.gn-learn-desk,
+.gn-home {
+  --background: var(--gn-ink);
+  --foreground: var(--gn-on-ink);
+  --muted-foreground: var(--gn-on-ink-soft);
+  --card: var(--gn-ink-up);
+  --popover: var(--gn-ink-up);
+  --popover-foreground: var(--gn-on-ink);
+  --primary: var(--gn-on-ink);
+  --primary-foreground: var(--gn-ink);
+  --secondary: var(--gn-ink-up);
+  --secondary-foreground: var(--gn-on-ink);
+  --muted: var(--gn-ink-up);
+  --accent: var(--gn-ink-up);
+  --accent-foreground: var(--gn-on-ink);
+  --border: var(--gn-ink-line);
+  --input: oklch(1 0 0 / 0.3);
+  --ring: var(--gn-on-ink);
+  --gn-desk: var(--gn-ink-up);
+  --gn-line: var(--gn-ink-line);
+  color: var(--gn-on-ink);
+  color-scheme: dark;
+}
+.gn-desk,
+.gn-card-desk,
+.gn-learn-desk {
+  background: var(--gn-ink);
+}
+/* and on the paper itself they read as ink on white, in both themes */
+.gn-desk .gn-paper,
+.gn-learn-desk .gn-paper {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.18 0 0);
+  --muted-foreground: oklch(0.45 0 0);
+  --card: oklch(1 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.18 0 0);
+  --primary: oklch(0.18 0 0);
+  --primary-foreground: oklch(0.98 0 0);
+  --secondary: oklch(0.94 0 0);
+  --secondary-foreground: oklch(0.18 0 0);
+  --muted: oklch(0.94 0 0);
+  --accent: oklch(0.94 0 0);
+  --accent-foreground: oklch(0.18 0 0);
+  --border: oklch(0 0 0 / 0.12);
+  --input: oklch(0 0 0 / 0.2);
+  --ring: oklch(0.18 0 0);
+  --gn-desk: oklch(0.94 0 0);
+  --gn-line: oklch(0 0 0 / 0.12);
+  color: oklch(0.18 0 0);
+  color-scheme: light;
+}
+/* on the body, so the snow still falls between the ink and the words */
+body:has(.gn-home, .gn-login) {
+  background: var(--gn-ink);
+}
+.gn-login {
+  align-content: center;
+  min-height: 80vh;
+}
+.gn-login > :not(section),
+.gn-login > :not(section) a {
+  color: var(--gn-on-ink-soft);
+}
+.gn-zoom input {
+  accent-color: var(--foreground);
+}
+
+/* studio options, folded by subject */
+.gn-fold-set {
+  border-top: 1px solid var(--gn-line);
+}
+.gn-fold-set > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3rem;
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+.gn-fold-set > summary::-webkit-details-marker {
+  display: none;
+}
+.gn-fold-set > summary::after {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.25rem;
+  border: solid var(--muted-foreground);
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+}
+.gn-fold-set[open] > summary::after {
+  rotate: 225deg;
+}
+.gn-fold-set > summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.gn-fold-set > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  padding: 0.25rem 0 1.25rem;
+}
+
+/* each hand gets a full-width line of its own writing */
+.gn-sets {
+  grid-template-columns: minmax(0, 1fr);
+}
+.gn-sets .gn-invent-cell > .gn-new {
+  min-height: 6rem;
+}
+@media (min-width: 60rem) {
+  /* a legend ignores the padding of its fieldset */
+  .gn-card .gn-designs legend {
+    padding-top: 1.5rem;
+  }
+}
+@media (min-width: 60rem) {
+  .gn-sets > li:not(.gn-invent-cell) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: 2.5rem;
+    padding: 1.5rem 2.5rem 1.5rem 1.5rem;
+  }
+  .gn-sets > li > .gn-strip {
+    grid-row: 1 / -1;
+  }
+  .gn-sets > li > .gn-card-head {
+    align-self: end;
+  }
+  .gn-sets > li:not(.gn-invent-cell) > button:last-child {
+    align-self: start;
+    justify-self: start;
+    margin-left: -0.75rem;
+  }
+  .gn-sets h2 {
+    font-size: 1.5rem;
+  }
+}
+
+/* documents are the sheets themselves, no box around them */
+.gn-cards .gn-doc-card {
+  align-content: start;
+  gap: 0.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.gn-doc-face .gn-strip {
+  margin-bottom: 0.75rem;
+  transition: translate 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.gn-doc-face:hover .gn-strip {
+  translate: 0 -4px;
+}
+@media print {
+  .gn-desk,
+  .gn-learn-desk {
+    background: none;
   }
 }

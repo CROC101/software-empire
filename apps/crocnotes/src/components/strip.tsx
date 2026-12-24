@@ -17,7 +17,7 @@ export const Strip = memo(function Strip({
 }) {
   const svg = useMemo(
     () =>
-      write(doc.text.slice(0, 240), doc.look, Object.keys(hand).length ? hand : undefined, {
+      write(doc.text.slice(0, 480), doc.look, Object.keys(hand).length ? hand : undefined, {
         width: 560,
         height,
         left: 32,

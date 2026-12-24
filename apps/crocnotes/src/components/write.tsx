@@ -126,6 +126,9 @@ export function Write({
   };
   const recorded = Object.keys(hand).length;
 
+  // on a phone the groups start closed, so the paper is near
+  const [roomy] = useState(() => window.innerWidth >= 960);
+
   return (
     <div className="gn-write" data-wide={wide || undefined}>
       <section className="gn-panel" aria-label={tr("ข้อความและกระดาษ", "Text and paper")}>
@@ -192,226 +195,252 @@ export function Write({
             {tr("คัดลอกลิงก์", "Copy link")}
           </CopyButton>
         </div>
-        <Choice
-          legend={tr("กระดาษ", "Paper")}
-          value={doc.look.paper}
-          options={PAPER_NAMES}
-          onChange={(paper) => {
-            look({ paper });
-          }}
-        />
-        {doc.look.paper === "photo" && (
-          <PaperPhoto solid={solid} failed={photoFailed} onSolid={setSolid} onPhoto={setPhoto} />
-        )}
-        <Choice
-          legend={tr("ขนาดกระดาษ", "Paper size")}
-          value={doc.look.stock}
-          options={[
-            { value: "a4", label: "A4" },
-            { value: "a3", label: "A3" },
-            { value: "a5", label: "A5" },
-            { value: "a6", label: "A6" },
-            { value: "b5", label: "B5" },
-            { value: "letter", label: "Letter" },
-            { value: "legal", label: "Legal" },
-            { value: "square", label: tr("จัตุรัส 21 ซม.", "Square 21 cm") },
-          ]}
-          onChange={(stock) => {
-            look({ stock });
-          }}
-        />
-        <Choice
-          legend={tr("แนวกระดาษ", "Orientation")}
-          value={doc.look.landscape ? "wide" : "tall"}
-          options={[
-            { value: "tall", label: tr("แนวตั้ง", "Portrait") },
-            { value: "wide", label: tr("แนวนอน", "Landscape") },
-          ]}
-          onChange={(value) => {
-            look({ landscape: value === "wide" });
-          }}
-        />
-        <Choice
-          legend={tr("หมึก", "Ink")}
-          value={doc.look.ink}
-          options={INK_NAMES}
-          onChange={(ink) => {
-            look({ ink });
-          }}
-        />
-        {doc.text.includes("==") && (
-          <Choice
-            legend={tr("สีปากกาเน้นคำ", "Highlighter colour")}
-            value={doc.look.marker}
-            options={MARKER_NAMES}
-            onChange={(marker) => {
-              look({ marker });
-            }}
-          />
-        )}
-        <Choice
-          legend={tr("จัดบรรทัด", "Alignment")}
-          value={doc.look.align}
-          options={ALIGN_NAMES}
-          onChange={(align) => {
-            look({ align });
-          }}
-        />
-        <label className="gn-size">
-          <span>{tr("ลายมือจระเข้", "Crocodile hand")}</span>
-          <select
-            value={doc.look.croc}
-            onChange={(e) => {
-              look({ croc: CROC.find((croc) => croc === e.target.value) ?? "off" });
-            }}
-          >
-            {CROC.map((croc) => (
-              <option key={croc} value={croc}>
-                {CROC_NAMES[croc]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="gn-size">
-          <span>{tr("ขนาดตัว", "Text size")}</span>
-          <input
-            type="range"
-            min={SIZE.min}
-            max={SIZE.max}
-            value={doc.look.size}
-            onChange={(e) => {
-              look({ size: Number(e.target.value) });
-            }}
-          />
-          <input
-            type="number"
-            aria-label={tr("ขนาดตัว", "Text size")}
-            min={SIZE.min}
-            max={SIZE.max}
-            // uncontrolled until left, so a half-typed number is not clamped mid-way
-            key={doc.look.size}
-            defaultValue={doc.look.size}
-            onBlur={(e) => {
-              const size = Number(e.target.value);
-              if (size) look({ size: Math.min(SIZE.max, Math.max(SIZE.min, size)) });
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") e.currentTarget.blur();
-            }}
-          />
-        </label>
-        <Choice
-          legend={tr("ท่าทางการเขียน", "Writing mood")}
-          value={
-            HANDS.find((h) => VARY_KEYS.every((key) => h.vary[key] === doc.look[key]))?.value ?? ""
-          }
-          options={HANDS}
-          onChange={(value) => {
-            look(HANDS.find((h) => h.value === value)?.vary ?? {});
-          }}
-        />
-        <Dialog
-          label={tr("ความเป็นธรรมชาติ", "Naturalness")}
-          icon={<SlidersHorizontal size={16} aria-hidden />}
-        >
-          <div className="gn-vary">
-            {(
-              [
-                [tr("ภาษาไทย", "Thai"), "leading", tr("ระยะบรรทัด", "Line spacing"), LEADING],
-                [tr("ภาษาอังกฤษ", "English"), "latin", tr("ขนาดตัวอังกฤษ", "English size"), LATIN],
-              ] as const
-            ).map(([group, key, name, { min, max }]) => (
-              <fieldset key={key}>
-                <legend>{group}</legend>
-                <label className="gn-size">
-                  <span>{name}</span>
-                  <input
-                    type="range"
-                    min={min}
-                    max={max}
-                    value={doc.look[key]}
-                    onChange={(e) => {
-                      look({ [key]: Number(e.target.value) });
+        <details className="gn-fold-set" open={roomy}>
+          <summary>{tr("กระดาษ", "Paper")}</summary>
+          <div>
+            <Choice
+              legend={tr("ลายกระดาษ", "Pattern")}
+              value={doc.look.paper}
+              options={PAPER_NAMES}
+              onChange={(paper) => {
+                look({ paper });
+              }}
+            />
+            {doc.look.paper === "photo" && (
+              <PaperPhoto
+                solid={solid}
+                failed={photoFailed}
+                onSolid={setSolid}
+                onPhoto={setPhoto}
+              />
+            )}
+            <Choice
+              legend={tr("ขนาดกระดาษ", "Paper size")}
+              value={doc.look.stock}
+              options={[
+                { value: "a4", label: "A4" },
+                { value: "a3", label: "A3" },
+                { value: "a5", label: "A5" },
+                { value: "a6", label: "A6" },
+                { value: "b5", label: "B5" },
+                { value: "letter", label: "Letter" },
+                { value: "legal", label: "Legal" },
+                { value: "square", label: tr("จัตุรัส 21 ซม.", "Square 21 cm") },
+              ]}
+              onChange={(stock) => {
+                look({ stock });
+              }}
+            />
+            <Choice
+              legend={tr("แนวกระดาษ", "Orientation")}
+              value={doc.look.landscape ? "wide" : "tall"}
+              options={[
+                { value: "tall", label: tr("แนวตั้ง", "Portrait") },
+                { value: "wide", label: tr("แนวนอน", "Landscape") },
+              ]}
+              onChange={(value) => {
+                look({ landscape: value === "wide" });
+              }}
+            />
+          </div>
+        </details>
+        <details className="gn-fold-set">
+          <summary>{tr("หมึกและการจัดวาง", "Ink and layout")}</summary>
+          <div>
+            <Choice
+              legend={tr("หมึก", "Ink")}
+              value={doc.look.ink}
+              options={INK_NAMES}
+              onChange={(ink) => {
+                look({ ink });
+              }}
+            />
+            {doc.text.includes("==") && (
+              <Choice
+                legend={tr("สีปากกาเน้นคำ", "Highlighter colour")}
+                value={doc.look.marker}
+                options={MARKER_NAMES}
+                onChange={(marker) => {
+                  look({ marker });
+                }}
+              />
+            )}
+            <Choice
+              legend={tr("จัดบรรทัด", "Alignment")}
+              value={doc.look.align}
+              options={ALIGN_NAMES}
+              onChange={(align) => {
+                look({ align });
+              }}
+            />
+            <label className="gn-size">
+              <span>{tr("ขนาดตัว", "Text size")}</span>
+              <input
+                type="range"
+                min={SIZE.min}
+                max={SIZE.max}
+                value={doc.look.size}
+                onChange={(e) => {
+                  look({ size: Number(e.target.value) });
+                }}
+              />
+              <input
+                type="number"
+                aria-label={tr("ขนาดตัว", "Text size")}
+                min={SIZE.min}
+                max={SIZE.max}
+                // uncontrolled until left, so a half-typed number is not clamped mid-way
+                key={doc.look.size}
+                defaultValue={doc.look.size}
+                onBlur={(e) => {
+                  const size = Number(e.target.value);
+                  if (size) look({ size: Math.min(SIZE.max, Math.max(SIZE.min, size)) });
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") e.currentTarget.blur();
+                }}
+              />
+            </label>
+          </div>
+        </details>
+        <details className="gn-fold-set" open={roomy}>
+          <summary>{tr("ลายมือ", "Handwriting")}</summary>
+          <div>
+            <label className="gn-size">
+              <span>{tr("ลายมือจระเข้", "Crocodile hand")}</span>
+              <select
+                value={doc.look.croc}
+                onChange={(e) => {
+                  look({ croc: CROC.find((croc) => croc === e.target.value) ?? "off" });
+                }}
+              >
+                {CROC.map((croc) => (
+                  <option key={croc} value={croc}>
+                    {CROC_NAMES[croc]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Choice
+              legend={tr("ท่าทางการเขียน", "Writing mood")}
+              value={
+                HANDS.find((h) => VARY_KEYS.every((key) => h.vary[key] === doc.look[key]))?.value ??
+                ""
+              }
+              options={HANDS}
+              onChange={(value) => {
+                look(HANDS.find((h) => h.value === value)?.vary ?? {});
+              }}
+            />
+            <Dialog
+              label={tr("ความเป็นธรรมชาติ", "Naturalness")}
+              icon={<SlidersHorizontal size={16} aria-hidden />}
+            >
+              <div className="gn-vary">
+                {(
+                  [
+                    [tr("ภาษาไทย", "Thai"), "leading", tr("ระยะบรรทัด", "Line spacing"), LEADING],
+                    [
+                      tr("ภาษาอังกฤษ", "English"),
+                      "latin",
+                      tr("ขนาดตัวอังกฤษ", "English size"),
+                      LATIN,
+                    ],
+                  ] as const
+                ).map(([group, key, name, { min, max }]) => (
+                  <fieldset key={key}>
+                    <legend>{group}</legend>
+                    <label className="gn-size">
+                      <span>{name}</span>
+                      <input
+                        type="range"
+                        min={min}
+                        max={max}
+                        value={doc.look[key]}
+                        onChange={(e) => {
+                          look({ [key]: Number(e.target.value) });
+                        }}
+                      />
+                      <output>{doc.look[key]}%</output>
+                    </label>
+                  </fieldset>
+                ))}
+                <fieldset>
+                  <legend>{tr("ท่าทางของทั้งสองภาษา", "Mood for both languages")}</legend>
+                  {VARY_KEYS.map((key) => (
+                    <label key={key} className="gn-size">
+                      <span>{VARY_NAMES[key]}</span>
+                      <input
+                        type="range"
+                        min={VARY[key].min}
+                        max={VARY[key].max}
+                        value={doc.look[key]}
+                        onChange={(e) => {
+                          look({ [key]: Number(e.target.value) });
+                        }}
+                      />
+                      <output>
+                        {doc.look[key]}
+                        {key === "slant" ? "°" : "%"}
+                      </output>
+                    </label>
+                  ))}
+                  <label className="gn-check">
+                    <input
+                      type="checkbox"
+                      checked={doc.look.grain}
+                      onChange={(e) => {
+                        look({ grain: e.target.checked });
+                      }}
+                    />
+                    {tr("เนื้อกระดาษและหมึกไม่เรียบ", "Uneven paper and ink")}
+                  </label>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      // up to three quarters of the way to either end, where the page is still readable
+                      look(
+                        vary((key) => {
+                          const { min, max } = VARY[key];
+                          return Math.round((min + Math.random() * (max - min)) * 0.75);
+                        }),
+                      );
                     }}
-                  />
-                  <output>{doc.look[key]}%</output>
-                </label>
-              </fieldset>
-            ))}
-            <fieldset>
-              <legend>{tr("ท่าทางของทั้งสองภาษา", "Mood for both languages")}</legend>
-              {VARY_KEYS.map((key) => (
-                <label key={key} className="gn-size">
-                  <span>{VARY_NAMES[key]}</span>
-                  <input
-                    type="range"
-                    min={VARY[key].min}
-                    max={VARY[key].max}
-                    value={doc.look[key]}
-                    onChange={(e) => {
-                      look({ [key]: Number(e.target.value) });
-                    }}
-                  />
-                  <output>
-                    {doc.look[key]}
-                    {key === "slant" ? "°" : "%"}
-                  </output>
-                </label>
-              ))}
-              <label className="gn-check">
-                <input
-                  type="checkbox"
-                  checked={doc.look.grain}
-                  onChange={(e) => {
-                    look({ grain: e.target.checked });
-                  }}
-                />
-                {tr("เนื้อกระดาษและหมึกไม่เรียบ", "Uneven paper and ink")}
-              </label>
+                  >
+                    {tr("สุ่มท่าทาง", "Shuffle mood")}
+                  </Button>
+                </fieldset>
+              </div>
+            </Dialog>
+            <div className="gn-row">
               <Button
                 size="sm"
                 variant="outline"
                 onClick={() => {
-                  // up to three quarters of the way to either end, where the page is still readable
-                  look(
-                    vary((key) => {
-                      const { min, max } = VARY[key];
-                      return Math.round((min + Math.random() * (max - min)) * 0.75);
-                    }),
-                  );
+                  look({ seed: doc.look.seed + 1 });
                 }}
               >
-                {tr("สุ่มท่าทาง", "Shuffle mood")}
-              </Button>
-            </fieldset>
-          </div>
-        </Dialog>
-        <div className="gn-row">
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => {
-              look({ seed: doc.look.seed + 1 });
-            }}
-          >
-            <Shuffle size={16} aria-hidden />
+                <Shuffle size={16} aria-hidden />
 
-            {tr("เขียนใหม่อีกแบบ", "Rewrite differently")}
-          </Button>
-          {recorded > 0 && (
-            <label className="gn-check">
-              <input
-                type="checkbox"
-                checked={own}
-                onChange={(e) => {
-                  onOwn(e.target.checked);
-                }}
-              />
-              {tr("ใช้ลายมือของฉัน (", "Use my handwriting (")}
-              {recorded} {tr("ตัว)", "letters)")}
-            </label>
-          )}
-        </div>
+                {tr("เขียนใหม่อีกแบบ", "Rewrite differently")}
+              </Button>
+              {recorded > 0 && (
+                <label className="gn-check">
+                  <input
+                    type="checkbox"
+                    checked={own}
+                    onChange={(e) => {
+                      onOwn(e.target.checked);
+                    }}
+                  />
+                  {tr("ใช้ลายมือของฉัน (", "Use my handwriting (")}
+                  {recorded} {tr("ตัว)", "letters)")}
+                </label>
+              )}
+            </div>
+          </div>
+        </details>
       </section>
       <Paper
         doc={doc}

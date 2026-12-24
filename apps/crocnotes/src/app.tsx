@@ -214,7 +214,7 @@ export function App() {
           current="crocnotes"
           cookieDomain={import.meta.env.VITE_COOKIE_DOMAIN}
           iconOnly
-          className="size-11 justify-center rounded-md text-[var(--foreground)] hover:bg-[color-mix(in_oklab,var(--foreground)_10%,transparent)]"
+          className="size-11 justify-center rounded-md text-[var(--gn-on-ink)] hover:bg-[var(--gn-ink-up)]"
         />
         <button
           type="button"

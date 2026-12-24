@@ -162,7 +162,7 @@ export function Folders({
                 onOpen(doc.id);
               }}
             >
-              <Strip doc={doc} hand={hand} />
+              <Strip doc={doc} hand={hand} height={760} />
               <strong>{titleOf(doc)}</strong>
               <time dateTime={new Date(doc.updatedAt).toISOString()}>
                 {day.format(doc.updatedAt)}

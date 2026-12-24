@@ -8,8 +8,9 @@ import { Strip } from "@/components/strip";
 import { CHRISTMAS_END, countdown, DESIGN_KEYS, drawCard, toCard } from "@/lib/card";
 import { MAX_TEXT, newDoc, titleOf, type Doc } from "@/lib/doc";
 import { liveDocs, MAX_DOCS, type Shelf } from "@/lib/docs";
-import { LETTERS, pageOf, write, type Hand } from "@/lib/ink";
+import { builtInGlyph, LETTERS, pageOf, write, type Hand } from "@/lib/ink";
 import { NAME } from "@/lib/name";
+import { nib } from "@/lib/nib";
 import { download, toPng } from "@/lib/pen";
 
 const when = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "th-TH", {
@@ -23,6 +24,37 @@ const GROUPS = [
   [tr("สระ", "Vowels"), /[ฯ-็์-๎]/],
   [tr("วรรณยุกต์", "Tone marks"), /[่-๋]/],
 ] as const;
+
+/** Every letter in one chart: yours where you have written it, the built-in hand in grey where not. */
+function Chart({ hand }: { hand: Hand }) {
+  const cells = useMemo(
+    () =>
+      LETTERS.map((char, i) => {
+        const mine = hand[char]?.[0];
+        const glyph = mine ?? builtInGlyph(char);
+        if (!glyph) return null;
+        return {
+          char,
+          mine: !!mine,
+          box: `${String(glyph.w / 2 - 800)} -1350 1600 1900`,
+          d: glyph.line ? nib(glyph.d, glyph.line * 1.2, i, glyph.press) : glyph.d,
+        };
+      }),
+    [hand],
+  );
+  return (
+    <div className="gn-chart" aria-hidden>
+      {cells.map(
+        (cell) =>
+          cell && (
+            <svg key={cell.char} viewBox={cell.box} data-mine={cell.mine || undefined}>
+              <path d={cell.d} />
+            </svg>
+          ),
+      )}
+    </div>
+  );
+}
 
 export function Home({
   shelf,
@@ -59,9 +91,20 @@ export function Home({
   );
 
   const [{ look }] = useState(() => newDoc());
-  const ask = tr("วันนี้เขียนอะไรด้วยลายมือดี", "What will you handwrite today?");
+  const ask = tr("วันนี้เขียนอะไรดี\nด้วยลายมือคุณ", "What will you handwrite today?");
   const typed = useDeferredValue(quick);
-  const sheet = useMemo(() => ({ text: typed.trim() ? typed : ask, look }), [typed, ask, look]);
+  const sheet = useMemo(
+    () => ({
+      text: typed.trim()
+        ? typed
+        : tr(
+            "พิมพ์อะไรก็ได้\nแล้วมันจะกลายเป็น\nลายมือบนกระดาษแผ่นนี้",
+            "Type anything\nand it turns into\nhandwriting on this sheet",
+          ),
+      look: { ...look, size: 44 },
+    }),
+    [typed, look],
+  );
 
   async function savePng() {
     const own = Object.keys(hand).length ? hand : undefined;
@@ -78,8 +121,49 @@ export function Home({
 
   return (
     <div className="gn-dash">
-      <h1>{tr("หน้าแรก", "Home")}</h1>
-      <Lights />
+      <form
+        className="gn-ask"
+        onSubmit={(e) => {
+          e.preventDefault();
+          onAdd(newDoc({ text: quick }));
+        }}
+      >
+        <Lights />
+        <div className="gn-ask-words">
+          <h1>{ask}</h1>
+          <label htmlFor="gn-quick">{tr("เขียนด่วน", "Quick write")}</label>
+          <textarea
+            id="gn-quick"
+            value={quick}
+            maxLength={MAX_TEXT}
+            placeholder={tr("พิมพ์ตรงนี้", "Type here")}
+            onChange={(e) => {
+              setQuick(e.target.value);
+            }}
+          />
+          <div className="gn-row">
+            <Button type="submit" disabled={full || !quick.trim()}>
+              {tr("เปิดในสตูดิโอ", "Open in studio")}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={!quick.trim()}
+              onClick={() => void savePng()}
+            >
+              <ImageDown size={16} strokeWidth={1.5} aria-hidden />
+              {tr("ส่งออก PNG", "Export PNG")}
+            </Button>
+          </div>
+          {problem && (
+            <p role="alert" className="gn-error">
+              {problem}
+            </p>
+          )}
+        </div>
+        <Strip doc={sheet} hand={hand} height={560} />
+      </form>
+
       <section className="gn-banner" aria-label={tr("การ์ดคริสต์มาส", "Christmas cards")}>
         <div>
           <h2>
@@ -103,88 +187,51 @@ export function Home({
         </div>
       </section>
 
-      <form
-        className="gn-box-quick"
-        onSubmit={(e) => {
-          e.preventDefault();
-          onAdd(newDoc({ text: quick }));
-        }}
-      >
-        <header>
-          <label htmlFor="gn-quick">{tr("เขียนด่วน", "Quick write")}</label>
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            disabled={!quick.trim()}
-            onClick={() => void savePng()}
-          >
-            <ImageDown size={16} strokeWidth={1.5} aria-hidden />
-            {tr("ส่งออก PNG", "Export PNG")}
-          </Button>
-          <Button size="sm" type="submit" disabled={full || !quick.trim()}>
-            {tr("เปิดในสตูดิโอ", "Open in studio")}
-          </Button>
-        </header>
-        <div className="gn-quick">
-          <textarea
-            id="gn-quick"
-            value={quick}
-            maxLength={MAX_TEXT}
-            placeholder={ask}
-            onChange={(e) => {
-              setQuick(e.target.value);
-            }}
-          />
-          <Strip doc={sheet} hand={hand} height={340} faint={!typed.trim()} />
-        </div>
-        {problem && (
-          <p role="alert" className="gn-error">
-            {problem}
-          </p>
-        )}
-      </form>
-
       <section aria-label={tr("ลายมือของคุณ", "Your handwriting")} className="gn-progress">
-        <header>
-          <h2>{tr("ลายมือของคุณ", "Your handwriting")}</h2>
-          <strong>{share}%</strong>
-        </header>
-        <p>
-          {recorded.length
-            ? tr(
-                `บันทึกไว้แล้ว ${recorded.length} จาก ${LETTERS.length} ตัว`,
-                `${recorded.length} of ${LETTERS.length} letters saved`,
-              )
-            : tr("ยังไม่ได้บันทึกลายมือ", "No handwriting saved yet")}
-        </p>
-        <progress
-          value={recorded.length}
-          max={LETTERS.length}
-          aria-label={tr("ความคืบหน้าลายมือ", "Handwriting progress")}
-        />
-        <ul>
-          {GROUPS.map(([label, pattern]) => (
-            <li key={label}>
-              <span>{label}</span>
-              <span>
-                {recorded.filter((c) => pattern.test(c)).length}/
-                {LETTERS.filter((c) => pattern.test(c)).length}
-              </span>
-            </li>
-          ))}
-        </ul>
-        <p>{setName}</p>
-        <Button size="sm" onClick={onHand}>
-          <PenLine size={16} strokeWidth={1.5} aria-hidden />
-          {recorded.length
-            ? tr("เขียนต่อ", "Keep writing")
-            : tr("เริ่มเขียนลายมือ", "Start writing")}
-        </Button>
-        <Button size="sm" variant="ghost" onClick={onLibrary}>
-          <Files size={16} strokeWidth={1.5} aria-hidden />
-          {tr("จัดการชุดลายมือ", "Manage handwriting sets")}
-        </Button>
+        <div>
+          <header>
+            <h2>{tr("ลายมือของคุณ", "Your handwriting")}</h2>
+            <strong>{share}%</strong>
+          </header>
+          <p>
+            {recorded.length
+              ? tr(
+                  `บันทึกไว้แล้ว ${recorded.length} จาก ${LETTERS.length} ตัว`,
+                  `${recorded.length} of ${LETTERS.length} letters saved`,
+                )
+              : tr("ยังไม่ได้บันทึกลายมือ", "No handwriting saved yet")}
+          </p>
+          <progress
+            value={recorded.length}
+            max={LETTERS.length}
+            aria-label={tr("ความคืบหน้าลายมือ", "Handwriting progress")}
+          />
+          <ul>
+            {GROUPS.map(([label, pattern]) => (
+              <li key={label}>
+                <span>{label}</span>
+                <span>
+                  {recorded.filter((c) => pattern.test(c)).length}/
+                  {LETTERS.filter((c) => pattern.test(c)).length}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p>{setName}</p>
+          <div className="gn-row">
+            <Button size="sm" onClick={onHand}>
+              <PenLine size={16} strokeWidth={1.5} aria-hidden />
+              {recorded.length
+                ? tr("เขียนต่อ", "Keep writing")
+                : tr("เริ่มเขียนลายมือ", "Start writing")}
+            </Button>
+            <Button size="sm" variant="ghost" onClick={onLibrary}>
+              <Files size={16} strokeWidth={1.5} aria-hidden />
+              {tr("จัดการชุดลายมือ", "Manage handwriting sets")}
+            </Button>
+          </div>
+        </div>
+        <Chart hand={hand} />
       </section>
 
       <section aria-label={tr("เอกสารล่าสุด", "Recent documents")} className="gn-recent">
@@ -217,7 +264,7 @@ export function Home({
                   onOpen(doc.id);
                 }}
               >
-                <Strip doc={doc} hand={hand} />
+                <Strip doc={doc} hand={hand} height={760} />
                 <span>{titleOf(doc)}</span>
                 <time dateTime={new Date(doc.updatedAt).toISOString()}>
                   {when.format(doc.updatedAt)}

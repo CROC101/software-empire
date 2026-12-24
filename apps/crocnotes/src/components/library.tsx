@@ -34,7 +34,7 @@ const TABS = [
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
-const LOOK = newDoc().look;
+const LOOK = { ...newDoc().look, size: 44 };
 
 /** What a set looks like on paper; pale while nothing in it is written yet. */
 function Specimen({ set }: { set: HandSet }) {
@@ -211,7 +211,7 @@ export default function Library({
       />
 
       {tab === "fonts" && (
-        <ul className="gn-cards">
+        <ul className="gn-cards gn-sets">
           <li className="gn-invent-cell">
             <Invent hands={hands} onHands={onHands} />
           </li>
