@@ -13,7 +13,9 @@ import { BOX_WIDTH, MAX_BOX_TEXT, MAX_BOXES, type Box, type Doc } from "@/lib/do
 import { nib } from "@/lib/nib";
 import { INKS, pageOf, write, type Hand } from "@/lib/ink";
 import { NAME } from "@/lib/name";
-import { download, PEN, toPdf, toPng, withStrokes, type Stroke } from "@/lib/pen";
+import { download, PEN, toPng, withStrokes, type Stroke } from "@/lib/pen";
+import { exportSvg, FORMATS, type Format } from "@/lib/export";
+import { Formats } from "./formats";
 import { INK_NAMES } from "@/lib/words";
 import { Choice, Dialog, type Message } from "./controls";
 import { Ink } from "./ink";
@@ -173,7 +175,13 @@ export function Paper({
           </select>
         </label>
         <Dialog label={tr("ส่งออก", "Export")}>
-          <Export count={count} composed={composed} size={size} onMessage={onMessage} />
+          <Export
+            count={count}
+            composed={composed}
+            text={[doc.text, ...doc.boxes.map((box) => box.text)].join("\n\n").trim()}
+            size={size}
+            onMessage={onMessage}
+          />
         </Dialog>
         <Button
           size="sm"
@@ -392,15 +400,17 @@ export function Paper({
 function Export({
   count,
   composed,
+  text,
   size,
   onMessage,
 }: {
   count: number;
   composed: (page: number) => string;
+  text: string;
   size: { width: number; height: number };
   onMessage: (message: Message) => void;
 }) {
-  const [format, setFormat] = useState<"pdf" | "png">("pdf");
+  const [format, setFormat] = useState<Format>("pdf");
   const [skipped, setSkipped] = useState<number[]>([]);
   const [busy, setBusy] = useState(false);
   const chosen = Array.from({ length: count }, (_, page) => page).filter(
@@ -410,13 +420,8 @@ function Export({
   async function save() {
     setBusy(true);
     try {
-      if (format === "pdf") {
-        download(await toPdf(chosen.map(composed), size), `${NAME}.pdf`);
-      } else {
-        for (const page of chosen) {
-          download(await toPng(composed(page), size), `${NAME}-${page + 1}.png`);
-        }
-      }
+      if (format === "txt") download(new Blob([text], { type: "text/plain" }), `${NAME}.txt`);
+      else if (format !== "video") await exportSvg(chosen.map(composed), size, format, NAME);
     } catch {
       onMessage({
         text: tr(
@@ -430,13 +435,9 @@ function Export({
 
   return (
     <>
-      <Choice
-        legend={tr("ชนิดไฟล์", "File type")}
+      <Formats
         value={format}
-        options={[
-          { value: "pdf", label: "PDF" },
-          { value: "png", label: "PNG" },
-        ]}
+        choices={FORMATS.filter((key) => key !== "video")}
         onChange={setFormat}
       />
       <fieldset className="gn-pages">

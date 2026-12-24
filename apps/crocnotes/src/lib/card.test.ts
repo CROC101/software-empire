@@ -41,6 +41,11 @@ test("a card saved before names and sliders existed still opens", () => {
     from: "",
     rough: 45,
     gap: 0,
+    fit: "cover",
+    zoom: 100,
+    x: 0,
+    y: 0,
+    veil: 85,
     updatedAt: 0,
   });
 });

@@ -349,10 +349,22 @@ export type Card = {
   rough: number;
   /** extra space between letters, percent */
   gap: number;
+  /** own picture behind the words: size percent, shift percent, how solid the paper under the words is */
+  fit: "cover" | "contain";
+  zoom: number;
+  x: number;
+  y: number;
+  veil: number;
   /** 0 until someone changes it */
   updatedAt: number;
 };
 
+export const PLACE = {
+  zoom: { min: 50, max: 300, usual: 100 },
+  x: { min: -50, max: 50, usual: 0 },
+  y: { min: -50, max: 50, usual: 0 },
+  veil: { min: 0, max: 100, usual: 85 },
+};
 export const CARD_KEY = "goodnotes-card";
 export const stamped = (card: Card): Card => ({ ...card, updatedAt: Date.now() });
 
@@ -381,6 +393,11 @@ export function toCard(value: unknown): Card {
     from: words(raw.from, MAX_NAME),
     rough: within(raw.rough, ROUGH),
     gap: within(raw.gap, GAP),
+    fit: raw.fit === "contain" ? "contain" : "cover",
+    zoom: within(raw.zoom, PLACE.zoom),
+    x: within(raw.x, PLACE.x),
+    y: within(raw.y, PLACE.y),
+    veil: within(raw.veil, PLACE.veil),
     updatedAt: typeof raw.updatedAt === "number" ? raw.updatedAt : 0,
   };
 }
@@ -397,8 +414,22 @@ export function greeting({ design, text, to, from }: Card) {
     .join("\n");
 }
 
-/** The card as one SVG document, with the words as large as they fit. */
-export function drawCard(card: Card, own?: Hand) {
+/** The own picture in place of the drawn scene. "clear" leaves a hole for a video underneath. */
+function backdrop({ fit, zoom, x, y }: Card, photo: string) {
+  if (photo === "clear") return "";
+  const [w, h] = [CARD.width / 2, CARD.height / 2];
+  return (
+    `<rect width="${CARD.width}" height="${CARD.height}" fill="${WHITE}"/>` +
+    `<image href="${photo}" width="${CARD.width}" height="${CARD.height}" preserveAspectRatio="xMidYMid ${fit === "cover" ? "slice" : "meet"}" ` +
+    `transform="translate(${w + (x * CARD.width) / 100} ${h + (y * CARD.height) / 100}) scale(${zoom / 100}) translate(${-w} ${-h})"/>`
+  );
+}
+
+/**
+ * The card as one SVG document, with the words as large as they fit.
+ * `photo` is a data URL the app made itself (see toPhoto), never text a person typed.
+ */
+export function drawCard(card: Card, own?: Hand, photo = "") {
   const { design, seed, rough, gap } = card;
   const chosen: Design = DESIGNS[design];
   const { sky, scene, ink, color, panel = WHITE } = chosen;
@@ -436,9 +467,11 @@ export function drawCard(card: Card, own?: Hand) {
   const written = color ? page.replaceAll(INKS[ink], color) : page;
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CARD.width} ${CARD.height}" width="${CARD.width}" height="${CARD.height}">` +
-    `<rect width="600" height="840" fill="${sky}"/>` +
-    `<g stroke="#4b3527" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${scene}</g>` +
-    `<path d="M0 548Q70 534 150 545T310 540T470 548T600 538V840H0z" fill="${panel}"/>` +
+    (photo
+      ? backdrop(card, photo)
+      : `<rect width="600" height="840" fill="${sky}"/>` +
+        `<g stroke="#4b3527" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${scene}</g>`) +
+    `<path d="M0 548Q70 534 150 545T310 540T470 548T600 538V840H0z" fill="${panel}" fill-opacity="${photo ? card.veil / 100 : 1}"/>` +
     `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${scale.toFixed(3)})">${written.replace("<svg ", '<svg overflow="visible" ')}</g></svg>`;
   return { svg, missing };
 }

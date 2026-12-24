@@ -12,6 +12,8 @@ function contentSecurityPolicy(hubUrl: string): Plugin {
     "style-src 'self' 'unsafe-inline'",
     // the hub serves the subsystem logos shown in HubSwitcher; blob: is the page on its way to PNG
     `img-src 'self' data: blob: ${new URL(hubUrl).origin}`,
+    // blob: is a video the person picked for a card
+    "media-src 'self' blob:",
     "connect-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",

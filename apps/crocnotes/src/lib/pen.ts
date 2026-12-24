@@ -150,7 +150,11 @@ export function withStrokes(svg: string, strokes: Stroke[]): string {
   return svg.replace(/<\/svg>$/, `<g>${lines}</g></svg>`);
 }
 
-async function toImage(svg: string, { width, height }: typeof PAGE, type: string): Promise<Blob> {
+export async function toImage(
+  svg: string,
+  { width, height }: typeof PAGE,
+  type: string,
+): Promise<Blob> {
   const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
   try {
     const image = new Image();

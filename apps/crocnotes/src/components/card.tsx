@@ -18,16 +18,14 @@ import {
   type Card,
 } from "@/lib/card";
 import type { Hand } from "@/lib/ink";
-import { download, toPdf, toPng } from "@/lib/pen";
+import { download } from "@/lib/pen";
+import { exportSvg, FORMATS, type Format } from "@/lib/export";
+import { frameOf, recordCard } from "@/lib/video";
+import { Formats } from "@/components/formats";
+import { Scenery } from "@/components/scenery";
+import { shrink } from "@/components/look";
+import { toPhoto } from "@/lib/settings";
 import { useStored } from "@/lib/stored";
-
-// as images, so the letters inside never share ids with the card on the page
-const FORMATS = [
-  ["png", "PNG"],
-  ["pdf", "PDF"],
-  ["goodnotes", "Goodnotes"],
-] as const;
-type Format = (typeof FORMATS)[number][0];
 
 export default function CardTab({
   hand,
@@ -50,7 +48,16 @@ export default function CardTab({
   const [error, setError] = useState("");
   const [format, setFormat] = useState<Format>("png");
   const recorded = Object.keys(hand).length;
-  const { svg, missing } = useMemo(() => drawCard(card, own ? hand : undefined), [card, own, hand]);
+  const [photo, setPhoto, photoFailed] = useStored("crocnotes-card-photo", toPhoto);
+  // a video is too big to keep in browser storage: it lasts until the page closes
+  const [video, setVideo] = useState("");
+  const film = useRef<HTMLVideoElement>(null);
+  const [busy, setBusy] = useState(false);
+  const written = own ? hand : undefined;
+  const { svg, missing } = useMemo(
+    () => drawCard(card, written, video ? "clear" : photo),
+    [card, written, photo, video],
+  );
   const { name, sample } = DESIGNS[card.design];
   const paper = useRef<HTMLDivElement>(null);
 
@@ -72,21 +79,52 @@ export default function CardTab({
     });
   }, [card.design, card.seed]);
 
-  async function save() {
+  const still = () =>
+    video && film.current ? drawCard(card, written, frameOf(film.current)).svg : svg;
+
+  async function take(file: File) {
     setError("");
     try {
-      const make = format === "png" ? toPng : toPdf;
-      const blob = await make(svg, CARD);
-      const name = `card-${card.design}.${format === "png" ? "png" : "pdf"}`;
-      const files = [new File([blob], name, { type: blob.type })];
-      // Goodnotes takes a PDF from the share sheet; a computer without one gets the file
-      if (format === "goodnotes" && "canShare" in navigator && navigator.canShare({ files }))
-        await navigator.share({ files });
-      else download(blob, name);
+      if (file.type.startsWith("video/")) {
+        setPhoto("");
+        setVideo(URL.createObjectURL(file));
+      } else {
+        setPhoto(await shrink(file));
+        setVideo("");
+      }
+    } catch {
+      setError(
+        tr("เปิดไฟล์นี้ไม่ได้ ลองเป็น JPG หรือ PNG", "Can't open this file. Try a JPG or PNG"),
+      );
+    }
+  }
+  useEffect(() => () => URL.revokeObjectURL(video), [video]);
+  useEffect(() => {
+    const paste = (e: ClipboardEvent) => {
+      const file = [...(e.clipboardData?.files ?? [])].find((f) => /^(image|video)\//.test(f.type));
+      if (!file) return;
+      e.preventDefault();
+      void take(file);
+    };
+    window.addEventListener("paste", paste);
+    return () => window.removeEventListener("paste", paste);
+  });
+
+  async function save() {
+    setError("");
+    setBusy(true);
+    try {
+      const name = `card-${card.design}`;
+      if (format === "video" && film.current) {
+        const clip = await recordCard(film.current, svg, card);
+        download(clip.blob, `${name}.${clip.ext}`);
+      } else if (format !== "video" && format !== "txt")
+        await exportSvg([still()], CARD, format, name);
     } catch (reason) {
       if ((reason as Error).name !== "AbortError")
         setError(tr("ทำไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง", "Couldn't make the file. Please try again"));
     }
+    setBusy(false);
   }
 
   return (
@@ -99,16 +137,42 @@ export default function CardTab({
       />
       <div className="gn-card-desk">
         <Lights />
-        {/* safe: the letters are drawn as paths, the typed text itself is never in the SVG */}
         <div
-          ref={paper}
-          role="img"
-          aria-label={tr(
-            `การ์ด${name} เขียนว่า ${card.text.trim() || sample}`,
-            `${name} card that says ${card.text.trim() || sample}`,
+          className={video ? "gn-video" : undefined}
+          onDragOver={(e) => {
+            e.preventDefault();
+          }}
+          onDrop={(e) => {
+            e.preventDefault();
+            const file = e.dataTransfer.files[0];
+            if (file) void take(file);
+          }}
+        >
+          {video && (
+            <video
+              ref={film}
+              src={video}
+              muted
+              loop
+              playsInline
+              autoPlay={(document.documentElement.dataset.motion ?? "full") === "full"}
+              style={{
+                objectFit: card.fit,
+                transform: `translate(${card.x}%, ${card.y}%) scale(${card.zoom / 100})`,
+              }}
+            />
           )}
-          dangerouslySetInnerHTML={{ __html: svg }}
-        />
+          {/* safe: the letters are drawn as paths, the typed text itself is never in the SVG */}
+          <div
+            ref={paper}
+            role="img"
+            aria-label={tr(
+              `การ์ด${name} เขียนว่า ${card.text.trim() || sample}`,
+              `${name} card that says ${card.text.trim() || sample}`,
+            )}
+            dangerouslySetInnerHTML={{ __html: svg }}
+          />
+        </div>
       </div>
       <section aria-label={tr("ทำการ์ด", "Make a card")}>
         <div className="gn-row gn-between">
@@ -215,24 +279,34 @@ export default function CardTab({
             />
           </label>
         ))}
-        <fieldset className="gn-formats">
-          <legend>{tr("ไฟล์", "File")}</legend>
-          {FORMATS.map(([key, label]) => (
-            <label key={key}>
-              <input
-                type="radio"
-                name="gn-format"
-                className="sr-only"
-                checked={format === key}
-                onChange={() => {
-                  setFormat(key);
-                }}
-              />
-              <span>{label}</span>
-            </label>
-          ))}
-        </fieldset>
-        <Button onClick={() => void save()}>{tr("บันทึก", "Save")}</Button>
+        <Scenery
+          card={card}
+          onChange={setCard}
+          topic={`${card.design} background wallpaper`}
+          has={Boolean(photo || video)}
+          onFile={(file) => void take(file)}
+          onClear={() => {
+            setPhoto("");
+            setVideo("");
+            if (format === "video") setFormat("png");
+          }}
+        />
+        {photoFailed && (
+          <p role="alert" className="gn-error">
+            {tr(
+              "รูปใหญ่เกินกว่าจะจำไว้ได้ บันทึกไฟล์ก่อนปิดหน้า",
+              "Too big to remember. Save the file before closing",
+            )}
+          </p>
+        )}
+        <Formats
+          value={format}
+          choices={FORMATS.filter((key) => key !== "txt" && (key !== "video" || video))}
+          onChange={setFormat}
+        />
+        <Button disabled={busy} onClick={() => void save()}>
+          {busy ? tr("กำลังทำไฟล์", "Making the file") : tr("บันทึก", "Save")}
+        </Button>
         {error && (
           <p role="alert" className="gn-error">
             {error}
