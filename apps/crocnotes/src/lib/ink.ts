@@ -90,8 +90,10 @@ export type Look = Vary & {
   latin: number;
   /** shows the fibres of the paper and the broken edge of the ink */
   grain: boolean;
-  /** A4 turned on its side */
+  /** the paper turned on its side */
   landscape: boolean;
+  /** which paper size the pages are */
+  stock: keyof typeof STOCKS;
   /** extra space between letters, in percent of their width */
   track?: number;
 };
@@ -109,15 +111,35 @@ export const LOOK: Look = {
   latin: 100,
   grain: false,
   landscape: false,
+  stock: "a4",
   ...vary((key) => VARY[key].usual),
 };
 export const SIZE = { min: 12, max: 160 };
 export const LEADING = { min: 120, max: 220 };
 export const LATIN = { min: 70, max: 130 };
+/** Paper sizes, width by height in millimetres, standing up. */
+export const STOCKS = {
+  a4: [210, 297],
+  a3: [297, 420],
+  a5: [148, 210],
+  a6: [105, 148],
+  b5: [176, 250],
+  letter: [215.9, 279.4],
+  legal: [215.9, 355.6],
+  square: [210, 210],
+} as const;
+type Paged = { landscape: boolean; stock: keyof typeof STOCKS };
+export const millimetres = ({ landscape, stock }: Paged) => {
+  const [width, height] = STOCKS[stock];
+  return landscape ? { width: height, height: width } : { width, height };
+};
 /** A4 at 96 dpi */
 export const PAGE = { width: 794, height: 1123 };
-export const pageOf = ({ landscape }: { landscape: boolean }) =>
-  landscape ? { width: PAGE.height, height: PAGE.width } : PAGE;
+/** The same paper in CSS pixels, 96 to the inch. */
+export const pageOf = (look: Paged) => {
+  const { width, height } = millimetres(look);
+  return { width: Math.round((width * 96) / 25.4), height: Math.round((height * 96) / 25.4) };
+};
 
 /** Something to write on. A bare sheet has no paper of its own, so it can lie on a picture. */
 export type Sheet = {
@@ -128,7 +150,17 @@ export type Sheet = {
   bottom: number;
   bare?: boolean;
 };
-const a4 = (look: Look): Sheet => ({ ...pageOf(look), left: 96, right: 48, bottom: 64 });
+/** Margins of an A4 page, narrowing on smaller paper. */
+const a4 = (look: Look): Sheet => {
+  const { width, height } = pageOf(look);
+  return {
+    width,
+    height,
+    left: Math.min(96, Math.round(width * 0.121)),
+    right: Math.min(48, Math.round(width * 0.0605)),
+    bottom: Math.min(64, Math.round(height * 0.057)),
+  };
+};
 const SPACE = 260;
 /** Shapes per letter. Each use is also moved, turned and scaled, so a repeat does not show. */
 const SHAPES = 12;

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MAX_PAGES, newDoc, toDoc } from "./doc";
+import { LOOK, PAGE, pageOf } from "./ink";
+import { toLook } from "./link";
 
 describe("added pages", () => {
   it("keeps a sane page count from stored data", () => {
@@ -10,5 +12,18 @@ describe("added pages", () => {
     expect(pages(-2)).toBe(1);
     expect(pages(2.5)).toBe(1);
     expect(pages(1e9)).toBe(MAX_PAGES);
+  });
+});
+
+describe("paper sizes", () => {
+  it("measures each paper in real units", () => {
+    expect(pageOf(LOOK)).toEqual(PAGE);
+    expect(pageOf({ stock: "a5", landscape: true })).toEqual({ width: 794, height: 559 });
+    expect(pageOf({ stock: "letter", landscape: false })).toEqual({ width: 816, height: 1056 });
+  });
+
+  it("turns an unknown paper into A4", () => {
+    expect(toLook({ stock: "toString" }).stock).toBe("a4");
+    expect(toLook({ stock: "a3" }).stock).toBe("a3");
   });
 });

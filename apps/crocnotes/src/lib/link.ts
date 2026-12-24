@@ -8,6 +8,7 @@ import {
   LATIN,
   LEADING,
   LOOK,
+  STOCKS,
   MARKERS,
   PAPERS,
   SIZE,
@@ -33,6 +34,7 @@ export function toLook(value: unknown): Look {
   return {
     ...vary((key) => within(key, VARY[key])),
     landscape: raw.landscape === true,
+    stock: raw.stock && Object.hasOwn(STOCKS, raw.stock) ? raw.stock : LOOK.stock,
     paper: PAPERS.find((paper) => paper === raw.paper) ?? LOOK.paper,
     ink: raw.ink && Object.hasOwn(INKS, raw.ink) ? raw.ink : LOOK.ink,
     size: within("size", SIZE),

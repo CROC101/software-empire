@@ -152,6 +152,23 @@ export function Write({
           <PaperPhoto solid={solid} failed={photoFailed} onSolid={setSolid} onPhoto={setPhoto} />
         )}
         <Choice
+          legend={tr("ขนาดกระดาษ", "Paper size")}
+          value={doc.look.stock}
+          options={[
+            { value: "a4", label: "A4" },
+            { value: "a3", label: "A3" },
+            { value: "a5", label: "A5" },
+            { value: "a6", label: "A6" },
+            { value: "b5", label: "B5" },
+            { value: "letter", label: "Letter" },
+            { value: "legal", label: "Legal" },
+            { value: "square", label: tr("จัตุรัส 21 ซม.", "Square 21 cm") },
+          ]}
+          onChange={(stock) => {
+            look({ stock });
+          }}
+        />
+        <Choice
           legend={tr("แนวกระดาษ", "Orientation")}
           value={doc.look.landscape ? "wide" : "tall"}
           options={[

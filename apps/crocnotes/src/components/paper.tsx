@@ -16,7 +16,7 @@ import { withBoxes } from "@/lib/compose";
 import { BOX_WIDTH, MAX_BOX_TEXT, MAX_BOXES, MAX_PAGES, type Box, type Doc } from "@/lib/doc";
 import { place, withItems, type Item } from "@/lib/items";
 import { nib } from "@/lib/nib";
-import { INKS, pageOf, write, type Hand } from "@/lib/ink";
+import { INKS, millimetres, pageOf, write, type Hand } from "@/lib/ink";
 import { NAME } from "@/lib/name";
 import { download, PEN, toPng, withStrokes, type Stroke } from "@/lib/pen";
 import { exportSvg, FORMATS, type Format } from "@/lib/export";
@@ -361,7 +361,7 @@ export function Paper({
           </Button>
         </div>
       )}
-      {look.landscape && <style>{"@page { size: A4 landscape; }"}</style>}
+      <style>{printing(millimetres(look))}</style>
       {missing.length > 0 && (
         <p role="status" className="gn-note">
           {tr(
@@ -610,6 +610,16 @@ export function Paper({
 }
 
 /** Which pages to take, and as what. */
+/** Prints on paper of the same size, whatever the zoom on screen. */
+const printing = ({ width, height }: { width: number; height: number }) =>
+  `@media print {
+    @page { size: ${width}mm ${height}mm; margin: 0; }
+    .gn-sheets { overflow: visible; }
+    .gn-sheet { width: 100% !important; max-width: none !important; }
+    /* a hair under the sheet, so rounding never pushes out an empty page */
+    .gn-paper { height: ${height - 0.1}mm; }
+  }`;
+
 function Export({
   previewing,
   count,
