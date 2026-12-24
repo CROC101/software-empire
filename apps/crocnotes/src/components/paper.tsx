@@ -20,6 +20,7 @@ import { Formats } from "./formats";
 import { INK_NAMES } from "@/lib/words";
 import { Choice, Dialog, type Message } from "./controls";
 import { Ink } from "./ink";
+import { Present } from "./present";
 import { AddItems, ItemBar, ItemHandles, Layouts } from "./items";
 
 const ZOOMS = [50, 75, 100, 125, 150];
@@ -205,6 +206,7 @@ export function Paper({
             ))}
           </select>
         </label>
+        <Present count={count} composed={composed} />
         <Dialog label={tr("ส่งออก", "Export")}>
           <Export
             count={count}
