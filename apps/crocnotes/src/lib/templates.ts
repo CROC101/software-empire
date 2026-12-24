@@ -167,14 +167,17 @@ export const THEMES = [
 /** Repaints a page's shapes and notes. Empty stays empty and locked things stay as they are. */
 export function theme(items: Item[], page: number, index: number): Item[] {
   const set = THEMES[index];
-  if (!set) return items;
+  return set ? recolour(items, page, set.fills, set.ink) : items;
+}
+
+export function recolour(items: Item[], page: number, fills: string[], ink: string): Item[] {
   let next = 0;
   return items.map((item) => {
     if (item.page !== page || item.locked || item.kind === "image") return item;
     return {
       ...item,
-      fill: item.fill && (set.fills[next++ % set.fills.length] as string),
-      line: item.line && set.ink,
+      fill: item.fill && (fills[next++ % fills.length] as string),
+      line: item.line && ink,
     };
   });
 }

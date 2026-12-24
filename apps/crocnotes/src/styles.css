@@ -2339,3 +2339,35 @@ body {
 .gn-clock[data-done] {
   color: #fca5a5;
 }
+
+.gn-picture {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.gn-picture img {
+  max-width: 140px;
+  max-height: 100px;
+  background: repeating-conic-gradient(#d4d4d4 0 25%, #fff 0 50%) 0 0 / 12px 12px;
+}
+.gn-picture p:empty {
+  display: none;
+}
+.gn-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.gn-swatches > span {
+  padding: 4px 6px;
+  border: 1px solid #d4d4d4;
+  border-radius: 6px;
+  font-size: 11px;
+  color: #000;
+  text-shadow:
+    0 0 3px #fff,
+    0 0 3px #fff;
+}

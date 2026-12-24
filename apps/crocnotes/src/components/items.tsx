@@ -25,6 +25,7 @@ import {
 import type { CHARTS, FILTERS } from "@/lib/blocks";
 import { layout, layoutNames, theme, THEMES } from "@/lib/templates";
 import { FileButton } from "./controls";
+import { PictureTools } from "./picture";
 import { shrink } from "./look";
 
 type Size = { width: number; height: number };
@@ -410,6 +411,7 @@ export function ItemBar({
         <>
           {pick(tr("ฟิลเตอร์", "Filter"), "style", FILTER_NAMES, tr("ไม่มี", "None"))}
           {pick(tr("กรอบ", "Frame"), "frame", FRAME_NAMES, tr("ไม่มี", "None"))}
+          <PictureTools key={item.id} item={item} items={items} onItems={onItems} />
         </>
       )}
       {item.kind !== "image" && (
