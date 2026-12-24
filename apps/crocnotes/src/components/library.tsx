@@ -19,6 +19,8 @@ import {
 import { LETTERS } from "@/lib/ink";
 import { toHand } from "@/lib/pen";
 import { daysLeft, KEEP_DAYS, mark } from "@/lib/trash";
+import { fontHand } from "@/lib/font";
+import { F0nt, FONT_FILES } from "./f0nt";
 import { Folders } from "./folders";
 import { Invent } from "./invent";
 import { Dialog, FileButton, Notice, type Message } from "./controls";
@@ -62,7 +64,43 @@ export default function Library({
   const create = (set: HandSet) => {
     onHands(addSet(hands, set));
   };
+  const importFont = (file: File) => {
+    if (fullSets) {
+      setMessage({
+        text: tr(
+          `มีชุดลายมือครบ ${MAX_SETS} ชุดแล้ว ลบสักชุดก่อน`,
+          `You already have ${MAX_SETS} sets. Delete one first`,
+        ),
+      });
+      return;
+    }
+    setMessage({ text: tr(`กำลังแปลง ${file.name}`, `Converting ${file.name}`) });
+    void fontHand(file)
+      .catch(() => ({}))
+      .then((hand) => {
+        const name = file.name.replace(/\.[^.]+$/, "").slice(0, 40);
+        if (Object.keys(hand).length) {
+          create({ ...newSet(name, hand), font: true });
+          setMessage({
+            text: tr(
+              `เพิ่มฟอนต์ ${name} แล้ว เปิดสตูดิโอพิมพ์ได้เลย`,
+              `Added ${name}. Open the studio and type`,
+            ),
+          });
+        } else
+          setMessage({
+            text: tr(
+              `${file.name} ไม่ใช่ไฟล์ฟอนต์ที่เปิดได้`,
+              `${file.name} is not a font that can be opened`,
+            ),
+          });
+      });
+  };
   const importHand = (file: File) => {
+    if (!/\.json$/i.test(file.name)) {
+      importFont(file);
+      return;
+    }
     void file
       .text()
       .then((text) => toHand(JSON.parse(text)))
@@ -108,7 +146,7 @@ export default function Library({
         {tab !== "trash" && (
           <div className="gn-row">
             <FileButton
-              accept={tab === "fonts" ? ".json,application/json" : ".txt,text/plain"}
+              accept={tab === "fonts" ? `.json,application/json,${FONT_FILES}` : ".txt,text/plain"}
               onFile={tab === "fonts" ? importHand : importDoc}
             >
               {tr("นำเข้า", "Import")}
@@ -126,6 +164,15 @@ export default function Library({
                 ? tr("สร้างฟอนต์ใหม่", "New font")
                 : tr("เพิ่มเอกสาร", "Add document")}
             </Button>
+            {tab === "fonts" && (
+              <F0nt
+                onFile={importFont}
+                message={message}
+                onClose={() => {
+                  setMessage(null);
+                }}
+              />
+            )}
           </div>
         )}
       </div>

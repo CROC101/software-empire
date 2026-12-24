@@ -5,7 +5,8 @@ import { invent, toWriter, type Writer } from "./invent";
 import { toHand } from "./pen";
 import { kept, mark, type Item } from "./trash";
 
-export type HandSet = Item & { name: string; hand: Hand; writer?: Writer };
+/** `font`: made from a font file. It writes alone unless chosen with others. */
+export type HandSet = Item & { name: string; hand: Hand; writer?: Writer; font?: true };
 export type Hands = { active: string; sets: HandSet[] };
 
 export const HANDS_KEY = "crocnotes-hands";
@@ -42,6 +43,7 @@ export function toSet(value: unknown): HandSet {
   const writer = toWriter(raw.writer);
   return {
     ...(writer ? { writer } : {}),
+    ...(raw.font === true ? { font: true as const } : {}),
     id: typeof raw.id === "string" ? raw.id : crypto.randomUUID(),
     name: typeof raw.name === "string" ? raw.name.slice(0, 40) : tr("ลายมือ", "Handwriting"),
     hand: toHand(raw.hand),
@@ -93,7 +95,11 @@ export function blend(hands: Hands, ids: readonly string[] = []): Hand {
   // with no set chosen, a made-up hand in the open set writes alone: recorded letters of
   // the other sets would otherwise cover it up
   const open = openSet(hands);
-  const used = chosen.length ? chosen : open.writer ? [open] : live;
+  const used = chosen.length
+    ? chosen
+    : open.writer || open.font
+      ? [open]
+      : live.filter((set) => !set.font);
   for (const { hand } of used) {
     for (const [char, samples] of Object.entries(hand)) {
       all[char] = [...(all[char] ?? []), ...samples];

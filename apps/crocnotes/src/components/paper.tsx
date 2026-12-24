@@ -73,10 +73,14 @@ export function Paper({
   onPages,
   onMessage,
   tools,
+  view,
+  file,
   history,
 }: {
   doc: Doc;
   tools?: ReactNode;
+  view?: ReactNode;
+  file?: ReactNode;
   hand: Hand | undefined;
   /** puts the person's own paper picture under a finished page */
   under: (svg: string) => string;
@@ -89,6 +93,7 @@ export function Paper({
   history: { undo: () => void; redo: () => void; canUndo: boolean; canRedo: boolean };
   onMessage: (message: Message) => void;
 }) {
+  const [ribbon, setRibbon] = useState<"home" | "insert" | "view" | "file">("home");
   const [pen, setPen] = useState(false);
   const [color, setColor] = useState<keyof typeof INKS>("red");
   const [felt, setFelt] = useState<keyof typeof MARKERS>("yellow");
@@ -216,218 +221,249 @@ export function Paper({
   return (
     <section ref={desk} className="gn-desk" aria-label={tr("กระดาษ", "Paper")}>
       <div className="gn-tools">
-        {tools}
-        <Button
-          size="sm"
-          variant={pen ? "default" : "outline"}
-          aria-pressed={pen}
-          onClick={() => {
-            setPen(!pen);
-            setPlacing(false);
-          }}
-        >
-          <PenLine size={16} aria-hidden />
-          {pen ? tr("ปิดปากกา", "Put pen away") : tr("เปิดปากกา", "Use pen")}
-        </Button>
-        {pen && (
+        <div className="gn-ribbon-top">
+          <Choice
+            legend={tr("เมนู", "Menu")}
+            value={ribbon}
+            options={[
+              { value: "home", label: tr("หน้าแรก", "Home") },
+              { value: "insert", label: tr("แทรก", "Insert") },
+              { value: "view", label: tr("มุมมอง", "View") },
+              { value: "file", label: tr("ไฟล์", "File") },
+            ]}
+            onChange={setRibbon}
+          />
+          {tools}
+        </div>
+        {ribbon === "home" && (
           <>
-            <Choice
-              legend={tr("เครื่องมือเขียน", "Writing tool")}
-              value={tool}
-              options={[
-                {
-                  value: "pen",
-                  label: (
-                    <>
-                      <PenLine size={16} aria-hidden /> {tr("ปากกา", "Pen")}
-                    </>
-                  ),
-                },
-                {
-                  value: "felt",
-                  label: (
-                    <>
-                      <Highlighter size={16} aria-hidden /> {tr("ไฮไลต์", "Highlighter")}
-                    </>
-                  ),
-                },
-                {
-                  value: "rubber",
-                  label: (
-                    <>
-                      <Eraser size={16} aria-hidden /> {tr("ยางลบ", "Eraser")}
-                    </>
-                  ),
-                },
-                {
-                  value: "shape",
-                  label: (
-                    <>
-                      <Shapes size={16} aria-hidden /> {tr("วาดเป็นรูปทรง", "Shape pen")}
-                    </>
-                  ),
-                },
-                {
-                  value: "lasso",
-                  label: (
-                    <>
-                      <Lasso size={16} aria-hidden /> {tr("เลือกเส้น", "Lasso")}
-                    </>
-                  ),
-                },
-              ]}
-              onChange={setTool}
-            />
-            {(tool === "pen" || tool === "shape") && (
-              <Choice
-                legend={tr("สีปากกา", "Pen colour")}
-                value={color}
-                options={INK_NAMES}
-                onChange={setColor}
-              />
+            <Button
+              size="sm"
+              variant={pen ? "default" : "outline"}
+              aria-pressed={pen}
+              onClick={() => {
+                setPen(!pen);
+                setPlacing(false);
+              }}
+            >
+              <PenLine size={16} aria-hidden />
+              {pen ? tr("ปิดปากกา", "Put pen away") : tr("เปิดปากกา", "Use pen")}
+            </Button>
+            {pen && (
+              <>
+                <Choice
+                  legend={tr("เครื่องมือเขียน", "Writing tool")}
+                  value={tool}
+                  options={[
+                    {
+                      value: "pen",
+                      label: (
+                        <>
+                          <PenLine size={16} aria-hidden /> {tr("ปากกา", "Pen")}
+                        </>
+                      ),
+                    },
+                    {
+                      value: "felt",
+                      label: (
+                        <>
+                          <Highlighter size={16} aria-hidden /> {tr("ไฮไลต์", "Highlighter")}
+                        </>
+                      ),
+                    },
+                    {
+                      value: "rubber",
+                      label: (
+                        <>
+                          <Eraser size={16} aria-hidden /> {tr("ยางลบ", "Eraser")}
+                        </>
+                      ),
+                    },
+                    {
+                      value: "shape",
+                      label: (
+                        <>
+                          <Shapes size={16} aria-hidden /> {tr("วาดเป็นรูปทรง", "Shape pen")}
+                        </>
+                      ),
+                    },
+                    {
+                      value: "lasso",
+                      label: (
+                        <>
+                          <Lasso size={16} aria-hidden /> {tr("เลือกเส้น", "Lasso")}
+                        </>
+                      ),
+                    },
+                  ]}
+                  onChange={setTool}
+                />
+                {(tool === "pen" || tool === "shape") && (
+                  <Choice
+                    legend={tr("สีปากกา", "Pen colour")}
+                    value={color}
+                    options={INK_NAMES}
+                    onChange={setColor}
+                  />
+                )}
+                {tool === "felt" && (
+                  <Choice
+                    legend={tr("สีไฮไลต์", "Highlighter colour")}
+                    value={felt}
+                    options={MARKER_NAMES}
+                    onChange={setFelt}
+                  />
+                )}
+                {tool !== "rubber" && tool !== "lasso" && (
+                  <Choice
+                    legend={tr("ขนาดหัว", "Nib size")}
+                    value={nibSize}
+                    options={NIB_NAMES}
+                    onChange={setNibSize}
+                  />
+                )}
+                {tool === "lasso" && selected.length > 0 && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      onStrokes(doc.strokes.filter((s) => !selected.includes(s)));
+                    }}
+                  >
+                    <Trash2 size={16} aria-hidden />
+                    {tr("ลบเส้นที่เลือก", "Delete selected")}
+                  </Button>
+                )}
+              </>
             )}
-            {tool === "felt" && (
-              <Choice
-                legend={tr("สีไฮไลต์", "Highlighter colour")}
-                value={felt}
-                options={MARKER_NAMES}
-                onChange={setFelt}
-              />
+            {doc.strokes.length > 0 && (
+              <>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    onStrokes(doc.strokes.slice(0, -1));
+                  }}
+                >
+                  {tr("ลบเส้นล่าสุด", "Remove last stroke")}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    onStrokes([], tr("ลบเส้นปากกาทั้งหมดแล้ว", "Removed all pen strokes"));
+                  }}
+                >
+                  {tr("ลบเส้นทั้งหมด", "Remove all strokes")}
+                </Button>
+              </>
             )}
-            {tool !== "rubber" && tool !== "lasso" && (
-              <Choice
-                legend={tr("ขนาดหัว", "Nib size")}
-                value={nibSize}
-                options={NIB_NAMES}
-                onChange={setNibSize}
+          </>
+        )}
+        {ribbon === "insert" && (
+          <>
+            <Button
+              size="sm"
+              variant={placing ? "default" : "outline"}
+              aria-pressed={placing}
+              disabled={doc.boxes.length >= MAX_BOXES}
+              onClick={() => {
+                setPlacing(!placing);
+                setPen(false);
+              }}
+            >
+              <Type size={16} aria-hidden />
+              {tr("เพิ่มกล่องข้อความ", "Add text box")}
+            </Button>
+            <Button
+              size="sm"
+              variant={adding ? "default" : "outline"}
+              aria-expanded={adding}
+              onClick={() => {
+                setAdding(!adding);
+                setPen(false);
+              }}
+            >
+              <Shapes size={16} aria-hidden />
+              {tr("รูปทรง โน้ต รูปภาพ", "Shapes, notes, pictures")}
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={count >= MAX_PAGES}
+              onClick={() => {
+                onPages(count + 1);
+              }}
+            >
+              <FilePlus size={16} aria-hidden />
+              {tr("เพิ่มหน้า", "Add page")}
+            </Button>
+          </>
+        )}
+        {ribbon === "view" && (
+          <>
+            {view}
+            <span className="gn-zoom">
+              {tr("ซูม", "Zoom")}
+              <input
+                type="range"
+                aria-label={tr("ซูม", "Zoom")}
+                min={ZOOM.min}
+                max={ZOOM.max}
+                value={zoom}
+                onChange={(e) => {
+                  setZoom(Number(e.target.value));
+                }}
               />
-            )}
-            {tool === "lasso" && selected.length > 0 && (
-              <Button
-                size="sm"
-                variant="outline"
+              <button
+                type="button"
+                title={tr("กลับเป็น 100%", "Back to 100%")}
                 onClick={() => {
-                  onStrokes(doc.strokes.filter((s) => !selected.includes(s)));
+                  setZoom(100);
                 }}
               >
-                <Trash2 size={16} aria-hidden />
-                {tr("ลบเส้นที่เลือก", "Delete selected")}
-              </Button>
-            )}
+                {zoom}%
+              </button>
+            </span>
+            <Present count={count} composed={composed} />
           </>
         )}
-        {doc.strokes.length > 0 && (
+        {ribbon === "file" && (
           <>
+            {file}
+            <Dialog
+              label={tr("ส่งออก", "Export")}
+              icon={<Download size={16} aria-hidden />}
+              onOpen={() => {
+                setPreviewing(true);
+              }}
+              onClose={() => {
+                setPreviewing(false);
+              }}
+            >
+              <Export
+                previewing={previewing}
+                count={count}
+                composed={composed}
+                text={[doc.text, ...doc.boxes.map((box) => box.text)].join("\n\n").trim()}
+                size={size}
+                onMessage={onMessage}
+              />
+            </Dialog>
             <Button
               size="sm"
               variant="outline"
+              className="gn-print"
               onClick={() => {
-                onStrokes(doc.strokes.slice(0, -1));
+                window.print();
               }}
             >
-              {tr("ลบเส้นล่าสุด", "Remove last stroke")}
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => {
-                onStrokes([], tr("ลบเส้นปากกาทั้งหมดแล้ว", "Removed all pen strokes"));
-              }}
-            >
-              {tr("ลบเส้นทั้งหมด", "Remove all strokes")}
+              <Printer size={16} aria-hidden />
+
+              {tr("พิมพ์หรือเก็บเป็น PDF", "Print or save as PDF")}
             </Button>
           </>
         )}
-        <Button
-          size="sm"
-          variant={placing ? "default" : "outline"}
-          aria-pressed={placing}
-          disabled={doc.boxes.length >= MAX_BOXES}
-          onClick={() => {
-            setPlacing(!placing);
-            setPen(false);
-          }}
-        >
-          <Type size={16} aria-hidden />
-          {tr("เพิ่มกล่องข้อความ", "Add text box")}
-        </Button>
-        <Button
-          size="sm"
-          variant={adding ? "default" : "outline"}
-          aria-expanded={adding}
-          onClick={() => {
-            setAdding(!adding);
-            setPen(false);
-          }}
-        >
-          <Shapes size={16} aria-hidden />
-          {tr("รูปทรง โน้ต รูปภาพ", "Shapes, notes, pictures")}
-        </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={count >= MAX_PAGES}
-          onClick={() => {
-            onPages(count + 1);
-          }}
-        >
-          <FilePlus size={16} aria-hidden />
-          {tr("เพิ่มหน้า", "Add page")}
-        </Button>
-        <span className="gn-zoom">
-          {tr("ซูม", "Zoom")}
-          <input
-            type="range"
-            aria-label={tr("ซูม", "Zoom")}
-            min={ZOOM.min}
-            max={ZOOM.max}
-            value={zoom}
-            onChange={(e) => {
-              setZoom(Number(e.target.value));
-            }}
-          />
-          <button
-            type="button"
-            title={tr("กลับเป็น 100%", "Back to 100%")}
-            onClick={() => {
-              setZoom(100);
-            }}
-          >
-            {zoom}%
-          </button>
-        </span>
-        <Present count={count} composed={composed} />
-        <Dialog
-          label={tr("ส่งออก", "Export")}
-          icon={<Download size={16} aria-hidden />}
-          onOpen={() => {
-            setPreviewing(true);
-          }}
-          onClose={() => {
-            setPreviewing(false);
-          }}
-        >
-          <Export
-            previewing={previewing}
-            count={count}
-            composed={composed}
-            text={[doc.text, ...doc.boxes.map((box) => box.text)].join("\n\n").trim()}
-            size={size}
-            onMessage={onMessage}
-          />
-        </Dialog>
-        <Button
-          size="sm"
-          variant="outline"
-          className="gn-print"
-          onClick={() => {
-            window.print();
-          }}
-        >
-          <Printer size={16} aria-hidden />
-
-          {tr("พิมพ์หรือเก็บเป็น PDF", "Print or save as PDF")}
-        </Button>
       </div>
       {adding && (
         <div className="gn-box-edit">

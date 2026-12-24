@@ -155,10 +155,12 @@ export function toHand(value: unknown): Hand {
     if (!LETTERS.includes(char) || !Array.isArray(samples)) continue;
     const good = (samples as (Partial<Glyph> | null)[]).flatMap((raw): Glyph[] => {
       const { d, w, box, up, line, press } = raw ?? {};
-      if (typeof d !== "string" || !PATH.test(d) || !isNumber(w) || !isNumber(line)) return [];
+      if (typeof d !== "string" || !PATH.test(d) || !isNumber(w)) return [];
+      // without a pen width `d` is a filled outline, as in an imported font
+      if (line !== undefined && !isNumber(line)) return [];
       if (!Array.isArray(box) || box.length !== 4 || !box.every(isNumber)) return [];
       const own = { ...(isNumber(up) ? { up } : {}), ...(isPress(press) ? { press } : {}) };
-      return [{ d, w, box, line, ...own }];
+      return [{ d, w, box, ...(line === undefined ? {} : { line }), ...own }];
     });
     if (good.length) hand[char] = good.slice(0, MAX_SAMPLES);
   }

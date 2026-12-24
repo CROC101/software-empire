@@ -16,7 +16,7 @@ function off(p: Point, a: Point, b: Point): number {
 }
 
 /** Keeps only the points where the line really turns (Ramer-Douglas-Peucker). */
-function corners(line: Point[], slack: number): Point[] {
+export function corners(line: Point[], slack: number): Point[] {
   const [a, b] = [line[0] as Point, line.at(-1) as Point];
   let worst = 0;
   let cut = 0;
@@ -83,7 +83,7 @@ export function tidy(d: string): string {
     ),
   );
   const toRing = mean(line.map(([x, y]) => Math.abs(Math.hypot((x - cx) / rx, (y - cy) / ry) - 1)));
-  if (turns.length === 4) return path([...turns.slice(0, 3), (turns[0] as Point)]);
+  if (turns.length === 4) return path([...turns.slice(0, 3), turns[0] as Point]);
   // a ring is tested first: its mean distance to the box is small too
   if (toRing > 0.06) return toBox < Math.min(rx, ry) * 0.12 ? box : d;
   const step = Math.PI / 8;

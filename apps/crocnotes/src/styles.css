@@ -2580,3 +2580,48 @@ body {
   outline: 1px solid #fff;
   pointer-events: none;
 }
+
+.gn-fonts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+.gn-fonts li {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+}
+.gn-fonts img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 1px solid var(--gn-line);
+  border-radius: 8px;
+}
+
+.gn-ribbon-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--gn-line);
+}
+.gn-field {
+  display: grid;
+  gap: 0.25rem;
+}
+.gn-field input,
+.gn-dialog input[type="search"] {
+  padding: 0.5rem;
+  border: 1px solid var(--gn-line);
+  border-radius: 8px;
+  background: var(--background);
+}
+.gn-dialog:has(.gn-fonts) {
+  width: min(56rem, 92vw);
+  max-width: 92vw;
+}

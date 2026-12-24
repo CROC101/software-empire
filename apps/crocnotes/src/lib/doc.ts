@@ -118,3 +118,13 @@ export const highlight = (picked: string) =>
   picked.includes("==")
     ? picked.replaceAll("==", "")
     : picked.replace(/^((?:#|[-*•]|\d{1,3}\.)\s+)?(\S.*)$/gm, "$1==$2==");
+
+/** Every match of `find` in the text and the boxes, swapped for `to` without going over a limit. */
+export function swap(doc: Pick<Doc, "text" | "boxes">, find: string, to: string) {
+  const put = (text: string, max: number) =>
+    find ? text.split(find).join(to).slice(0, max) : text;
+  return {
+    text: put(doc.text, MAX_TEXT),
+    boxes: doc.boxes.map((box) => ({ ...box, text: put(box.text, MAX_BOX_TEXT) })),
+  };
+}

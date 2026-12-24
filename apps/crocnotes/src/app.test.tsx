@@ -165,6 +165,7 @@ test("undo and redo walk the changes to a document", () => {
 
 test("a text box clicked onto the paper is written there and saved", () => {
   const { container } = open();
+  fireEvent.click(screen.getByRole("radio", { name: "แทรก" }));
   fireEvent.click(screen.getByRole("button", { name: "เพิ่มกล่องข้อความ" }));
   fireEvent.click(screen.getByRole("button", { name: "วางกล่องบนหน้า 1" }));
   fireEvent.change(screen.getByRole("textbox", { name: "ข้อความในกล่อง" }), {

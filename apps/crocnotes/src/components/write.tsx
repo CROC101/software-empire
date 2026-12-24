@@ -3,6 +3,7 @@ import {
   Highlighter,
   Maximize2,
   Redo2,
+  Replace,
   Shuffle,
   SlidersHorizontal,
   Undo2,
@@ -11,7 +12,7 @@ import { tr } from "../lib/lang";
 import { Button } from "@empire/ui";
 import { useRef, useState, type ReactNode } from "react";
 import { useHistory } from "@/lib/history";
-import { decodeText, highlight, MAX_TEXT, type Doc } from "@/lib/doc";
+import { decodeText, highlight, MAX_TEXT, swap, type Doc } from "@/lib/doc";
 import { CROC, LATIN, LEADING, SIZE, VARY, vary, VARY_KEYS, withPaper, type Hand } from "@/lib/ink";
 import { toPhoto } from "@/lib/settings";
 import { useStored } from "@/lib/stored";
@@ -29,6 +30,7 @@ import {
 import { Choice, CopyButton, Dialog, FileButton, Notice, type Message } from "./controls";
 import { Paper } from "./paper";
 import { PaperPhoto } from "./paper-photo";
+import { FindReplace } from "./find-replace";
 
 export function Write({
   doc,
@@ -403,6 +405,10 @@ export function Write({
 
               {tr("ทำซ้ำ", "Redo")}
             </Button>
+          </>
+        }
+        view={
+          <>
             <Button
               size="sm"
               variant="ghost"
@@ -417,6 +423,19 @@ export function Write({
               {tr("เฉพาะกระดาษ", "Paper only")}
             </Button>
           </>
+        }
+        file={
+          <FindReplace
+            icon={<Replace size={16} aria-hidden />}
+            onReplace={(find, to) => {
+              const next = swap(doc, find, to);
+              const same =
+                next.text === doc.text &&
+                next.boxes.every((box, i) => box.text === doc.boxes[i]?.text);
+              if (same) onMessage({ text: tr("ไม่พบคำที่ค้นหา", "Nothing matched") });
+              else replace(next, tr("แทนที่คำแล้ว", "Replaced the words"));
+            }}
+          />
         }
         onItems={(items, undoText) => {
           if (undoText) replace({ items }, undoText);
