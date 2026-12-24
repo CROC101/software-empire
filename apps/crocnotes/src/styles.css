@@ -2252,3 +2252,26 @@ body {
     display: none !important;
   }
 }
+
+.gn-swatch {
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 1px solid var(--gn-line);
+  border-radius: 50%;
+}
+/* guide lines every 24px of the page, over the paper and never in the file */
+.gn-paper[data-grid]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgb(59 130 246 / 0.25) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(59 130 246 / 0.25) 1px, transparent 1px);
+  background-size: inherit;
+}
+@media print {
+  .gn-paper[data-grid]::after {
+    display: none;
+  }
+}

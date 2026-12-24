@@ -10,7 +10,7 @@ import {
 } from "react";
 import { withBoxes } from "@/lib/compose";
 import { BOX_WIDTH, MAX_BOX_TEXT, MAX_BOXES, type Box, type Doc } from "@/lib/doc";
-import { withItems, type Item } from "@/lib/items";
+import { place, withItems, type Item } from "@/lib/items";
 import { nib } from "@/lib/nib";
 import { INKS, pageOf, write, type Hand } from "@/lib/ink";
 import { NAME } from "@/lib/name";
@@ -20,7 +20,7 @@ import { Formats } from "./formats";
 import { INK_NAMES } from "@/lib/words";
 import { Choice, Dialog, type Message } from "./controls";
 import { Ink } from "./ink";
-import { AddItems, ItemBar, ItemHandles } from "./items";
+import { AddItems, ItemBar, ItemHandles, Layouts } from "./items";
 
 const ZOOMS = [50, 75, 100, 125, 150];
 const MOVES: Record<string, [number, number]> = {
@@ -77,6 +77,7 @@ export function Paper({
   const item = doc.items.find((i) => i.id === picked);
   const [adding, setAdding] = useState(false);
   const [target, setTarget] = useState(0);
+  const [grid, setGrid] = useState(false);
   const targetPage = Math.min(target, count - 1);
   /** the page as it is taken out: text, boxes and pen lines */
   const composed = (page: number) =>
@@ -256,6 +257,17 @@ export function Paper({
               onMessage({ text });
             }}
           />
+          <Layouts page={targetPage} size={size} items={doc.items} onItems={onItems} />
+          <label className="gn-check">
+            <input
+              type="checkbox"
+              checked={grid}
+              onChange={(e) => {
+                setGrid(e.target.checked);
+              }}
+            />
+            {tr("เส้นตารางช่วยจัด", "Guide grid")}
+          </label>
         </div>
       )}
       {box && (
@@ -324,7 +336,14 @@ export function Paper({
                 maxWidth: zoom > 100 ? "none" : "100%",
               }}
             >
-              <div className="gn-paper" style={{ aspectRatio: `${size.width} / ${size.height}` }}>
+              <div
+                className="gn-paper"
+                data-grid={grid || undefined}
+                style={{
+                  aspectRatio: `${size.width} / ${size.height}`,
+                  backgroundSize: `${2400 / size.width}% ${2400 / size.height}%`,
+                }}
+              >
                 <Page
                   svg={under(
                     withBoxes(
@@ -398,10 +417,11 @@ export function Paper({
                   <ItemHandles
                     items={doc.items.filter((i) => i.page === page)}
                     size={size}
+                    grid={grid}
                     picked={picked}
                     onPick={setPicked}
                     onItem={(next) => {
-                      onItems(doc.items.map((i) => (i.id === next.id ? next : i)));
+                      onItems(place(doc.items, next));
                     }}
                     onRemove={(gone) => {
                       setPicked("");

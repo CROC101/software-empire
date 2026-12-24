@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LOOK, write } from "./ink";
-import { align, KINDS, newItem, reorder, resize, toItems, withItems } from "./items";
+import { align, group, KINDS, newItem, place, reorder, resize, toItems, withItems } from "./items";
+import { layout, layoutNames, theme } from "./templates";
 
 const size = { width: 794, height: 1123 };
 
@@ -39,5 +40,38 @@ describe("items", () => {
     expect(reorder([a, b, c], a.id, 1)).toEqual([c, b, a]);
     expect(reorder([a, b, c], c.id, 1)).toEqual([a, b, c]);
     expect(align(a, "right", size).x).toBe(594);
+  });
+
+  it("moves a group together and leaves the rest", () => {
+    const [a, b] = [newItem("rect", 0, size), newItem("note", 0, size)];
+    const far = newItem("rect", 0, size, { w: 20, h: 20 });
+    const tied = group([a, b, { ...far, x: 0, y: 0 }], a.id);
+    const moved = place(tied, { ...(tied[0] as typeof a), x: a.x + 10 });
+    expect(moved.map((i, n) => i.x - (tied[n]?.x ?? 0))).toEqual([10, 10, 0]);
+  });
+
+  it("keeps every layout on the page, portrait and landscape", () => {
+    for (const page of [size, { width: size.height, height: size.width }]) {
+      for (const [key] of layoutNames) {
+        const items = layout(key, 0, page);
+        expect(toItems(items)).toHaveLength(items.length);
+        for (const i of items) {
+          expect(i.x, key).toBeGreaterThanOrEqual(0);
+          expect(i.y, key).toBeGreaterThanOrEqual(0);
+          expect(i.x + i.w, key).toBeLessThanOrEqual(page.width);
+          expect(i.y + i.h, key).toBeLessThanOrEqual(page.height);
+        }
+        expect(theme(items, 0, 1).map((i) => !!i.fill)).toEqual(items.map((i) => !!i.fill));
+      }
+    }
+  });
+
+  it("writes the words of a note as low as a title", () => {
+    for (const h of [60, 70, 120]) {
+      const note = newItem("note", 0, size, { h, text: "หัวข้อ" });
+      const empty = newItem("note", 0, size, { h });
+      const drawn = (i: typeof note) => withItems("<svg></svg>", [i], LOOK, undefined).length;
+      expect(drawn(note), String(h)).toBeGreaterThan(drawn(empty) + 500);
+    }
   });
 });

@@ -4,11 +4,13 @@ import type { PointerEvent } from "react";
 import { tr } from "@/lib/lang";
 import {
   align,
+  group,
   MAX_ITEMS,
   MAX_NOTE,
   MAX_PICTURES,
   newItem,
   outline,
+  place,
   reorder,
   resize,
   SHAPES,
@@ -17,6 +19,7 @@ import {
   type Item,
   type Kind,
 } from "@/lib/items";
+import { layout, layoutNames, theme, THEMES } from "@/lib/templates";
 import { FileButton } from "./controls";
 import { shrink } from "./look";
 
@@ -137,6 +140,7 @@ export function ItemHandles({
   onPick,
   onItem,
   onRemove,
+  grid,
 }: {
   items: Item[];
   size: Size;
@@ -144,6 +148,7 @@ export function ItemHandles({
   onPick: (id: string) => void;
   onItem: (item: Item) => void;
   onRemove: (item: Item) => void;
+  grid: boolean;
 }) {
   const drag = (e: PointerEvent<HTMLElement>, item: Item, corner: boolean) => {
     e.stopPropagation();
@@ -156,7 +161,11 @@ export function ItemHandles({
     const [fromX, fromY] = [e.clientX, e.clientY];
     const moved = (at: globalThis.PointerEvent): Item => {
       const [dx, dy] = [(at.clientX - fromX) * scale, (at.clientY - fromY) * scale];
-      if (!corner) return snap({ ...item, x: item.x + dx, y: item.y + dy }, size);
+      if (!corner) {
+        const next = { ...item, x: item.x + dx, y: item.y + dy };
+        if (!grid) return snap(next, size);
+        return { ...next, x: Math.round(next.x / 24) * 24, y: Math.round(next.y / 24) * 24 };
+      }
       // the corner is pulled along the item's own axes, however it is turned
       const a = (item.turn * Math.PI) / 180;
       const w = item.w + dx * Math.cos(a) + dy * Math.sin(a);
@@ -247,7 +256,7 @@ export function ItemBar({
   onClose: () => void;
 }) {
   const set = (parts: Partial<Item>) => {
-    onItems(items.map((i) => (i === item ? { ...i, ...parts } : i)));
+    onItems(place(items, { ...item, ...parts }));
   };
   const act = (label: string, run: () => void, off = false) => (
     <Button size="sm" variant="outline" disabled={off} onClick={run}>
@@ -333,7 +342,14 @@ export function ItemBar({
         () => {
           onItems([
             ...items,
-            { ...item, id: crypto.randomUUID(), x: item.x + 24, y: item.y + 24, locked: false },
+            {
+              ...item,
+              id: crypto.randomUUID(),
+              x: item.x + 24,
+              y: item.y + 24,
+              locked: false,
+              group: "",
+            },
           ]);
         },
         items.length >= MAX_ITEMS ||
@@ -341,6 +357,13 @@ export function ItemBar({
       )}
       {item.kind !== "note" &&
         act(tr("กลับด้าน", "Flip"), () => set({ flip: !item.flip }), item.locked)}
+      {item.group
+        ? act(tr("แยกกลุ่ม", "Ungroup"), () => {
+            onItems(items.map((i) => (i.group === item.group ? { ...i, group: "" } : i)));
+          })
+        : act(tr("จัดกลุ่มกับชิ้นที่ทับกัน", "Group with what it touches"), () => {
+            onItems(group(items, item.id));
+          })}
       {act(item.locked ? tr("ปลดล็อก", "Unlock") : tr("ล็อก", "Lock"), () => {
         set({ locked: !item.locked });
       })}
@@ -359,5 +382,59 @@ export function ItemBar({
         {tr("เสร็จแล้ว", "Done")}
       </Button>
     </div>
+  );
+}
+
+/** Ready-made workshop pages, and one press to recolour what is on a page. */
+export function Layouts({
+  page,
+  size,
+  items,
+  onItems,
+}: {
+  page: number;
+  size: Size;
+  items: Item[];
+  onItems: (items: Item[], undoText?: string) => void;
+}) {
+  return (
+    <>
+      <div className="gn-add" role="group" aria-label={tr("เทมเพลตเวิร์กช็อป", "Workshop layouts")}>
+        <span>{tr("เทมเพลต", "Layouts")}</span>
+        {layoutNames.map(([key, name]) => (
+          <Button
+            key={key}
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              const made = layout(key, page, size);
+              if (items.length + made.length > MAX_ITEMS) return;
+              onItems([...items, ...made], tr(`วาง${name}แล้ว`, `Added ${name}`));
+            }}
+            disabled={items.length + layout(key, page, size).length > MAX_ITEMS}
+          >
+            {name}
+          </Button>
+        ))}
+      </div>
+      <div className="gn-add" role="group" aria-label={tr("ชุดสีของหน้า", "Page colours")}>
+        <span>{tr("ชุดสี", "Colours")}</span>
+        {THEMES.map((set, i) => (
+          <Button
+            key={set.name}
+            size="sm"
+            variant="outline"
+            disabled={!items.some((item) => item.page === page)}
+            onClick={() => {
+              onItems(theme(items, page, i), tr("เปลี่ยนสีแล้ว", "Recoloured"));
+            }}
+          >
+            <span aria-hidden className="gn-swatch" style={{ background: set.fills[0] }} />
+            <span aria-hidden className="gn-swatch" style={{ background: set.fills[1] }} />
+            {set.name}
+          </Button>
+        ))}
+      </div>
+    </>
   );
 }

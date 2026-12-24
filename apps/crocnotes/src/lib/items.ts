@@ -41,6 +41,8 @@ export type Item = {
   text: string;
   /** a picture, as a data URL */
   src: string;
+  /** things with the same name here move together */
+  group: string;
 };
 
 export const MAX_ITEMS = 60;
@@ -71,6 +73,7 @@ export function newItem(kind: Kind, page: number, size: Size, parts: Partial<Ite
     locked: false,
     text: "",
     src: "",
+    group: "",
     ...parts,
     w,
     h,
@@ -113,6 +116,7 @@ export function toItems(value: unknown): Item[] {
           locked: item.locked === true,
           text: typeof item.text === "string" ? item.text.slice(0, MAX_NOTE) : "",
           src: item.kind === "image" ? src : "",
+          group: typeof item.group === "string" ? item.group.slice(0, 40) : "",
         },
       ];
     })
@@ -187,9 +191,9 @@ function draw(item: Item, look: Look, hand?: Hand): string {
   if (kind === "image") {
     body = `<image href="${item.src}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
   } else if (kind === "note") {
-    const sheet = { width: w, height: h, left: 14, right: 14, bottom: 0, bare: true };
     // the first line of a sheet is written two lines down: bring it up to the top of the note
     const up = Math.round((look.size * look.leading) / 100) - 8;
+    const sheet = { width: w, height: h + up, left: 14, right: 14, bottom: 0, bare: true };
     const words = item.text ? (write(item.text, look, hand, sheet).pages[0] ?? "") : "";
     body =
       `<rect width="${w}" height="${h}" ${paint}/>` +
@@ -229,6 +233,37 @@ export function snap(item: Item, size: Size): Item {
     return Math.round(spots.find((spot) => Math.abs(spot - at) < 8) ?? at);
   };
   return { ...item, x: near(item.x, item.w, size.width), y: near(item.y, item.h, size.height) };
+}
+
+/** Puts a changed item back; what is grouped with it travels the same way. */
+export function place(items: Item[], next: Item): Item[] {
+  const old = items.find((i) => i.id === next.id);
+  if (!old) return items;
+  const [dx, dy] = [next.x - old.x, next.y - old.y];
+  return items.map((i) => {
+    if (i.id === next.id) return next;
+    if (!next.group || i.group !== next.group || i.page !== next.page || i.locked) return i;
+    return dx || dy ? { ...i, x: i.x + dx, y: i.y + dy } : i;
+  });
+}
+
+/** Ties an item to everything its box touches, and to the groups those already belong to. */
+export function group(items: Item[], id: string): Item[] {
+  const item = items.find((i) => i.id === id);
+  if (!item) return items;
+  const touches = (other: Item) =>
+    other.page === item.page &&
+    other.x < item.x + item.w &&
+    item.x < other.x + other.w &&
+    other.y < item.y + item.h &&
+    item.y < other.y + other.h;
+  const hit = items.filter(touches);
+  if (hit.length < 2) return items;
+  const old = new Set(hit.map((i) => i.group).filter(Boolean));
+  const name = item.group || crypto.randomUUID();
+  return items.map((i) =>
+    hit.includes(i) || (i.group && old.has(i.group)) ? { ...i, group: name } : i,
+  );
 }
 
 export type Align = "left" | "centre" | "right" | "top" | "middle" | "bottom";
