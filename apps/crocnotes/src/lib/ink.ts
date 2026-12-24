@@ -164,6 +164,8 @@ export type Sheet = {
   right: number;
   bottom: number;
   bare?: boolean;
+  /** rows the first page takes, when what is written starts part way down it */
+  first?: number;
 };
 /** Margins of an A4 page, narrowing on smaller paper. */
 export const a4 = (look: Look): Sheet => {
@@ -350,7 +352,7 @@ export function write(text: string, look: Look, own: Hand = {}, sheet: Sheet = a
   };
 
   for (const line of lines) {
-    if (row + line.rows > rowsPerPage) turn();
+    if (row + line.rows > (pages.length ? rowsPerPage : (sheet.first ?? rowsPerPage))) turn();
     if (line.words.join("").trim()) {
       const last = spots.at(-1);
       if (last?.source === line.source && last.page === pages.length) last.rows += line.rows;

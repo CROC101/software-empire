@@ -2625,3 +2625,9 @@ body {
   width: min(56rem, 92vw);
   max-width: 92vw;
 }
+
+.gn-tools .gn-box-edit {
+  width: 100%;
+  padding: 0.5rem 0 0;
+  border-bottom: 0;
+}

@@ -17,6 +17,7 @@ import { clampZoom, ContextMenu, useFreeView, ZOOM, type MenuItem } from "./desk
 import {
   memo,
   useDeferredValue,
+  useEffect,
   useMemo,
   useState,
   type PointerEvent,
@@ -24,7 +25,7 @@ import {
   useCallback,
   useRef,
 } from "react";
-import { liftLine, withBoxes } from "@/lib/compose";
+import { boxSheets, liftLine, withBoxes } from "@/lib/compose";
 import { BOX_WIDTH, MAX_BOX_TEXT, MAX_BOXES, MAX_PAGES, type Box, type Doc } from "@/lib/doc";
 import { place, withItems, type Item } from "@/lib/items";
 import { INKS, MARKERS, millimetres, pageOf, a4, write, type Spot, type Hand } from "@/lib/ink";
@@ -55,6 +56,9 @@ const MOVES: Record<string, [number, number]> = {
 };
 
 /** The markup comes from write(): letters are paths from a fixed list, never the text itself. */
+const ready = (field: HTMLTextAreaElement | null) => {
+  field?.focus({ preventScroll: true });
+};
 const boxed = ([x, y, width, height]: number[]) => ({ x, y, width, height });
 
 const Page = memo(function Page({ svg }: { svg: string }) {
@@ -129,12 +133,29 @@ export function Paper({
   const text = useDeferredValue(doc.text);
   const look = useDeferredValue(doc.look);
   const { pages, missing, spots } = useMemo(() => write(text, look, hand), [text, look, hand]);
+  const sheets = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const field = document.activeElement;
+    // side by side only: on a phone, scrolling would take the typing field off the screen
+    if (!(field instanceof HTMLTextAreaElement) || field.id !== "gn-text") return;
+    if (window.innerWidth < 960) return;
+    const source = field.value.slice(0, field.selectionStart).split("\n").length - 1;
+    const spot = spots.filter((s) => s.source <= source).at(-1);
+    const paper = spot && sheets.current?.children[spot.page]?.querySelector(".gn-paper");
+    if (!spot || !paper) return;
+    const area = paper.getBoundingClientRect();
+    const rows = spot.row + spot.rows + 1.2;
+    const at =
+      area.top + ((rows * look.size * look.leading) / 100) * (area.width / pageOf(look).width);
+    if (at < window.innerHeight * 0.3 || at > window.innerHeight - 24)
+      window.scrollBy(0, at - window.innerHeight * 0.6);
+  }, [spots, look]);
   // a page with pen lines or boxes stays when the text gets shorter
   const count = Math.max(
     pages.length,
     doc.pages,
     ...doc.strokes.map((stroke) => stroke.page + 1),
-    ...doc.boxes.map((box) => box.page + 1),
+    ...doc.boxes.map((box) => Math.min(MAX_PAGES, box.page + boxSheets(box, look, hand).length)),
     ...doc.items.map((item) => item.page + 1),
   );
   const empty = useMemo(() => write("", look).pages[0] ?? "", [look]);
@@ -170,9 +191,10 @@ export function Paper({
             look,
             hand,
           ),
-          doc.boxes.filter((b) => b.page === page),
+          doc.boxes,
           look,
           hand,
+          page,
         ),
         doc.strokes.filter((stroke) => stroke.page === page),
       ),
@@ -464,6 +486,46 @@ export function Paper({
             </Button>
           </>
         )}
+        {box && (
+          <div className="gn-box-edit">
+            <label>
+              {tr("ข้อความในกล่อง", "Text in the box")}
+              <textarea
+                // a new box is ready to type in, without pulling the view up to page one
+                ref={ready}
+                key={box.id}
+                value={box.text}
+                maxLength={MAX_BOX_TEXT}
+                spellCheck={false}
+                onChange={(e) => {
+                  onBoxes(doc.boxes.map((b) => (b === box ? { ...b, text: e.target.value } : b)));
+                }}
+              />
+            </label>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setPicked("");
+                onBoxes(
+                  doc.boxes.filter((b) => b !== box),
+                  tr("ลบกล่องข้อความแล้ว", "Deleted the text box"),
+                );
+              }}
+            >
+              {tr("ลบกล่อง", "Delete box")}
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                setPicked("");
+              }}
+            >
+              {tr("เสร็จแล้ว", "Done")}
+            </Button>
+          </div>
+        )}
       </div>
       {adding && (
         <div className="gn-box-edit">
@@ -510,46 +572,6 @@ export function Paper({
           </label>
         </div>
       )}
-      {box && (
-        <div className="gn-box-edit">
-          <label>
-            {tr("ข้อความในกล่อง", "Text in the box")}
-            <textarea
-              // a new box is ready to type in
-              autoFocus
-              key={box.id}
-              value={box.text}
-              maxLength={MAX_BOX_TEXT}
-              spellCheck={false}
-              onChange={(e) => {
-                onBoxes(doc.boxes.map((b) => (b === box ? { ...b, text: e.target.value } : b)));
-              }}
-            />
-          </label>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => {
-              setPicked("");
-              onBoxes(
-                doc.boxes.filter((b) => b !== box),
-                tr("ลบกล่องข้อความแล้ว", "Deleted the text box"),
-              );
-            }}
-          >
-            {tr("ลบกล่อง", "Delete box")}
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => {
-              setPicked("");
-            }}
-          >
-            {tr("เสร็จแล้ว", "Done")}
-          </Button>
-        </div>
-      )}
       <style>{printing(millimetres(look))}</style>
       {missing.length > 0 && (
         <p role="status" className="gn-note">
@@ -560,7 +582,7 @@ export function Paper({
           {missing.slice(0, 20).join(" ")}
         </p>
       )}
-      <div className="gn-sheets">
+      <div className="gn-sheets" ref={sheets}>
         {Array.from({ length: count }, (_, page) => {
           const svg = pages[page] ?? empty;
           const strokes = doc.strokes.filter((stroke) => stroke.page === page);
@@ -626,9 +648,10 @@ export function Paper({
                         look,
                         hand,
                       ),
-                      boxes,
+                      doc.boxes,
                       look,
                       hand,
+                      page,
                     ),
                   )}
                 />
