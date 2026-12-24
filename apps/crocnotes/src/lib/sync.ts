@@ -47,7 +47,10 @@ export function combine<T extends Item>(
 
 const sample = toDoc(null);
 export const emptySet = (set: HandSet) =>
-  set.deletedAt === null && !Object.keys(set.hand).length && /^ลายมือของฉัน \d+$/.test(set.name);
+  set.deletedAt === null &&
+  !set.writer &&
+  !Object.keys(set.hand).length &&
+  /^(ลายมือของฉัน|My handwriting) \d+$/.test(set.name);
 export const sampleDoc = (doc: Doc) =>
   doc.deletedAt === null &&
   !doc.title &&

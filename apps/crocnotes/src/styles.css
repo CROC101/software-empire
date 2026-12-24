@@ -1617,3 +1617,113 @@ body {
 .gn-dash .gn-lights {
   grid-column: 1 / -1;
 }
+
+/* invented handwriting */
+.gn-invent-open {
+  justify-self: start;
+}
+.gn-invent {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--gn-line);
+  border-radius: 0.875rem;
+  grid-column: 1 / -1;
+}
+.gn-invent-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  gap: 0.75rem;
+  align-items: end;
+}
+.gn-invent-controls label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+}
+.gn-invent-controls input {
+  min-height: 2.75rem;
+  width: 100%;
+  accent-color: var(--foreground);
+}
+.gn-invent-controls input[type="text"] {
+  padding: 0 0.75rem;
+  border: 1px solid var(--gn-line);
+  border-radius: 0.5rem;
+  background: var(--background);
+}
+.gn-invent-controls > .gn-row {
+  grid-column: 1 / -1;
+}
+.gn-variants {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 0.75rem;
+}
+.gn-variants li {
+  border: 1px solid var(--gn-line);
+  border-radius: 0.75rem;
+  padding: 0.5rem;
+}
+.gn-variants li[data-picked] {
+  border-color: var(--foreground);
+}
+.gn-variants li > button,
+.gn-variants img,
+.gn-chosen > img {
+  display: block;
+  width: 100%;
+  border-radius: 0.5rem;
+}
+.gn-chosen {
+  display: grid;
+  gap: 0.75rem;
+}
+.gn-chosen > img {
+  max-width: 32rem;
+}
+.gn-writing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.gn-writing svg {
+  height: 3.5rem;
+  overflow: visible;
+}
+.gn-writing path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  animation: gn-draw 0.16s linear calc(var(--at) * 0.14s) both;
+}
+.gn-writing[data-state="paused"] path {
+  animation-play-state: paused;
+}
+.gn-writing[data-state="done"] path {
+  animation: none;
+}
+@keyframes gn-draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gn-writing path {
+    animation: none;
+  }
+}
+.gn-hand-invent {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem 1rem 0;
+}

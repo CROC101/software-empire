@@ -1,3 +1,4 @@
+import { Invent } from "@/components/invent";
 import { tr } from "./lib/lang";
 import { subsystems } from "@empire/core/subsystems";
 import { Button, HubSwitcher } from "@empire/ui";
@@ -356,6 +357,11 @@ export function App() {
                 }}
               />
             </Suspense>
+          )}
+          {tab === "hand" && (
+            <div className="gn-hand-invent">
+              <Invent hands={hands} onHands={setHands} />
+            </div>
           )}
           {tab === "hand" && (
             <MyHand

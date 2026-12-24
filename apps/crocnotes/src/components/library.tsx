@@ -19,6 +19,7 @@ import {
 import { LETTERS } from "@/lib/ink";
 import { toHand } from "@/lib/pen";
 import { daysLeft, KEEP_DAYS, mark } from "@/lib/trash";
+import { Invent } from "./invent";
 import { Dialog, FileButton, Notice, type Message } from "./controls";
 
 const day = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "th-TH", { dateStyle: "medium" });
@@ -137,6 +138,8 @@ export default function Library({
         }}
       />
 
+      {tab === "fonts" && <Invent hands={hands} onHands={onHands} />}
+
       {tab === "fonts" && (
         <ul className="gn-cards">
           {sets.map((set) => {
@@ -185,9 +188,13 @@ export default function Library({
                     aria-label={tr(`ทำสำเนา ${set.name}`, `Duplicate ${set.name}`)}
                     disabled={fullSets}
                     onClick={() => {
-                      create(
-                        newSet(tr(`${set.name} สำเนา`, `${set.name} copy`).slice(0, 40), set.hand),
-                      );
+                      create({
+                        ...newSet(
+                          tr(`${set.name} สำเนา`, `${set.name} copy`).slice(0, 40),
+                          set.hand,
+                        ),
+                        ...(set.writer ? { writer: set.writer } : {}),
+                      });
                     }}
                   >
                     <Copy size={16} strokeWidth={1.5} aria-hidden />
@@ -208,15 +215,26 @@ export default function Library({
                     <Trash2 size={16} strokeWidth={1.5} aria-hidden />
                   </button>
                 </div>
-                <p>
-                  {done} / {LETTERS.length} {tr("อักขระ (", "Characters (")}
-                  {share}%)
-                </p>
-                <progress
-                  value={done}
-                  max={LETTERS.length}
-                  aria-label={tr(`เขียนแล้ว ${share}%`, `${share}% written`)}
-                />
+                {set.writer ? (
+                  <p>
+                    {tr(
+                      `จระเข้คิดให้ครบทุกตัว เขียนเอง ${done} ตัว`,
+                      `Invented by the crocodile, ${done} written by you`,
+                    )}
+                  </p>
+                ) : (
+                  <>
+                    <p>
+                      {done} / {LETTERS.length} {tr("อักขระ (", "Characters (")}
+                      {share}%)
+                    </p>
+                    <progress
+                      value={done}
+                      max={LETTERS.length}
+                      aria-label={tr(`เขียนแล้ว ${share}%`, `${share}% written`)}
+                    />
+                  </>
+                )}
                 <Button
                   size="sm"
                   variant="ghost"

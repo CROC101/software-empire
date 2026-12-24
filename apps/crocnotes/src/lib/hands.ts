@@ -1,10 +1,11 @@
 import { tr } from "./lang";
 /** Several sets of recorded handwriting. A page can write with any mix of them. */
 import type { Hand } from "./ink";
+import { invent, toWriter, type Writer } from "./invent";
 import { toHand } from "./pen";
 import { kept, mark, type Item } from "./trash";
 
-export type HandSet = Item & { name: string; hand: Hand };
+export type HandSet = Item & { name: string; hand: Hand; writer?: Writer };
 export type Hands = { active: string; sets: HandSet[] };
 
 export const HANDS_KEY = "crocnotes-hands";
@@ -38,7 +39,9 @@ export const newSet = (name: string, hand: Hand = {}): HandSet => ({
 
 export function toSet(value: unknown): HandSet {
   const raw = (typeof value === "object" && value ? value : {}) as Partial<HandSet>;
+  const writer = toWriter(raw.writer);
   return {
+    ...(writer ? { writer } : {}),
     id: typeof raw.id === "string" ? raw.id : crypto.randomUUID(),
     name: typeof raw.name === "string" ? raw.name.slice(0, 40) : tr("ลายมือ", "Handwriting"),
     hand: toHand(raw.hand),
@@ -91,6 +94,11 @@ export function blend(hands: Hands, ids: readonly string[] = []): Hand {
     for (const [char, samples] of Object.entries(hand)) {
       all[char] = [...(all[char] ?? []), ...samples];
     }
+  }
+  // invented letters only fill what nobody wrote; with no set chosen, the open one decides
+  const writer = (chosen.length ? chosen : [openSet(hands)]).find((set) => set.writer)?.writer;
+  if (writer) {
+    for (const [char, samples] of Object.entries(invent(writer))) all[char] ??= samples;
   }
   return all;
 }
