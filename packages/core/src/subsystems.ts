@@ -58,8 +58,8 @@ export const subsystems = [
     accent: "var(--em-blue-600)",
   },
   {
-    slug: "goodnotes",
-    name: "Goodnotes",
+    slug: "crocnotes",
+    name: "CrocNotes",
     summary: "พิมพ์แล้วได้เป็นลายมือ ใช้ลายมือของตัวเองได้ และให้ AI เขียนให้ผ่าน MCP",
     accent: "var(--em-coral-400)",
   },

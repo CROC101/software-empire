@@ -4,6 +4,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { Connect } from "@/components/connect";
 import type { Message } from "@/components/controls";
 import { MyHand } from "@/components/hand";
+import { Login } from "@/components/login";
 import { Write } from "@/components/write";
 import { MAX_TEXT, toDoc, type Doc } from "@/lib/doc";
 import { env } from "@/lib/env";
@@ -11,19 +12,24 @@ import { fromHash } from "@/lib/link";
 import { NAME } from "@/lib/name";
 import { toHand } from "@/lib/pen";
 import { useStored } from "@/lib/stored";
+import { signInError, useUser } from "@/lib/supabase";
 
 // the pictures of the cards are only loaded with this tab
 const Card = lazy(() => import("@/components/card"));
+const Landing = lazy(() => import("@/components/landing"));
 
 const TABS = { write: "เขียน", card: "การ์ด", hand: "ลายมือของฉัน", ai: "เชื่อม AI" };
-type Tab = keyof typeof TABS;
+type Tab = keyof typeof TABS | "home" | "login";
 
 const leaveLink = () => {
   history.replaceState(null, "", location.pathname);
 };
 
 export function App() {
-  const [tab, setTab] = useState<Tab>("write");
+  // read once: coming back from Google with an error opens the sign-in page with the reason
+  const [authError] = useState(() => signInError(new URL(location.href)));
+  const [tab, setTab] = useState<Tab>(authError ? "login" : "home");
+  const user = useUser();
   const [doc, setDoc, docFailed] = useStored("goodnotes", toDoc);
   const [hand, setHand, handFailed] = useStored("goodnotes-hand", toHand);
   const [own, setOwn] = useStored("goodnotes-own", (raw) => raw !== false);
@@ -60,14 +66,22 @@ export function App() {
         <HubSwitcher
           hubUrl={env.hubUrl}
           apps={subsystems}
-          current="goodnotes"
+          current="crocnotes"
           cookieDomain={import.meta.env.VITE_COOKIE_DOMAIN}
           iconOnly
           className="size-11 justify-center rounded-md text-[var(--foreground)] hover:bg-[color-mix(in_oklab,var(--foreground)_10%,transparent)]"
         />
-        <span className="font-heading text-lg font-semibold">{NAME}</span>
+        <button
+          type="button"
+          className="gn-logo"
+          onClick={() => {
+            setTab("home");
+          }}
+        >
+          {NAME}
+        </button>
         <nav aria-label="หน้า">
-          {(Object.keys(TABS) as Tab[]).map((key) => (
+          {(Object.keys(TABS) as (keyof typeof TABS)[]).map((key) => (
             <button
               key={key}
               type="button"
@@ -80,8 +94,56 @@ export function App() {
             </button>
           ))}
         </nav>
+        <button
+          type="button"
+          className="gn-account"
+          onClick={() => {
+            setTab("login");
+          }}
+        >
+          {user ? (
+            <>
+              {user.picture && (
+                <img
+                  src={user.picture}
+                  alt=""
+                  width="28"
+                  height="28"
+                  referrerPolicy="no-referrer"
+                />
+              )}
+              <span>{user.name}</span>
+            </>
+          ) : (
+            "เข้าสู่ระบบ"
+          )}
+        </button>
       </header>
       <main id="content" className="flex-1">
+        {tab === "home" && (
+          <Suspense fallback={<p className="gn-note p-6">กำลังหยิบการ์ด</p>}>
+            <Landing
+              hand={hand}
+              own={own}
+              onEdit={() => {
+                setTab("card");
+              }}
+              onRecord={() => {
+                setTab("hand");
+              }}
+            />
+          </Suspense>
+        )}
+        {tab === "login" && (
+          <Login
+            user={user}
+            failed={authError}
+            onBack={() => {
+              leaveLink();
+              setTab("home");
+            }}
+          />
+        )}
         {tab === "write" && (
           <Write
             doc={shared ?? doc}

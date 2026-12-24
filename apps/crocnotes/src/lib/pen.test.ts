@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, test } from "vitest";
 import { LOOK, write } from "./ink";
-import { smooth, toGlyph, toHand, toStrokes, withStrokes, type Point } from "./pen";
+import { smooth, toGlyph, toHand, toStrokes, withStrokes, pdfOf, type Point } from "./pen";
 
 const line: Point[] = [
   [100, -500],
@@ -53,4 +53,16 @@ describe("pen", () => {
       null,
     );
   });
+});
+
+test("the PDF points at each of its objects, around the picture as it came", async () => {
+  const jpeg = new Uint8Array([0xff, 0xd8, 0, 200, 0xff, 0xd9]);
+  const bytes = new Uint8Array(await pdfOf(jpeg, { width: 600, height: 840 }).arrayBuffer());
+  const text = String.fromCharCode(...bytes);
+  const offsets = [...text.matchAll(/(\d{10}) 00000 n/g)].map(([, at]) => Number(at));
+  expect(offsets.map((at) => text.slice(at, at + 7))).toEqual(
+    [1, 2, 3, 4, 5].map((n) => `${n} 0 obj`),
+  );
+  expect(text).toContain(String.fromCharCode(...jpeg));
+  expect(text.slice(Number(/startxref\n(\d+)/.exec(text)?.[1]))).toMatch(/^xref/);
 });

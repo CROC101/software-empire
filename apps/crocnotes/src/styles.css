@@ -422,15 +422,89 @@ body {
   text-underline-offset: 0.25em;
 }
 
-/* a card: words and choices beside the card itself */
-.gn-card,
-.gn-card > section {
+/* a card: the designs, the card, and what is written on it */
+.gn-card {
   display: grid;
-  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
 }
 .gn-card > section {
-  align-content: center;
-  padding: 1.5rem 1rem;
+  display: grid;
+  gap: 1.25rem;
+  align-content: start;
+  padding: 0.5rem 1rem 3rem;
+}
+.gn-card h1 {
+  font-family: var(--font-heading);
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+.gn-between {
+  justify-content: space-between;
+  align-items: center;
+}
+.gn-name,
+.gn-slide {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  align-items: center;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+.gn-name input {
+  min-height: 2.5rem;
+  border-bottom: 1px solid var(--input);
+  background: transparent;
+  color: var(--foreground);
+  font-size: 1rem;
+}
+.gn-name input:focus-visible,
+.gn-slide input:focus-visible,
+.gn-formats :focus-visible + span {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.gn-slide input {
+  accent-color: var(--foreground);
+}
+.gn-missing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  background: color-mix(in oklab, #f6c453 28%, var(--background));
+  font-size: 0.875rem;
+}
+.gn-formats {
+  display: flex;
+  gap: 0.5rem;
+}
+.gn-formats legend {
+  margin-bottom: 0.5rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+.gn-formats span {
+  display: block;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--input);
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.gn-formats :checked + span {
+  border-color: var(--foreground);
+  background: var(--foreground);
+  color: var(--background);
+}
+.gn-lights {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 2.75rem;
 }
 .gn-greeting {
   display: grid;
@@ -455,15 +529,24 @@ body {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
+.gn-designs {
+  min-width: 0;
+  padding: 0 1rem;
+}
 .gn-designs legend {
   margin-bottom: 0.5rem;
 }
 .gn-designs > div {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: 5.5rem;
   gap: 0.75rem;
+  overflow-x: auto;
+  padding: 0.375rem;
 }
 .gn-designs label {
+  /* holds the hidden radio inside the scrolling strip */
+  position: relative;
   display: grid;
   gap: 0.25rem;
   color: var(--muted-foreground);
@@ -500,9 +583,11 @@ body {
   color: var(--foreground);
 }
 .gn-card-desk {
+  position: relative;
+  order: -1;
   display: grid;
   place-items: center;
-  padding: 1.5rem 1rem 3rem;
+  padding: 3.5rem 1rem 1.5rem;
   border-top: 2px solid var(--gn-red);
   background: var(--gn-desk);
 }
@@ -547,30 +632,35 @@ body {
     border-left: 2px solid var(--gn-red);
   }
   .gn-card {
-    grid-template-columns: minmax(24rem, 5fr) minmax(0, 7fr);
+    grid-template-columns: 9rem minmax(0, 1fr) 22rem;
     gap: 0;
-    min-height: calc(100dvh - var(--gn-top));
+    height: calc(100dvh - var(--gn-top));
+  }
+  .gn-card > section,
+  .gn-designs {
+    overflow-y: auto;
   }
   .gn-card > section {
-    padding: 2rem 1.5rem;
+    padding: 1.5rem;
+    border-left: 1px solid var(--gn-line);
   }
-  .gn-card > section > * {
-    width: 100%;
-    max-width: 28rem;
-    margin-inline: auto;
-  }
-  /* the card stays in view while the choices scroll */
-  .gn-card-desk {
-    position: sticky;
-    top: var(--gn-top);
-    align-self: start;
+  .gn-designs {
+    padding: 1rem 0.75rem;
     height: calc(100dvh - var(--gn-top));
-    padding: 2rem;
+  }
+  .gn-designs > div {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    overflow: visible;
+  }
+  .gn-card-desk {
+    order: 0;
+    padding: 3.5rem 2rem 2rem;
     border-top: 0;
     border-left: 2px solid var(--gn-red);
   }
   .gn-card-desk > div {
-    width: min(100%, (100dvh - var(--gn-top) - 4rem) * 600 / 840, 37.5rem);
+    width: min(100%, (100dvh - var(--gn-top) - 6rem) * 600 / 840, 37.5rem);
   }
   .gn-hand {
     grid-template-columns: 26rem minmax(0, 1fr);
@@ -634,5 +724,191 @@ body {
     aspect-ratio: auto;
     box-shadow: none;
     print-color-adjust: exact;
+  }
+}
+
+/* the front page */
+.gn-logo,
+.gn-account {
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+.gn-logo {
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.gn-account {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.75rem;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+.gn-account img {
+  border-radius: 50%;
+}
+.gn-account span {
+  max-width: 8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gn-home {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: 4rem 1rem 2rem;
+}
+.gn-home > section {
+  display: grid;
+  gap: 1.25rem;
+  align-content: center;
+  min-width: 0;
+}
+.gn-home h1 {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 1.2rem + 3.5vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.gn-home .gn-designs {
+  height: auto;
+  overflow: visible;
+  border: 0;
+  padding: 0;
+}
+.gn-home .gn-designs > div {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.gn-try {
+  display: grid;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+.gn-try input {
+  min-height: 2.75rem;
+  border-bottom: 2px solid var(--input);
+  background: transparent;
+  color: var(--foreground);
+  font-size: 1.125rem;
+}
+.gn-try input:focus-visible,
+.gn-logo:focus-visible,
+.gn-account:focus-visible,
+.gn-legal a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.gn-hero {
+  position: relative;
+  align-self: center;
+  justify-self: center;
+  width: min(100%, 30rem);
+  margin-top: 4rem;
+}
+.gn-hero > div {
+  position: relative;
+  aspect-ratio: 600 / 840;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+}
+.gn-hero > div > svg {
+  width: 100%;
+  height: 100%;
+}
+.gn-peek {
+  position: absolute;
+  right: 8%;
+  bottom: calc(100% - 1.25rem);
+  width: 7rem;
+  height: auto;
+}
+.gn-legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5rem;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.gn-login {
+  display: grid;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 4rem 1rem;
+}
+.gn-login section {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  width: min(100vw - 2rem, 28rem);
+  padding: 2rem;
+  border: 1px solid var(--gn-line);
+  border-radius: 1.25rem;
+  background: var(--card);
+  text-align: center;
+}
+.gn-login h1 {
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+.gn-login .gn-link {
+  justify-self: center;
+}
+@media (min-width: 60rem) {
+  .gn-home {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: 4rem;
+  }
+  .gn-home .gn-designs > div {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .gn-home .gn-designs label {
+    font-size: 0.6875rem;
+  }
+  .gn-hero {
+    width: min(100%, 30rem, (100dvh - var(--gn-top) - 11rem) * 600 / 840);
+  }
+  .gn-home > .gn-legal {
+    grid-column: 1 / -1;
+  }
+}
+
+/* phones: the menu takes a row of its own, and nothing may be wider than the screen */
+.gn-card > * {
+  min-width: 0;
+}
+@media (max-width: 39.99rem) {
+  :root {
+    --gn-top: 6.5rem;
+  }
+  .gn-top {
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: 0;
+  }
+  .gn-account {
+    margin-left: auto;
+  }
+  .gn-top nav {
+    order: 1;
+    width: 100%;
+    height: 2.75rem;
+    margin-left: 0;
+    justify-content: space-between;
+    overflow-x: auto;
+  }
+  .gn-top nav button {
+    padding-inline: 0.25rem;
   }
 }

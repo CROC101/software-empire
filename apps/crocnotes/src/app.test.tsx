@@ -19,9 +19,16 @@ beforeEach(() => {
   history.replaceState(null, "", "/");
 });
 
+const open = () => {
+  const view = render(<App />);
+  // a link with a note goes to the writing page by itself
+  fireEvent.click(screen.getByRole("button", { name: "เขียน" }));
+  return view;
+};
+
 test("typing is written on the paper and saved", async () => {
   const user = userEvent.setup();
-  const { container } = render(<App />);
+  const { container } = open();
   await user.clear(box());
   await user.type(box(), "ที่นี่");
   expect(box()).toHaveValue("ที่นี่");
@@ -33,7 +40,7 @@ test("a shared link leaves the own note alone until it is kept", async () => {
   const user = userEvent.setup();
   localStorage.setItem("goodnotes", JSON.stringify({ text: "งานเดิม", look, strokes: [] }));
   history.replaceState(null, "", `/#${await toHash({ text: "จากเพื่อน", look })}`);
-  render(<App />);
+  open();
 
   expect(await screen.findByDisplayValue("จากเพื่อน")).toBeInTheDocument();
   expect(saved()).toBe("งานเดิม");
@@ -46,7 +53,7 @@ test("a shared link leaves the own note alone until it is kept", async () => {
 test("a broken link says so and shows the own note", async () => {
   localStorage.setItem("goodnotes", JSON.stringify({ text: "งานเดิม", look, strokes: [] }));
   history.replaceState(null, "", "/#n=broken");
-  render(<App />);
+  open();
   expect(await screen.findByText(/ลิงก์นี้เปิดไม่ได้/)).toBeInTheDocument();
   expect(box()).toHaveValue("งานเดิม");
 });
@@ -54,7 +61,7 @@ test("a broken link says so and shows the own note", async () => {
 test("opening a file can be undone", async () => {
   const user = userEvent.setup();
   localStorage.setItem("goodnotes", JSON.stringify({ text: "งานเดิม", look, strokes: [] }));
-  const { container } = render(<App />);
+  const { container } = open();
   const input = container.querySelector<HTMLInputElement>('input[type="file"]');
   if (!input) throw new Error("no file input");
   await user.upload(input, new File(["จากไฟล์"], "a.txt", { type: "text/plain" }));
@@ -65,7 +72,7 @@ test("opening a file can be undone", async () => {
 
 test("the browser back to a plain address shows the own note", async () => {
   localStorage.setItem("goodnotes", JSON.stringify({ text: "งานเดิม", look, strokes: [] }));
-  render(<App />);
+  open();
   const hash = await toHash({ text: "จากเพื่อน", look });
   act(() => {
     location.hash = hash;
@@ -79,7 +86,7 @@ test("the browser back to a plain address shows the own note", async () => {
 
 test("a set of hand settings is chosen as one, and one changed setting leaves the set", async () => {
   const user = userEvent.setup();
-  render(<App />);
+  open();
   const usual = screen.getByRole("radio", { name: "ปกติ" });
   const hurried = screen.getByRole("radio", { name: "รีบจด" });
   expect(usual).toBeChecked();
@@ -98,20 +105,20 @@ test("a greeting is written on the chosen card and still there after a reload", 
     removeEventListener: vi.fn(),
   }));
   const user = userEvent.setup();
-  const { unmount } = render(<App />);
+  const { unmount } = open();
   await user.click(screen.getByRole("button", { name: "การ์ด" }));
   await user.type(await screen.findByRole("textbox", { name: "คำบนการ์ด" }), "รักนะ");
   await user.click(screen.getByRole("radio", { name: "วันเกิด" }));
   expect(screen.getByRole("img", { name: "การ์ดวันเกิด เขียนว่า รักนะ" })).toBeInTheDocument();
   unmount();
-  render(<App />);
+  open();
   await user.click(screen.getByRole("button", { name: "การ์ด" }));
   expect(await screen.findByRole("textbox", { name: "คำบนการ์ด" })).toHaveValue("รักนะ");
 });
 
 test("selected words are marked, and the mark comes off again", async () => {
   const user = userEvent.setup();
-  render(<App />);
+  open();
   await user.clear(box());
   await user.type(box(), "จำสูตรนี้");
   await user.pointer([

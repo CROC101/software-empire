@@ -55,6 +55,8 @@ export type Look = Vary & {
   latin: number;
   /** shows the fibres of the paper and the broken edge of the ink */
   grain: boolean;
+  /** extra space between letters, in percent of their width */
+  track?: number;
 };
 /** One number for every way the hand wanders. */
 export const vary = (pick: (key: keyof Vary) => number) =>
@@ -327,7 +329,11 @@ export function write(text: string, look: Look, own: Hand = {}, sheet: Sheet = A
           }
           px += (next() - 0.5) * 18 * unit;
         } else {
-          x += glyph.w * unit * scale * (1 + ((next() - 0.5) * look.gap) / 100);
+          x +=
+            glyph.w *
+            unit *
+            scale *
+            (1 + (look.track ?? 0) / 100 + ((next() - 0.5) * look.gap) / 100);
           base = { glyph, end: x, top: 0 };
         }
         const y = baseline + dy * unit + (px - left) * slope;

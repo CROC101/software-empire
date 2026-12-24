@@ -103,7 +103,7 @@ export function withStrokes(svg: string, strokes: Stroke[]): string {
   );
 }
 
-export async function toPng(svg: string, { width, height } = PAGE): Promise<Blob> {
+async function toImage(svg: string, { width, height }: typeof PAGE, type: string): Promise<Blob> {
   const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
   try {
     const image = new Image();
@@ -113,14 +113,58 @@ export async function toPng(svg: string, { width, height } = PAGE): Promise<Blob
     [canvas.width, canvas.height] = [width * 2, height * 2];
     canvas.getContext("2d")?.drawImage(image, 0, 0, canvas.width, canvas.height);
     return await new Promise((resolve, reject) => {
-      canvas.toBlob((blob) => {
-        if (blob) resolve(blob);
-        else reject(new Error("canvas is empty"));
-      }, "image/png");
+      canvas.toBlob(
+        (blob) => {
+          if (blob) resolve(blob);
+          else reject(new Error("canvas is empty"));
+        },
+        type,
+        0.92,
+      );
     });
   } finally {
     URL.revokeObjectURL(url);
   }
+}
+
+export const toPng = (svg: string, size = PAGE) => toImage(svg, size, "image/png");
+
+export async function toPdf(svg: string, size = PAGE): Promise<Blob> {
+  const jpeg = await (await toImage(svg, size, "image/jpeg")).arrayBuffer();
+  return pdfOf(new Uint8Array(jpeg), size);
+}
+
+/** One page holding one JPEG drawn at twice `size`; the page is `size` in CSS pixels at 96 dpi. */
+export function pdfOf(jpeg: Uint8Array<ArrayBuffer>, { width, height }: typeof PAGE): Blob {
+  const [w, h] = [width * 0.75, height * 0.75];
+  const draw = `q ${w} 0 0 ${h} 0 0 cm /I Do Q`;
+  const objects: (string | Uint8Array<ArrayBuffer>)[][] = [
+    ["<</Type/Catalog/Pages 2 0 R>>"],
+    ["<</Type/Pages/Kids[3 0 R]/Count 1>>"],
+    [
+      `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${w} ${h}]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>`,
+    ],
+    [
+      `<</Type/XObject/Subtype/Image/Width ${width * 2}/Height ${height * 2}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpeg.length}>>stream\n`,
+      jpeg,
+      "\nendstream",
+    ],
+    [`<</Length ${draw.length}>>stream\n${draw}\nendstream`],
+  ];
+  const parts: (string | Uint8Array<ArrayBuffer>)[] = ["%PDF-1.4\n"];
+  // every string here is ASCII, so its length is its size in bytes
+  const size = () => parts.reduce((sum, part) => sum + part.length, 0);
+  const offsets = objects.map((body, i) => {
+    const at = size();
+    parts.push(`${i + 1} 0 obj\n`, ...body, "\nendobj\n");
+    return at;
+  });
+  const xref = size();
+  parts.push(
+    `xref\n0 6\n0000000000 65535 f \n${offsets.map((at) => `${String(at).padStart(10, "0")} 00000 n \n`).join("")}`,
+    `trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`,
+  );
+  return new Blob(parts, { type: "application/pdf" });
 }
 
 export function download(blob: Blob, name: string) {

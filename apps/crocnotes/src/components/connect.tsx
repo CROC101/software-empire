@@ -8,7 +8,7 @@ const CLIENTS = [
   {
     name: "Claude Code",
     how: "วางคำสั่งนี้ในเทอร์มินัล ใช้ได้ทุกโปรเจกต์",
-    code: `claude mcp add --transport http --scope user goodnotes ${url}`,
+    code: `claude mcp add --transport http --scope user crocnotes ${url}`,
   },
   {
     name: "Claude Desktop และ claude.ai",
@@ -18,18 +18,18 @@ const CLIENTS = [
   },
   {
     name: "Cursor",
-    how: "ใส่ในไฟล์ ~/.cursor/mcp.json ถ้ามี mcpServers อยู่แล้ว ให้เพิ่มเฉพาะส่วน goodnotes",
-    code: json({ mcpServers: { goodnotes: { url } } }),
+    how: "ใส่ในไฟล์ ~/.cursor/mcp.json ถ้ามี mcpServers อยู่แล้ว ให้เพิ่มเฉพาะส่วน crocnotes",
+    code: json({ mcpServers: { crocnotes: { url } } }),
   },
   {
     name: "VS Code",
-    how: "ใส่ในไฟล์ ~/.copilot/mcp-config.json ถ้ามี mcpServers อยู่แล้ว ให้เพิ่มเฉพาะส่วน goodnotes",
-    code: json({ mcpServers: { goodnotes: { type: "http", url, tools: ["*"] } } }),
+    how: "ใส่ในไฟล์ ~/.copilot/mcp-config.json ถ้ามี mcpServers อยู่แล้ว ให้เพิ่มเฉพาะส่วน crocnotes",
+    code: json({ mcpServers: { crocnotes: { type: "http", url, tools: ["*"] } } }),
   },
   {
     name: "Gemini CLI",
     how: "วางคำสั่งนี้ในเทอร์มินัล ใช้ได้ทุกโปรเจกต์",
-    code: `gemini mcp add --transport http --scope user goodnotes ${url}`,
+    code: `gemini mcp add --transport http --scope user crocnotes ${url}`,
   },
 ];
 

@@ -1,0 +1,219 @@
+import { Button } from "@empire/ui";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Designs } from "@/components/designs";
+import { Lights } from "@/components/lights";
+import {
+  CARD,
+  DESIGNS,
+  drawCard,
+  GAP,
+  MAX_GREETING,
+  MAX_NAME,
+  ROUGH,
+  toCard,
+  WISHES,
+} from "@/lib/card";
+import type { Hand } from "@/lib/ink";
+import { download, toPdf, toPng } from "@/lib/pen";
+import { useStored } from "@/lib/stored";
+
+// as images, so the letters inside never share ids with the card on the page
+const FORMATS = [
+  ["png", "PNG"],
+  ["pdf", "PDF"],
+  ["goodnotes", "Goodnotes"],
+] as const;
+type Format = (typeof FORMATS)[number][0];
+
+export default function CardTab({
+  hand,
+  own,
+  onOwn,
+  onRecord,
+}: {
+  hand: Hand;
+  own: boolean;
+  onOwn: (own: boolean) => void;
+  onRecord: () => void;
+}) {
+  const [card, setCard, failed] = useStored("goodnotes-card", toCard);
+  const [error, setError] = useState("");
+  const [format, setFormat] = useState<Format>("png");
+  const recorded = Object.keys(hand).length;
+  const { svg, missing } = useMemo(() => drawCard(card, own ? hand : undefined), [card, own, hand]);
+  const { name, sample } = DESIGNS[card.design];
+  const paper = useRef<HTMLDivElement>(null);
+
+  // the pen writes again for another card or another hand, not for every key typed
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const letters = [...(paper.current?.querySelectorAll("use") ?? [])];
+    const step = Math.min(40, 1600 / letters.length);
+    letters.forEach((letter, i) => {
+      letter.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 120,
+        delay: 160 + i * step,
+        fill: "backwards",
+      });
+    });
+  }, [card.design, card.seed]);
+
+  async function save() {
+    setError("");
+    try {
+      const make = format === "png" ? toPng : toPdf;
+      const blob = await make(svg, CARD);
+      const name = `card-${card.design}.${format === "png" ? "png" : "pdf"}`;
+      const files = [new File([blob], name, { type: blob.type })];
+      // Goodnotes takes a PDF from the share sheet; a computer without one gets the file
+      if (format === "goodnotes" && "canShare" in navigator && navigator.canShare({ files }))
+        await navigator.share({ files });
+      else download(blob, name);
+    } catch (reason) {
+      if ((reason as Error).name !== "AbortError") setError("ทำไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง");
+    }
+  }
+
+  return (
+    <div className="gn-card">
+      <Designs
+        value={card.design}
+        onChange={(design) => {
+          setCard({ ...card, design });
+        }}
+      />
+      <div className="gn-card-desk">
+        <Lights />
+        {/* safe: the letters are drawn as paths, the typed text itself is never in the SVG */}
+        <div
+          ref={paper}
+          role="img"
+          aria-label={`การ์ด${name} เขียนว่า ${card.text.trim() || sample}`}
+          dangerouslySetInnerHTML={{ __html: svg }}
+        />
+      </div>
+      <section aria-label="ทำการ์ด">
+        <div className="gn-row gn-between">
+          <h1>เขียนการ์ด</h1>
+          <Button
+            variant="outline"
+            onClick={() => {
+              setCard({ ...card, seed: card.seed + 1 });
+            }}
+          >
+            สุ่มลายมือ
+          </Button>
+        </div>
+        {(["to", "from"] as const).map((key) => (
+          <label key={key} className="gn-name">
+            {key === "to" ? "ถึง" : "จาก"}
+            <input
+              value={card[key]}
+              maxLength={MAX_NAME}
+              onChange={(e) => {
+                setCard({ ...card, [key]: e.target.value });
+              }}
+            />
+          </label>
+        ))}
+        <div className="gn-greeting">
+          <div className="gn-row gn-between">
+            <label htmlFor="gn-greeting">คำบนการ์ด</label>
+            <button
+              type="button"
+              className="gn-link"
+              onClick={() => {
+                const rest = WISHES.filter((wish) => wish !== card.text);
+                setCard({ ...card, text: rest[Math.floor(Math.random() * rest.length)] ?? "" });
+              }}
+            >
+              ช่วยคิดให้
+            </button>
+          </div>
+          <textarea
+            id="gn-greeting"
+            rows={3}
+            value={card.text}
+            placeholder={sample}
+            maxLength={MAX_GREETING}
+            spellCheck={false}
+            onChange={(e) => {
+              setCard({ ...card, text: e.target.value });
+            }}
+          />
+        </div>
+        {missing.length > 0 && (
+          <div className="gn-missing">
+            <p>ยังไม่มีตัวเขียนของ {missing.join(" ")} จึงเว้นไว้</p>
+            <Button variant="outline" onClick={onRecord}>
+              เขียนเพิ่ม
+            </Button>
+          </div>
+        )}
+        {failed && (
+          <p role="alert" className="gn-error">
+            เบราว์เซอร์ไม่ยอมให้บันทึก การ์ดนี้จะหายเมื่อปิดหน้า
+          </p>
+        )}
+        {recorded > 0 ? (
+          <label className="gn-check">
+            <input
+              type="checkbox"
+              checked={own}
+              onChange={(e) => {
+                onOwn(e.target.checked);
+              }}
+            />
+            ใช้ลายมือของฉัน ({recorded} ตัว)
+          </label>
+        ) : (
+          <button type="button" className="gn-link" onClick={onRecord}>
+            ใช้ลายมือของฉันเอง
+          </button>
+        )}
+        {(
+          [
+            ["rough", "ความหยาบ", ROUGH],
+            ["gap", "ระยะห่าง", GAP],
+          ] as const
+        ).map(([key, label, range]) => (
+          <label key={key} className="gn-slide">
+            {label}
+            <input
+              type="range"
+              min={range.min}
+              max={range.max}
+              value={card[key]}
+              onChange={(e) => {
+                setCard({ ...card, [key]: Number(e.target.value) });
+              }}
+            />
+          </label>
+        ))}
+        <fieldset className="gn-formats">
+          <legend>ไฟล์</legend>
+          {FORMATS.map(([key, label]) => (
+            <label key={key}>
+              <input
+                type="radio"
+                name="gn-format"
+                className="sr-only"
+                checked={format === key}
+                onChange={() => {
+                  setFormat(key);
+                }}
+              />
+              <span>{label}</span>
+            </label>
+          ))}
+        </fieldset>
+        <Button onClick={() => void save()}>บันทึก</Button>
+        {error && (
+          <p role="alert" className="gn-error">
+            {error}
+          </p>
+        )}
+      </section>
+    </div>
+  );
+}

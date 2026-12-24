@@ -1,5 +1,5 @@
 // Draws the app icon and the two hub tiles from the handwriting itself.
-// Run from apps/goodnotes after changing hand.json: node tools/icon.mjs
+// Run from apps/crocnotes after changing hand.json: node tools/icon.mjs
 import { Buffer } from "node:buffer";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -29,5 +29,5 @@ function tile({ paper, rule, margin, ink }) {
 const light = tile({ paper: "#fdfcf8", rule: "#c9d8ea", margin: "#e0605a", ink: "#1f4fb8" });
 const dark = tile({ paper: "#1b2536", rule: "#34455f", margin: "#e87a74", ink: "#a9c6ff" });
 await sharp(light).resize(64).png().toFile("public/icon.png");
-await sharp(light).webp({ quality: 90 }).toFile("../hub/public/logos/goodnotes-light.webp");
-await sharp(dark).webp({ quality: 90 }).toFile("../hub/public/logos/goodnotes-dark.webp");
+await sharp(light).webp({ quality: 90 }).toFile("../hub/public/logos/crocnotes-light.webp");
+await sharp(dark).webp({ quality: 90 }).toFile("../hub/public/logos/crocnotes-dark.webp");

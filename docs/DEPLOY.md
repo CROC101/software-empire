@@ -30,7 +30,7 @@
    - **Secrets:** `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
    - **Variables:** `CF_WORKERS_SUBDOMAIN` = ส่วน `<ชื่อ>` ของ `<ชื่อ>.workers.dev`
 
-แอปจะอยู่ที่ `https://crocwork-<แอป>.<ชื่อ>.workers.dev` (hub, commerce, toolboxes, canva, community, tarot, stream, design, versus, goodnotes, hardware)
+แอปจะอยู่ที่ `https://crocwork-<แอป>.<ชื่อ>.workers.dev` (hub, commerce, toolboxes, canva, community, tarot, stream, design, versus, crocnotes, hardware)
 
 ## 3. Supabase
 
@@ -64,6 +64,22 @@ Worker `crocwork-tarot` ส่งแจ้งเตือน 08:00 ทุกว�
    Type = **Secret** → ใส่ชื่อและค่าทีละตัว → Deploy
 4. ทดสอบ: แอป tarot → แท็บ “ฉัน” → เปิด “เตือนทุกเช้า 8 โมง” แล้วรอ 08:00 · ดู log ได้ที่ Worker → Logs
 
+## 3c. ปุ่ม "ดำเนินการต่อด้วย Google" ของ CrocNotes (ทำครั้งเดียว)
+
+1. Supabase → Authentication → Providers → **Google** → คัดลอก **Callback URL** ที่หน้านั้นแสดง
+2. console.cloud.google.com → APIs & Services → OAuth consent screen: ใส่ชื่อแอป อีเมลติดต่อ และลิงก์
+   `<URL ของ CrocNotes>/terms` กับ `/privacy`
+3. Credentials → Create credentials → OAuth client ID → ชนิด **Web application** → _Authorized redirect URIs_ =
+   Callback URL จากข้อ 1
+4. กลับไปหน้า Providers → Google → เปิดใช้ → วาง Client ID และ Client Secret เอง (ห้ามส่งในแชทหรือใส่ใน git) → Save
+5. Authentication → URL Configuration → _Redirect URLs_ ต้องครอบที่อยู่ของ CrocNotes (ตามข้อ 3 ของหัวข้อ 3)
+6. ทดลองในเครื่อง: ใส่ `VITE_SUPABASE_URL` และ `VITE_SUPABASE_PUBLISHABLE_KEY` ใน `apps/crocnotes/.env.local`
+   และเพิ่ม `http://localhost:3013` ใน Redirect URLs
+
+**ย้ายจากชื่อเดิม (goodnotes):** ลายมือและงานเขียนเก็บในเบราว์เซอร์และผูกกับที่อยู่เว็บเดิม ต้องส่งออกไฟล์ลายมือ
+จากที่อยู่เดิมแล้วนำเข้าที่ใหม่ · ถ้าเคยตั้ง Variable `SITE_GOODNOTES` ให้สร้าง `SITE_CROCNOTES` · worker
+`crocwork-goodnotes` ยังอยู่จนกว่าจะลบเอง
+
 ## 4. โดเมนของตัวเอง (ทีหลัง)
 
 `*.workers.dev` อยู่ใน Public Suffix List → cookie ข้ามแอปไม่ได้ (ล็อกอินแยกต่อแอป) ได้โดเมนแล้ว:
@@ -71,7 +87,7 @@ Worker `crocwork-tarot` ส่งแจ้งเตือน 08:00 ทุกว�
 1. เพิ่มโดเมนใน Cloudflare (Add a domain) → เปลี่ยน nameserver ที่ผู้ขายโดเมนเป็นของ Cloudflare
 2. Workers → แต่ละแอป → Settings → Domains & Routes → Custom domain (`hub.<โดเมน>`, `canva.<โดเมน>` …)
 3. GitHub Variables: `SITE_HUB`, `SITE_COMMERCE`, `SITE_TOOLBOXES`, `SITE_CANVA`, `SITE_COMMUNITY`,
-   `SITE_STREAM`, `SITE_VERSUS`, `SITE_GOODNOTES`, `SITE_HARDWARE`, `SITE_DESIGN`, `SITE_CROCBYTE` = URL ใหม่ · `COOKIE_DOMAIN` = `.<โดเมน>` → รัน `deploy` ใหม่ (Actions → deploy → Run workflow)
+   `SITE_STREAM`, `SITE_VERSUS`, `SITE_CROCNOTES`, `SITE_HARDWARE`, `SITE_DESIGN`, `SITE_CROCBYTE` = URL ใหม่ · `COOKIE_DOMAIN` = `.<โดเมน>` → รัน `deploy` ใหม่ (Actions → deploy → Run workflow)
 4. แก้ Site URL / Redirect URLs ใน Supabase ตามโดเมนใหม่
 
 ## 5. กู้ข้อมูลจาก backup

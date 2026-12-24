@@ -16,7 +16,7 @@ test("a short, a long and a tall greeting all stay on the paper of every card", 
   const texts = ["", "ดี", "สุขสันต์ทุกวัน ".repeat(20).slice(0, MAX_GREETING), "ก\n".repeat(80)];
   for (const design of DESIGN_KEYS) {
     for (const text of texts) {
-      const marks = letters(drawCard({ design, text, seed: 1 }).svg);
+      const marks = letters(drawCard(toCard({ design, text, to: "น้องมะลิ", from: "พี่" })).svg);
       expect(marks.length).toBeGreaterThan(0);
       for (const { x, y } of marks) {
         expect(x).toBeGreaterThan(30);
@@ -30,4 +30,23 @@ test("a short, a long and a tall greeting all stay on the paper of every card", 
 
 test("a broken card in storage becomes a usable one", () => {
   expect(toCard({ design: "constructor", text: 5, seed: "x" })).toEqual(toCard(null));
+});
+
+test("a card saved before names and sliders existed still opens", () => {
+  expect(toCard({ design: "krathong", text: "เดิม", seed: 4 })).toEqual({
+    design: "krathong",
+    text: "เดิม",
+    seed: 4,
+    to: "",
+    from: "",
+    rough: 45,
+    gap: 0,
+  });
+});
+
+test("what a person types never reaches the SVG as markup", () => {
+  const hostile = '<script>alert(1)</script>"><image href=x>';
+  const { svg } = drawCard(toCard({ text: hostile, to: hostile, from: hostile }));
+  expect(svg).not.toContain("<script");
+  expect(svg).not.toContain("href=x");
 });

@@ -1,6 +1,6 @@
 """Turns Sriracha (SIL OFL 1.1, apps/versus/public/fonts) into src/lib/hand.json, the default handwriting.
 
-Run from apps/goodnotes after changing the font: python tools/hand.py   (needs: fonttools, brotli)
+Run from apps/crocnotes after changing the font: python tools/hand.py   (needs: fonttools, brotli)
 Outlines are 1000 units per em, y down, baseline at 0. Marks keep the place the font draws them:
 left of the pen, over the letter before them. "up" moves the marks of a letter with a tall tail
 (ป ฝ ฟ) away from that tail. "ญ-" and "ฐ-" are the forms without a foot.
