@@ -166,7 +166,7 @@ export type Sheet = {
   bare?: boolean;
 };
 /** Margins of an A4 page, narrowing on smaller paper. */
-const a4 = (look: Look): Sheet => {
+export const a4 = (look: Look): Sheet => {
   const { width, height } = pageOf(look);
   return {
     width,
@@ -230,7 +230,11 @@ function bend(d: string, seed: number, much: number) {
   });
 }
 
+/** where a typed line landed, in rows from the top of its page */
+export type Spot = { page: number; source: number; row: number; rows: number };
+
 type Line = {
+  source: number;
   words: string[];
   indent: number;
   scale: number;
@@ -261,11 +265,12 @@ export function write(text: string, look: Look, own: Hand = {}, sheet: Sheet = a
 
   // 1. break the text into lines
   const lines: Line[] = [];
-  for (const raw of text
+  for (const [source, raw] of text
     .normalize("NFC")
     .replace(/[\uE000\uE001]/g, "")
     .replace(/\r\n?/g, "\n")
-    .split("\n")) {
+    .split("\n")
+    .entries()) {
     const heading = /^#{1,6}\s+/.exec(raw);
     const bullet = /^\s*[-*]\s+/.exec(raw);
     const number = /^\s*(\d{1,3}\.)\s+/.exec(raw);
@@ -279,6 +284,7 @@ export function write(text: string, look: Look, own: Hand = {}, sheet: Sheet = a
     const indent = mark ? Math.max(look.size * 0.8, hang + look.size * 0.1) : 0;
     const room = (sheet.width - sheet.left - sheet.right - indent) / scale;
     const start = (first: string[] = []): Line => ({
+      source,
       words: first,
       indent,
       scale,
@@ -315,6 +321,7 @@ export function write(text: string, look: Look, own: Hand = {}, sheet: Sheet = a
   let marks: string[] = [];
   let felt: string[] = [];
   let marked = false;
+  const spots: Spot[] = [];
   const turn = () => {
     pages.push(
       page(look, sheet, pitch, [...shapes.values()].join(""), felt.join(""), marks.join("")),
@@ -344,6 +351,11 @@ export function write(text: string, look: Look, own: Hand = {}, sheet: Sheet = a
 
   for (const line of lines) {
     if (row + line.rows > rowsPerPage) turn();
+    if (line.words.join("").trim()) {
+      const last = spots.at(-1);
+      if (last?.source === line.source && last.page === pages.length) last.rows += line.rows;
+      else spots.push({ page: pages.length, source: line.source, row, rows: line.rows });
+    }
     row += line.rows;
     const drift = random(hash(`${look.seed} ${line.words.join("")}`));
     const slope = (drift() - 0.5) * 0.008 * wander;
@@ -454,7 +466,9 @@ export function write(text: string, look: Look, own: Hand = {}, sheet: Sheet = a
   }
   const rows = row;
   turn();
-  return { pages, missing: [...missing], rows };
+  // a line split over two pages cannot be lifted as one piece
+  const whole = spots.filter((a) => spots.every((b) => a === b || a.source !== b.source));
+  return { pages, missing: [...missing], rows, spots: whole };
 }
 
 /** Fine noise that bites small holes in the ink and lays fibres on the paper. */

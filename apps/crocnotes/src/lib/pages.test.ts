@@ -3,6 +3,8 @@ import { MAX_PAGES, newDoc, toDoc } from "./doc";
 import { LOOK, PAGE, pageOf } from "./ink";
 import { foldersOf, moveDocs } from "./docs";
 import { changes, record, toVersions } from "./versions";
+import { liftLine } from "./compose";
+import { write } from "./ink";
 import { addHeard } from "./speech";
 import { voicesFor } from "./learn";
 import { toLook } from "./link";
@@ -68,5 +70,18 @@ describe("speech", () => {
     ];
     expect(addHeard("ก่อน", said)).toBe("ก่อน สวัสดี ==ครับ== นะ");
     expect(addHeard("ก่อน", [])).toBe("ก่อน");
+  });
+});
+
+describe("lifting a typed line", () => {
+  it("takes it into a box and leaves the other lines where they were", () => {
+    const text = "one\ntwo\nthree";
+    const before = write(text, LOOK).spots;
+    const second = before[1];
+    if (!second) throw new Error("no spot");
+    const made = liftLine(text, second, LOOK, "b");
+    expect(made?.box.text).toBe("two");
+    expect(made?.text).toBe("one\n\nthree");
+    expect(write(made?.text ?? "", LOOK).spots).toEqual([before[0], before[2]]);
   });
 });

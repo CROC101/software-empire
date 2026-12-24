@@ -399,6 +399,9 @@ export function Write({
           if (undoText) replace({ items }, undoText);
           else change({ items });
         }}
+        onLift={(text, boxes) => {
+          change({ text, boxes });
+        }}
         onBoxes={(boxes, undoText) => {
           if (undoText) replace({ boxes }, undoText);
           else change({ boxes });

@@ -2547,3 +2547,17 @@ body {
 .gn-versions small {
   color: var(--muted-foreground);
 }
+
+/* typed lines only show a frame when pointed at; a finger can scroll over them until one is tapped */
+.gn-line {
+  min-height: 0;
+  border-color: transparent;
+  touch-action: auto;
+}
+.gn-line:hover,
+.gn-line:focus-visible {
+  border-color: rgb(0 0 0 / 0.3);
+}
+.gn-line[aria-pressed="true"] {
+  touch-action: none;
+}

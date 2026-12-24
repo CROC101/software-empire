@@ -12,11 +12,11 @@ import {
   useCallback,
   useRef,
 } from "react";
-import { withBoxes } from "@/lib/compose";
+import { liftLine, withBoxes } from "@/lib/compose";
 import { BOX_WIDTH, MAX_BOX_TEXT, MAX_BOXES, MAX_PAGES, type Box, type Doc } from "@/lib/doc";
 import { place, withItems, type Item } from "@/lib/items";
 import { nib } from "@/lib/nib";
-import { INKS, millimetres, pageOf, write, type Hand } from "@/lib/ink";
+import { INKS, millimetres, pageOf, a4, write, type Spot, type Hand } from "@/lib/ink";
 import { NAME } from "@/lib/name";
 import { download, PEN, toPng, withStrokes, type Stroke } from "@/lib/pen";
 import { exportSvg, FORMATS, type Format } from "@/lib/export";
@@ -46,6 +46,7 @@ export function Paper({
   under,
   onStrokes,
   onBoxes,
+  onLift,
   onItems,
   onPages,
   onMessage,
@@ -60,6 +61,8 @@ export function Paper({
   onStrokes: (strokes: Stroke[], undoText?: string) => void;
   onBoxes: (boxes: Box[], undoText?: string) => void;
   onItems: (items: Item[], undoText?: string) => void;
+  /** a typed line became a box: both change at once */
+  onLift: (text: string, boxes: Box[]) => void;
   onPages: (pages: number) => void;
   history: { undo: () => void; redo: () => void; canUndo: boolean; canRedo: boolean };
   onMessage: (message: Message) => void;
@@ -68,7 +71,7 @@ export function Paper({
   const [color, setColor] = useState<Stroke["ink"]>("red");
   const text = useDeferredValue(doc.text);
   const look = useDeferredValue(doc.look);
-  const { pages, missing } = useMemo(() => write(text, look, hand), [text, look, hand]);
+  const { pages, missing, spots } = useMemo(() => write(text, look, hand), [text, look, hand]);
   // a page with pen lines or boxes stays when the text gets shorter
   const count = Math.max(
     pages.length,
@@ -125,7 +128,23 @@ export function Paper({
       ),
     );
   };
-  const drag = (e: PointerEvent<HTMLButtonElement>, b: Box) => {
+  const pitch = Math.round((look.size * look.leading) / 100);
+  const { left, right } = a4(look);
+  const lift = (spot: Spot, dx: number, dy: number) => {
+    // the drawing lags the typing: never cut a line the person has since changed
+    if (text !== doc.text || doc.boxes.length >= MAX_BOXES) return;
+    const made = liftLine(doc.text, spot, look, crypto.randomUUID());
+    if (!made) return;
+    const inside = (n: number, max: number) => Math.round(Math.min(max - 24, Math.max(0, n)));
+    const { box: b } = made;
+    setPicked(b.id);
+    onLift(made.text, [
+      ...doc.boxes,
+      { ...b, x: inside(b.x + dx, size.width), y: inside(b.y + dy, size.height) },
+    ]);
+  };
+  const drag = (e: PointerEvent<HTMLButtonElement>, done: (dx: number, dy: number) => void) => {
+    if (e.button !== 0) return;
     const handle = e.currentTarget;
     const scale = size.width / (handle.parentElement?.getBoundingClientRect().width || size.width);
     const [fromX, fromY] = [e.clientX, e.clientY];
@@ -138,7 +157,7 @@ export function Paper({
       handle.onpointermove = handle.onpointerup = handle.onpointercancel = null;
       handle.style.translate = "";
       const [dx, dy] = [(at.clientX - fromX) * scale, (at.clientY - fromY) * scale];
-      if (Math.abs(dx) + Math.abs(dy) > 3) move(b.id, b.x + dx, b.y + dy);
+      if (Math.abs(dx) + Math.abs(dy) > 3) done(dx, dy);
     };
   };
 
@@ -498,6 +517,42 @@ export function Paper({
                     }}
                   />
                 )}
+                {!pen &&
+                  !placing &&
+                  spots
+                    .filter((spot) => spot.page === page)
+                    .map((spot) => (
+                      <button
+                        key={spot.source}
+                        type="button"
+                        className="gn-box gn-line"
+                        aria-label={tr(
+                          `บรรทัดที่ ${spot.source + 1} ลากหรือกดลูกศรเพื่อย้าย`,
+                          `Line ${spot.source + 1}. Drag or use arrow keys to move`,
+                        )}
+                        aria-pressed={picked === `line-${spot.source}`}
+                        style={{
+                          left: `${(left / size.width) * 100}%`,
+                          top: `${(((spot.row + 1.2) * pitch) / size.height) * 100}%`,
+                          width: `${((size.width - left - right) / size.width) * 100}%`,
+                          height: `${((spot.rows * pitch) / size.height) * 100}%`,
+                        }}
+                        onClick={() => {
+                          setPicked(`line-${spot.source}`);
+                        }}
+                        onPointerDown={(e) => {
+                          drag(e, (dx, dy) => {
+                            lift(spot, dx, dy);
+                          });
+                        }}
+                        onKeyDown={(e) => {
+                          const step = MOVES[e.key];
+                          if (!step) return;
+                          e.preventDefault();
+                          lift(spot, ...step);
+                        }}
+                      />
+                    ))}
                 {!pen && !placing && (
                   <ItemHandles
                     items={doc.items.filter((i) => i.page === page)}
@@ -532,13 +587,45 @@ export function Paper({
                       style={{
                         left: `${(b.x / size.width) * 100}%`,
                         top: `${(b.y / size.height) * 100}%`,
-                        width: `${(BOX_WIDTH / size.width) * 100}%`,
+                        width: `${((b.w ?? BOX_WIDTH) / size.width) * 100}%`,
                       }}
                       onClick={() => {
                         setPicked(b.id);
                       }}
                       onPointerDown={(e) => {
-                        drag(e, b);
+                        drag(e, (dx, dy) => {
+                          move(b.id, b.x + dx, b.y + dy);
+                        });
+                      }}
+                      onContextMenu={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setPicked(b.id);
+                        setMenu({
+                          x: e.clientX,
+                          y: e.clientY,
+                          items: [
+                            {
+                              label: tr("ทำสำเนากล่อง", "Duplicate box"),
+                              disabled: doc.boxes.length >= MAX_BOXES,
+                              run: () => {
+                                const copy = { ...b, id: crypto.randomUUID(), y: b.y + 24 };
+                                onBoxes([...doc.boxes, copy]);
+                                setPicked(copy.id);
+                              },
+                            },
+                            {
+                              label: tr("ลบกล่อง", "Delete box"),
+                              run: () => {
+                                setPicked("");
+                                onBoxes(
+                                  doc.boxes.filter((other) => other !== b),
+                                  tr("ลบกล่องข้อความแล้ว", "Deleted the text box"),
+                                );
+                              },
+                            },
+                          ],
+                        });
                       }}
                       onKeyDown={(e) => {
                         const step = MOVES[e.key];

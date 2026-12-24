@@ -7,7 +7,8 @@ import { toStrokes, type Stroke } from "./pen";
 
 /** Words placed by hand on one page, at CSS px from its top left corner. */
 export const MAX_PAGES = 20;
-export type Box = { id: string; page: number; x: number; y: number; text: string };
+/** w is set when a typed line was lifted out, so that it keeps wrapping as it did */
+export type Box = { id: string; page: number; x: number; y: number; text: string; w?: number };
 
 export type Doc = Note & {
   strokes: Stroke[];
@@ -58,8 +59,9 @@ export const newDoc = (parts: Partial<Doc> = {}): Doc => ({
 const toBoxes = (value: unknown): Box[] =>
   (Array.isArray(value) ? (value as unknown[]) : [])
     .filter((box): box is Box => {
-      const { id, page, x, y, text } = (box ?? {}) as Partial<Box>;
+      const { id, page, x, y, text, w } = (box ?? {}) as Partial<Box>;
       return (
+        (w === undefined || (Number.isFinite(w) && w > 0 && w <= 2000)) &&
         typeof id === "string" &&
         typeof text === "string" &&
         [page, x, y].every((n) => Number.isInteger(n) && (n as number) >= 0 && (n as number) < 2000)
