@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import {
   CloudRain,
   Droplets,
@@ -115,8 +116,6 @@ const BATS_LIGHT = ["--em-ink-950", "--em-ink-800", "--em-gold-500"] as const;
  */
 export function Ambience({ rich = false }: { rich?: boolean }) {
   const { season, dark } = useAmbience();
-  const rainColors = useTokenColors(dark ? RAIN_DARK : RAIN_LIGHT);
-  const batColors = useTokenColors(dark ? BATS_DARK : BATS_LIGHT);
   const [reduced, setReduced] = useState(true);
   useEffect(() => {
     // no matchMedia (test DOMs, very old embedded browsers): stay off, as if motion were reduced
@@ -129,6 +128,14 @@ export function Ambience({ rich = false }: { rich?: boolean }) {
     return () => q.removeEventListener("change", on);
   }, []);
   if (!season || reduced) return null;
+  // on <body>: a header with backdrop-filter is the containing block of its fixed children, so a
+  // sky rendered from inside it (HubSwitcher) would be trapped in the header
+  return createPortal(<Sky season={season} dark={dark} rich={rich} />, document.body);
+}
+
+function Sky({ season, dark, rich }: { season: Season; dark: boolean; rich: boolean }) {
+  const rainColors = useTokenColors(dark ? RAIN_DARK : RAIN_LIGHT);
+  const batColors = useTokenColors(dark ? BATS_DARK : BATS_LIGHT);
   if (rich && season === "rain") {
     const [calm = "", mid = "", hot = ""] = rainColors ?? [];
     return rainColors ? (
