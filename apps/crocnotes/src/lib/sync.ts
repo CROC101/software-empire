@@ -56,6 +56,7 @@ export const sampleDoc = (doc: Doc) =>
   !doc.title &&
   (!doc.text || doc.text === sample.text) &&
   !doc.boxes.length &&
+  !doc.comments.length &&
   !doc.items.length &&
   !doc.strokes.length;
 

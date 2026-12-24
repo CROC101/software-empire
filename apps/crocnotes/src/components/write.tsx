@@ -441,8 +441,12 @@ export function Write({
           if (undoText) replace({ items }, undoText);
           else change({ items });
         }}
-        onArrange={({ strokes, boxes, items, pages }, undoText) => {
-          replace({ strokes, boxes, items, pages }, undoText);
+        onArrange={({ pages, ...layers }, undoText) => {
+          replace({ ...layers, pages }, undoText);
+        }}
+        onComments={(comments, undoText) => {
+          if (undoText) replace({ comments }, undoText);
+          else change({ comments });
         }}
         onLift={(text, boxes) => {
           change({ text, boxes });

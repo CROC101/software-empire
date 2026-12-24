@@ -26,7 +26,17 @@ import {
   useRef,
 } from "react";
 import { boxSheets, liftLine, withBoxes } from "@/lib/compose";
-import { BOX_WIDTH, MAX_BOX_TEXT, MAX_BOXES, MAX_PAGES, type Box, type Doc } from "@/lib/doc";
+import {
+  BOX_WIDTH,
+  MAX_BOX_TEXT,
+  MAX_BOXES,
+  MAX_PAGES,
+  type Box,
+  type Doc,
+  MAX_COMMENT,
+  MAX_COMMENTS,
+  type Comment,
+} from "@/lib/doc";
 import { place, withItems, type Item } from "@/lib/items";
 import { INKS, MARKERS, millimetres, pageOf, a4, write, type Spot, type Hand } from "@/lib/ink";
 import { NAME } from "@/lib/name";
@@ -79,6 +89,7 @@ export function Paper({
   onItems,
   onPages,
   onArrange,
+  onComments,
   onMessage,
   tools,
   view,
@@ -99,6 +110,7 @@ export function Paper({
   onLift: (text: string, boxes: Box[]) => void;
   onPages: (pages: number) => void;
   onArrange: (next: Layers & { pages: number }, undoText: string) => void;
+  onComments: (comments: Comment[], undoText?: string) => void;
   history: { undo: () => void; redo: () => void; canUndo: boolean; canRedo: boolean };
   onMessage: (message: Message) => void;
 }) {
@@ -180,6 +192,7 @@ export function Paper({
   const [placing, setPlacing] = useState(false);
   const [picked, setPicked] = useState("");
   const box = doc.boxes.find((b) => b.id === picked);
+  const comment = doc.comments.find((c) => c.id === picked);
   const item = doc.items.find((i) => i.id === picked);
   const [adding, setAdding] = useState(false);
   const [target, setTarget] = useState(0);
@@ -501,6 +514,46 @@ export function Paper({
             </Button>
           </>
         )}
+        {comment && (
+          <div className="gn-box-edit">
+            <label>
+              {tr("คอมเมนต์ (ไม่ติดไปตอนส่งออก)", "Comment (not exported)")}
+              <textarea
+                ref={ready}
+                key={comment.id}
+                value={comment.text}
+                maxLength={MAX_COMMENT}
+                onChange={(e) => {
+                  onComments(
+                    doc.comments.map((c) => (c === comment ? { ...c, text: e.target.value } : c)),
+                  );
+                }}
+              />
+            </label>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setPicked("");
+                onComments(
+                  doc.comments.filter((c) => c !== comment),
+                  tr("ลบคอมเมนต์แล้ว", "Deleted the comment"),
+                );
+              }}
+            >
+              {tr("ลบคอมเมนต์", "Delete comment")}
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                setPicked("");
+              }}
+            >
+              {tr("เสร็จแล้ว", "Done")}
+            </Button>
+          </div>
+        )}
         {box && (
           <div className="gn-box-edit">
             <label>
@@ -636,6 +689,16 @@ export function Paper({
                         onPages(count + 1);
                       },
                     },
+                    {
+                      label: tr("ใส่คอมเมนต์ตรงนี้", "Comment here"),
+                      disabled: !spot || doc.comments.length >= MAX_COMMENTS,
+                      run: () => {
+                        if (!spot) return;
+                        const id = crypto.randomUUID();
+                        onComments([...doc.comments, { id, page, ...spot, text: "" }]);
+                        setPicked(id);
+                      },
+                    },
                     pasteMenu(doc.items, page, spot, onItems),
                     { label: tr("เลิกทำ", "Undo"), disabled: !history.canUndo, run: history.undo },
                     { label: tr("ทำซ้ำ", "Redo"), disabled: !history.canRedo, run: history.redo },
@@ -655,6 +718,27 @@ export function Paper({
                   backgroundSize: `${2400 / size.width}% ${2400 / size.height}%`,
                 }}
               >
+                {doc.comments
+                  .filter((c) => c.page === page)
+                  .map((c, n) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      className="gn-comment"
+                      aria-pressed={c.id === picked}
+                      aria-label={`${tr("คอมเมนต์", "Comment")} ${n + 1}: ${c.text}`}
+                      title={c.text}
+                      style={{
+                        left: `${(c.x / size.width) * 100}%`,
+                        top: `${(c.y / size.height) * 100}%`,
+                      }}
+                      onClick={() => {
+                        setPicked(c.id);
+                      }}
+                    >
+                      {n + 1}
+                    </button>
+                  ))}
                 <Page
                   svg={under(
                     withBoxes(

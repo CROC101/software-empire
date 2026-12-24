@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { arrange } from "./arrange";
+import { toDoc } from "./doc";
 import { newItem } from "./items";
 
 describe("arranging pages", () => {
@@ -8,6 +9,7 @@ describe("arranging pages", () => {
   const layers = {
     strokes: [{ page: 1, ink: "red" as const, d: "M0 0L1 1" }],
     boxes: [],
+    comments: [],
     items: [item],
   };
 
@@ -25,5 +27,13 @@ describe("arranging pages", () => {
   it("refuses a copy that does not fit", () => {
     const full = { ...layers, items: Array.from({ length: 31 }, () => newItem("rect", 0, size)) };
     expect(arrange(full, [0, 0])).toBeNull();
+  });
+});
+
+describe("stored comments", () => {
+  it("drops what makes no sense", () => {
+    const good = { id: "a", page: 0, x: 1, y: 2, text: "ok" };
+    const bad = [{ ...good, page: 99 }, { ...good, x: "1" }, { ...good, id: 3 }, null];
+    expect(toDoc({ text: "", comments: [good, ...bad] }).comments).toEqual([good]);
   });
 });

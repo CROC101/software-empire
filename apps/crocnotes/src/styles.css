@@ -2529,6 +2529,25 @@ body {
   gap: 0.75rem;
   margin-bottom: 0.75rem;
 }
+.gn-comment {
+  position: absolute;
+  z-index: 2;
+  translate: -50% -50%;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50% 50% 50% 0;
+  background: #fbbf24;
+  color: #111;
+  font-weight: 700;
+}
+.gn-comment[aria-pressed="true"] {
+  outline: 2px solid var(--gn-red);
+}
+@media print {
+  .gn-comment {
+    display: none;
+  }
+}
 .gn-layers {
   list-style: none;
   padding: 0;

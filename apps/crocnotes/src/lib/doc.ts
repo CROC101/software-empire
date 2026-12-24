@@ -10,7 +10,13 @@ export const MAX_PAGES = 20;
 /** w is set when a typed line was lifted out, so that it keeps wrapping as it did */
 export type Box = { id: string; page: number; x: number; y: number; text: string; w?: number };
 
+/** A note to yourself pinned on a page: shown on screen only, never exported or printed. */
+export type Comment = { id: string; page: number; x: number; y: number; text: string };
+export const MAX_COMMENTS = 50;
+export const MAX_COMMENT = 500;
+
 export type Doc = Note & {
+  comments: Comment[];
   strokes: Stroke[];
   boxes: Box[];
   items: Item[];
@@ -49,6 +55,7 @@ export const newDoc = (parts: Partial<Doc> = {}): Doc => ({
   look: LOOK,
   strokes: [],
   boxes: [],
+  comments: [],
   items: [],
   pages: 1,
   folder: "",
@@ -71,6 +78,26 @@ const toBoxes = (value: unknown): Box[] =>
     .map((box) => ({ ...box, text: box.text.slice(0, MAX_BOX_TEXT) }));
 
 /** Work from storage: anything unusable becomes the default. */
+function toComments(value: unknown): Comment[] {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, MAX_COMMENTS).flatMap((one: unknown): Comment[] => {
+    const c = (typeof one === "object" && one ? one : {}) as Partial<Comment>;
+    const { id, page, x, y, text } = c;
+    if (typeof id !== "string" || typeof text !== "string") return [];
+    if (!Number.isInteger(page) || (page as number) < 0 || (page as number) >= MAX_PAGES) return [];
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return [];
+    return [
+      {
+        id,
+        page: page as number,
+        x: x as number,
+        y: y as number,
+        text: text.slice(0, MAX_COMMENT),
+      },
+    ];
+  });
+}
+
 export function toDoc(value: unknown): Doc {
   const raw = (typeof value === "object" && value ? value : {}) as Partial<Doc>;
   if (typeof raw.text !== "string") return newDoc({ text: SAMPLE });
@@ -83,6 +110,7 @@ export function toDoc(value: unknown): Doc {
     look: toLook(raw.look),
     strokes: toStrokes(raw.strokes),
     boxes: toBoxes(raw.boxes),
+    comments: toComments(raw.comments),
     items: toItems(raw.items),
     pages: Number.isInteger(raw.pages) ? Math.min(MAX_PAGES, Math.max(1, raw.pages as number)) : 1,
     folder: typeof raw.folder === "string" ? raw.folder.slice(0, 40) : "",
