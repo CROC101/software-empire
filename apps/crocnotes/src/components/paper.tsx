@@ -391,6 +391,7 @@ export function Paper({
                     <path key={i} d={nib(stroke.d, PEN, 0, stroke.press)} fill={INKS[stroke.ink]} />
                   ))}
                 </Ink>
+                {grid && <Ruler width={size.width} height={size.height} />}
                 {placing && (
                   <button
                     type="button"
@@ -590,5 +591,35 @@ function Export({
         {busy ? tr("กำลังทำไฟล์", "Making the file") : tr("ดาวน์โหลด", "Download")}
       </Button>
     </>
+  );
+}
+
+/** Marks every 20 units of the page along the top and left edges, numbered every 100. */
+function Ruler({ width, height }: { width: number; height: number }) {
+  const marks = (length: number) =>
+    Array.from({ length: Math.ceil(length / 20) }, (_, i) => i * 20);
+  return (
+    <svg className="gn-ruler" viewBox={`0 0 ${width} ${height}`} aria-hidden>
+      {marks(width).map((x) => (
+        <path key={x} d={`M${x} 0V${x % 100 ? 6 : 12}`} />
+      ))}
+      {marks(height).map((y) => (
+        <path key={y} d={`M0 ${y}H${y % 100 ? 6 : 12}`} />
+      ))}
+      {marks(width)
+        .filter((x) => x && !(x % 100))
+        .map((x) => (
+          <text key={x} x={x + 2} y={22}>
+            {x}
+          </text>
+        ))}
+      {marks(height)
+        .filter((y) => y && !(y % 100))
+        .map((y) => (
+          <text key={y} x={14} y={y + 4}>
+            {y}
+          </text>
+        ))}
+    </svg>
   );
 }

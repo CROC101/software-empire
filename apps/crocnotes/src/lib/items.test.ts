@@ -112,3 +112,11 @@ describe("items", () => {
     expect(svg).toContain("clip-path=");
   });
 });
+
+it("an animated GIF stays on the page", () => {
+  const gif = {
+    ...newItem("image", 0, { width: 794, height: 1123 }),
+    src: "data:image/gif;base64,R0lGOD==",
+  };
+  expect(toItems([gif])[0]?.src).toBe(gif.src);
+});

@@ -71,7 +71,7 @@ export const MAX_DATA = 600;
 /** A synced document may hold 2 MB: pictures get most of it. */
 export const MAX_PICTURES = 1_500_000;
 const MIN = 16;
-const PICTURE = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/;
+const PICTURE = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+=*$/;
 
 type Size = { width: number; height: number };
 

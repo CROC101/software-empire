@@ -2270,7 +2270,19 @@ body {
     linear-gradient(90deg, rgb(59 130 246 / 0.25) 1px, transparent 1px);
   background-size: inherit;
 }
+.gn-paper > .gn-ruler {
+  pointer-events: none;
+  stroke: rgb(59 130 246 / 0.8);
+  font:
+    11px system-ui,
+    sans-serif;
+}
+.gn-ruler text {
+  fill: rgb(37 99 235);
+  stroke: none;
+}
 @media print {
+  .gn-paper > .gn-ruler,
   .gn-paper[data-grid]::after {
     display: none;
   }

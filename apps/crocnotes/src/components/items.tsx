@@ -113,6 +113,16 @@ const ALIGNS: [Align, string][] = [
   ["bottom", tr("ชิดล่าง", "Bottom")],
 ];
 
+const asDataUrl = (file: File) =>
+  new Promise<string>((done, fail) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      done(reader.result as string);
+    };
+    reader.onerror = fail;
+    reader.readAsDataURL(file);
+  });
+
 /** The things that can be added. New ones go on `page`. */
 export function AddItems({
   page,
@@ -135,7 +145,9 @@ export function AddItems({
   };
   async function picture(file: File) {
     try {
-      const src = await shrink(file, 900, "image/webp");
+      // a GIF is kept as it is, or it would stop moving
+      const src =
+        file.type === "image/gif" ? await asDataUrl(file) : await shrink(file, 900, "image/webp");
       const used = items.reduce((sum, item) => sum + item.src.length, 0);
       if (used + src.length > MAX_PICTURES) {
         onFail(tr("รูปในเอกสารนี้เต็มแล้ว", "This document has no room for more pictures"));
