@@ -13,9 +13,11 @@ import {
   MAX_PICTURES,
   newItem,
   outline,
+  paste,
   place,
   reorder,
   resize,
+  restyle,
   SHAPES,
   snap,
   type Align,
@@ -27,6 +29,7 @@ import { collage, layout, layoutNames, recolour, theme, THEMES } from "@/lib/tem
 import { loadBrand, saveBrand } from "@/lib/brand";
 import type { EFFECTS, FONTS } from "@/lib/title";
 import { FileButton } from "./controls";
+import type { MenuItem } from "./desk";
 import { PictureTools } from "./picture";
 import { SignaturePad } from "./signature";
 import { shrink } from "./look";
@@ -122,6 +125,103 @@ const asDataUrl = (file: File) =>
     reader.onerror = fail;
     reader.readAsDataURL(file);
   });
+
+/** What was last copied. Kept outside React so that it travels between documents. */
+let copied: Item | null = null;
+let styled: Item | null = null;
+
+/** `hot` is the key that goes with Ctrl (or Cmd) on a focused item. */
+type ItemAction = MenuItem & { hot?: string };
+
+/** What a right click on an item offers, as in a design canvas. */
+export function itemMenu(
+  item: Item,
+  items: Item[],
+  size: Size,
+  onItems: (items: Item[], undoText?: string) => void,
+): ItemAction[] {
+  const change = (next: Item[]) => {
+    if (next !== items) onItems(next);
+  };
+  return [
+    {
+      label: tr("คัดลอก · Ctrl+C", "Copy · Ctrl+C"),
+      hot: "c",
+      run: () => {
+        copied = item;
+      },
+    },
+    {
+      label: tr("คัดลอกสไตล์ · Ctrl+Alt+C", "Copy style · Ctrl+Alt+C"),
+      hot: "alt+c",
+      run: () => {
+        styled = item;
+      },
+    },
+    {
+      label: tr("วาง · Ctrl+V", "Paste · Ctrl+V"),
+      hot: "v",
+      disabled: !copied,
+      run: () => {
+        if (copied) change(paste(items, copied, item.page));
+      },
+    },
+    {
+      label: tr("วางสไตล์ · Ctrl+Alt+V", "Paste style · Ctrl+Alt+V"),
+      hot: "alt+v",
+      disabled: !styled || item.locked,
+      run: () => {
+        if (styled) change(restyle(items, item.id, styled));
+      },
+    },
+    {
+      label: tr("ทำสำเนา · Ctrl+D", "Duplicate · Ctrl+D"),
+      hot: "d",
+      run: () => {
+        change(paste(items, item, item.page));
+      },
+    },
+    {
+      label: tr("ลบ · Delete", "Delete · Delete"),
+      disabled: item.locked,
+      run: () => {
+        onItems(
+          items.filter((i) => i !== item),
+          tr("ลบแล้ว", "Deleted"),
+        );
+      },
+    },
+    { label: tr("ขึ้นหน้า", "Forward"), run: () => change(reorder(items, item.id, 1)) },
+    { label: tr("ลงหลัง", "Back"), run: () => change(reorder(items, item.id, -1)) },
+    { label: tr("หน้าสุด", "To front"), run: () => change(reorder(items, item.id, 1, true)) },
+    { label: tr("หลังสุด", "To back"), run: () => change(reorder(items, item.id, -1, true)) },
+    ...ALIGNS.map(([to, label]) => ({
+      label: tr(`จัด${label}`, `Align: ${label.toLowerCase()}`),
+      disabled: item.locked,
+      run: () => change(place(items, align(item, to, size))),
+    })),
+    {
+      label: item.locked ? tr("ปลดล็อก", "Unlock") : tr("ล็อก", "Lock"),
+      run: () => change(place(items, { ...item, locked: !item.locked })),
+    },
+  ];
+}
+
+/** "Paste here" for a right click on the paper itself. */
+export function pasteMenu(
+  items: Item[],
+  page: number,
+  spot: { x: number; y: number } | undefined,
+  onItems: (items: Item[]) => void,
+): MenuItem {
+  return {
+    label: tr("วางตรงนี้", "Paste here"),
+    disabled: !copied || !spot,
+    run: () => {
+      if (copied && spot) onItems(paste(items, copied, page, spot.x, spot.y));
+    },
+  };
+}
 
 /** The things that can be added. New ones go on `page`. */
 export function AddItems({
@@ -237,6 +337,8 @@ export function ItemHandles({
   onPick,
   onItem,
   onRemove,
+  actions,
+  onMenu,
   grid,
 }: {
   items: Item[];
@@ -245,6 +347,8 @@ export function ItemHandles({
   onPick: (id: string) => void;
   onItem: (item: Item) => void;
   onRemove: (item: Item) => void;
+  actions: (item: Item) => ItemAction[];
+  onMenu: (item: Item, x: number, y: number) => void;
   grid: boolean;
 }) {
   const drag = (e: PointerEvent<HTMLElement>, item: Item, corner: boolean) => {
@@ -307,9 +411,24 @@ export function ItemHandles({
         rotate: `${item.turn}deg`,
       }}
       onPointerDown={(e) => {
-        drag(e, item, false);
+        if (e.button === 0) drag(e, item, false);
+      }}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onPick(item.id);
+        onMenu(item, e.clientX, e.clientY);
       }}
       onKeyDown={(e) => {
+        if (e.ctrlKey || e.metaKey) {
+          // by place on the keyboard, so that a Thai layout works too
+          const hot = `${e.altKey ? "alt+" : ""}${e.code.replace("Key", "").toLowerCase()}`;
+          const action = actions(item).find((a) => a.hot === hot);
+          if (!action) return;
+          e.preventDefault();
+          if (!action.disabled) action.run();
+          return;
+        }
         const step = e.shiftKey ? 1 : 8;
         const move = {
           ArrowLeft: [-step, 0],
@@ -539,17 +658,7 @@ export function ItemBar({
       {act(
         tr("ทำสำเนา", "Duplicate"),
         () => {
-          onItems([
-            ...items,
-            {
-              ...item,
-              id: crypto.randomUUID(),
-              x: item.x + 24,
-              y: item.y + 24,
-              locked: false,
-              group: "",
-            },
-          ]);
+          onItems(paste(items, item, item.page));
         },
         items.length >= MAX_ITEMS ||
           items.reduce((sum, i) => sum + i.src.length, item.src.length) > MAX_PICTURES,

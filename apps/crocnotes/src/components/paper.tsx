@@ -46,7 +46,7 @@ import { INK_NAMES, MARKER_NAMES, NIB_NAMES } from "@/lib/words";
 import { Choice, Dialog, type Message } from "./controls";
 import { Ink } from "./ink";
 import { Present } from "./present";
-import { AddItems, ItemBar, ItemHandles, Layouts } from "./items";
+import { AddItems, ItemBar, ItemHandles, Layouts, itemMenu, pasteMenu } from "./items";
 
 const MOVES: Record<string, [number, number]> = {
   ArrowLeft: [-8, 0],
@@ -621,6 +621,7 @@ export function Paper({
                         onPages(count + 1);
                       },
                     },
+                    pasteMenu(doc.items, page, spot, onItems),
                     { label: tr("เลิกทำ", "Undo"), disabled: !history.canUndo, run: history.undo },
                     { label: tr("ทำซ้ำ", "Redo"), disabled: !history.canRedo, run: history.redo },
                   ],
@@ -773,6 +774,10 @@ export function Paper({
                     grid={grid}
                     picked={picked}
                     onPick={setPicked}
+                    actions={(it) => itemMenu(it, doc.items, size, onItems)}
+                    onMenu={(it, x, y) => {
+                      setMenu({ x, y, items: itemMenu(it, doc.items, size, onItems) });
+                    }}
                     onItem={(next) => {
                       onItems(place(doc.items, next));
                     }}

@@ -345,6 +345,31 @@ export function place(items: Item[], next: Item): Item[] {
   });
 }
 
+/** A copy of `from` on `page`; the list comes back unchanged when the document is full. */
+export function paste(items: Item[], from: Item, page: number, x = from.x, y = from.y): Item[] {
+  const used = items.reduce((sum, i) => sum + i.src.length, from.src.length);
+  if (items.length >= MAX_ITEMS || used > MAX_PICTURES) return items;
+  // never exactly on top of another: it would look as if nothing happened
+  let [left, top] = [x, y];
+  while (items.some((i) => i.page === page && i.x === left && i.y === top)) {
+    left += 24;
+    top += 24;
+  }
+  const copy = { ...from, id: crypto.randomUUID(), page, x: left, y: top };
+  return [...items, { ...copy, locked: false, group: "" }];
+}
+
+/** Gives one item the look of another; effects and frames only between things of one kind. */
+export function restyle(items: Item[], id: string, from: Item): Item[] {
+  return items.map((i) => {
+    if (i.id !== id || i.locked) return i;
+    const { fill, line, weight, solid, style, frame } = from;
+    const paint = from.kind === "image" || i.kind === "image" ? {} : { fill, line, weight };
+    const same = i.kind === from.kind ? { style, frame } : {};
+    return { ...i, ...paint, ...same, solid };
+  });
+}
+
 /** Ties an item to everything its box touches, and to the groups those already belong to. */
 export function group(items: Item[], id: string): Item[] {
   const item = items.find((i) => i.id === id);

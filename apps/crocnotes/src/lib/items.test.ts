@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { LOOK, write } from "./ink";
-import { align, group, KINDS, newItem, place, reorder, resize, toItems, withItems } from "./items";
+import {
+  align,
+  group,
+  KINDS,
+  newItem,
+  place,
+  reorder,
+  resize,
+  toItems,
+  withItems,
+  paste,
+  restyle,
+} from "./items";
 import { CHARTS, rows } from "./blocks";
 import { layout, layoutNames, theme } from "./templates";
 
@@ -24,6 +36,20 @@ describe("items", () => {
     expect(item).toMatchObject({ fill: "#bfe3ff", w: 200, turn: 0 });
     expect(toItems([newItem("image", 0, size, { src: 'https://x/"a' })])).toEqual([]);
     expect(toItems([{ id: "a", kind: "script" }, null])).toEqual([]);
+  });
+
+  it("pastes beside what is there, and carries a look across", () => {
+    const rect = newItem("rect", 0, size, { fill: "#ff0000", solid: 50, locked: true, group: "g" });
+    const two = paste([rect], rect, 0);
+    expect(two[1]).toMatchObject({ x: rect.x + 24, y: rect.y + 24, locked: false, group: "" });
+    expect(two[1]?.id).not.toBe(rect.id);
+    const full = Array.from({ length: 60 }, () => rect);
+    expect(paste(full, rect, 0)).toBe(full);
+    const oval = newItem("ellipse", 0, size);
+    const picture = newItem("image", 0, size, { src: "data:image/png;base64,AAAA" });
+    expect(restyle([oval], oval.id, rect)[0]).toMatchObject({ fill: "#ff0000", solid: 50 });
+    expect(restyle([picture], picture.id, rect)[0]).toMatchObject({ fill: "", solid: 50 });
+    expect(restyle([rect], rect.id, oval)[0]).toBe(rect);
   });
 
   it("keeps the top left corner of a turned item while resizing", () => {
