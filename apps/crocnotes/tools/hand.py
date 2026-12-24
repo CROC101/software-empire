@@ -1,4 +1,4 @@
-"""Turns Sriracha (SIL OFL 1.1, apps/versus/public/fonts) into src/lib/hand.json, the default handwriting.
+"""Turns Playpen Sans Thai Light (SIL OFL 1.1, apps/canva/public/fonts) into src/lib/hand.json, the default handwriting.
 
 Run from apps/crocnotes after changing the font: python tools/hand.py   (needs: fonttools, brotli)
 Outlines are 1000 units per em, y down, baseline at 0. Marks keep the place the font draws them:
@@ -6,10 +6,13 @@ left of the pen, over the letter before them. "up" moves the marks of a letter w
 (ป ฝ ฟ) away from that tail. "ญ-" and "ฐ-" are the forms without a foot.
 """
 import json
+import re
 from fontTools.pens.basePen import BasePen
 from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
 
-font = TTFont("../versus/public/fonts/Sriracha-Regular.woff2")
+# 300 is about as thin as a ballpoint line
+font = instantiateVariableFont(TTFont("../canva/public/fonts/PlaypenSansThai-Variable.ttf"), {"wght": 300})
 glyph_set, cmap = font.getGlyphSet(), font.getBestCmap()
 
 
@@ -36,11 +39,11 @@ class Pen(BasePen):
         self.d += "Z"
 
 
-def draw(name):
+def draw(name, glyphs=glyph_set):
     pen = Pen()
-    glyph_set[name].draw(pen)
+    glyphs[name].draw(pen)
     xs, ys = [x for x, _ in pen.xy] or [0], [y for _, y in pen.xy] or [0]
-    return {"d": pen.d, "w": glyph_set[name].width, "box": [min(xs), min(ys), max(xs), max(ys)]}
+    return {"d": pen.d, "w": glyphs[name].width, "box": [min(xs), min(ys), max(xs), max(ys)]}
 
 
 def tails():
@@ -48,7 +51,7 @@ def tails():
     for lookup in font["GPOS"].table.LookupList.Lookup:
         for sub in lookup.SubTable:
             sub = getattr(sub, "ExtSubTable", sub)
-            if type(sub).__name__ != "MarkBasePos":
+            if type(sub).__name__ != "MarkBasePos" or cmap[0xE34] not in sub.MarkCoverage.glyphs:
                 continue
             mark = sub.MarkArray.MarkRecord[sub.MarkCoverage.glyphs.index(cmap[0xE34])].MarkAnchor
             for name, base in zip(sub.BaseCoverage.glyphs, sub.BaseArray.BaseRecord):
@@ -57,11 +60,23 @@ def tails():
 
 
 chars = [*range(33, 127), *range(0xE01, 0xE3B), *range(0xE3F, 0xE5C), *map(ord, "–—…“”‘’•×÷°")]
-hand = {chr(c): draw(cmap[c]) for c in chars if c != 0xE33}  # ำ is written as ํ + า
-hand["ญ-"], hand["ฐ-"] = draw("yoYingthai.less"), draw("thoThanthai.less")
+hand = {chr(c): draw(cmap[c]) for c in chars if c != 0xE33 and c in cmap}  # ำ is written as ํ + า
+# the few signs Playpen lacks (฿ among them) stay in Sriracha
+spare = TTFont("../versus/public/fonts/Sriracha-Regular.woff2")
+for c in chars:
+    if c != 0xE33 and c not in cmap and c in spare.getBestCmap():
+        hand[chr(c)] = draw(spare.getBestCmap()[c], spare.getGlyphSet())
+# Playpen has no footless ญ and ฐ: drop the strokes that lie wholly under the baseline
+for char in "ญฐ":
+    strokes = [s + "Z" for s in hand[char]["d"].split("Z") if s]
+    body = [s for s in strokes if min(int(y) for y in re.findall(r"-?\d+ (-?\d+)", s)) < -40]
+    assert 0 < len(body) < len(strokes), char
+    xy = [(int(x), int(y)) for x, y in re.findall(r"(-?\d+) (-?\d+)", "".join(body))]
+    xs, ys = zip(*xy)
+    hand[char + "-"] = {**hand[char], "d": "".join(body), "box": [min(xs), min(ys), max(xs), max(ys)]}
 for name, up in tails():
     for char, glyph in hand.items():
-        if len(char) == 1 and cmap[ord(char)] == name and abs(up) > 40:
+        if len(char) == 1 and cmap.get(ord(char)) == name and abs(up) > 40:
             glyph["up"] = up
 with open("src/lib/hand.json", "w", encoding="utf-8", newline="\n") as out:
     out.write("{\n" + ",\n".join(f"{json.dumps(k, ensure_ascii=False)}: {json.dumps(v)}" for k, v in hand.items()) + "\n}\n")

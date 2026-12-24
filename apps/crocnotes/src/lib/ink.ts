@@ -133,13 +133,13 @@ function random(seed: number) {
 function bend(d: string, seed: number, much: number) {
   const next = random(seed);
   const wave = () => ({
-    size: (7 + next() * 9) * much,
+    size: (10 + next() * 12) * much,
     pace: 150 + next() * 130,
     start: next() * 6.3,
   });
   const [a, b] = [wave(), wave()];
-  const lean = (next() - 0.5) * 0.09 * much;
-  const wide = 1 + (next() - 0.5) * 0.08 * much;
+  const lean = (next() - 0.5) * 0.14 * much;
+  const wide = 1 + (next() - 0.5) * 0.13 * much;
   return d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, sx: string, sy: string) => {
     const [x, y] = [Number(sx), Number(sy)];
     const bx = x * wide - y * lean + a.size * Math.sin(y / a.pace + a.start);
@@ -312,7 +312,7 @@ export function write(text: string, look: Look, own: Hand = {}, sheet: Sheet = a
       const nth = (seen.get(word) ?? 0) + 1;
       seen.set(word, nth);
       const next = random(hash(`${look.seed} ${word} ${nth}`));
-      const lift = (next() - 0.5) * 26 * wander;
+      const lift = (next() - 0.5) * 34 * wander;
       // the pen stays heavy or light for a whole word and changes a little inside it
       const heavy = next();
       let base: { glyph: Glyph; end: number; top: number } | undefined;
