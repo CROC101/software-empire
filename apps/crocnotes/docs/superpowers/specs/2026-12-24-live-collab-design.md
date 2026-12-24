@@ -21,7 +21,7 @@ Workshops where several people edit one document at the same time. Borrow Canva'
 
 ## Next batch: features Canva has and CrocNotes lacks
 
-Timer, page notes, zoom, rulers and grid guides, view-only link. Forms, mockups, video, audio tracks and 3D are left out until asked.
+Timer, zoom, ruler and grid already existed (checked 2026-12-24); page notes added. View-only link not built: a room without a server check cannot enforce it. Forms, mockups, video, audio tracks and 3D are left out until asked.
 
 ## Limits
 

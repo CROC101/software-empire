@@ -10,12 +10,14 @@ describe("arranging pages", () => {
     strokes: [{ page: 1, ink: "red" as const, d: "M0 0L1 1" }],
     boxes: [],
     comments: [],
+    notes: [{ id: "n", page: 1, text: "say hi" }],
     items: [item],
   };
 
   it("swaps, copies and removes what lies on the pages", () => {
     const swapped = arrange(layers, [1, 0]);
     expect(swapped?.strokes[0]?.page).toBe(0);
+    expect(swapped?.notes[0]?.page).toBe(0);
     expect(swapped?.items[0]).toMatchObject({ id: item.id, page: 1 });
     const copied = arrange(layers, [0, 0, 1]);
     expect(copied?.pages).toBe(3);

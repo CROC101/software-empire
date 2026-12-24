@@ -15,7 +15,12 @@ export type Comment = { id: string; page: number; x: number; y: number; text: st
 export const MAX_COMMENTS = 50;
 export const MAX_COMMENT = 500;
 
+/** What the presenter wants to remember about one page. */
+export type PageNote = { id: string; page: number; text: string };
+export const MAX_PAGE_NOTE = 2000;
+
 export type Doc = Note & {
+  notes: PageNote[];
   comments: Comment[];
   strokes: Stroke[];
   boxes: Box[];
@@ -56,12 +61,28 @@ export const newDoc = (parts: Partial<Doc> = {}): Doc => ({
   strokes: [],
   boxes: [],
   comments: [],
+  notes: [],
   items: [],
   pages: 1,
   folder: "",
   sets: [],
   ...parts,
 });
+
+const toPageNotes = (value: unknown): PageNote[] =>
+  (Array.isArray(value) ? (value as unknown[]) : [])
+    .filter((note): note is PageNote => {
+      const { id, page, text } = (note ?? {}) as Partial<PageNote>;
+      return (
+        typeof id === "string" &&
+        typeof text === "string" &&
+        Number.isInteger(page) &&
+        (page as number) >= 0 &&
+        (page as number) < MAX_PAGES
+      );
+    })
+    .slice(0, MAX_PAGES)
+    .map(({ id, page, text }) => ({ id, page, text: text.slice(0, MAX_PAGE_NOTE) }));
 
 const toBoxes = (value: unknown): Box[] =>
   (Array.isArray(value) ? (value as unknown[]) : [])
@@ -111,6 +132,7 @@ export function toDoc(value: unknown): Doc {
     strokes: toStrokes(raw.strokes),
     boxes: toBoxes(raw.boxes),
     comments: toComments(raw.comments),
+    notes: toPageNotes(raw.notes),
     items: toItems(raw.items),
     pages: Number.isInteger(raw.pages) ? Math.min(MAX_PAGES, Math.max(1, raw.pages as number)) : 1,
     folder: typeof raw.folder === "string" ? raw.folder.slice(0, 40) : "",

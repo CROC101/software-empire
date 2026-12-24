@@ -15,7 +15,9 @@ function stagger(slide: HTMLDivElement | null) {
 export function Present({
   count,
   composed,
+  noteOf,
 }: {
+  noteOf: (page: number) => string;
   count: number;
   composed: (page: number) => string;
 }) {
@@ -174,6 +176,12 @@ export function Present({
           >
             {tr("ตั้งใหม่", "Reset")}
           </Button>
+          {noteOf(page) && (
+            <details>
+              <summary>{tr("โน้ต", "Notes")}</summary>
+              <p className="gn-say">{noteOf(page)}</p>
+            </details>
+          )}
           <form method="dialog">
             <Button size="sm" type="submit" variant="ghost">
               {tr("ปิด", "Close")}

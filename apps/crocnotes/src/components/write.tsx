@@ -479,6 +479,9 @@ export function Write({
           if (undoText) replace({ comments }, undoText);
           else change({ comments });
         }}
+        onNotes={(notes) => {
+          change({ notes });
+        }}
         onLift={(text, boxes) => {
           change({ text, boxes });
         }}

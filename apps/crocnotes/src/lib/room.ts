@@ -3,7 +3,7 @@ import * as Y from "yjs";
 import { MAX_TEXT, toDoc, type Doc } from "./doc";
 import { supabase } from "./supabase";
 
-const LISTS = ["strokes", "boxes", "items", "comments"] as const;
+const LISTS = ["strokes", "boxes", "items", "comments", "notes"] as const;
 const FIELDS = ["title", "look", "pages"] as const;
 type Entry = { v: unknown; at: number };
 

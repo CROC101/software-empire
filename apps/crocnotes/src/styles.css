@@ -2734,3 +2734,22 @@ body {
   font-size: 0.75rem;
   white-space: nowrap;
 }
+
+.gn-page-note textarea {
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.5rem;
+  border: 1px solid rgb(128 128 128 / 0.4);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+}
+.gn-say {
+  max-width: 40rem;
+  white-space: pre-wrap;
+}
+@media print {
+  .gn-page-note {
+    display: none;
+  }
+}

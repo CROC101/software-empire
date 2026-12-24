@@ -1,3 +1,4 @@
+import { MAX_PAGE_NOTE, type PageNote } from "@/lib/doc";
 import type { Cursor, Peer } from "@/lib/room";
 import { tr } from "../lib/lang";
 import { Button } from "@empire/ui";
@@ -91,6 +92,7 @@ export function Paper({
   onPages,
   onArrange,
   onComments,
+  onNotes,
   onMessage,
   tools,
   view,
@@ -116,6 +118,7 @@ export function Paper({
   onPages: (pages: number) => void;
   onArrange: (next: Layers & { pages: number }, undoText: string) => void;
   onComments: (comments: Comment[], undoText?: string) => void;
+  onNotes: (notes: PageNote[]) => void;
   history: { undo: () => void; redo: () => void; canUndo: boolean; canRedo: boolean };
   onMessage: (message: Message) => void;
 }) {
@@ -480,7 +483,11 @@ export function Paper({
               }}
             />
             <LayerList items={doc.items} picked={picked} onPick={setPicked} onItems={onItems} />
-            <Present count={count} composed={composed} />
+            <Present
+              count={count}
+              composed={composed}
+              noteOf={(page) => doc.notes.find((n) => n.page === page)?.text ?? ""}
+            />
           </>
         )}
         {ribbon === "file" && (
@@ -1032,6 +1039,23 @@ export function Paper({
                   SVG
                 </Button>
               </footer>
+              <details className="gn-page-note">
+                <summary>{tr(`โน้ตหน้า ${page + 1}`, `Page ${page + 1} notes`)}</summary>
+                <textarea
+                  aria-label={tr(`โน้ตหน้า ${page + 1}`, `Page ${page + 1} notes`)}
+                  maxLength={MAX_PAGE_NOTE}
+                  rows={3}
+                  value={doc.notes.find((n) => n.page === page)?.text ?? ""}
+                  onChange={(e) => {
+                    const text = e.target.value;
+                    const id = doc.notes.find((n) => n.page === page)?.id ?? crypto.randomUUID();
+                    onNotes([
+                      ...doc.notes.filter((n) => n.page !== page),
+                      ...(text ? [{ id, page, text }] : []),
+                    ]);
+                  }}
+                />
+              </details>
             </article>
           );
         })}
