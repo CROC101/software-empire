@@ -1,12 +1,12 @@
 /** Learn any language: trace it, write it again, hear it and see what it means. */
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { Volume2 } from "lucide-react";
 import { Button } from "@empire/ui";
 import { MAX_TEXT } from "@/lib/doc";
 import { exportSvg, type Format } from "@/lib/export";
 import { INKS } from "@/lib/ink";
 import { lang as mine, tr } from "@/lib/lang";
-import { CODES, measurer, PAGE, sheets, translator, words, wrap } from "@/lib/learn";
+import { CODES, measurer, PAGE, sheets, translator, voicesFor, words, wrap } from "@/lib/learn";
 import { PEN, withStrokes, type Stroke } from "@/lib/pen";
 import { useStored } from "@/lib/stored";
 import { Formats } from "./formats";
@@ -17,13 +17,34 @@ const LANGUAGES = CODES.map((code) => ({ code, name: names.of(code) ?? code })).
   a.name.localeCompare(b.name, mine),
 );
 
+// voices arrive after the page does, and the list is only new when it has changed
+let heard: SpeechSynthesisVoice[] = [];
+const voiceList = () => {
+  const now = "speechSynthesis" in window ? speechSynthesis.getVoices() : [];
+  if (now.map((v) => v.voiceURI).join() !== heard.map((v) => v.voiceURI).join()) heard = now;
+  return heard;
+};
+const onVoices = (changed: () => void) => {
+  if (!("speechSynthesis" in window)) return () => {};
+  speechSynthesis.addEventListener("voiceschanged", changed);
+  return () => {
+    speechSynthesis.removeEventListener("voiceschanged", changed);
+  };
+};
+
 export default function Learn() {
+  const voices = useSyncExternalStore(onVoices, voiceList);
+  const [picked, setPicked] = useState("");
   const [text, setText] = useStored("crocnotes-learn-text", (raw) =>
     typeof raw === "string" ? raw.slice(0, MAX_TEXT) : "こんにちは、元気ですか。",
   );
   const [code, setCode] = useStored("crocnotes-learn-lang", (raw) =>
     typeof raw === "string" && CODES.includes(raw) ? raw : "ja",
   );
+  const spoken = LANGUAGES.filter((l) => voicesFor(voices, l.code).length);
+  const mute = LANGUAGES.filter((l) => !spoken.includes(l));
+  const here = voicesFor(voices, code);
+  const voice = here.find((v) => v.voiceURI === picked) ?? here[0];
   const lines = useMemo(() => wrap(text, code, measurer()), [text, code]);
   const pages = useMemo(() => sheets(lines, code), [lines, code]);
   // traced lines belong to the words under them: new words start on clean paper
@@ -47,8 +68,7 @@ export default function Learn() {
 
   const say = (words: string) => {
     speechSynthesis.cancel();
-    const voice = speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith(code));
-    if (!voice && speechSynthesis.getVoices().length) {
+    if (!voice && voices.length) {
       setNote(
         tr(
           "เครื่องนี้ยังไม่มีเสียงอ่านภาษานี้ เพิ่มได้ในการตั้งค่าเสียงของเครื่อง",
@@ -100,13 +120,39 @@ export default function Learn() {
               setNote("");
             }}
           >
-            {LANGUAGES.map((l) => (
-              <option key={l.code} value={l.code}>
-                {l.name}
-              </option>
-            ))}
+            {[
+              { label: tr("มีเสียงอ่านในเครื่องนี้", "Can be read aloud here"), list: spoken },
+              { label: tr("คัดเขียนได้ ยังไม่มีเสียง", "Writing only, no voice yet"), list: mute },
+            ]
+              .filter((group) => group.list.length)
+              .map((group) => (
+                <optgroup key={group.label} label={group.label}>
+                  {group.list.map((l) => (
+                    <option key={l.code} value={l.code}>
+                      {l.name}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
           </select>
         </label>
+        {voice && (
+          <label>
+            {tr("เสียง AI ที่อ่าน", "AI voice")}
+            <select
+              value={voice.voiceURI}
+              onChange={(e) => {
+                setPicked(e.target.value);
+              }}
+            >
+              {here.map((v) => (
+                <option key={v.voiceURI} value={v.voiceURI}>
+                  {v.name} ({v.lang})
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label>
           {tr("คำหรือประโยคที่อยากฝึก", "Words or sentences to practise")}
           <textarea

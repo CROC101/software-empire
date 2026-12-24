@@ -13,6 +13,10 @@ const SIZE = 52;
 const ROW = 92;
 const RTL = new Set(["ar", "fa", "he", "ps", "sd", "ug", "ur", "yi"]);
 
+/** The device's voices that speak this language: "fi" must not pick up "fil". */
+export const voicesFor = <V extends { lang: string }>(voices: V[], code: string) =>
+  voices.filter((v) => v.lang.toLowerCase().split(/[-_]/)[0] === code);
+
 export const words = (text: string, lang: string) => [
   ...new Set(
     [...new Intl.Segmenter(lang, { granularity: "word" }).segment(text)]

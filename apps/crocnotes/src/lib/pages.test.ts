@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MAX_PAGES, newDoc, toDoc } from "./doc";
 import { LOOK, PAGE, pageOf } from "./ink";
+import { voicesFor } from "./learn";
 import { toLook } from "./link";
 
 describe("added pages", () => {
@@ -25,5 +26,12 @@ describe("paper sizes", () => {
   it("turns an unknown paper into A4", () => {
     expect(toLook({ stock: "toString" }).stock).toBe("a4");
     expect(toLook({ stock: "a3" }).stock).toBe("a3");
+  });
+});
+
+describe("voices", () => {
+  it("matches the whole language code", () => {
+    const voices = [{ lang: "fil-PH" }, { lang: "fi_FI" }, { lang: "FI-fi" }];
+    expect(voicesFor(voices, "fi")).toEqual(voices.slice(1));
   });
 });
