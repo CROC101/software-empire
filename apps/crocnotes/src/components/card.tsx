@@ -1,3 +1,4 @@
+import { tr } from "../lib/lang";
 import { Button } from "@empire/ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Designs } from "@/components/designs";
@@ -76,7 +77,8 @@ export default function CardTab({
         await navigator.share({ files });
       else download(blob, name);
     } catch (reason) {
-      if ((reason as Error).name !== "AbortError") setError("ทำไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง");
+      if ((reason as Error).name !== "AbortError")
+        setError(tr("ทำไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง", "Couldn't make the file. Please try again"));
     }
   }
 
@@ -94,25 +96,28 @@ export default function CardTab({
         <div
           ref={paper}
           role="img"
-          aria-label={`การ์ด${name} เขียนว่า ${card.text.trim() || sample}`}
+          aria-label={tr(
+            `การ์ด${name} เขียนว่า ${card.text.trim() || sample}`,
+            `${name} card that says ${card.text.trim() || sample}`,
+          )}
           dangerouslySetInnerHTML={{ __html: svg }}
         />
       </div>
-      <section aria-label="ทำการ์ด">
+      <section aria-label={tr("ทำการ์ด", "Make a card")}>
         <div className="gn-row gn-between">
-          <h1>เขียนการ์ด</h1>
+          <h1>{tr("เขียนการ์ด", "Write a card")}</h1>
           <Button
             variant="outline"
             onClick={() => {
               setCard({ ...card, seed: card.seed + 1 });
             }}
           >
-            สุ่มลายมือ
+            {tr("สุ่มลายมือ", "Shuffle handwriting")}
           </Button>
         </div>
         {(["to", "from"] as const).map((key) => (
           <label key={key} className="gn-name">
-            {key === "to" ? "ถึง" : "จาก"}
+            {key === "to" ? tr("ถึง", "To") : tr("จาก", "From")}
             <input
               value={card[key]}
               maxLength={MAX_NAME}
@@ -124,7 +129,7 @@ export default function CardTab({
         ))}
         <div className="gn-greeting">
           <div className="gn-row gn-between">
-            <label htmlFor="gn-greeting">คำบนการ์ด</label>
+            <label htmlFor="gn-greeting">{tr("คำบนการ์ด", "Card message")}</label>
             <button
               type="button"
               className="gn-link"
@@ -133,7 +138,7 @@ export default function CardTab({
                 setCard({ ...card, text: rest[Math.floor(Math.random() * rest.length)] ?? "" });
               }}
             >
-              ช่วยคิดให้
+              {tr("ช่วยคิดให้", "Suggest one")}
             </button>
           </div>
           <textarea
@@ -150,15 +155,21 @@ export default function CardTab({
         </div>
         {missing.length > 0 && (
           <div className="gn-missing">
-            <p>ยังไม่มีตัวเขียนของ {missing.join(" ")} จึงเว้นไว้</p>
+            <p>
+              {tr("ยังไม่มีตัวเขียนของ", "No handwriting yet for")} {missing.join(" ")}{" "}
+              {tr("จึงเว้นไว้", "so it was left out")}
+            </p>
             <Button variant="outline" onClick={onRecord}>
-              เขียนเพิ่ม
+              {tr("เขียนเพิ่ม", "Write it")}
             </Button>
           </div>
         )}
         {failed && (
           <p role="alert" className="gn-error">
-            เบราว์เซอร์ไม่ยอมให้บันทึก การ์ดนี้จะหายเมื่อปิดหน้า
+            {tr(
+              "เบราว์เซอร์ไม่ยอมให้บันทึก การ์ดนี้จะหายเมื่อปิดหน้า",
+              "Your browser won't save. This card is lost when you close the page",
+            )}
           </p>
         )}
         {recorded > 0 ? (
@@ -170,17 +181,18 @@ export default function CardTab({
                 onOwn(e.target.checked);
               }}
             />
-            ใช้ลายมือของฉัน ({recorded} ตัว)
+            {tr("ใช้ลายมือของฉัน (", "Use my handwriting (")}
+            {recorded} {tr("ตัว)", "letters)")}
           </label>
         ) : (
           <button type="button" className="gn-link" onClick={onRecord}>
-            ใช้ลายมือของฉันเอง
+            {tr("ใช้ลายมือของฉันเอง", "Use my own handwriting")}
           </button>
         )}
         {(
           [
-            ["rough", "ความหยาบ", ROUGH],
-            ["gap", "ระยะห่าง", GAP],
+            ["rough", tr("ความหยาบ", "Roughness"), ROUGH],
+            ["gap", tr("ระยะห่าง", "Spacing"), GAP],
           ] as const
         ).map(([key, label, range]) => (
           <label key={key} className="gn-slide">
@@ -197,7 +209,7 @@ export default function CardTab({
           </label>
         ))}
         <fieldset className="gn-formats">
-          <legend>ไฟล์</legend>
+          <legend>{tr("ไฟล์", "File")}</legend>
           {FORMATS.map(([key, label]) => (
             <label key={key}>
               <input
@@ -213,7 +225,7 @@ export default function CardTab({
             </label>
           ))}
         </fieldset>
-        <Button onClick={() => void save()}>บันทึก</Button>
+        <Button onClick={() => void save()}>{tr("บันทึก", "Save")}</Button>
         {error && (
           <p role="alert" className="gn-error">
             {error}

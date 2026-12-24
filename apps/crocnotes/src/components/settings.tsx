@@ -1,3 +1,4 @@
+import { lang, setLang, tr } from "../lib/lang";
 import { Button } from "@empire/ui";
 import { Settings as Gear } from "lucide-react";
 import type { ReactNode } from "react";
@@ -5,15 +6,15 @@ import type { Settings } from "@/lib/settings";
 import { Choice } from "./controls";
 
 const PEN = [
-  { value: "pen", label: "ปากกาเท่านั้น" },
-  { value: "finger", label: "ใช้นิ้วได้" },
+  { value: "pen", label: tr("ปากกาเท่านั้น", "Pen only") },
+  { value: "finger", label: tr("ใช้นิ้วได้", "Finger allowed") },
 ] as const;
 
 const GUIDES = [
-  ["baseline", "เส้นฐาน"],
-  ["xHeight", "ความสูงตัวอักษร"],
-  ["ascender", "เส้นบน"],
-  ["descender", "เส้นล่าง"],
+  ["baseline", tr("เส้นฐาน", "Baseline")],
+  ["xHeight", tr("ความสูงตัวอักษร", "x-height")],
+  ["ascender", tr("เส้นบน", "Top line")],
+  ["descender", tr("เส้นล่าง", "Bottom line")],
 ] as const;
 
 export function Preferences({
@@ -59,30 +60,39 @@ export function Preferences({
   return (
     <div className="gn-settings">
       <h1>
-        ตั้งค่า <Gear size={24} strokeWidth={1.5} aria-hidden />
+        {tr("ตั้งค่า", "Settings")} <Gear size={24} strokeWidth={1.5} aria-hidden />
       </h1>
       <section aria-labelledby="gn-set-pen">
-        <h2 id="gn-set-pen">ทั่วไปและปากกา</h2>
+        <h2 id="gn-set-pen">{tr("ทั่วไปและปากกา", "General and pen")}</h2>
         <Choice
-          legend="โหมดกันฝ่ามือ"
+          legend="ภาษา / Language"
+          value={lang}
+          options={[
+            { value: "th", label: "ไทย" },
+            { value: "en", label: "English" },
+          ]}
+          onChange={setLang}
+        />
+        <Choice
+          legend={tr("โหมดกันฝ่ามือ", "Palm rejection")}
           value={settings.penOnly ? "pen" : "finger"}
           options={PEN}
           onChange={(next) => {
             onChange({ ...settings, penOnly: next === "pen" });
           }}
         />
-        {slider("smooth", "ความสมูทของเส้น")}
+        {slider("smooth", tr("ความสมูทของเส้น", "Line smoothing"))}
       </section>
       <section aria-labelledby="gn-set-guide">
-        <h2 id="gn-set-guide">เส้นไกด์และลายน้ำ</h2>
-        {check("center", "แสดงเส้นกึ่งกลาง")}
-        {check("sample", "แสดงลายน้ำอักขระตัวอย่าง")}
+        <h2 id="gn-set-guide">{tr("เส้นไกด์และลายน้ำ", "Guides and watermark")}</h2>
+        {check("center", tr("แสดงเส้นกึ่งกลาง", "Show centre line"))}
+        {check("sample", tr("แสดงลายน้ำอักขระตัวอย่าง", "Show sample letter watermark"))}
         {GUIDES.map(([key, label]) => slider(key, label))}
       </section>
       <section aria-labelledby="gn-set-hand">
-        <h2 id="gn-set-hand">ลายมือ</h2>
+        <h2 id="gn-set-hand">{tr("ลายมือ", "Handwriting")}</h2>
         <Button size="sm" variant="outline" onClick={onHand}>
-          ลายมือของฉัน
+          {tr("ลายมือของฉัน", "My handwriting")}
         </Button>
       </section>
       {children}

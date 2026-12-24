@@ -1,3 +1,4 @@
+import { tr } from "./lang";
 import { createBrowserSupabase, parseSupabaseEnv } from "@empire/core/supabase";
 import { useEffect, useState } from "react";
 import { env } from "./env";
@@ -28,7 +29,9 @@ export function useUser(): User | null {
           ? {
               id: session.user.id,
               email: session.user.email ?? "",
-              name: String(meta?.["full_name"] ?? session.user.email ?? "บัญชีของฉัน"),
+              name: String(
+                meta?.["full_name"] ?? session.user.email ?? tr("บัญชีของฉัน", "My account"),
+              ),
               picture: String(meta?.["avatar_url"] ?? ""),
             }
           : null,
@@ -48,6 +51,6 @@ export function signInError(url: URL): string {
   const error = read("error");
   if (!error) return "";
   return error === "access_denied"
-    ? "ยกเลิกการเข้าสู่ระบบแล้ว"
-    : "เข้าสู่ระบบไม่สำเร็จ ลองใหม่อีกครั้ง";
+    ? tr("ยกเลิกการเข้าสู่ระบบแล้ว", "Sign-in cancelled")
+    : tr("เข้าสู่ระบบไม่สำเร็จ ลองใหม่อีกครั้ง", "Sign-in failed. Please try again");
 }

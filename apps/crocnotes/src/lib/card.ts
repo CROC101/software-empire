@@ -1,3 +1,4 @@
+import { tr } from "./lang";
 /** Greeting cards: a drawn scene with the crocodile on top, the handwritten words below. */
 import front from "@/art/front.webp?inline";
 import side from "@/art/front-right.webp?inline";
@@ -13,14 +14,14 @@ export const MAX_NAME = 30;
 export const ROUGH = { min: 0, max: 100, usual: VARY.shape.usual };
 export const GAP = { min: -10, max: 40, usual: 0 };
 export const WISHES = [
-  "สุขสันต์วันคริสต์มาส\nขอให้คืนนี้อุ่นทั้งใจ",
-  "Merry Christmas\nคิดถึงเสมอนะ",
-  "ขอให้ของขวัญปีนี้\nเป็นเรื่องดี ๆ ทุกวัน",
-  "หนาวนี้อย่าลืมห่มผ้า\nสุขสันต์เทศกาลนะ",
-  "ปีนี้เก่งมากแล้ว\nพักฉลองให้ตัวเองบ้าง",
-  "ดีใจที่ได้รู้จักกัน\nMerry Christmas นะ",
-  "ขอให้ยิ้มได้กว้าง\nเท่าต้นคริสต์มาสเลย",
-  "อยู่เป็นของขวัญ\nให้กันแบบนี้ไปนาน ๆ",
+  tr("สุขสันต์วันคริสต์มาส\nขอให้คืนนี้อุ่นทั้งใจ", "Merry Christmas\nHope tonight keeps you warm"),
+  tr("Merry Christmas\nคิดถึงเสมอนะ", "Merry Christmas\nThinking of you always"),
+  tr("ขอให้ของขวัญปีนี้\nเป็นเรื่องดี ๆ ทุกวัน", "May this year's gift\nbe good days, every day"),
+  tr("หนาวนี้อย่าลืมห่มผ้า\nสุขสันต์เทศกาลนะ", "Stay warm tonight\nHappy holidays"),
+  tr("ปีนี้เก่งมากแล้ว\nพักฉลองให้ตัวเองบ้าง", "You did great this year\nRest and celebrate"),
+  tr("ดีใจที่ได้รู้จักกัน\nMerry Christmas นะ", "So glad I met you\nMerry Christmas"),
+  tr("ขอให้ยิ้มได้กว้าง\nเท่าต้นคริสต์มาสเลย", "Hope you smile as wide\nas a Christmas tree"),
+  tr("อยู่เป็นของขวัญ\nให้กันแบบนี้ไปนาน ๆ", "Let's keep being\neach other's present"),
 ];
 /** Where the words go. */
 const AREA = { left: 48, width: 504, top: 576, height: 232 };
@@ -103,8 +104,8 @@ type Design = {
 
 export const DESIGNS = {
   tree: {
-    name: "ต้นไม้",
-    sample: "สุขสันต์วันคริสต์มาส\nขอให้อุ่นทั้งใจ",
+    name: tr("ต้นไม้", "Tree"),
+    sample: tr("สุขสันต์วันคริสต์มาส\nขอให้อุ่นทั้งใจ", "Merry Christmas\nStay warm"),
     ink: "black",
     color: "#2f5d43",
     panel: "#f6efdc",
@@ -126,8 +127,8 @@ export const DESIGNS = {
       croc(front, 8, 300, 220),
   },
   lights: {
-    name: "คืนแสงไฟ",
-    sample: "คืนนี้ไฟสวยจัง\nอยากให้เธอได้เห็น",
+    name: tr("คืนแสงไฟ", "Night lights"),
+    sample: tr("คืนนี้ไฟสวยจัง\nอยากให้เธอได้เห็น", "The lights are lovely\nWish you could see"),
     ink: "black",
     color: "#fdf6e3",
     panel: "#1f2a4d",
@@ -163,8 +164,8 @@ export const DESIGNS = {
       croc(wave, 142, 214, 320),
   },
   box: {
-    name: "แมวในกล่อง",
-    sample: "มีของขวัญมาส่ง\nเปิดดูสิ เมี้ยว",
+    name: tr("แมวในกล่อง", "Cat in a box"),
+    sample: tr("มีของขวัญมาส่ง\nเปิดดูสิ เมี้ยว", "A present for you\nOpen it, meow"),
     ink: "red",
     panel: "#fffaf0",
     sky: "#cfe4ee",
@@ -179,8 +180,8 @@ export const DESIGNS = {
       croc(point, 0, 258, 236),
   },
   snowman: {
-    name: "มนุษย์หิมะ",
-    sample: "หนาวนี้อย่าลืม\nห่มผ้านะคนเก่ง",
+    name: tr("มนุษย์หิมะ", "Snowman"),
+    sample: tr("หนาวนี้อย่าลืม\nห่มผ้านะคนเก่ง", "Cold out there\nBundle up, champ"),
     ink: "black",
     color: "#27406b",
     sky: "#bcd7ea",
@@ -200,8 +201,8 @@ export const DESIGNS = {
       croc(side, 36, 276, 270),
   },
   wreath: {
-    name: "พวงหรีด",
-    sample: "Merry Christmas\nคิดถึงเสมอ",
+    name: tr("พวงหรีด", "Wreath"),
+    sample: tr("Merry Christmas\nคิดถึงเสมอ", "Merry Christmas\nThinking of you"),
     ink: "black",
     color: "#2f5d43",
     sky: "#d9b98a",
@@ -222,8 +223,8 @@ export const DESIGNS = {
       `<path d="M410 108q-34 0-26-30t40-24q14-38 58-26t38 40q40-2 34 26t-40 26q-30 18-104-12zM394 146l0 .1M372 174l0 .1" fill="#fffaf0"/>`,
   },
   reindeer: {
-    name: "กวางจมูกแดง",
-    sample: "ขอให้ของขวัญ\nวิ่งไปหาเธอเร็ว ๆ",
+    name: tr("กวางจมูกแดง", "Red-nosed reindeer"),
+    sample: tr("ขอให้ของขวัญ\nวิ่งไปหาเธอเร็ว ๆ", "May your present\nrace to you"),
     ink: "black",
     color: "#6b4a2f",
     sky: "#cfe3cd",
@@ -242,8 +243,8 @@ export const DESIGNS = {
       croc(wave, 20, 242, 270),
   },
   newyear: {
-    name: "ปีใหม่",
-    sample: "สวัสดีปีใหม่นะ\nขอให้ปีนี้ใจดีกับเธอ",
+    name: tr("ปีใหม่", "New Year"),
+    sample: tr("สวัสดีปีใหม่นะ\nขอให้ปีนี้ใจดีกับเธอ", "Happy New Year\nMay it be kind to you"),
     ink: "blue",
     sky: "#273556",
     scene:
@@ -255,8 +256,8 @@ export const DESIGNS = {
       croc(wave, 132, 212, 340),
   },
   birthday: {
-    name: "วันเกิด",
-    sample: "สุขสันต์วันเกิด\nกินเค้กเผื่อเราด้วยนะ",
+    name: tr("วันเกิด", "Birthday"),
+    sample: tr("สุขสันต์วันเกิด\nกินเค้กเผื่อเราด้วยนะ", "Happy birthday\nEat some cake for me"),
     ink: "red",
     sky: "#ffe3ad",
     scene:
@@ -276,8 +277,8 @@ export const DESIGNS = {
       `<rect x="358" y="418" width="196" height="82" rx="10" fill="#fff1d6"/><path d="M358 450q16 26 32.7 0t32.7 0t32.7 0t32.7 0t32.7 0t32.7 0V428q0-10-10-10H368q-10 0-10 10z" fill="#e8776d"/><path d="M336 502h240" stroke-width="9"/>`,
   },
   thanks: {
-    name: "ขอบคุณ",
-    sample: "ขอบคุณมากนะ\nดีใจที่มีเธออยู่ตรงนี้",
+    name: tr("ขอบคุณ", "Thank you"),
+    sample: tr("ขอบคุณมากนะ\nดีใจที่มีเธออยู่ตรงนี้", "Thank you so much\nGlad you're here"),
     ink: "blue",
     sky: "#dbe8cc",
     scene:
@@ -293,8 +294,8 @@ export const DESIGNS = {
       croc(point, 30, 172, 340),
   },
   missyou: {
-    name: "คิดถึง",
-    sample: "ฝนตกแล้วคิดถึงเธอ\nอย่าลืมพกร่มนะ",
+    name: tr("คิดถึง", "Miss you"),
+    sample: tr("ฝนตกแล้วคิดถึงเธอ\nอย่าลืมพกร่มนะ", "Rain makes me miss you\nTake an umbrella"),
     ink: "black",
     sky: "#c8d8e0",
     scene:
@@ -304,8 +305,8 @@ export const DESIGNS = {
       croc(umbrella, 118, 146, 366),
   },
   luck: {
-    name: "สู้ ๆ",
-    sample: "สอบพรุ่งนี้ทำได้แน่\nพักบ้างนะ คนเก่ง",
+    name: tr("สู้ ๆ", "Good luck"),
+    sample: tr("สอบพรุ่งนี้ทำได้แน่\nพักบ้างนะ คนเก่ง", "You'll ace tomorrow\nTake a break too"),
     ink: "blue",
     sky: "#f3d8bf",
     scene:
@@ -319,8 +320,11 @@ export const DESIGNS = {
       croc(type, 26, 164, 350),
   },
   krathong: {
-    name: "ลอยกระทง",
-    sample: "ลอยเรื่องหนักใจไปกับน้ำ\nแล้วยิ้มกว้าง ๆ นะ",
+    name: tr("ลอยกระทง", "Loy Krathong"),
+    sample: tr(
+      "ลอยเรื่องหนักใจไปกับน้ำ\nแล้วยิ้มกว้าง ๆ นะ",
+      "Float your worries away\nand smile wide",
+    ),
     ink: "black",
     sky: "#1f3b4d",
     scene:
@@ -357,7 +361,10 @@ export const CHRISTMAS_END = Date.parse("2026-12-26T00:00:00+07:00");
 export function countdown(left: number) {
   const hours = Math.ceil(left / 3_600_000);
   const [days, rest] = [Math.floor(hours / 24), hours % 24];
-  return `คริสต์มาสปีนี้เหลืออีก ${days ? `${days} วัน ` : ""}${rest} ชั่วโมง`;
+  return tr(
+    `คริสต์มาสปีนี้เหลืออีก ${days ? `${days} วัน ` : ""}${rest} ชั่วโมง`,
+    `${days ? `${days} ${days === 1 ? "day" : "days"} ` : ""}${rest} hours left until Christmas`,
+  );
 }
 
 export function toCard(value: unknown): Card {
@@ -381,7 +388,11 @@ export function toCard(value: unknown): Card {
 /** Everything written on the card, in order. */
 export function greeting({ design, text, to, from }: Card) {
   const [hi, bye] = [to.trim(), from.trim()];
-  return [hi && `ถึง ${hi}`, text.trim() || DESIGNS[design].sample, bye && `จาก ${bye}`]
+  return [
+    hi && tr(`ถึง ${hi}`, `To ${hi}`),
+    text.trim() || DESIGNS[design].sample,
+    bye && tr(`จาก ${bye}`, `From ${bye}`),
+  ]
     .filter(Boolean)
     .join("\n");
 }

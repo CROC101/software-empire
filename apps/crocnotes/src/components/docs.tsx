@@ -1,3 +1,4 @@
+import { lang, tr } from "../lib/lang";
 /** The documents: the home page and the tabs above the studio. */
 import { Button } from "@empire/ui";
 import { PenLine, Plus } from "lucide-react";
@@ -10,13 +11,16 @@ import { LETTERS, pageOf, write, type Hand } from "@/lib/ink";
 import { NAME } from "@/lib/name";
 import { download, toPng } from "@/lib/pen";
 
-const when = new Intl.DateTimeFormat("th-TH", { dateStyle: "medium", timeStyle: "short" });
+const when = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "th-TH", {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
 const recent = (shelf: Shelf) => liveDocs(shelf).sort((a, b) => b.updatedAt - a.updatedAt);
 
 const GROUPS = [
-  ["พยัญชนะ", /[ก-ฮ]/],
-  ["สระ", /[ฯ-็์-๎]/],
-  ["วรรณยุกต์", /[่-๋]/],
+  [tr("พยัญชนะ", "Consonants"), /[ก-ฮ]/],
+  [tr("สระ", "Vowels"), /[ฯ-็์-๎]/],
+  [tr("วรรณยุกต์", "Tone marks"), /[่-๋]/],
 ] as const;
 
 export function Home({
@@ -63,23 +67,25 @@ export function Home({
       download(await toPng(svg, pageOf(look)), `${NAME}.png`);
       setProblem("");
     } catch {
-      setProblem("ส่งออกไม่สำเร็จ ลองเปิดในสตูดิโอแทน");
+      setProblem(
+        tr("ส่งออกไม่สำเร็จ ลองเปิดในสตูดิโอแทน", "Export failed. Try opening it in the studio"),
+      );
     }
   }
 
   return (
     <div className="gn-dash">
-      <h1>{name ? `สวัสดี ${name}!` : "หน้าแรก"}</h1>
+      <h1>{name ? tr(`สวัสดี ${name}!`, `Hi ${name}!`) : tr("หน้าแรก", "Home")}</h1>
       <Lights />
-      <section className="gn-banner" aria-label="การ์ดคริสต์มาส">
+      <section className="gn-banner" aria-label={tr("การ์ดคริสต์มาส", "Christmas cards")}>
         <div>
           <h2>
-            ส่งการ์ดคริสต์มาส
+            {tr("ส่งการ์ดคริสต์มาส", "Send a Christmas card")}
             <br />
-            ด้วยลายมือของคุณ
+            {tr("ด้วยลายมือของคุณ", "in your handwriting")}
           </h2>
-          <p>ฟรี กี่ใบก็ได้</p>
-          <Button onClick={onCard}>เลือกการ์ด</Button>
+          <p>{tr("ฟรี กี่ใบก็ได้", "Free, as many as you like")}</p>
+          <Button onClick={onCard}>{tr("เลือกการ์ด", "Pick a card")}</Button>
           {left > 0 && <p className="gn-note">{countdown(left)}</p>}
         </div>
         {/* safe: built-in designs drawn as paths, no typed text */}
@@ -98,7 +104,7 @@ export function Home({
         }}
       >
         <header>
-          <label htmlFor="gn-quick">เขียนด่วน</label>
+          <label htmlFor="gn-quick">{tr("เขียนด่วน", "Quick write")}</label>
           <Button
             type="button"
             size="sm"
@@ -106,17 +112,17 @@ export function Home({
             disabled={!quick.trim()}
             onClick={() => void savePng()}
           >
-            ส่งออก PNG
+            {tr("ส่งออก PNG", "Export PNG")}
           </Button>
           <Button size="sm" type="submit" disabled={full || !quick.trim()}>
-            เปิดในสตูดิโอ
+            {tr("เปิดในสตูดิโอ", "Open in studio")}
           </Button>
         </header>
         <textarea
           id="gn-quick"
           value={quick}
           maxLength={MAX_TEXT}
-          placeholder="วันนี้เขียนอะไรด้วยลายมือดี"
+          placeholder={tr("วันนี้เขียนอะไรด้วยลายมือดี", "What will you handwrite today?")}
           onChange={(e) => {
             setQuick(e.target.value);
           }}
@@ -128,17 +134,24 @@ export function Home({
         )}
       </form>
 
-      <section aria-label="ลายมือของคุณ" className="gn-progress">
+      <section aria-label={tr("ลายมือของคุณ", "Your handwriting")} className="gn-progress">
         <header>
-          <h2>ลายมือของคุณ</h2>
+          <h2>{tr("ลายมือของคุณ", "Your handwriting")}</h2>
           <strong>{share}%</strong>
         </header>
         <p>
           {recorded.length
-            ? `บันทึกไว้แล้ว ${recorded.length} จาก ${LETTERS.length} ตัว`
-            : "ยังไม่ได้บันทึกลายมือ"}
+            ? tr(
+                `บันทึกไว้แล้ว ${recorded.length} จาก ${LETTERS.length} ตัว`,
+                `${recorded.length} of ${LETTERS.length} letters saved`,
+              )
+            : tr("ยังไม่ได้บันทึกลายมือ", "No handwriting saved yet")}
         </p>
-        <progress value={recorded.length} max={LETTERS.length} aria-label="ความคืบหน้าลายมือ" />
+        <progress
+          value={recorded.length}
+          max={LETTERS.length}
+          aria-label={tr("ความคืบหน้าลายมือ", "Handwriting progress")}
+        />
         <ul>
           {GROUPS.map(([label, pattern]) => (
             <li key={label}>
@@ -150,18 +163,20 @@ export function Home({
         <p>{setName}</p>
         <Button size="sm" onClick={onHand}>
           <PenLine size={16} strokeWidth={1.5} aria-hidden />
-          {recorded.length ? "เขียนต่อ" : "เริ่มเขียนลายมือ"}
+          {recorded.length
+            ? tr("เขียนต่อ", "Keep writing")
+            : tr("เริ่มเขียนลายมือ", "Start writing")}
         </Button>
         <Button size="sm" variant="ghost" onClick={onLibrary}>
-          จัดการชุดลายมือ
+          {tr("จัดการชุดลายมือ", "Manage handwriting sets")}
         </Button>
       </section>
 
-      <section aria-label="เอกสารล่าสุด" className="gn-recent">
+      <section aria-label={tr("เอกสารล่าสุด", "Recent documents")} className="gn-recent">
         <header>
-          <h2>เอกสารล่าสุด</h2>
+          <h2>{tr("เอกสารล่าสุด", "Recent documents")}</h2>
           <button type="button" className="gn-link" onClick={onLibrary}>
-            ดูทั้งหมด
+            {tr("ดูทั้งหมด", "See all")}
           </button>
         </header>
         <div className="gn-cards">
@@ -174,7 +189,7 @@ export function Home({
             }}
           >
             <Plus size={20} strokeWidth={1.5} aria-hidden />
-            เอกสารใหม่
+            {tr("เอกสารใหม่", "New document")}
           </button>
           {recent(shelf)
             .slice(0, 3)
@@ -217,7 +232,7 @@ export function DocBar({
 }) {
   return (
     <div className="gn-docs">
-      <nav aria-label="เอกสาร">
+      <nav aria-label={tr("เอกสาร", "Document")}>
         {liveDocs(shelf).map((d) => (
           <button
             key={d.id}
@@ -232,7 +247,7 @@ export function DocBar({
         ))}
         <button
           type="button"
-          aria-label="เอกสารใหม่"
+          aria-label={tr("เอกสารใหม่", "New document")}
           disabled={liveDocs(shelf).length >= MAX_DOCS}
           onClick={() => {
             onAdd(newDoc());
@@ -242,7 +257,7 @@ export function DocBar({
         </button>
       </nav>
       <label>
-        <span className="sr-only">ชื่อเอกสาร</span>
+        <span className="sr-only">{tr("ชื่อเอกสาร", "Document name")}</span>
         <input
           value={doc.title}
           maxLength={80}

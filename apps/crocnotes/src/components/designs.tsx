@@ -1,3 +1,4 @@
+import { tr } from "../lib/lang";
 import { CARD, DESIGN_KEYS, DESIGNS, drawCard, toCard, type Card } from "@/lib/card";
 
 const SMALL = DESIGN_KEYS.map((design) => ({
@@ -17,7 +18,7 @@ export function Designs({
 }) {
   return (
     <fieldset className="gn-designs">
-      <legend>แบบการ์ด</legend>
+      <legend>{tr("แบบการ์ด", "Card designs")}</legend>
       <div>
         {SMALL.slice(0, count).map(({ design, src }) => (
           <label key={design}>

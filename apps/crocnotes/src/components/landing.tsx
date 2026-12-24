@@ -1,3 +1,4 @@
+import { tr } from "../lib/lang";
 import { Button } from "@empire/ui";
 import { useMemo, useState } from "react";
 import peek from "@/art/wave.webp";
@@ -42,12 +43,12 @@ export default function Landing({
       <Lights />
       <section>
         <h1>
-          การ์ดคริสต์มาส
+          {tr("การ์ดคริสต์มาส", "Christmas cards")}
           <br />
-          ในลายมือคุณ
+          {tr("ในลายมือคุณ", "in your handwriting")}
         </h1>
         <label className="gn-try">
-          ลองพิมพ์
+          {tr("ลองพิมพ์", "Try typing")}
           <input
             value={card.text}
             placeholder={sample}
@@ -66,9 +67,9 @@ export default function Landing({
           }}
         />
         <div className="gn-row">
-          <Button onClick={onEdit}>แต่งการ์ดใบนี้</Button>
+          <Button onClick={onEdit}>{tr("แต่งการ์ดใบนี้", "Decorate this card")}</Button>
           <Button variant="outline" onClick={onRecord}>
-            ใช้ลายมือของฉัน
+            {tr("ใช้ลายมือของฉัน", "Use my handwriting")}
           </Button>
         </div>
         {left > 0 && <p className="gn-note">{countdown(left)}</p>}
@@ -78,7 +79,10 @@ export default function Landing({
         {/* safe: the letters are drawn as paths, the typed text itself is never in the SVG */}
         <div
           role="img"
-          aria-label={`การ์ด${name} เขียนว่า ${card.text.trim() || sample}`}
+          aria-label={tr(
+            `การ์ด${name} เขียนว่า ${card.text.trim() || sample}`,
+            `${name} card that says ${card.text.trim() || sample}`,
+          )}
           dangerouslySetInnerHTML={{ __html: svg }}
         />
       </div>

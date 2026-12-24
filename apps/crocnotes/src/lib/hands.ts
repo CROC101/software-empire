@@ -1,3 +1,4 @@
+import { tr } from "./lang";
 /** Several sets of recorded handwriting. A page can write with any mix of them. */
 import type { Hand } from "./ink";
 import { toHand } from "./pen";
@@ -18,7 +19,11 @@ export const openSet = (hands: Hands): HandSet =>
 
 export function nextName({ sets }: Hands): string {
   let n = 1;
-  const name = () => `ลายมือของฉัน ${String(n).padStart(2, "0")}`;
+  const name = () =>
+    tr(
+      `ลายมือของฉัน ${String(n).padStart(2, "0")}`,
+      `My handwriting ${String(n).padStart(2, "0")}`,
+    );
   while (sets.some((set) => set.name === name())) n += 1;
   return name();
 }
@@ -35,7 +40,7 @@ export function toSet(value: unknown): HandSet {
   const raw = (typeof value === "object" && value ? value : {}) as Partial<HandSet>;
   return {
     id: typeof raw.id === "string" ? raw.id : crypto.randomUUID(),
-    name: typeof raw.name === "string" ? raw.name.slice(0, 40) : "ลายมือ",
+    name: typeof raw.name === "string" ? raw.name.slice(0, 40) : tr("ลายมือ", "Handwriting"),
     hand: toHand(raw.hand),
     updatedAt: typeof raw.updatedAt === "number" ? raw.updatedAt : Date.now(),
     deletedAt: typeof raw.deletedAt === "number" ? raw.deletedAt : null,
@@ -55,7 +60,7 @@ export function toHands(value: unknown): Hands {
   const raw = (typeof value === "object" && value ? value : {}) as Partial<Hands>;
   const sets = Array.isArray(raw.sets)
     ? kept(raw.sets.map(toSet))
-    : [newSet("ลายมือของฉัน 01", oldHand())];
+    : [newSet(tr("ลายมือของฉัน 01", "My handwriting 01"), oldHand())];
   const hands = { active: typeof raw.active === "string" ? raw.active : "", sets };
   if (!liveSets(hands).length) hands.sets.push(newSet(nextName(hands)));
   return { ...hands, active: openSet(hands).id };

@@ -1,3 +1,4 @@
+import { tr } from "../lib/lang";
 import { Button } from "@empire/ui";
 import { useState } from "react";
 import { builtInGlyph, isMark, LETTERS, type Glyph, type Hand } from "@/lib/ink";
@@ -8,11 +9,11 @@ import { Choice, FileButton, Notice, type Message } from "./controls";
 import { Ink } from "./ink";
 
 const GROUPS = [
-  { value: "thai", label: "พยัญชนะ", test: /[ก-ฮ]/ },
-  { value: "vowels", label: "สระและวรรณยุกต์", test: /[ฯ-ฺเ-๎]/ },
-  { value: "digits", label: "ตัวเลข", test: /[0-9๐-๙]/ },
-  { value: "english", label: "อังกฤษ", test: /[A-Za-z]/ },
-  { value: "signs", label: "เครื่องหมาย", test: /./ },
+  { value: "thai", label: tr("พยัญชนะ", "Consonants"), test: /[ก-ฮ]/ },
+  { value: "vowels", label: tr("สระและวรรณยุกต์", "Vowels and tone marks"), test: /[ฯ-ฺเ-๎]/ },
+  { value: "digits", label: tr("ตัวเลข", "Digits"), test: /[0-9๐-๙]/ },
+  { value: "english", label: tr("อังกฤษ", "English"), test: /[A-Za-z]/ },
+  { value: "signs", label: tr("เครื่องหมาย", "Symbols"), test: /./ },
 ] as const;
 type Group = (typeof GROUPS)[number]["value"];
 const groupOf = (char: string) => GROUPS.find(({ test }) => test.test(char))?.value;
@@ -92,16 +93,24 @@ export function MyHand({
       <div className="gn-lead">
         <h1>{name}</h1>
         <p>
-          เขียนทีละตัวด้วยปากกา นิ้ว หรือเมาส์ ตัวที่ยังไม่เขียนจะใช้ลายมือเริ่มต้นไปก่อน
-          เขียนตัวเดียวกันหลายแบบแล้วข้อความจะดูเป็นธรรมชาติขึ้น
+          {tr(
+            "เขียนทีละตัวด้วยปากกา นิ้ว หรือเมาส์ ตัวที่ยังไม่เขียนจะใช้ลายมือเริ่มต้นไปก่อน เขียนตัวเดียวกันหลายแบบแล้วข้อความจะดูเป็นธรรมชาติขึ้น",
+            "Write one letter at a time with a pen, finger or mouse. Letters you haven't written use the default hand. Several versions of one letter make text look more natural",
+          )}
         </p>
         <p className="gn-note">
-          เขียนแล้ว {done} จาก {LETTERS.length} ตัว เก็บไว้ในเบราว์เซอร์นี้
-          และในบัญชีของคุณเมื่อซิงก์
+          {tr("เขียนแล้ว", "Written")} {done} {tr("จาก", "of")} {LETTERS.length}{" "}
+          {tr(
+            "ตัว เก็บไว้ในเบราว์เซอร์นี้ และในบัญชีของคุณเมื่อซิงก์",
+            "letters, kept in this browser, and in your account when synced",
+          )}
         </p>
         {failed && (
           <p role="alert" className="gn-error">
-            เบราว์เซอร์ไม่ยอมให้บันทึก กดเก็บเป็นไฟล์ไว้ก่อนปิดหน้านี้
+            {tr(
+              "เบราว์เซอร์ไม่ยอมให้บันทึก กดเก็บเป็นไฟล์ไว้ก่อนปิดหน้านี้",
+              "Your browser won't save. Keep it as a file before closing this page",
+            )}
           </p>
         )}
         <Notice
@@ -112,14 +121,14 @@ export function MyHand({
         />
       </div>
 
-      <section className="gn-cell" aria-label={`เขียนตัว ${char}`}>
+      <section className="gn-cell" aria-label={tr(`เขียนตัว ${char}`, `Write ${char}`)}>
         <Ink
           box={CELL}
           step={smoothStep(12, settings.smooth)}
           penOnly={settings.penOnly}
           width={LINE}
           color="currentColor"
-          label={`ช่องเขียนตัว ${char}`}
+          label={tr(`ช่องเขียนตัว ${char}`, `Writing box for ${char}`)}
           onLine={(d) => {
             setLines([...lines, d]);
           }}
@@ -159,7 +168,7 @@ export function MyHand({
               keep(nextLetter);
             }}
           >
-            เก็บแล้วไปตัวถัดไป
+            {tr("เก็บแล้วไปตัวถัดไป", "Save and go to next")}
           </Button>
           <Button
             variant="outline"
@@ -168,7 +177,7 @@ export function MyHand({
               keep(char);
             }}
           >
-            เก็บแล้วเขียนอีกแบบ
+            {tr("เก็บแล้วเขียนอีกแบบ", "Save and write another")}
           </Button>
           <Button
             variant="ghost"
@@ -177,7 +186,7 @@ export function MyHand({
               setLines([]);
             }}
           >
-            ล้าง
+            {tr("ล้าง", "Clear")}
           </Button>
         </div>
         <div className="gn-samples">
@@ -185,31 +194,32 @@ export function MyHand({
             <button
               key={i}
               type="button"
-              aria-label={`ลบตัว ${char} แบบที่ ${i + 1}`}
+              aria-label={tr(`ลบตัว ${char} แบบที่ ${i + 1}`, `Delete ${char} version ${i + 1}`)}
               onClick={() => {
                 const rest = samples.filter((_, n) => n !== i);
                 const { [char]: _, ...others } = hand;
                 replace(
                   rest.length ? { ...hand, [char]: rest } : others,
-                  `ลบตัว ${char} แบบที่ ${i + 1} แล้ว`,
+                  tr(`ลบตัว ${char} แบบที่ ${i + 1} แล้ว`, `Deleted ${char} version ${i + 1}`),
                 );
               }}
             >
               <svg viewBox={CELL.join(" ")} aria-hidden>
                 <Letter char={char} glyph={glyph} />
               </svg>
-              ลบ
+              {tr("ลบ", "Delete")}
             </button>
           ))}
           <p className="gn-note">
-            ตัว {char} มีแล้ว {samples.length} จาก {MAX_SAMPLES} แบบ
+            {tr("ตัว", "Letter")} {char} {tr("มีแล้ว", "has")} {samples.length} {tr("จาก", "of")}{" "}
+            {MAX_SAMPLES} {tr("แบบ", "versions")}
           </p>
         </div>
       </section>
 
-      <section className="gn-letters" aria-label="เลือกตัวอักษร">
+      <section className="gn-letters" aria-label={tr("เลือกตัวอักษร", "Choose a letter")}>
         <Choice
-          legend="หมวด"
+          legend={tr("หมวด", "Group")}
           value={group}
           options={GROUPS}
           onChange={(next) => {
@@ -225,7 +235,7 @@ export function MyHand({
               <button
                 key={letter}
                 type="button"
-                aria-label={`${letter}${recorded ? " เขียนแล้ว" : ""}`}
+                aria-label={`${letter}${recorded ? tr(" เขียนแล้ว", " written") : ""}`}
                 aria-pressed={letter === char}
                 data-done={recorded ? "" : undefined}
                 onClick={() => {
@@ -251,7 +261,7 @@ export function MyHand({
               );
             }}
           >
-            เก็บเป็นไฟล์
+            {tr("เก็บเป็นไฟล์", "Save as file")}
           </Button>
           <FileButton
             accept=".json,application/json"
@@ -263,22 +273,34 @@ export function MyHand({
                 .then((opened: Hand) => {
                   const count = Object.keys(opened).length;
                   if (count)
-                    replace({ ...hand, ...opened }, `เพิ่ม ${count} ตัวจาก ${file.name} แล้ว`);
-                  else setMessage({ text: `${file.name} ไม่มีลายมือที่เปิดได้` });
+                    replace(
+                      { ...hand, ...opened },
+                      tr(
+                        `เพิ่ม ${count} ตัวจาก ${file.name} แล้ว`,
+                        `Added ${count} letters from ${file.name}`,
+                      ),
+                    );
+                  else
+                    setMessage({
+                      text: tr(
+                        `${file.name} ไม่มีลายมือที่เปิดได้`,
+                        `${file.name} has no handwriting that can be opened`,
+                      ),
+                    });
                 });
             }}
           >
-            เปิดจากไฟล์
+            {tr("เปิดจากไฟล์", "Open a file")}
           </FileButton>
           <Button
             size="sm"
             variant="ghost"
             disabled={!done}
             onClick={() => {
-              replace({}, "ลบลายมือทั้งหมดแล้ว");
+              replace({}, tr("ลบลายมือทั้งหมดแล้ว", "Deleted all handwriting"));
             }}
           >
-            ลบทั้งหมด
+            {tr("ลบทั้งหมด", "Delete all")}
           </Button>
         </div>
       </section>

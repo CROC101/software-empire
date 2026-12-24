@@ -1,3 +1,4 @@
+import { tr } from "../lib/lang";
 import { Button } from "@empire/ui";
 import { useRef, useState, type ReactNode } from "react";
 import { decodeText, highlight, MAX_TEXT, type Doc } from "@/lib/doc";
@@ -71,14 +72,20 @@ export function Write({
   const markWords = () => {
     const { selectionStart: from = 0, selectionEnd: to = 0 } = box.current ?? {};
     const text = doc.text.slice(0, from) + highlight(doc.text.slice(from, to)) + doc.text.slice(to);
-    if (text === doc.text) onMessage({ text: "ลากเลือกคำในช่องข้อความก่อน แล้วกดเน้นคำ" });
+    if (text === doc.text)
+      onMessage({
+        text: tr(
+          "ลากเลือกคำในช่องข้อความก่อน แล้วกดเน้นคำ",
+          "Select words in the text box first, then press highlight",
+        ),
+      });
     else if (text.length <= MAX_TEXT) change({ text });
   };
   const recorded = Object.keys(hand).length;
 
   return (
     <div className="gn-write" data-wide={wide || undefined}>
-      <section className="gn-panel" aria-label="ข้อความและกระดาษ">
+      <section className="gn-panel" aria-label={tr("ข้อความและกระดาษ", "Text and paper")}>
         {children}
         <Notice
           message={message}
@@ -86,7 +93,7 @@ export function Write({
             onMessage(null);
           }}
         />
-        <label htmlFor="gn-text">ข้อความ</label>
+        <label htmlFor="gn-text">{tr("ข้อความ", "Text")}</label>
         <textarea
           id="gn-text"
           ref={box}
@@ -99,7 +106,7 @@ export function Write({
         />
         <div className="gn-row">
           <Button size="sm" variant="outline" onClick={markWords}>
-            เน้นคำที่เลือก
+            {tr("เน้นคำที่เลือก", "Highlight selection")}
           </Button>
           <FileButton
             accept=".txt,.md,text/plain,text/markdown"
@@ -110,29 +117,35 @@ export function Write({
                   replace(
                     { text: text.slice(0, MAX_TEXT), strokes: [] },
                     text.length > MAX_TEXT
-                      ? `เปิด ${file.name} แล้ว ไฟล์ยาวเกิน จึงได้แค่ ${MAX_TEXT.toLocaleString("en")} ตัวแรก`
-                      : `เปิด ${file.name} แล้ว`,
+                      ? tr(
+                          `เปิด ${file.name} แล้ว ไฟล์ยาวเกิน จึงได้แค่ ${MAX_TEXT.toLocaleString("en")} ตัวแรก`,
+                          `Opened ${file.name}. The file was too long, so only the first ${MAX_TEXT.toLocaleString("en")} characters were kept`,
+                        )
+                      : tr(`เปิด ${file.name} แล้ว`, `Opened ${file.name}`),
                   );
                 },
                 () => {
-                  onMessage({ text: `อ่าน ${file.name} ไม่ได้` });
+                  onMessage({ text: tr(`อ่าน ${file.name} ไม่ได้`, `Couldn't read ${file.name}`) });
                 },
               );
             }}
           >
-            เปิดไฟล์ .txt หรือ .md
+            {tr("เปิดไฟล์ .txt หรือ .md", "Open a .txt or .md file")}
           </FileButton>
           <CopyButton
             text={async () =>
               `${location.origin}${location.pathname}#${await toHash({ text: doc.text, look: doc.look })}`
             }
-            done="คัดลอกแล้ว ในลิงก์มีข้อความกับแบบกระดาษ ไม่มีเส้นปากกาและลายมือของคุณ"
+            done={tr(
+              "คัดลอกแล้ว ในลิงก์มีข้อความกับแบบกระดาษ ไม่มีเส้นปากกาและลายมือของคุณ",
+              "Copied. The link holds the text and paper style, not your pen strokes or handwriting",
+            )}
           >
-            คัดลอกลิงก์
+            {tr("คัดลอกลิงก์", "Copy link")}
           </CopyButton>
         </div>
         <Choice
-          legend="กระดาษ"
+          legend={tr("กระดาษ", "Paper")}
           value={doc.look.paper}
           options={PAPER_NAMES}
           onChange={(paper) => {
@@ -140,18 +153,18 @@ export function Write({
           }}
         />
         <Choice
-          legend="แนวกระดาษ"
+          legend={tr("แนวกระดาษ", "Orientation")}
           value={doc.look.landscape ? "wide" : "tall"}
           options={[
-            { value: "tall", label: "แนวตั้ง" },
-            { value: "wide", label: "แนวนอน" },
+            { value: "tall", label: tr("แนวตั้ง", "Portrait") },
+            { value: "wide", label: tr("แนวนอน", "Landscape") },
           ]}
           onChange={(value) => {
             look({ landscape: value === "wide" });
           }}
         />
         <Choice
-          legend="หมึก"
+          legend={tr("หมึก", "Ink")}
           value={doc.look.ink}
           options={INK_NAMES}
           onChange={(ink) => {
@@ -160,7 +173,7 @@ export function Write({
         />
         {doc.text.includes("==") && (
           <Choice
-            legend="สีปากกาเน้นคำ"
+            legend={tr("สีปากกาเน้นคำ", "Highlighter colour")}
             value={doc.look.marker}
             options={MARKER_NAMES}
             onChange={(marker) => {
@@ -169,7 +182,7 @@ export function Write({
           />
         )}
         <Choice
-          legend="จัดบรรทัด"
+          legend={tr("จัดบรรทัด", "Alignment")}
           value={doc.look.align}
           options={ALIGN_NAMES}
           onChange={(align) => {
@@ -177,7 +190,7 @@ export function Write({
           }}
         />
         <label className="gn-size">
-          <span>ขนาดตัว</span>
+          <span>{tr("ขนาดตัว", "Text size")}</span>
           <input
             type="range"
             min={SIZE.min}
@@ -190,7 +203,7 @@ export function Write({
           <output>{doc.look.size}</output>
         </label>
         <Choice
-          legend="ท่าทางการเขียน"
+          legend={tr("ท่าทางการเขียน", "Writing mood")}
           value={
             HANDS.find((h) => VARY_KEYS.every((key) => h.vary[key] === doc.look[key]))?.value ?? ""
           }
@@ -199,12 +212,12 @@ export function Write({
             look(HANDS.find((h) => h.value === value)?.vary ?? {});
           }}
         />
-        <Dialog label="ความเป็นธรรมชาติ">
+        <Dialog label={tr("ความเป็นธรรมชาติ", "Naturalness")}>
           <div className="gn-vary">
             {(
               [
-                ["ภาษาไทย", "leading", "ระยะบรรทัด", LEADING],
-                ["ภาษาอังกฤษ", "latin", "ขนาดตัวอังกฤษ", LATIN],
+                [tr("ภาษาไทย", "Thai"), "leading", tr("ระยะบรรทัด", "Line spacing"), LEADING],
+                [tr("ภาษาอังกฤษ", "English"), "latin", tr("ขนาดตัวอังกฤษ", "English size"), LATIN],
               ] as const
             ).map(([group, key, name, { min, max }]) => (
               <fieldset key={key}>
@@ -225,7 +238,7 @@ export function Write({
               </fieldset>
             ))}
             <fieldset>
-              <legend>ท่าทางของทั้งสองภาษา</legend>
+              <legend>{tr("ท่าทางของทั้งสองภาษา", "Mood for both languages")}</legend>
               {VARY_KEYS.map((key) => (
                 <label key={key} className="gn-size">
                   <span>{VARY_NAMES[key]}</span>
@@ -252,7 +265,7 @@ export function Write({
                     look({ grain: e.target.checked });
                   }}
                 />
-                เนื้อกระดาษและหมึกไม่เรียบ
+                {tr("เนื้อกระดาษและหมึกไม่เรียบ", "Uneven paper and ink")}
               </label>
               <Button
                 size="sm"
@@ -267,7 +280,7 @@ export function Write({
                   );
                 }}
               >
-                สุ่มท่าทาง
+                {tr("สุ่มท่าทาง", "Shuffle mood")}
               </Button>
             </fieldset>
           </div>
@@ -280,7 +293,7 @@ export function Write({
               look({ seed: doc.look.seed + 1 });
             }}
           >
-            เขียนใหม่อีกแบบ
+            {tr("เขียนใหม่อีกแบบ", "Rewrite differently")}
           </Button>
           {recorded > 0 && (
             <label className="gn-check">
@@ -291,7 +304,8 @@ export function Write({
                   onOwn(e.target.checked);
                 }}
               />
-              ใช้ลายมือของฉัน ({recorded} ตัว)
+              {tr("ใช้ลายมือของฉัน (", "Use my handwriting (")}
+              {recorded} {tr("ตัว)", "letters)")}
             </label>
           )}
         </div>
@@ -310,7 +324,7 @@ export function Write({
                 step(true);
               }}
             >
-              เลิกทำ
+              {tr("เลิกทำ", "Undo")}
             </Button>
             <Button
               size="sm"
@@ -320,7 +334,7 @@ export function Write({
                 step(false);
               }}
             >
-              ทำซ้ำ
+              {tr("ทำซ้ำ", "Redo")}
             </Button>
             <Button
               size="sm"
@@ -331,7 +345,7 @@ export function Write({
                 setWide(!wide);
               }}
             >
-              เฉพาะกระดาษ
+              {tr("เฉพาะกระดาษ", "Paper only")}
             </Button>
           </>
         }

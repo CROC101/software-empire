@@ -1,3 +1,4 @@
+import { tr } from "./lang";
 /** The open work: the note, plus the pen lines that stay in this browser. */
 import { LOOK } from "./ink";
 import { toLook, type Note } from "./link";
@@ -26,14 +27,10 @@ export const BOX_WIDTH = 300;
 /** About 20 pages: more would make every key press wait. */
 export const MAX_TEXT = 20_000;
 
-const SAMPLE = `# จดก่อนสอบพรุ่งนี้
-พิมพ์ทางซ้าย ลายมือขึ้นบนกระดาษทันที ตัวอักษรเดียวกันที่อยู่ใกล้กันจะไม่เหมือนกันเป๊ะ เหมือนเราเขียนเอง
-
-- ขึ้นต้นบรรทัดด้วย # เพื่อทำหัวข้อ
-- ขึ้นต้นด้วย - เพื่อทำรายการ
-- กดเปิดปากกา แล้วขีดหรือวาดทับบนกระดาษได้เลย
-
-English works too, 1234567890 และ ๑๒๓๔๕๖๗๘๙๐`;
+const SAMPLE = tr(
+  "# จดก่อนสอบพรุ่งนี้\nพิมพ์ทางซ้าย ลายมือขึ้นบนกระดาษทันที ตัวอักษรเดียวกันที่อยู่ใกล้กันจะไม่เหมือนกันเป๊ะ เหมือนเราเขียนเอง\n\n- ขึ้นต้นบรรทัดด้วย # เพื่อทำหัวข้อ\n- ขึ้นต้นด้วย - เพื่อทำรายการ\n- กดเปิดปากกา แล้วขีดหรือวาดทับบนกระดาษได้เลย\n\nEnglish works too, 1234567890 และ ๑๒๓๔๕๖๗๘๙๐",
+  "# Notes before tomorrow's exam\nType on the left and handwriting appears on the paper. Matching letters close together never look exactly alike, just like your own writing\n\n- Start a line with # for a heading\n- Start with - for a list\n- Open the pen to write or draw over the paper\n\nภาษาไทยก็ได้ 1234567890 และ ๑๒๓๔๕๖๗๘๙๐",
+);
 
 export const newDoc = (parts: Partial<Doc> = {}): Doc => ({
   id: crypto.randomUUID(),
@@ -90,7 +87,7 @@ export const titleOf = (doc: Doc) =>
     )
     .find(Boolean)
     ?.slice(0, 40) ||
-  "ไม่มีชื่อ";
+  tr("ไม่มีชื่อ", "Untitled");
 
 /** Thai text files from older Windows programs are not UTF-8. */
 export function decodeText(bytes: ArrayBuffer): string {

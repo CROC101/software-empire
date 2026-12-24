@@ -1,3 +1,4 @@
+import { tr } from "./lang";
 /** Copies this browser's handwriting, documents and card to the signed-in account and back. */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CARD_KEY, toCard } from "./card";
@@ -77,14 +78,22 @@ async function run(user: string, local: () => Work, apply: (next: Work) => void)
     hands.sets,
     stamp("hand", toSet),
     base,
-    (loser) => ({ ...loser, id: crypto.randomUUID(), name: `${loser.name} (สำเนา)`.slice(0, 40) }),
+    (loser) => ({
+      ...loser,
+      id: crypto.randomUUID(),
+      name: tr(`${loser.name} (สำเนา)`, `${loser.name} (copy)`).slice(0, 40),
+    }),
     emptySet,
   );
   const docs = combine(
     shelf.docs,
     stamp("doc", toDoc),
     base,
-    (loser) => ({ ...loser, id: crypto.randomUUID(), title: `${loser.title} (สำเนา)` }),
+    (loser) => ({
+      ...loser,
+      id: crypto.randomUUID(),
+      title: tr(`${loser.title} (สำเนา)`, `${loser.title} (copy)`),
+    }),
     sampleDoc,
   );
   const next = {

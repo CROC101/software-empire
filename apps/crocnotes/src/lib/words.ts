@@ -1,17 +1,31 @@
+import { tr } from "./lang";
 /** Thai names of the choices, used by more than one screen. */
 import { ALIGNS, INKS, LOOK, MARKERS, PAPERS, vary, type Vary } from "./ink";
 
 const papers = {
-  lines: "เส้น",
-  grid: "ตาราง",
-  dots: "จุด",
-  blank: "เปล่า",
-  ruled: "คัดลายมือ",
-  cream: "ถนอมสายตา",
+  lines: tr("เส้น", "Lined"),
+  grid: tr("ตาราง", "Grid"),
+  dots: tr("จุด", "Dots"),
+  blank: tr("เปล่า", "Blank"),
+  ruled: tr("คัดลายมือ", "Practice"),
+  cream: tr("ถนอมสายตา", "Easy on the eyes"),
 };
-const aligns = { left: "ชิดซ้าย", center: "กลาง", right: "ชิดขวา" };
-const markers = { yellow: "เหลือง", green: "เขียว", pink: "ชมพู" };
-const inks = { blue: "น้ำเงิน", black: "ดำ", red: "แดง", pencil: "ดินสอ" };
+const aligns = {
+  left: tr("ชิดซ้าย", "Left"),
+  center: tr("กลาง", "Centre"),
+  right: tr("ชิดขวา", "Right"),
+};
+const markers = {
+  yellow: tr("เหลือง", "Yellow"),
+  green: tr("เขียว", "Green"),
+  pink: tr("ชมพู", "Pink"),
+};
+const inks = {
+  blue: tr("น้ำเงิน", "Blue"),
+  black: tr("ดำ", "Black"),
+  red: tr("แดง", "Red"),
+  pencil: tr("ดินสอ", "Pencil"),
+};
 
 export const PAPER_NAMES = PAPERS.map((value) => ({ value, label: papers[value] }));
 export const INK_NAMES = (Object.keys(INKS) as (keyof typeof INKS)[]).map((value) => ({
@@ -28,25 +42,25 @@ export const MARKER_NAMES = (Object.keys(MARKERS) as (keyof typeof MARKERS)[]).m
 }));
 
 export const VARY_NAMES: Record<keyof Vary, string> = {
-  shape: "รูปตัวอักษร",
-  sizes: "ขนาดแต่ละตัว",
-  slant: "ความเอียง",
-  gap: "ช่องระหว่างตัว",
-  space: "ช่องระหว่างคำ",
-  line: "แนวบรรทัด",
-  press: "น้ำหนักปากกา",
+  shape: tr("รูปตัวอักษร", "Letter shape"),
+  sizes: tr("ขนาดแต่ละตัว", "Letter size"),
+  slant: tr("ความเอียง", "Slant"),
+  gap: tr("ช่องระหว่างตัว", "Letter gap"),
+  space: tr("ช่องระหว่างคำ", "Word gap"),
+  line: tr("แนวบรรทัด", "Baseline drift"),
+  press: tr("น้ำหนักปากกา", "Pen weight"),
 };
 /** Whole sets of settings, from a careful hand to a hurried one. */
 export const HANDS: { value: string; label: string; vary: Vary }[] = [
   {
     value: "neat",
-    label: "ตั้งใจเขียน",
+    label: tr("ตั้งใจเขียน", "Careful"),
     vary: { shape: 18, sizes: 4, slant: 0, gap: 5, space: 14, line: 14, press: 15 },
   },
-  { value: "usual", label: "ปกติ", vary: vary((key) => LOOK[key]) },
+  { value: "usual", label: tr("ปกติ", "Normal"), vary: vary((key) => LOOK[key]) },
   {
     value: "hurried",
-    label: "รีบจด",
+    label: tr("รีบจด", "Rushed"),
     vary: { shape: 78, sizes: 20, slant: 9, gap: 24, space: 62, line: 82, press: 55 },
   },
 ];

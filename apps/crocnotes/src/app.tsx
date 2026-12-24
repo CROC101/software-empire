@@ -1,3 +1,4 @@
+import { tr } from "./lib/lang";
 import { subsystems } from "@empire/core/subsystems";
 import { Button, HubSwitcher } from "@empire/ui";
 import { Gift, House, Library as Books, PanelLeft, PenLine, Settings, User } from "lucide-react";
@@ -28,11 +29,11 @@ const Card = lazy(() => import("@/components/card"));
 const Landing = lazy(() => import("@/components/landing"));
 
 const TABS = {
-  home: ["หน้าแรก", House],
-  library: ["คลัง", Books],
-  write: ["สตูดิโอ", PenLine],
-  card: ["การ์ด", Gift],
-  settings: ["ตั้งค่า", Settings],
+  home: [tr("หน้าแรก", "Home"), House],
+  library: [tr("คลัง", "Library"), Books],
+  write: [tr("สตูดิโอ", "Studio"), PenLine],
+  card: [tr("การ์ด", "Cards"), Gift],
+  settings: [tr("ตั้งค่า", "Settings"), Settings],
 } as const;
 type Tab = keyof typeof TABS | "landing" | "hand" | "login";
 
@@ -76,7 +77,12 @@ export function App() {
           setMessage(null);
           setShared(newDoc({ text: note.text.slice(0, MAX_TEXT), look: note.look }));
         } else {
-          setMessage({ text: "ลิงก์นี้เปิดไม่ได้ อาจคัดลอกมาไม่ครบ" });
+          setMessage({
+            text: tr(
+              "ลิงก์นี้เปิดไม่ได้ อาจคัดลอกมาไม่ครบ",
+              "This link can't be opened. It may have been copied incompletely",
+            ),
+          });
         }
       });
     };
@@ -141,12 +147,12 @@ export function App() {
               <span>{user.name}</span>
             </>
           ) : (
-            "เข้าสู่ระบบ"
+            tr("เข้าสู่ระบบ", "Sign in")
           )}
         </button>
       </header>
       <div className="gn-shell" data-folded={folded || undefined}>
-        <nav aria-label="หน้า" className="gn-side">
+        <nav aria-label={tr("หน้า", "Page")} className="gn-side">
           {(Object.keys(TABS) as (keyof typeof TABS)[]).map((key) => {
             const [label, Icon] = TABS[key];
             return (
@@ -167,18 +173,18 @@ export function App() {
           <button
             type="button"
             className="gn-me"
-            title={user ? user.name : "เข้าสู่ระบบ"}
+            title={user ? user.name : tr("เข้าสู่ระบบ", "Sign in")}
             onClick={() => {
               setTab("login");
             }}
           >
             <b aria-hidden>{user ? user.name.slice(0, 1) : <User size={16} />}</b>
-            <span>{user ? user.name : "เข้าสู่ระบบ"}</span>
+            <span>{user ? user.name : tr("เข้าสู่ระบบ", "Sign in")}</span>
           </button>
           <button
             type="button"
             className="gn-fold"
-            aria-label="พับเมนู"
+            aria-label={tr("พับเมนู", "Collapse menu")}
             aria-pressed={folded}
             onClick={() => {
               setFolded(!folded);
@@ -189,7 +195,9 @@ export function App() {
         </nav>
         <main id="content" className="min-w-0 flex-1">
           {tab === "landing" && (
-            <Suspense fallback={<p className="gn-note p-6">กำลังหยิบการ์ด</p>}>
+            <Suspense
+              fallback={<p className="gn-note p-6">{tr("กำลังหยิบการ์ด", "Fetching the card")}</p>}
+            >
               <Landing
                 hand={hand}
                 own={own}
@@ -262,7 +270,9 @@ export function App() {
               message={message}
               onMessage={setMessage}
             >
-              <h1 className="sr-only">พิมพ์ข้อความแล้วได้ลายมือบนกระดาษ</h1>
+              <h1 className="sr-only">
+                {tr("พิมพ์ข้อความแล้วได้ลายมือบนกระดาษ", "Type, and get handwriting on paper")}
+              </h1>
               {!shared && (
                 <DocBar
                   shelf={shelf}
@@ -285,12 +295,20 @@ export function App() {
               )}
               {docFailed && (
                 <p role="alert" className="gn-error">
-                  เบราว์เซอร์ไม่ยอมให้บันทึก งานนี้จะหายเมื่อปิดหน้า
+                  {tr(
+                    "เบราว์เซอร์ไม่ยอมให้บันทึก งานนี้จะหายเมื่อปิดหน้า",
+                    "Your browser won't save. This work is lost when you close the page",
+                  )}
                 </p>
               )}
               {shared && (
                 <div className="gn-notice">
-                  <p>โน้ตนี้เปิดจากลิงก์ งานเดิมของคุณยังอยู่ครบ</p>
+                  <p>
+                    {tr(
+                      "โน้ตนี้เปิดจากลิงก์ งานเดิมของคุณยังอยู่ครบ",
+                      "This note came from a link. Your own work is untouched",
+                    )}
+                  </p>
                   <Button
                     size="sm"
                     onClick={() => {
@@ -298,14 +316,17 @@ export function App() {
                       setShared(null);
                       leaveLink();
                       setMessage({
-                        text: "เก็บโน้ตจากลิงก์เป็นเอกสารใหม่แล้ว",
+                        text: tr(
+                          "เก็บโน้ตจากลิงก์เป็นเอกสารใหม่แล้ว",
+                          "Saved the linked note as a new document",
+                        ),
                         undo: () => {
                           setShelf(shelf);
                         },
                       });
                     }}
                   >
-                    เก็บเป็นเอกสารใหม่
+                    {tr("เก็บเป็นเอกสารใหม่", "Save as new document")}
                   </Button>
                   <Button
                     size="sm"
@@ -316,14 +337,16 @@ export function App() {
                       leaveLink();
                     }}
                   >
-                    กลับไปงานเดิม
+                    {tr("กลับไปงานเดิม", "Back to my work")}
                   </Button>
                 </div>
               )}
             </Write>
           )}
           {tab === "card" && (
-            <Suspense fallback={<p className="gn-note p-6">กำลังหยิบการ์ด</p>}>
+            <Suspense
+              fallback={<p className="gn-note p-6">{tr("กำลังหยิบการ์ด", "Fetching the card")}</p>}
+            >
               <Card
                 hand={hand}
                 own={own}

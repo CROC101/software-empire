@@ -1,3 +1,4 @@
+import { tr } from "../lib/lang";
 import { Button, buttonVariants, cn } from "@empire/ui";
 import { useId, useRef, useState, type ReactNode } from "react";
 
@@ -66,7 +67,7 @@ export function FileButton({
 
 export function CopyButton({
   text,
-  done = "คัดลอกแล้ว",
+  done = tr("คัดลอกแล้ว", "Copied"),
   children,
 }: {
   text: () => string | Promise<string>;
@@ -87,7 +88,12 @@ export function CopyButton({
                 setStatus(done);
               },
               () => {
-                setStatus("คัดลอกไม่ได้ เบราว์เซอร์ไม่อนุญาต");
+                setStatus(
+                  tr(
+                    "คัดลอกไม่ได้ เบราว์เซอร์ไม่อนุญาต",
+                    "Couldn't copy. The browser didn't allow it",
+                  ),
+                );
               },
             );
         }}
@@ -118,7 +124,7 @@ export function Notice({ message, onClose }: { message: Message | null; onClose:
                 onClose();
               }}
             >
-              ย้อนกลับ
+              {tr("ย้อนกลับ", "Back")}
             </Button>
           )}
         </p>
@@ -157,7 +163,7 @@ export function Dialog({
         {children}
         <form method="dialog">
           <Button size="sm" type="submit" variant="ghost">
-            ปิด
+            {tr("ปิด", "Close")}
           </Button>
         </form>
       </dialog>

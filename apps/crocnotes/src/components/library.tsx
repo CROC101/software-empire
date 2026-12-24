@@ -1,3 +1,4 @@
+import { lang, tr } from "../lib/lang";
 /** Everything kept in this browser: handwriting sets, documents and the trash. */
 import { Button } from "@empire/ui";
 import { Archive, Clock, Copy, FileText, Files, PenLine, Pencil, Plus, Trash2 } from "lucide-react";
@@ -20,12 +21,12 @@ import { toHand } from "@/lib/pen";
 import { daysLeft, KEEP_DAYS, mark } from "@/lib/trash";
 import { Dialog, FileButton, Notice, type Message } from "./controls";
 
-const day = new Intl.DateTimeFormat("th-TH", { dateStyle: "medium" });
+const day = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "th-TH", { dateStyle: "medium" });
 
 const TABS = [
-  ["fonts", "คลังฟอนต์", PenLine],
-  ["docs", "คลังเอกสาร", Files],
-  ["trash", "ถังขยะ", Trash2],
+  ["fonts", tr("คลังฟอนต์", "Fonts"), PenLine],
+  ["docs", tr("คลังเอกสาร", "Documents"), Files],
+  ["trash", tr("ถังขยะ", "Trash"), Trash2],
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
@@ -68,7 +69,13 @@ export default function Library({
       .catch(() => ({}))
       .then((hand) => {
         if (Object.keys(hand).length) create(newSet(nextName(hands), hand));
-        else setMessage({ text: `${file.name} ไม่มีลายมือที่เปิดได้` });
+        else
+          setMessage({
+            text: tr(
+              `${file.name} ไม่มีลายมือที่เปิดได้`,
+              `${file.name} has no handwriting that can be opened`,
+            ),
+          });
       });
   };
   const importDoc = (file: File) => {
@@ -81,9 +88,9 @@ export default function Library({
     <div className="gn-library">
       <div className="gn-library-top">
         <h1>
-          คลัง <Archive size={24} strokeWidth={1.5} aria-hidden />
+          {tr("คลัง", "Library")} <Archive size={24} strokeWidth={1.5} aria-hidden />
         </h1>
-        <div className="gn-pills" role="group" aria-label="ประเภท">
+        <div className="gn-pills" role="group" aria-label={tr("ประเภท", "Type")}>
           {TABS.map(([key, label, Icon]) => (
             <button
               key={key}
@@ -104,7 +111,7 @@ export default function Library({
               accept={tab === "fonts" ? ".json,application/json" : ".txt,text/plain"}
               onFile={tab === "fonts" ? importHand : importDoc}
             >
-              นำเข้า
+              {tr("นำเข้า", "Import")}
             </FileButton>
             <Button
               size="sm"
@@ -115,7 +122,9 @@ export default function Library({
               }}
             >
               <Plus size={16} strokeWidth={1.5} aria-hidden />
-              {tab === "fonts" ? "สร้างฟอนต์ใหม่" : "เพิ่มเอกสาร"}
+              {tab === "fonts"
+                ? tr("สร้างฟอนต์ใหม่", "New font")
+                : tr("เพิ่มเอกสาร", "Add document")}
             </Button>
           </div>
         )}
@@ -150,13 +159,13 @@ export default function Library({
                     >
                       <input
                         name="name"
-                        aria-label="ชื่อชุดลายมือ"
+                        aria-label={tr("ชื่อชุดลายมือ", "Handwriting set name")}
                         defaultValue={set.name}
                         maxLength={40}
                         ref={(node) => node?.focus()}
                       />
                       <Button size="sm" type="submit">
-                        ตกลง
+                        {tr("ตกลง", "OK")}
                       </Button>
                     </form>
                   ) : (
@@ -164,7 +173,7 @@ export default function Library({
                   )}
                   <button
                     type="button"
-                    aria-label={`เปลี่ยนชื่อ ${set.name}`}
+                    aria-label={tr(`เปลี่ยนชื่อ ${set.name}`, `Rename ${set.name}`)}
                     onClick={() => {
                       setNaming(set.id);
                     }}
@@ -173,21 +182,23 @@ export default function Library({
                   </button>
                   <button
                     type="button"
-                    aria-label={`ทำสำเนา ${set.name}`}
+                    aria-label={tr(`ทำสำเนา ${set.name}`, `Duplicate ${set.name}`)}
                     disabled={fullSets}
                     onClick={() => {
-                      create(newSet(`${set.name} สำเนา`.slice(0, 40), set.hand));
+                      create(
+                        newSet(tr(`${set.name} สำเนา`, `${set.name} copy`).slice(0, 40), set.hand),
+                      );
                     }}
                   >
                     <Copy size={16} strokeWidth={1.5} aria-hidden />
                   </button>
                   <button
                     type="button"
-                    aria-label={`ลบ ${set.name}`}
+                    aria-label={tr(`ลบ ${set.name}`, `Delete ${set.name}`)}
                     onClick={() => {
                       onHands(trashSet(hands, set.id));
                       setMessage({
-                        text: `ย้าย ${set.name} ไปถังขยะแล้ว`,
+                        text: tr(`ย้าย ${set.name} ไปถังขยะแล้ว`, `Moved ${set.name} to trash`),
                         undo: () => {
                           onHands(hands);
                         },
@@ -198,9 +209,14 @@ export default function Library({
                   </button>
                 </div>
                 <p>
-                  {done} / {LETTERS.length} อักขระ ({share}%)
+                  {done} / {LETTERS.length} {tr("อักขระ (", "Characters (")}
+                  {share}%)
                 </p>
-                <progress value={done} max={LETTERS.length} aria-label={`เขียนแล้ว ${share}%`} />
+                <progress
+                  value={done}
+                  max={LETTERS.length}
+                  aria-label={tr(`เขียนแล้ว ${share}%`, `${share}% written`)}
+                />
                 <Button
                   size="sm"
                   variant="ghost"
@@ -208,7 +224,7 @@ export default function Library({
                     onWrite(set.id);
                   }}
                 >
-                  เปิดเขียน
+                  {tr("เปิดเขียน", "Open to write")}
                 </Button>
               </li>
             );
@@ -235,11 +251,11 @@ export default function Library({
               </button>
               <button
                 type="button"
-                aria-label={`ลบ ${titleOf(doc)}`}
+                aria-label={tr(`ลบ ${titleOf(doc)}`, `Delete ${titleOf(doc)}`)}
                 onClick={() => {
                   onShelf(trashDoc(shelf, doc.id));
                   setMessage({
-                    text: "ย้ายเอกสารไปถังขยะแล้ว",
+                    text: tr("ย้ายเอกสารไปถังขยะแล้ว", "Moved the document to trash"),
                     undo: () => {
                       onShelf(shelf);
                     },
@@ -257,19 +273,26 @@ export default function Library({
         <>
           <p className="gn-info">
             <Clock size={16} strokeWidth={1.5} aria-hidden />
-            ของในถังขยะจะถูกลบถาวรเองหลังครบ {KEEP_DAYS} วัน
+            {tr(
+              "ของในถังขยะจะถูกลบถาวรเองหลังครบ",
+              "Items in the trash are deleted for good after",
+            )}{" "}
+            {KEEP_DAYS} {tr("วัน", "days")}
           </p>
           {!gone && (
             <p className="gn-empty">
               <FileText size={28} strokeWidth={1.5} aria-hidden />
-              ถังขยะว่าง
+              {tr("ถังขยะว่าง", "The trash is empty")}
             </p>
           )}
           <ul className="gn-cards">
             {goneSets.map((set) => (
               <li key={set.id}>
                 <h2>{set.name}</h2>
-                <p>ชุดลายมือ · เหลือ {daysLeft(set.deletedAt ?? 0)} วัน</p>
+                <p>
+                  {tr("ชุดลายมือ · เหลือ", "Handwriting set · left:")}{" "}
+                  {daysLeft(set.deletedAt ?? 0)} {tr("วัน", "days")}
+                </p>
                 <Button
                   size="sm"
                   variant="outline"
@@ -278,14 +301,17 @@ export default function Library({
                     onHands({ ...hands, sets: mark(hands.sets, set.id, null) });
                   }}
                 >
-                  กู้คืน
+                  {tr("กู้คืน", "Restore")}
                 </Button>
               </li>
             ))}
             {goneDocs.map((doc) => (
               <li key={doc.id}>
                 <h2>{titleOf(doc)}</h2>
-                <p>เอกสาร · เหลือ {daysLeft(doc.deletedAt ?? 0)} วัน</p>
+                <p>
+                  {tr("เอกสาร · เหลือ", "Document · left:")} {daysLeft(doc.deletedAt ?? 0)}{" "}
+                  {tr("วัน", "days")}
+                </p>
                 <Button
                   size="sm"
                   variant="outline"
@@ -294,7 +320,7 @@ export default function Library({
                     onShelf({ ...shelf, docs: mark(shelf.docs, doc.id, null) });
                   }}
                 >
-                  กู้คืน
+                  {tr("กู้คืน", "Restore")}
                 </Button>
               </li>
             ))}
@@ -320,8 +346,11 @@ export function SetPicker({
   const [draft, setDraft] = useState<string[]>(current);
   return (
     <Dialog
-      label={`ลายมือ ${current.length || sets.length} ชุด`}
-      title="ลายมือในเอกสารนี้"
+      label={tr(
+        `ลายมือ ${current.length || sets.length} ชุด`,
+        `${current.length || sets.length} handwriting sets`,
+      )}
+      title={tr("ลายมือในเอกสารนี้", "Handwriting in this document")}
       onOpen={() => {
         setDraft(current);
       }}
@@ -335,7 +364,7 @@ export function SetPicker({
               setDraft(draft.length ? [] : sets.slice(0, 1).map((set) => set.id));
             }}
           />
-          ใช้ทุกชุด
+          {tr("ใช้ทุกชุด", "Use all sets")}
         </label>
         {sets.map((set) => (
           <label key={set.id}>
@@ -348,10 +377,14 @@ export function SetPicker({
               }}
             />
             {set.name}
-            <small>{Object.keys(set.hand).length} ตัว</small>
+            <small>
+              {Object.keys(set.hand).length} {tr("ตัว", "letters")}
+            </small>
           </label>
         ))}
-        <p className="gn-note">เลือกแล้ว {draft.length || sets.length} ชุด</p>
+        <p className="gn-note">
+          {tr("เลือกแล้ว", "selected")} {draft.length || sets.length} {tr("ชุด", "sets")}
+        </p>
         <Button
           size="sm"
           type="submit"
@@ -359,7 +392,7 @@ export function SetPicker({
             onChange(draft);
           }}
         >
-          ใช้ลายมือนี้
+          {tr("ใช้ลายมือนี้", "Use this handwriting")}
         </Button>
       </form>
     </Dialog>

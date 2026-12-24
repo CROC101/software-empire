@@ -1,3 +1,4 @@
+import { tr } from "../lib/lang";
 import { Button } from "@empire/ui";
 import {
   memo,
@@ -99,7 +100,7 @@ export function Paper({
   };
 
   return (
-    <section className="gn-desk" aria-label="กระดาษ">
+    <section className="gn-desk" aria-label={tr("กระดาษ", "Paper")}>
       <div className="gn-tools">
         {tools}
         <Button
@@ -111,9 +112,16 @@ export function Paper({
             setPlacing(false);
           }}
         >
-          {pen ? "ปิดปากกา" : "เปิดปากกา"}
+          {pen ? tr("ปิดปากกา", "Put pen away") : tr("เปิดปากกา", "Use pen")}
         </Button>
-        {pen && <Choice legend="สีปากกา" value={color} options={INK_NAMES} onChange={setColor} />}
+        {pen && (
+          <Choice
+            legend={tr("สีปากกา", "Pen colour")}
+            value={color}
+            options={INK_NAMES}
+            onChange={setColor}
+          />
+        )}
         {doc.strokes.length > 0 && (
           <>
             <Button
@@ -123,16 +131,16 @@ export function Paper({
                 onStrokes(doc.strokes.slice(0, -1));
               }}
             >
-              ลบเส้นล่าสุด
+              {tr("ลบเส้นล่าสุด", "Remove last stroke")}
             </Button>
             <Button
               size="sm"
               variant="outline"
               onClick={() => {
-                onStrokes([], "ลบเส้นปากกาทั้งหมดแล้ว");
+                onStrokes([], tr("ลบเส้นปากกาทั้งหมดแล้ว", "Removed all pen strokes"));
               }}
             >
-              ลบเส้นทั้งหมด
+              {tr("ลบเส้นทั้งหมด", "Remove all strokes")}
             </Button>
           </>
         )}
@@ -146,10 +154,10 @@ export function Paper({
             setPen(false);
           }}
         >
-          เพิ่มกล่องข้อความ
+          {tr("เพิ่มกล่องข้อความ", "Add text box")}
         </Button>
         <label className="gn-zoom">
-          ซูม
+          {tr("ซูม", "Zoom")}
           <select
             value={zoom}
             onChange={(e) => {
@@ -163,7 +171,7 @@ export function Paper({
             ))}
           </select>
         </label>
-        <Dialog label="ส่งออก">
+        <Dialog label={tr("ส่งออก", "Export")}>
           <Export count={count} composed={composed} size={size} onMessage={onMessage} />
         </Dialog>
         <Button
@@ -174,13 +182,13 @@ export function Paper({
             window.print();
           }}
         >
-          พิมพ์หรือเก็บเป็น PDF
+          {tr("พิมพ์หรือเก็บเป็น PDF", "Print or save as PDF")}
         </Button>
       </div>
       {box && (
         <div className="gn-box-edit">
           <label>
-            ข้อความในกล่อง
+            {tr("ข้อความในกล่อง", "Text in the box")}
             <textarea
               // a new box is ready to type in
               autoFocus
@@ -200,11 +208,11 @@ export function Paper({
               setPicked("");
               onBoxes(
                 doc.boxes.filter((b) => b !== box),
-                "ลบกล่องข้อความแล้ว",
+                tr("ลบกล่องข้อความแล้ว", "Deleted the text box"),
               );
             }}
           >
-            ลบกล่อง
+            {tr("ลบกล่อง", "Delete box")}
           </Button>
           <Button
             size="sm"
@@ -213,14 +221,18 @@ export function Paper({
               setPicked("");
             }}
           >
-            เสร็จแล้ว
+            {tr("เสร็จแล้ว", "Done")}
           </Button>
         </div>
       )}
       {look.landscape && <style>{"@page { size: A4 landscape; }"}</style>}
       {missing.length > 0 && (
         <p role="status" className="gn-note">
-          ยังเขียนตัวนี้ไม่ได้ จึงข้ามไป: {missing.slice(0, 20).join(" ")}
+          {tr(
+            "ยังเขียนตัวนี้ไม่ได้ จึงข้ามไป:",
+            "These letters can't be written yet, so they were skipped:",
+          )}{" "}
+          {missing.slice(0, 20).join(" ")}
         </p>
       )}
       <div className="gn-sheets">
@@ -228,7 +240,7 @@ export function Paper({
           const svg = pages[page] ?? empty;
           const strokes = doc.strokes.filter((stroke) => stroke.page === page);
           const boxes = doc.boxes.filter((b) => b.page === page);
-          const label = `หน้า ${page + 1}`;
+          const label = tr(`หน้า ${page + 1}`, `Page ${page + 1}`);
           return (
             <article
               key={page}
@@ -246,7 +258,17 @@ export function Paper({
                   step={1.5}
                   width={PEN}
                   color={INKS[color]}
-                  label={pen ? `${label} เขียนด้วยปากกาได้` : `${label} ลายมือของข้อความที่พิมพ์`}
+                  label={
+                    pen
+                      ? tr(
+                          `${label} เขียนด้วยปากกาได้`,
+                          `${label}, you can write on it with the pen`,
+                        )
+                      : tr(
+                          `${label} ลายมือของข้อความที่พิมพ์`,
+                          `${label}, handwriting of the typed text`,
+                        )
+                  }
                   className="gn-pen"
                   onLine={
                     pen
@@ -272,7 +294,7 @@ export function Paper({
                   <button
                     type="button"
                     className="gn-place"
-                    aria-label={`วางกล่องบน${label}`}
+                    aria-label={tr(`วางกล่องบน${label}`, `Place the box on ${label}`)}
                     onClick={(e) => {
                       const area = e.currentTarget.getBoundingClientRect();
                       // the keyboard has no place of its own: the middle of the page
@@ -299,7 +321,10 @@ export function Paper({
                       key={b.id}
                       type="button"
                       className="gn-box"
-                      aria-label={`กล่องข้อความ ${i + 1} ของ${label} ลากหรือกดลูกศรเพื่อย้าย`}
+                      aria-label={tr(
+                        `กล่องข้อความ ${i + 1} ของ${label} ลากหรือกดลูกศรเพื่อย้าย`,
+                        `Text box ${i + 1} on ${label}. Drag or use arrow keys to move`,
+                      )}
                       aria-pressed={b.id === picked}
                       style={{
                         left: `${(b.x / size.width) * 100}%`,
@@ -323,19 +348,24 @@ export function Paper({
               </div>
               <footer>
                 <span>
-                  {label} จาก {count}
+                  {label} {tr("จาก", "of")} {count}
                 </span>
                 <Button
                   size="sm"
                   variant="ghost"
-                  aria-label={`เก็บ${label}เป็น PNG`}
+                  aria-label={tr(`เก็บ${label}เป็น PNG`, `Save ${label} as PNG`)}
                   onClick={() => {
                     toPng(composed(page), size).then(
                       (blob) => {
                         download(blob, `${NAME}-${page + 1}.png`);
                       },
                       () => {
-                        onMessage({ text: "ทำไฟล์ PNG ไม่สำเร็จ ลองเก็บเป็น SVG แทน" });
+                        onMessage({
+                          text: tr(
+                            "ทำไฟล์ PNG ไม่สำเร็จ ลองเก็บเป็น SVG แทน",
+                            "Couldn't make the PNG. Try saving as SVG",
+                          ),
+                        });
                       },
                     );
                   }}
@@ -345,7 +375,7 @@ export function Paper({
                 <Button
                   size="sm"
                   variant="ghost"
-                  aria-label={`เก็บ${label}เป็น SVG`}
+                  aria-label={tr(`เก็บ${label}เป็น SVG`, `Save ${label} as SVG`)}
                   onClick={() => {
                     download(
                       new Blob([composed(page)], { type: "image/svg+xml" }),
@@ -394,7 +424,12 @@ function Export({
         }
       }
     } catch {
-      onMessage({ text: "ทำไฟล์ไม่สำเร็จ ลองเลือกให้น้อยหน้าลง" });
+      onMessage({
+        text: tr(
+          "ทำไฟล์ไม่สำเร็จ ลองเลือกให้น้อยหน้าลง",
+          "Couldn't make the file. Try selecting fewer pages",
+        ),
+      });
     }
     setBusy(false);
   }
@@ -402,7 +437,7 @@ function Export({
   return (
     <>
       <Choice
-        legend="ชนิดไฟล์"
+        legend={tr("ชนิดไฟล์", "File type")}
         value={format}
         options={[
           { value: "pdf", label: "PDF" },
@@ -411,7 +446,7 @@ function Export({
         onChange={setFormat}
       />
       <fieldset className="gn-pages">
-        <legend>หน้าที่ต้องการ</legend>
+        <legend>{tr("หน้าที่ต้องการ", "Pages")}</legend>
         {Array.from({ length: count }, (_, page) => (
           <label key={page} className="gn-check">
             <input
@@ -423,12 +458,12 @@ function Export({
                 );
               }}
             />
-            หน้า {page + 1}
+            {tr("หน้า", "pages")} {page + 1}
           </label>
         ))}
       </fieldset>
       <Button size="sm" disabled={busy || !chosen.length} onClick={() => void save()}>
-        {busy ? "กำลังทำไฟล์" : "ดาวน์โหลด"}
+        {busy ? tr("กำลังทำไฟล์", "Making the file") : tr("ดาวน์โหลด", "Download")}
       </Button>
     </>
   );
