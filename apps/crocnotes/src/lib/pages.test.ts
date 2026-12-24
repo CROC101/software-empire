@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MAX_PAGES, newDoc, toDoc } from "./doc";
 import { LOOK, PAGE, pageOf } from "./ink";
+import { foldersOf, moveDocs } from "./docs";
 import { voicesFor } from "./learn";
 import { toLook } from "./link";
 
@@ -33,5 +34,14 @@ describe("voices", () => {
   it("matches the whole language code", () => {
     const voices = [{ lang: "fil-PH" }, { lang: "fi_FI" }, { lang: "FI-fi" }];
     expect(voicesFor(voices, "fi")).toEqual(voices.slice(1));
+  });
+});
+
+describe("folders", () => {
+  it("files a document and keeps the folder on reload", () => {
+    const shelf = { active: "a", docs: [newDoc({ id: "a" }), newDoc({ id: "b" })] };
+    const next = moveDocs(shelf, (doc) => doc.id === "a", "Math");
+    expect(next.docs.map((doc) => toDoc(doc).folder)).toEqual(["Math", ""]);
+    expect(foldersOf(next, ["Art"])).toEqual(["Art", "Math"]);
   });
 });

@@ -1,10 +1,10 @@
-import { lang, tr } from "../lib/lang";
+import { tr } from "../lib/lang";
 /** Everything kept in this browser: handwriting sets, documents and the trash. */
 import { Button } from "@empire/ui";
 import { Archive, Clock, Copy, FileText, Files, PenLine, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { MAX_TEXT, newDoc, titleOf, type Doc } from "@/lib/doc";
-import { liveDocs, MAX_DOCS, trashDoc, type Shelf } from "@/lib/docs";
+import { liveDocs, MAX_DOCS, type Shelf } from "@/lib/docs";
 import {
   addSet,
   liveSets,
@@ -19,10 +19,9 @@ import {
 import { LETTERS } from "@/lib/ink";
 import { toHand } from "@/lib/pen";
 import { daysLeft, KEEP_DAYS, mark } from "@/lib/trash";
+import { Folders } from "./folders";
 import { Invent } from "./invent";
 import { Dialog, FileButton, Notice, type Message } from "./controls";
-
-const day = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "th-TH", { dateStyle: "medium" });
 
 const TABS = [
   ["fonts", tr("คลังฟอนต์", "Fonts"), PenLine],
@@ -52,7 +51,7 @@ export default function Library({
   const [naming, setNaming] = useState("");
   const [message, setMessage] = useState<Message | null>(null);
   const sets = liveSets(hands);
-  const docs = liveDocs(shelf).sort((a, b) => b.updatedAt - a.updatedAt);
+  const docs = liveDocs(shelf);
   const goneSets = hands.sets.filter((set) => set.deletedAt !== null);
   const goneDocs = shelf.docs.filter((doc) => doc.deletedAt !== null);
   const gone = goneSets.length + goneDocs.length;
@@ -251,40 +250,20 @@ export default function Library({
       )}
 
       {tab === "docs" && (
-        <ul className="gn-cards">
-          {docs.map((doc) => (
-            <li key={doc.id} className="gn-doc-card">
-              <button
-                type="button"
-                className="gn-doc-face"
-                onClick={() => {
-                  onOpen(doc.id);
-                }}
-              >
-                <span aria-hidden>{doc.text.slice(0, 160)}</span>
-                <strong>{titleOf(doc)}</strong>
-                <time dateTime={new Date(doc.updatedAt).toISOString()}>
-                  {day.format(doc.updatedAt)}
-                </time>
-              </button>
-              <button
-                type="button"
-                aria-label={tr(`ลบ ${titleOf(doc)}`, `Delete ${titleOf(doc)}`)}
-                onClick={() => {
-                  onShelf(trashDoc(shelf, doc.id));
-                  setMessage({
-                    text: tr("ย้ายเอกสารไปถังขยะแล้ว", "Moved the document to trash"),
-                    undo: () => {
-                      onShelf(shelf);
-                    },
-                  });
-                }}
-              >
-                <Trash2 size={16} strokeWidth={1.5} aria-hidden />
-              </button>
-            </li>
-          ))}
-        </ul>
+        <Folders
+          shelf={shelf}
+          onShelf={onShelf}
+          onOpen={onOpen}
+          onAdd={onAdd}
+          onTrashed={() => {
+            setMessage({
+              text: tr("ย้ายเอกสารไปถังขยะแล้ว", "Moved the document to trash"),
+              undo: () => {
+                onShelf(shelf);
+              },
+            });
+          }}
+        />
       )}
 
       {tab === "trash" && (

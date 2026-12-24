@@ -15,6 +15,8 @@ export type Doc = Note & {
   items: Item[];
   /** blank pages added by hand are kept up to this number */
   pages: number;
+  /** the folder it is filed in, empty: none */
+  folder: string;
   /** ids of the handwriting sets to write with, empty: all of them */
   sets: string[];
   id: string;
@@ -48,6 +50,7 @@ export const newDoc = (parts: Partial<Doc> = {}): Doc => ({
   boxes: [],
   items: [],
   pages: 1,
+  folder: "",
   sets: [],
   ...parts,
 });
@@ -80,6 +83,7 @@ export function toDoc(value: unknown): Doc {
     boxes: toBoxes(raw.boxes),
     items: toItems(raw.items),
     pages: Number.isInteger(raw.pages) ? Math.min(MAX_PAGES, Math.max(1, raw.pages as number)) : 1,
+    folder: typeof raw.folder === "string" ? raw.folder.slice(0, 40) : "",
     sets: Array.isArray(raw.sets) ? raw.sets.filter((id) => typeof id === "string") : [],
   });
 }

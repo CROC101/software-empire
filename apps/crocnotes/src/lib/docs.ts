@@ -10,6 +10,8 @@ const OLD_KEY = "goodnotes";
 // shortcut: all documents share localStorage (about 5 MB); move to IndexedDB with sync in round 3
 export const MAX_DOCS = 50;
 
+export const MAX_FOLDERS = 20;
+
 export const liveDocs = ({ docs }: Shelf) => docs.filter((doc) => doc.deletedAt === null);
 
 export const openDoc = (shelf: Shelf): Doc =>
@@ -49,6 +51,13 @@ export function trashDoc(shelf: Shelf, id: string): Shelf {
   if (!liveDocs(next).length) return addDoc(next, newDoc());
   return { ...next, active: openDoc(next).id };
 }
+
+/** Folders made here plus the ones documents arrived with. */
+export const foldersOf = (shelf: Shelf, made: string[]) =>
+  [...new Set([...made, ...liveDocs(shelf).map((doc) => doc.folder)])].filter(Boolean).sort();
+
+export const moveDocs = (shelf: Shelf, which: (doc: Doc) => boolean, folder: string): Shelf =>
+  shelf.docs.filter(which).reduce((next, doc) => putDoc(next, { ...doc, folder }), shelf);
 
 /** True once something was written here: a returning visitor gets the app's own home page. */
 export const hasWork = () => [SHELF_KEY, OLD_KEY].some((key) => localStorage.getItem(key) !== null);

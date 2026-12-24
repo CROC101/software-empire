@@ -89,7 +89,7 @@ export function ContextMenu({
       aria-label={tr("เมนูคลิกขวา", "Right-click menu")}
       style={{
         left: Math.min(at.x, window.innerWidth - 224),
-        top: Math.min(at.y, window.innerHeight - 40 * items.length - 16),
+        top: Math.max(8, Math.min(at.y, window.innerHeight - 40 * items.length - 16)),
       }}
     >
       {items.map((item) => (

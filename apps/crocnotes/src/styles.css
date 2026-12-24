@@ -1250,7 +1250,7 @@ body {
   padding: 0 0.5rem;
 }
 .gn-card-head > button,
-.gn-doc-card > button:last-child {
+.gn-doc-tools button {
   display: grid;
   place-items: center;
   width: 2.25rem;
@@ -1259,7 +1259,7 @@ body {
   color: var(--muted-foreground);
 }
 .gn-card-head > button:hover,
-.gn-doc-card > button:last-child:hover {
+.gn-doc-tools button:hover {
   background: var(--gn-desk);
 }
 .gn-card-head > button:disabled {
@@ -2509,4 +2509,21 @@ body {
 }
 .gn-dialog:has(.gn-thumbs) {
   width: min(40rem, calc(100vw - 2rem));
+}
+
+.gn-doc-tools {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+.gn-folder-name {
+  min-height: 2.25rem;
+  border: 1px solid var(--gn-line);
+  border-radius: 0.5rem;
+  background: transparent;
+  padding: 0 0.75rem;
+}
+.gn-menu {
+  max-height: calc(100vh - 1rem);
+  overflow-y: auto;
 }
