@@ -2527,3 +2527,23 @@ body {
   max-height: calc(100vh - 1rem);
   overflow-y: auto;
 }
+
+.gn-versions {
+  display: grid;
+  gap: 0.5rem;
+  max-height: 60vh;
+  overflow-y: auto;
+  min-width: min(100vw - 4rem, 24rem);
+}
+.gn-versions li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.gn-versions span {
+  display: grid;
+}
+.gn-versions small {
+  color: var(--muted-foreground);
+}

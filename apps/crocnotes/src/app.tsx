@@ -27,6 +27,7 @@ import { SaveStatus } from "@/components/status";
 import { Preferences } from "@/components/settings";
 import { Dialog } from "@/components/controls";
 import { Write } from "@/components/write";
+import { History } from "@/components/versions";
 import { MAX_TEXT, newDoc, type Doc } from "@/lib/doc";
 import { addDoc, hasWork, openDoc, putDoc, SHELF_KEY, toShelf } from "@/lib/docs";
 import { env } from "@/lib/env";
@@ -358,6 +359,7 @@ export function App() {
                 {tr("พิมพ์ข้อความแล้วได้ลายมือบนกระดาษ", "Type, and get handwriting on paper")}
               </h1>
               <Dialog label={tr("ตั้งค่า", "Settings")}>{preferences}</Dialog>
+              {!shared && <History doc={doc} onRestore={setDoc} />}
               {!shared && (
                 <DocBar
                   shelf={shelf}

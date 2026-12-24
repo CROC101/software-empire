@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { MAX_PAGES, newDoc, toDoc } from "./doc";
 import { LOOK, PAGE, pageOf } from "./ink";
 import { foldersOf, moveDocs } from "./docs";
+import { changes, record, toVersions } from "./versions";
 import { voicesFor } from "./learn";
 import { toLook } from "./link";
 
@@ -43,5 +44,16 @@ describe("folders", () => {
     const next = moveDocs(shelf, (doc) => doc.id === "a", "Math");
     expect(next.docs.map((doc) => toDoc(doc).folder)).toEqual(["Math", ""]);
     expect(foldersOf(next, ["Art"])).toEqual(["Art", "Math"]);
+  });
+});
+
+describe("versions", () => {
+  it("keeps one per change and says what changed", () => {
+    const doc = newDoc({ id: "a", text: "ab" });
+    const one = record([], doc, 1);
+    expect(record(one, doc, 2)).toBe(one);
+    const two = record(one, { ...doc, text: "abcd", pages: 2 }, 3);
+    expect(toVersions(JSON.parse(JSON.stringify(two)))).toHaveLength(2);
+    expect(changes(two[0]?.data, two[1]?.data ?? doc)).toMatch(/\+2.*\+1/);
   });
 });
