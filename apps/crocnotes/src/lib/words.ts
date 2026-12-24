@@ -45,6 +45,12 @@ export const INK_NAMES = (Object.keys(INKS) as (keyof typeof INKS)[]).map((value
   color: INKS[value],
 }));
 
+export const NIB_NAMES: { value: "fine" | "medium" | "bold"; label: string }[] = [
+  { value: "fine", label: tr("บาง", "Fine") },
+  { value: "medium", label: tr("กลาง", "Medium") },
+  { value: "bold", label: tr("หนา", "Bold") },
+];
+
 export const ALIGN_NAMES = ALIGNS.map((value) => ({ value, label: aligns[value] }));
 export const MARKER_NAMES = (Object.keys(MARKERS) as (keyof typeof MARKERS)[]).map((value) => ({
   value,

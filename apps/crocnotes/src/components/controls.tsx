@@ -11,7 +11,7 @@ export function Choice<T extends string>({
 }: {
   legend: string;
   value: T;
-  options: readonly { value: T; label: string; color?: string }[];
+  options: readonly { value: T; label: ReactNode; color?: string }[];
   onChange: (value: T) => void;
 }) {
   const name = useId();

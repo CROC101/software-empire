@@ -1,6 +1,6 @@
 import { tr } from "../lib/lang";
 import { Button } from "@empire/ui";
-import { FilePlus, PenLine, Shapes, Type } from "lucide-react";
+import { FilePlus, Eraser, Highlighter, PenLine, Shapes, Type } from "lucide-react";
 import { clampZoom, ContextMenu, useFreeView, ZOOM, type MenuItem } from "./desk";
 import {
   memo,
@@ -15,13 +15,21 @@ import {
 import { liftLine, withBoxes } from "@/lib/compose";
 import { BOX_WIDTH, MAX_BOX_TEXT, MAX_BOXES, MAX_PAGES, type Box, type Doc } from "@/lib/doc";
 import { place, withItems, type Item } from "@/lib/items";
-import { nib } from "@/lib/nib";
-import { INKS, millimetres, pageOf, a4, write, type Spot, type Hand } from "@/lib/ink";
+import { INKS, MARKERS, millimetres, pageOf, a4, write, type Spot, type Hand } from "@/lib/ink";
 import { NAME } from "@/lib/name";
-import { download, PEN, toPng, withStrokes, type Stroke } from "@/lib/pen";
+import {
+  download,
+  erase,
+  FELT,
+  PEN_SIZES,
+  strokeSvg,
+  toPng,
+  withStrokes,
+  type Stroke,
+} from "@/lib/pen";
 import { exportSvg, FORMATS, type Format } from "@/lib/export";
 import { Formats } from "./formats";
-import { INK_NAMES } from "@/lib/words";
+import { INK_NAMES, MARKER_NAMES, NIB_NAMES } from "@/lib/words";
 import { Choice, Dialog, type Message } from "./controls";
 import { Ink } from "./ink";
 import { Present } from "./present";
@@ -68,7 +76,10 @@ export function Paper({
   onMessage: (message: Message) => void;
 }) {
   const [pen, setPen] = useState(false);
-  const [color, setColor] = useState<Stroke["ink"]>("red");
+  const [color, setColor] = useState<keyof typeof INKS>("red");
+  const [felt, setFelt] = useState<keyof typeof MARKERS>("yellow");
+  const [tool, setTool] = useState<"pen" | "felt" | "rubber">("pen");
+  const [nibSize, setNibSize] = useState<keyof typeof PEN_SIZES>("medium");
   const text = useDeferredValue(doc.text);
   const look = useDeferredValue(doc.look);
   const { pages, missing, spots } = useMemo(() => write(text, look, hand), [text, look, hand]);
@@ -178,12 +189,63 @@ export function Paper({
           {pen ? tr("ปิดปากกา", "Put pen away") : tr("เปิดปากกา", "Use pen")}
         </Button>
         {pen && (
-          <Choice
-            legend={tr("สีปากกา", "Pen colour")}
-            value={color}
-            options={INK_NAMES}
-            onChange={setColor}
-          />
+          <>
+            <Choice
+              legend={tr("เครื่องมือเขียน", "Writing tool")}
+              value={tool}
+              options={[
+                {
+                  value: "pen",
+                  label: (
+                    <>
+                      <PenLine size={16} aria-hidden /> {tr("ปากกา", "Pen")}
+                    </>
+                  ),
+                },
+                {
+                  value: "felt",
+                  label: (
+                    <>
+                      <Highlighter size={16} aria-hidden /> {tr("ไฮไลต์", "Highlighter")}
+                    </>
+                  ),
+                },
+                {
+                  value: "rubber",
+                  label: (
+                    <>
+                      <Eraser size={16} aria-hidden /> {tr("ยางลบ", "Eraser")}
+                    </>
+                  ),
+                },
+              ]}
+              onChange={setTool}
+            />
+            {tool === "pen" && (
+              <Choice
+                legend={tr("สีปากกา", "Pen colour")}
+                value={color}
+                options={INK_NAMES}
+                onChange={setColor}
+              />
+            )}
+            {tool === "felt" && (
+              <Choice
+                legend={tr("สีไฮไลต์", "Highlighter colour")}
+                value={felt}
+                options={MARKER_NAMES}
+                onChange={setFelt}
+              />
+            )}
+            {tool !== "rubber" && (
+              <Choice
+                legend={tr("ขนาดหัว", "Nib size")}
+                value={nibSize}
+                options={NIB_NAMES}
+                onChange={setNibSize}
+              />
+            )}
+          </>
         )}
         {doc.strokes.length > 0 && (
           <>
@@ -465,8 +527,14 @@ export function Paper({
                 <Ink
                   box={[0, 0, size.width, size.height]}
                   step={1.5}
-                  width={PEN}
-                  color={INKS[color]}
+                  width={tool === "rubber" ? 18 : PEN_SIZES[nibSize] * (tool === "felt" ? FELT : 1)}
+                  color={
+                    tool === "rubber"
+                      ? "#8886"
+                      : tool === "felt"
+                        ? `${MARKERS[felt]}73`
+                        : INKS[color]
+                  }
                   label={
                     pen
                       ? tr(
@@ -482,15 +550,22 @@ export function Paper({
                   onLine={
                     pen
                       ? (d, press) => {
-                          const real = press.length ? { press } : {};
-                          onStrokes([...doc.strokes, { page, ink: color, d, ...real }]);
+                          if (tool === "rubber") {
+                            const left = erase(doc.strokes, page, d);
+                            if (left.length < doc.strokes.length) onStrokes(left);
+                            return;
+                          }
+                          const ink = tool === "felt" ? felt : color;
+                          // a highlighter is flat: pen force does not change it
+                          const real = tool === "pen" && press.length ? { press } : {};
+                          const w = PEN_SIZES[nibSize];
+                          onStrokes([...doc.strokes, { page, ink, d, w, ...real }]);
                         }
                       : undefined
                   }
                 >
-                  {strokes.map((stroke, i) => (
-                    <path key={i} d={nib(stroke.d, PEN, 0, stroke.press)} fill={INKS[stroke.ink]} />
-                  ))}
+                  {/* strokeSvg builds from checked data only: see toStrokes */}
+                  <g dangerouslySetInnerHTML={{ __html: strokes.map(strokeSvg).join("") }} />
                 </Ink>
                 {grid && <Ruler width={size.width} height={size.height} />}
                 {placing && (

@@ -1,11 +1,43 @@
 /** Lines drawn by hand: on a page with the pen, or in a cell to record a letter. */
-import { builtInGlyph, INKS, isMark, LETTERS, PAGE, type Glyph, type Hand } from "./ink";
+import { builtInGlyph, INKS, isMark, LETTERS, MARKERS, PAGE, type Glyph, type Hand } from "./ink";
 import { nib, strokesOf } from "./nib";
 
 export type Point = [x: number, y: number];
-export type Stroke = { page: number; ink: keyof typeof INKS; d: string; press?: number[] };
+/** A felt-pen colour in `ink` makes the line a highlighter; `w` is the nib width in page units. */
+export type Stroke = {
+  page: number;
+  ink: keyof typeof INKS | keyof typeof MARKERS;
+  d: string;
+  press?: number[];
+  w?: number;
+};
 
 export const PEN = 2.4;
+export const PEN_SIZES = { fine: 1.4, medium: PEN, bold: 4.5 } as const;
+/** a highlighter is this many times wider than the pen of the same size */
+export const FELT = 7;
+const ERASER = 9;
+
+const isMarker = (ink: Stroke["ink"]): ink is keyof typeof MARKERS => Object.hasOwn(MARKERS, ink);
+
+/** One pen line as SVG. */
+export function strokeSvg({ ink, d, press, w = PEN }: Stroke): string {
+  return isMarker(ink)
+    ? `<path d="${d}" fill="none" stroke="${MARKERS[ink]}" stroke-width="${w * FELT}" stroke-opacity="0.45" stroke-linecap="round" stroke-linejoin="round"/>`
+    : `<path d="${nib(d, w, 0, press)}" fill="${INKS[ink]}"/>`;
+}
+
+/** The lines left after the eraser was drawn along `d`: a line it touches goes whole. */
+export function erase(strokes: Stroke[], page: number, d: string): Stroke[] {
+  const rubbed = strokesOf(d, ERASER / 2).flat();
+  return strokes.filter((stroke) => {
+    if (stroke.page !== page) return true;
+    const reach = ERASER + ((stroke.w ?? PEN) * (isMarker(stroke.ink) ? FELT : 1)) / 2;
+    return !strokesOf(stroke.d, ERASER / 2)
+      .flat()
+      .some(([x, y]) => rubbed.some(([a, b]) => Math.hypot(x - a, y - b) <= reach));
+  });
+}
 /** The cell a letter is recorded in, in glyph units: left, top, width, height */
 export const CELL = [-180, -1040, 1120, 1500] as const;
 /** Marks are recorded over this letter and stored from its right edge. */
@@ -136,17 +168,17 @@ export function toHand(value: unknown): Hand {
 export function toStrokes(value: unknown): Stroke[] {
   if (!Array.isArray(value)) return [];
   return (value as (Partial<Stroke> | null)[]).flatMap((raw) => {
-    const { page, ink, d, press } = raw ?? {};
-    const ok = Number.isInteger(page) && ink && Object.hasOwn(INKS, ink) && d && PATH.test(d);
-    return ok ? [{ page, ink, d, ...(isPress(press) ? { press } : {}) } as Stroke] : [];
+    const { page, ink, d, press, w } = raw ?? {};
+    const known = ink && (Object.hasOwn(INKS, ink) || isMarker(ink));
+    const ok = Number.isInteger(page) && known && d && PATH.test(d);
+    const wide = typeof w === "number" && w > 0 && w <= 20 ? { w } : {};
+    return ok ? [{ page, ink, d, ...wide, ...(isPress(press) ? { press } : {}) } as Stroke] : [];
   });
 }
 
 /** The page with the pen lines on it, as one SVG file. */
 export function withStrokes(svg: string, strokes: Stroke[]): string {
-  const lines = strokes
-    .map(({ ink, d, press }) => `<path d="${nib(d, PEN, 0, press)}" fill="${INKS[ink]}"/>`)
-    .join("");
+  const lines = strokes.map(strokeSvg).join("");
   return svg.replace(/<\/svg>$/, `<g>${lines}</g></svg>`);
 }
 
