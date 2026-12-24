@@ -47,6 +47,7 @@ const NAMES: Record<Kind, string> = {
   table: tr("ตาราง", "Table"),
   chart: tr("กราฟ", "Chart"),
   calendar: tr("ปฏิทิน", "Calendar"),
+  qr: tr("คิวอาร์โค้ด", "QR code"),
 };
 const CHART_NAMES: Record<(typeof CHARTS)[number], string> = {
   column: tr("แท่งตั้ง", "Column"),
@@ -77,6 +78,7 @@ const FRAME_NAMES: Record<(typeof FRAMES)[number], string> = {
 const HINTS: Partial<Record<Kind, string>> = {
   table: tr("ตาราง: หนึ่งบรรทัดต่อแถว คั่นช่องด้วย |", "One row per line, cells split by |"),
   chart: tr("ข้อมูล: บรรทัดละ ชื่อ,ตัวเลข", "One per line: name,number"),
+  qr: tr("ลิงก์หรือข้อความในคิวอาร์", "Link or words in the code"),
 };
 const ALIGNS: [Align, string][] = [
   ["left", tr("ชิดซ้าย", "Left")],

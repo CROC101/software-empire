@@ -1,5 +1,6 @@
 /** Shapes, sticky notes, pictures, tables, charts and calendars placed on a page, drawn into the page's SVG. */
 import { calendar, chart, CHARTS, filter, FILTERS, table } from "./blocks";
+import { qr } from "./qr";
 import { write, type Hand, type Look } from "./ink";
 import { tr } from "./lang";
 
@@ -17,7 +18,7 @@ export const SHAPES = [
   "line",
   "arrow",
 ] as const;
-export const DATA = ["table", "chart", "calendar"] as const;
+export const DATA = ["table", "chart", "calendar", "qr"] as const;
 export const KINDS = [...SHAPES, "note", "image", ...DATA] as const;
 /** shapes a picture can be cut to */
 export const FRAMES = [
@@ -94,6 +95,7 @@ const DATA_DEFAULTS: Partial<Record<Kind, () => Partial<Item>>> = {
     weight: 1,
     text: new Date().toLocaleDateString("sv").slice(0, 7),
   }),
+  qr: () => ({ w: 240, h: 240, text: "https://" }),
 };
 
 export function newItem(kind: Kind, page: number, size: Size, parts: Partial<Item> = {}): Item {
@@ -265,6 +267,8 @@ function draw(item: Item, look: Look, hand?: Hand): string {
     body = chart(item.text, item.style, item);
   } else if (kind === "calendar") {
     body = calendar(item.text, item);
+  } else if (kind === "qr") {
+    body = qr(item.text, item);
   } else if (kind === "note") {
     // the first line of a sheet is written two lines down: bring it up to the top of the note
     const up = Math.round((look.size * look.leading) / 100) - 8;
