@@ -1,4 +1,5 @@
 /** The pages shown one at a time over the whole window, with a countdown for the workshop. */
+import { Presentation } from "lucide-react";
 import { Button } from "@empire/ui";
 import { useEffect, useRef, useState } from "react";
 import { tr } from "@/lib/lang";
@@ -53,6 +54,8 @@ export function Present({
           ref.current?.showModal();
         }}
       >
+        <Presentation size={16} aria-hidden />
+
         {tr("นำเสนอ", "Present")}
       </Button>
       <dialog

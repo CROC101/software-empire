@@ -1,3 +1,4 @@
+import { Download, PenLine, Redo2, Shuffle, Undo2 } from "lucide-react";
 import { tr } from "../lib/lang";
 import { Button } from "@empire/ui";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -195,9 +196,13 @@ export default function CardTab({
         <div className="gn-row gn-between">
           <h1>{tr("เขียนการ์ด", "Write a card")}</h1>
           <Button variant="ghost" disabled={!history.canUndo} onClick={history.undo}>
+            <Undo2 size={16} aria-hidden />
+
             {tr("เลิกทำ", "Undo")}
           </Button>
           <Button variant="ghost" disabled={!history.canRedo} onClick={history.redo}>
+            <Redo2 size={16} aria-hidden />
+
             {tr("ทำซ้ำ", "Redo")}
           </Button>
           <Button
@@ -206,6 +211,8 @@ export default function CardTab({
               setCard({ ...card, seed: card.seed + 1 });
             }}
           >
+            <Shuffle size={16} aria-hidden />
+
             {tr("สุ่มลายมือ", "Shuffle handwriting")}
           </Button>
         </div>
@@ -280,6 +287,8 @@ export default function CardTab({
           </label>
         ) : (
           <button type="button" className="gn-link" onClick={onRecord}>
+            <PenLine size={16} aria-hidden />
+
             {tr("ใช้ลายมือของฉันเอง", "Use my own handwriting")}
           </button>
         )}
@@ -331,6 +340,8 @@ export default function CardTab({
           onChange={setFormat}
         />
         <Button disabled={busy} onClick={() => void save()}>
+          <Download size={16} aria-hidden />
+
           {busy ? tr("กำลังทำไฟล์", "Making the file") : tr("บันทึก", "Save")}
         </Button>
         {error && (

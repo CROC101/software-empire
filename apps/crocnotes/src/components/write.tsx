@@ -1,3 +1,12 @@
+import {
+  FolderOpen,
+  Highlighter,
+  Maximize2,
+  Redo2,
+  Shuffle,
+  SlidersHorizontal,
+  Undo2,
+} from "lucide-react";
 import { tr } from "../lib/lang";
 import { Button } from "@empire/ui";
 import { useRef, useState, type ReactNode } from "react";
@@ -111,6 +120,8 @@ export function Write({
         />
         <div className="gn-row">
           <Button size="sm" variant="outline" onClick={markWords}>
+            <Highlighter size={16} aria-hidden />
+
             {tr("เน้นคำที่เลือก", "Highlight selection")}
           </Button>
           <FileButton
@@ -135,6 +146,7 @@ export function Write({
               );
             }}
           >
+            <FolderOpen size={16} aria-hidden />
             {tr("เปิดไฟล์ .txt หรือ .md", "Open a .txt or .md file")}
           </FileButton>
           <CopyButton
@@ -267,7 +279,10 @@ export function Write({
             look(HANDS.find((h) => h.value === value)?.vary ?? {});
           }}
         />
-        <Dialog label={tr("ความเป็นธรรมชาติ", "Naturalness")}>
+        <Dialog
+          label={tr("ความเป็นธรรมชาติ", "Naturalness")}
+          icon={<SlidersHorizontal size={16} aria-hidden />}
+        >
           <div className="gn-vary">
             {(
               [
@@ -348,6 +363,8 @@ export function Write({
               look({ seed: doc.look.seed + 1 });
             }}
           >
+            <Shuffle size={16} aria-hidden />
+
             {tr("เขียนใหม่อีกแบบ", "Rewrite differently")}
           </Button>
           {recorded > 0 && (
@@ -377,9 +394,13 @@ export function Write({
         tools={
           <>
             <Button size="sm" variant="ghost" disabled={!history.canUndo} onClick={history.undo}>
+              <Undo2 size={16} aria-hidden />
+
               {tr("เลิกทำ", "Undo")}
             </Button>
             <Button size="sm" variant="ghost" disabled={!history.canRedo} onClick={history.redo}>
+              <Redo2 size={16} aria-hidden />
+
               {tr("ทำซ้ำ", "Redo")}
             </Button>
             <Button
@@ -391,6 +412,8 @@ export function Write({
                 setWide(!wide);
               }}
             >
+              <Maximize2 size={16} aria-hidden />
+
               {tr("เฉพาะกระดาษ", "Paper only")}
             </Button>
           </>

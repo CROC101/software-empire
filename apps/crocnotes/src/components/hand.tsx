@@ -1,3 +1,4 @@
+import { ArrowRight, Plus } from "lucide-react";
 import { tr } from "../lib/lang";
 import { Button } from "@empire/ui";
 import { useState } from "react";
@@ -170,6 +171,8 @@ export function MyHand({
               keep(nextLetter);
             }}
           >
+            <ArrowRight size={16} aria-hidden />
+
             {tr("เก็บแล้วไปตัวถัดไป", "Save and go to next")}
           </Button>
           <Button
@@ -179,6 +182,8 @@ export function MyHand({
               keep(char);
             }}
           >
+            <Plus size={16} aria-hidden />
+
             {tr("เก็บแล้วเขียนอีกแบบ", "Save and write another")}
           </Button>
           <Button

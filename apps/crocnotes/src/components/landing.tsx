@@ -1,3 +1,4 @@
+import { PenLine } from "lucide-react";
 import { tr } from "../lib/lang";
 import { Button } from "@empire/ui";
 import { useMemo, useState } from "react";
@@ -69,6 +70,8 @@ export default function Landing({
         <div className="gn-row">
           <Button onClick={onEdit}>{tr("แต่งการ์ดใบนี้", "Decorate this card")}</Button>
           <Button variant="outline" onClick={onRecord}>
+            <PenLine size={16} aria-hidden />
+
             {tr("ใช้ลายมือของฉัน", "Use my handwriting")}
           </Button>
         </div>

@@ -1,3 +1,4 @@
+import { Copy } from "lucide-react";
 import { tr } from "../lib/lang";
 import { Button, buttonVariants, cn } from "@empire/ui";
 import { useId, useRef, useState, type ReactNode } from "react";
@@ -46,7 +47,7 @@ export function FileButton({
 }: {
   accept: string;
   onFile: (file: File) => void;
-  children: string;
+  children: ReactNode;
 }) {
   return (
     <label className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gn-file")}>
@@ -98,6 +99,7 @@ export function CopyButton({
             );
         }}
       >
+        <Copy size={16} aria-hidden />
         {children}
       </Button>
       <span role="status" className="gn-note">
@@ -136,12 +138,14 @@ export function Notice({ message, onClose }: { message: Message | null; onClose:
 /** A button that opens a window over the page. The browser keeps the focus inside it. */
 export function Dialog({
   label,
+  icon,
   title = label,
   onOpen,
   onClose,
   children,
 }: {
   label: string;
+  icon?: ReactNode;
   title?: string;
   onOpen?: () => void;
   onClose?: () => void;
@@ -158,6 +162,7 @@ export function Dialog({
           ref.current?.showModal();
         }}
       >
+        {icon}
         {label}
       </Button>
       <dialog ref={ref} className="gn-dialog" aria-label={title} onClose={onClose}>

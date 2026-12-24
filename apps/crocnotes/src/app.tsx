@@ -360,7 +360,9 @@ export function App() {
               <h1 className="sr-only">
                 {tr("พิมพ์ข้อความแล้วได้ลายมือบนกระดาษ", "Type, and get handwriting on paper")}
               </h1>
-              <Dialog label={tr("ตั้งค่า", "Settings")}>{preferences}</Dialog>
+              <Dialog label={tr("ตั้งค่า", "Settings")} icon={<Settings size={16} aria-hidden />}>
+                {preferences}
+              </Dialog>
               {!shared && <History doc={doc} onRestore={setDoc} />}
               {!shared && (
                 <Recorder

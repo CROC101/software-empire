@@ -1,4 +1,5 @@
 /** Records a lecture and writes what is said into the note as it goes. */
+import { Mic } from "lucide-react";
 import { Button } from "@empire/ui";
 import { useEffect, useRef, useState } from "react";
 import { tr } from "@/lib/lang";
@@ -116,6 +117,7 @@ export function Recorder({ onHeard }: { onHeard: (heard: Heard[]) => void }) {
   return (
     <Dialog
       label={tr("อัดเสียง", "Record")}
+      icon={<Mic size={16} aria-hidden />}
       title={tr("อัดเสียงแล้วถอดเป็นข้อความ", "Record and transcribe")}
       onClose={stop}
     >

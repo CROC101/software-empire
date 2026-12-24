@@ -1,7 +1,7 @@
 import { lang, tr } from "../lib/lang";
 /** The documents: the home page and the tabs above the studio. */
 import { Button } from "@empire/ui";
-import { PenLine, Plus } from "lucide-react";
+import { ImageDown, PenLine, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Lights } from "@/components/lights";
 import { CHRISTMAS_END, countdown, DESIGN_KEYS, drawCard, toCard } from "@/lib/card";
@@ -112,6 +112,8 @@ export function Home({
             disabled={!quick.trim()}
             onClick={() => void savePng()}
           >
+            <ImageDown size={16} aria-hidden />
+
             {tr("ส่งออก PNG", "Export PNG")}
           </Button>
           <Button size="sm" type="submit" disabled={full || !quick.trim()}>
@@ -168,6 +170,8 @@ export function Home({
             : tr("เริ่มเขียนลายมือ", "Start writing")}
         </Button>
         <Button size="sm" variant="ghost" onClick={onLibrary}>
+          <PenLine size={16} aria-hidden />
+
           {tr("จัดการชุดลายมือ", "Manage handwriting sets")}
         </Button>
       </section>

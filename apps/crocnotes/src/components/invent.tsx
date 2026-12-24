@@ -1,4 +1,5 @@
 /** The crocodile makes up handwriting: six writers to pick from, then watch the pen write. */
+import { Sparkle } from "lucide-react";
 import { Button } from "@empire/ui";
 import { useDeferredValue, useMemo, useState, type CSSProperties } from "react";
 import { addSet, liveSets, MAX_SETS, newSet, nextName, type Hands } from "@/lib/hands";
@@ -110,6 +111,8 @@ export function Invent({ hands, onHands }: { hands: Hands; onHands: (next: Hands
           if (!writers.length) deal();
         }}
       >
+        <Sparkle size={16} aria-hidden />
+
         {tr("ให้จระเข้คิดลายมือ", "Let the crocodile invent a hand")}
       </Button>
     );

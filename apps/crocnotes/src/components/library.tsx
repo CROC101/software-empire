@@ -241,6 +241,8 @@ export default function Library({
                     onWrite(set.id);
                   }}
                 >
+                  <PenLine size={16} aria-hidden />
+
                   {tr("เปิดเขียน", "Open to write")}
                 </Button>
               </li>
@@ -343,6 +345,7 @@ export function SetPicker({
   const [draft, setDraft] = useState<string[]>(current);
   return (
     <Dialog
+      icon={<PenLine size={16} aria-hidden />}
       label={tr(
         `ลายมือ ${current.length || sets.length} ชุด`,
         `${current.length || sets.length} handwriting sets`,

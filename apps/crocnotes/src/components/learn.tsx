@@ -1,6 +1,6 @@
 /** Learn any language: trace it, write it again, hear it and see what it means. */
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { Volume2 } from "lucide-react";
+import { Download, Eraser, Languages, Undo2, Volume2 } from "lucide-react";
 import { Button } from "@empire/ui";
 import { MAX_TEXT } from "@/lib/doc";
 import { exportSvg, type Format } from "@/lib/export";
@@ -190,6 +190,8 @@ export default function Learn() {
             {tr("อ่านให้ฟัง", "Read it to me")}
           </Button>
           <Button size="sm" variant="outline" onClick={() => void explain(text)}>
+            <Languages size={16} aria-hidden />
+
             {tr("แปลว่าอะไร", "What does it mean")}
           </Button>
           <a
@@ -241,6 +243,8 @@ export default function Learn() {
             });
           }}
         >
+          <Download size={16} aria-hidden />
+
           {tr("เก็บใบคัด", "Save the sheet")}
         </Button>
       </section>
@@ -258,9 +262,13 @@ export default function Learn() {
             disabled={!strokes.length}
             onClick={() => keep(strokes.slice(0, -1))}
           >
+            <Undo2 size={16} aria-hidden />
+
             {tr("เลิกทำ", "Undo")}
           </Button>
           <Button size="sm" variant="ghost" disabled={!strokes.length} onClick={() => keep([])}>
+            <Eraser size={16} aria-hidden />
+
             {tr("ลบรอยปากกา", "Clear")}
           </Button>
         </div>

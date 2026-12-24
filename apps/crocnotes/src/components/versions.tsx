@@ -1,4 +1,5 @@
 /** Version history: saved by itself while writing, and any version can be brought back. */
+import { History as HistoryIcon } from "lucide-react";
 import { Button } from "@empire/ui";
 import { useEffect } from "react";
 import type { Doc } from "@/lib/doc";
@@ -30,7 +31,11 @@ export function History({ doc, onRestore }: { doc: Doc; onRestore: (doc: Doc) =>
   });
 
   return (
-    <Dialog label={tr("ประวัติ", "History")} title={tr("ประวัติการแก้ไข", "Version history")}>
+    <Dialog
+      label={tr("ประวัติ", "History")}
+      icon={<HistoryIcon size={16} aria-hidden />}
+      title={tr("ประวัติการแก้ไข", "Version history")}
+    >
       {failed && (
         <p role="alert" className="gn-error">
           {tr("พื้นที่เต็ม เก็บประวัติเพิ่มไม่ได้", "Storage is full. No more versions are kept")}

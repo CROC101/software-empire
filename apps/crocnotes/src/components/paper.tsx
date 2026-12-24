@@ -1,6 +1,15 @@
 import { tr } from "../lib/lang";
 import { Button } from "@empire/ui";
-import { FilePlus, Eraser, Highlighter, PenLine, Shapes, Type } from "lucide-react";
+import {
+  Download,
+  Eraser,
+  FilePlus,
+  Highlighter,
+  PenLine,
+  Printer,
+  Shapes,
+  Type,
+} from "lucide-react";
 import { clampZoom, ContextMenu, useFreeView, ZOOM, type MenuItem } from "./desk";
 import {
   memo,
@@ -330,6 +339,7 @@ export function Paper({
         <Present count={count} composed={composed} />
         <Dialog
           label={tr("ส่งออก", "Export")}
+          icon={<Download size={16} aria-hidden />}
           onOpen={() => {
             setPreviewing(true);
           }}
@@ -354,6 +364,8 @@ export function Paper({
             window.print();
           }}
         >
+          <Printer size={16} aria-hidden />
+
           {tr("พิมพ์หรือเก็บเป็น PDF", "Print or save as PDF")}
         </Button>
       </div>
