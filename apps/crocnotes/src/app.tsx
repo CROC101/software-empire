@@ -27,6 +27,8 @@ import { SaveStatus } from "@/components/status";
 import { Preferences } from "@/components/settings";
 import { Dialog } from "@/components/controls";
 import { Write } from "@/components/write";
+import { Live } from "@/components/live";
+import { useLiveRoom } from "@/lib/room-hook";
 import { History } from "@/components/versions";
 import { Recorder } from "@/components/recorder";
 import { addHeard } from "@/lib/speech";
@@ -70,9 +72,7 @@ export function App() {
   const [shelf, setShelf, docFailed] = useStored(SHELF_KEY, toShelf);
   const [folded, setFolded] = useStored("crocnotes-nav", (raw) => raw === true);
   const doc = openDoc(shelf);
-  const setDoc = (next: Doc) => {
-    setShelf(putDoc(shelf, next));
-  };
+  const [guest] = useState(() => `${tr("เพื่อน", "Guest")} ${Math.floor(10 + Math.random() * 90)}`);
   const [hands, setHands, handFailed] = useStored(HANDS_KEY, toHands);
   const [settings, setSettings] = useStored(SETTINGS_KEY, toSettings);
   const [photo, setPhoto, photoFailed] = useStored("crocnotes-backdrop", toPhoto);
@@ -92,6 +92,30 @@ export function App() {
   // a note from a link never touches the work in this browser until the user says so
   const [shared, setShared] = useState<Doc | null>(null);
   const [message, setMessage] = useState<Message | null>(null);
+  const live = useLiveRoom(
+    user?.name ?? guest,
+    (id, read) => {
+      setShelf((was) => ({
+        ...was,
+        docs: was.docs.map((d) => (d.id === id ? read(d) : d)),
+      }));
+    },
+    (id) => {
+      setShelf((was) =>
+        was.docs.some((d) => d.id === id)
+          ? { ...was, active: id }
+          : addDoc(was, newDoc({ id, text: "" })),
+      );
+      setTab("write");
+    },
+  );
+  const room = live.id === doc.id ? live.room : null;
+  const setDoc = (next: Doc, from: Doc = doc) => {
+    // nothing to edit until the room has sent the document; typing now would be overwritten
+    if (live.id === next.id && !live.room?.has()) return;
+    setShelf(putDoc(shelf, next));
+    if (live.id === next.id) live.room?.write(from, next);
+  };
 
   useEffect(() => {
     const read = () => {
@@ -354,6 +378,10 @@ export function App() {
               own={own}
               onOwn={setOwn}
               onChange={shared ? setShared : setDoc}
+              {...(room &&
+                !shared && {
+                  live: { history: room.history, peers: live.peers, point: room.point },
+                })}
               message={message}
               onMessage={setMessage}
             >
@@ -363,6 +391,17 @@ export function App() {
               <Dialog label={tr("ตั้งค่า", "Settings")} icon={<Settings size={16} aria-hidden />}>
                 {preferences}
               </Dialog>
+              {!shared && (
+                <Live
+                  inRoom={live.id === doc.id}
+                  waiting={!room?.has()}
+                  peers={live.peers}
+                  onShare={() => {
+                    live.share(doc);
+                  }}
+                  onLeave={live.leave}
+                />
+              )}
               {!shared && <History doc={doc} onRestore={setDoc} />}
               {!shared && (
                 <Recorder

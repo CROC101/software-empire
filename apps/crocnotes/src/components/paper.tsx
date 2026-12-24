@@ -1,3 +1,4 @@
+import type { Cursor, Peer } from "@/lib/room";
 import { tr } from "../lib/lang";
 import { Button } from "@empire/ui";
 import {
@@ -95,7 +96,11 @@ export function Paper({
   view,
   file,
   history,
+  peers,
+  onPoint,
 }: {
+  peers?: Peer[] | undefined;
+  onPoint?: ((cursor: Cursor | null) => void) | undefined;
   doc: Doc;
   tools?: ReactNode;
   view?: ReactNode;
@@ -713,11 +718,45 @@ export function Paper({
               <div
                 className="gn-paper"
                 data-grid={grid || undefined}
+                onPointerMove={
+                  onPoint &&
+                  ((e) => {
+                    const area = e.currentTarget.getBoundingClientRect();
+                    const scale = size.width / area.width;
+                    onPoint({
+                      page,
+                      x: Math.round((e.clientX - area.left) * scale),
+                      y: Math.round((e.clientY - area.top) * scale),
+                    });
+                  })
+                }
+                onPointerLeave={
+                  onPoint &&
+                  (() => {
+                    onPoint(null);
+                  })
+                }
                 style={{
                   aspectRatio: `${size.width} / ${size.height}`,
                   backgroundSize: `${2400 / size.width}% ${2400 / size.height}%`,
                 }}
               >
+                {peers?.map(
+                  ({ id, name, cursor }) =>
+                    cursor?.page === page && (
+                      <span
+                        key={id}
+                        aria-hidden
+                        className="gn-peer"
+                        style={{
+                          left: `${(cursor.x / size.width) * 100}%`,
+                          top: `${(cursor.y / size.height) * 100}%`,
+                        }}
+                      >
+                        <b>{name}</b>
+                      </span>
+                    ),
+                )}
                 {doc.comments
                   .filter((c) => c.page === page)
                   .map((c, n) => (

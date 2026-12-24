@@ -10,8 +10,9 @@ import {
 } from "lucide-react";
 import { tr } from "../lib/lang";
 import { Button } from "@empire/ui";
-import { useRef, useState, type ReactNode } from "react";
-import { useHistory } from "@/lib/history";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useHistory, type Steps } from "@/lib/history";
+import type { Cursor, Peer } from "@/lib/room";
 import { decodeText, highlight, MAX_TEXT, swap, type Doc } from "@/lib/doc";
 import { CROC, LATIN, LEADING, SIZE, VARY, vary, VARY_KEYS, withPaper, type Hand } from "@/lib/ink";
 import { toPhoto } from "@/lib/settings";
@@ -41,15 +42,19 @@ export function Write({
   message,
   onMessage,
   children,
+  live,
 }: {
   doc: Doc;
   hand: Hand;
   own: boolean;
   onOwn: (own: boolean) => void;
-  onChange: (doc: Doc) => void;
+  /** `from` is the version the change was made on. */
+  onChange: (doc: Doc, from: Doc) => void;
   message: Message | null;
   onMessage: (message: Message | null) => void;
   children: ReactNode;
+  /** Set while the document is worked on together. */
+  live?: { history: Steps; peers: Peer[]; point: (cursor: Cursor | null) => void };
 }) {
   // the caller keys this component by document, so each one has its own history
   const [wide, setWide] = useState(false);
@@ -58,13 +63,17 @@ export function Write({
   const [solid, setSolid] = useStored("crocnotes-paper-solid", (raw) =>
     typeof raw === "number" && raw >= 10 && raw <= 100 ? raw : 60,
   );
-  const history = useHistory(doc, (was) => {
-    onMessage(null);
-    onChange(was);
-  });
+  const history = useHistory(
+    doc,
+    (was) => {
+      onMessage(null);
+      onChange(was, doc);
+    },
+    live?.history,
+  );
   const save = (next: Doc) => {
     history.keep();
-    onChange(next);
+    onChange(next, doc);
   };
   const change = (next: Partial<Doc>) => {
     onMessage(null);
@@ -73,11 +82,12 @@ export function Write({
   /** For changes that throw work away: the old work stays one click away. */
   const replace = (next: Partial<Doc>, text: string) => {
     history.keep(true);
-    onChange({ ...doc, ...next });
+    onChange({ ...doc, ...next }, doc);
     onMessage({
       text,
       undo: () => {
-        onChange(doc);
+        if (live) live.history.undo();
+        else onChange(doc, doc);
       },
     });
   };
@@ -85,6 +95,23 @@ export function Write({
     change({ look: { ...doc.look, ...next } });
   };
   const box = useRef<HTMLTextAreaElement>(null);
+  // somebody else's typing replaces the value, which would throw the caret to the end
+  const caret = useRef({ text: doc.text, from: 0, to: 0 });
+  const remember = () => {
+    const { value = "", selectionStart = 0, selectionEnd = 0 } = box.current ?? {};
+    caret.current = { text: value, from: selectionStart, to: selectionEnd };
+  };
+  useLayoutEffect(() => {
+    const { text, from, to } = caret.current;
+    if (text === doc.text) return;
+    let head = 0;
+    while (head < text.length && text[head] === doc.text[head]) head++;
+    const shift = (at: number) =>
+      at <= head ? at : Math.max(head, at + doc.text.length - text.length);
+    caret.current = { text: doc.text, from: shift(from), to: shift(to) };
+    if (document.activeElement === box.current)
+      box.current?.setSelectionRange(caret.current.from, caret.current.to);
+  }, [doc.text]);
   const markWords = () => {
     const { selectionStart: from = 0, selectionEnd: to = 0 } = box.current ?? {};
     const text = doc.text.slice(0, from) + highlight(doc.text.slice(from, to)) + doc.text.slice(to);
@@ -117,8 +144,10 @@ export function Write({
           maxLength={MAX_TEXT}
           spellCheck={false}
           onChange={(e) => {
+            remember();
             change({ text: e.target.value });
           }}
+          onSelect={remember}
         />
         <div className="gn-row">
           <Button size="sm" variant="outline" onClick={markWords}>
@@ -390,6 +419,8 @@ export function Write({
         hand={crocHand(doc.look.croc, doc.look.seed) ?? (own ? hand : undefined)}
         onMessage={onMessage}
         history={history}
+        peers={live?.peers}
+        onPoint={live?.point}
         onPages={(pages) => {
           change({ pages });
         }}

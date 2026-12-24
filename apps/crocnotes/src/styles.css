@@ -2711,3 +2711,26 @@ body {
   border: 2px dashed var(--gn-line);
   border-radius: 0.5rem;
 }
+
+.gn-peer {
+  position: absolute;
+  z-index: 6;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin: -0.3rem;
+  border-radius: 50%;
+  background: currentColor;
+  color: #111;
+  pointer-events: none;
+}
+.gn-peer b {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.6rem;
+  padding: 0 0.35rem;
+  border-radius: 0.25rem;
+  background: #111;
+  color: #fff;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}

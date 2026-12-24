@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 /** State kept in this browser. `read` turns whatever was stored into a safe value. */
 export function useStored<T>(key: string, read: (raw: unknown) => T) {
@@ -10,7 +10,11 @@ export function useStored<T>(key: string, read: (raw: unknown) => T) {
     }
   });
   const [failed, setFailed] = useState(false);
-  const save = (next: T) => {
+  const latest = useRef(value);
+  /** A function gets what was saved last, also from a callback made long ago. */
+  const save = (change: T | ((was: T) => T)) => {
+    const next = typeof change === "function" ? (change as (was: T) => T)(latest.current) : change;
+    latest.current = next;
     setValue(next);
     try {
       localStorage.setItem(key, JSON.stringify(next));
