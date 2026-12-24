@@ -53,6 +53,8 @@ export type Item = {
   solid: number;
   flip: boolean;
   locked: boolean;
+  /** a soft drop shadow under it */
+  shadow: boolean;
   /** words on a sticky note, or the typed rows of a table, chart or calendar */
   text: string;
   /** a picture, as a data URL */
@@ -130,6 +132,7 @@ export function newItem(kind: Kind, page: number, size: Size, parts: Partial<Ite
     solid: 100,
     flip: false,
     locked: false,
+    shadow: false,
     text: "",
     src: "",
     group: "",
@@ -178,6 +181,7 @@ export function toItems(value: unknown): Item[] {
           solid: within(item.solid, 10, 100, 100),
           flip: item.flip === true,
           locked: item.locked === true,
+          shadow: item.shadow === true,
           text:
             typeof item.text === "string"
               ? item.text.slice(0, item.kind === "note" ? MAX_NOTE : MAX_DATA)
@@ -258,7 +262,7 @@ export function outline(kind: Kind, w: number, h: number): string {
 }
 
 /** A picture with its filter and frame. The ids name what they hold, so repeats are harmless. */
-function picture({ w, h, src, style, frame }: Item): string {
+function picture({ w, h, src, style, frame, line, weight }: Item): string {
   const [filters, use] = filter(style);
   const border = frame === "polaroid" ? Math.round(Math.min(w, h) * 0.06) : 0;
   const [iw, ih] = [w - border * 2, h - border * (border ? 5 : 0)];
@@ -268,7 +272,11 @@ function picture({ w, h, src, style, frame }: Item): string {
     : "";
   const paper = border ? `<rect width="${w}" height="${h}" fill="#ffffff" stroke="#d4d4d4"/>` : "";
   const image = `<image href="${src}" x="${border}" y="${border}" width="${iw}" height="${ih}" preserveAspectRatio="${frame ? "xMidYMid slice" : "none"}"${cut ? ` clip-path="url(#${cut})"` : ""}${use}/>`;
-  return `${filters || clip ? `<defs>${filters}${clip}</defs>` : ""}${paper}${image}`;
+  const rim =
+    line && weight
+      ? `<path d="${outline(border || !frame ? "rect" : (frame as Kind), w, h)}" fill="none" stroke="${line}" stroke-width="${weight}" stroke-linejoin="round"/>`
+      : "";
+  return `${filters || clip ? `<defs>${filters}${clip}</defs>` : ""}${paper}${image}${rim}`;
 }
 
 function draw(item: Item, look: Look, hand?: Hand): string {
@@ -301,6 +309,10 @@ function draw(item: Item, look: Look, hand?: Hand): string {
   // a mirrored picture or shape; words are never mirrored
   const reads = kind === "note" || DATA.includes(kind as (typeof DATA)[number]);
   const mirror = flip && !reads ? ` translate(${w} 0) scale(-1 1)` : "";
+  if (item.shadow) {
+    const drop = `<filter id="gn-shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-opacity="0.35"/></filter>`;
+    body = `<defs>${drop}</defs><g filter="url(#gn-shadow)">${body}</g>`;
+  }
   return `<g transform="translate(${x} ${y}) rotate(${turn} ${w / 2} ${h / 2})${mirror}" class="gn-item" opacity="${solid / 100}">${body}</g>`;
 }
 
@@ -363,10 +375,12 @@ export function paste(items: Item[], from: Item, page: number, x = from.x, y = f
 export function restyle(items: Item[], id: string, from: Item): Item[] {
   return items.map((i) => {
     if (i.id !== id || i.locked) return i;
-    const { fill, line, weight, solid, style, frame } = from;
-    const paint = from.kind === "image" || i.kind === "image" ? {} : { fill, line, weight };
+    const { fill, line, weight, solid, shadow, style, frame } = from;
+    // a picture has no fill to give, and a shape's outline is not a picture's
+    const alike = (from.kind === "image") === (i.kind === "image");
+    const paint = alike ? { fill, line, weight } : {};
     const same = i.kind === from.kind ? { style, frame } : {};
-    return { ...i, ...paint, ...same, solid };
+    return { ...i, ...paint, ...same, solid, shadow };
   });
 }
 

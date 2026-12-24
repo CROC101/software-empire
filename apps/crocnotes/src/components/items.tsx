@@ -616,6 +616,12 @@ export function ItemBar({
           <PictureTools key={item.id} item={item} items={items} onItems={onItems} />
         </>
       )}
+      {item.kind === "image" && (
+        <>
+          {colour(tr("สีขอบรูป", "Picture border"), "line")}
+          {slide(tr("ความหนาขอบ", "Border width"), "weight", 0, 40)}
+        </>
+      )}
       {item.kind !== "image" && (
         <>
           {item.kind !== "line" && item.kind !== "arrow" && colour(tr("สีพื้น", "Fill"), "fill")}
@@ -635,6 +641,11 @@ export function ItemBar({
             </>
           )}
         </>
+      )}
+      {act(
+        item.shadow ? tr("เอาเงาออก", "Remove shadow") : tr("ใส่เงา", "Add shadow"),
+        () => set({ shadow: !item.shadow }),
+        item.locked,
       )}
       {slide(tr("หมุน", "Turn"), "turn", 0, 359)}
       {slide(tr("ความทึบ", "Opacity"), "solid", 10, 100)}

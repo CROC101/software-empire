@@ -47,6 +47,8 @@ import { Choice, Dialog, type Message } from "./controls";
 import { Ink } from "./ink";
 import { Present } from "./present";
 import { AddItems, ItemBar, ItemHandles, Layouts, itemMenu, pasteMenu } from "./items";
+import { PageManager } from "./page-manager";
+import type { Layers } from "@/lib/arrange";
 
 const MOVES: Record<string, [number, number]> = {
   ArrowLeft: [-8, 0],
@@ -75,6 +77,7 @@ export function Paper({
   onLift,
   onItems,
   onPages,
+  onArrange,
   onMessage,
   tools,
   view,
@@ -94,6 +97,7 @@ export function Paper({
   /** a typed line became a box: both change at once */
   onLift: (text: string, boxes: Box[]) => void;
   onPages: (pages: number) => void;
+  onArrange: (next: Layers & { pages: number }, undoText: string) => void;
   history: { undo: () => void; redo: () => void; canUndo: boolean; canRedo: boolean };
   onMessage: (message: Message) => void;
 }) {
@@ -447,6 +451,15 @@ export function Paper({
                 {zoom}%
               </button>
             </span>
+            <PageManager
+              layers={doc}
+              count={count}
+              composed={composed}
+              onArrange={(next, undoText) => {
+                setPicked("");
+                onArrange(next, undoText);
+              }}
+            />
             <Present count={count} composed={composed} />
           </>
         )}
