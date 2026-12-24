@@ -1,12 +1,22 @@
 /** Learn any language: trace it, write it again, hear it and see what it means. */
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Volume2 } from "lucide-react";
 import { Button } from "@empire/ui";
 import { MAX_TEXT } from "@/lib/doc";
 import { exportSvg, type Format } from "@/lib/export";
 import { INKS } from "@/lib/ink";
 import { lang as mine, tr } from "@/lib/lang";
-import { CODES, measurer, PAGE, sheets, translator, voicesFor, words, wrap } from "@/lib/learn";
+import {
+  CODES,
+  measurer,
+  PAGE,
+  sheets,
+  translatable,
+  translator,
+  voicesFor,
+  words,
+  wrap,
+} from "@/lib/learn";
 import { PEN, withStrokes, type Stroke } from "@/lib/pen";
 import { useStored } from "@/lib/stored";
 import { Formats } from "./formats";
@@ -41,8 +51,15 @@ export default function Learn() {
   const [code, setCode] = useStored("crocnotes-learn-lang", (raw) =>
     typeof raw === "string" && CODES.includes(raw) ? raw : "ja",
   );
-  const spoken = LANGUAGES.filter((l) => voicesFor(voices, l.code).length);
-  const mute = LANGUAGES.filter((l) => !spoken.includes(l));
+  // the ones that can be translated come first; without a translator the order stays
+  const [can, setCan] = useState<Set<string | null> | null>(null);
+  useEffect(() => {
+    void translatable(CODES, mine).then(setCan);
+  }, []);
+  const lacks = (l: { code: string }) => Number(can !== null && !can.has(l.code));
+  const ordered = [...LANGUAGES].sort((a, b) => lacks(a) - lacks(b));
+  const spoken = ordered.filter((l) => voicesFor(voices, l.code).length);
+  const mute = ordered.filter((l) => !spoken.includes(l));
   const here = voicesFor(voices, code);
   const voice = here.find((v) => v.voiceURI === picked) ?? here[0];
   const lines = useMemo(() => wrap(text, code, measurer()), [text, code]);
@@ -130,6 +147,7 @@ export default function Learn() {
                   {group.list.map((l) => (
                     <option key={l.code} value={l.code}>
                       {l.name}
+                      {lacks(l) ? tr(" (แปลไม่ได้)", " (no translation)") : ""}
                     </option>
                   ))}
                 </optgroup>

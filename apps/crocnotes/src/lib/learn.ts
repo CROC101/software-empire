@@ -96,6 +96,21 @@ declare const Translator: {
   create(o: Options): Promise<{ translate(text: string): Promise<string> }>;
 };
 
+/** The languages this browser can translate into `target`; null when it has no translator. */
+export async function translatable(codes: readonly string[], target: string) {
+  if (!("Translator" in globalThis)) return null;
+  const found = await Promise.all(
+    codes.map(async (sourceLanguage) => {
+      const state = await Translator.availability({
+        sourceLanguage,
+        targetLanguage: target,
+      }).catch(() => "unavailable");
+      return sourceLanguage === target || state !== "unavailable" ? sourceLanguage : null;
+    }),
+  );
+  return new Set(found);
+}
+
 /** null when this browser cannot translate that pair. Call from a click. */
 export async function translator(sourceLanguage: string, targetLanguage: string) {
   if (!("Translator" in globalThis)) return null;
