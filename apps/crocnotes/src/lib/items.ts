@@ -1,5 +1,7 @@
-/** Shapes, sticky notes and pictures placed on a page, drawn into the page's SVG. */
+/** Shapes, sticky notes, pictures, tables, charts and calendars placed on a page, drawn into the page's SVG. */
+import { calendar, chart, CHARTS, filter, FILTERS, table } from "./blocks";
 import { write, type Hand, type Look } from "./ink";
+import { tr } from "./lang";
 
 export const SHAPES = [
   "rect",
@@ -15,7 +17,18 @@ export const SHAPES = [
   "line",
   "arrow",
 ] as const;
-export const KINDS = [...SHAPES, "note", "image"] as const;
+export const DATA = ["table", "chart", "calendar"] as const;
+export const KINDS = [...SHAPES, "note", "image", ...DATA] as const;
+/** shapes a picture can be cut to */
+export const FRAMES = [
+  "round",
+  "ellipse",
+  "diamond",
+  "hexagon",
+  "star",
+  "heart",
+  "polaroid",
+] as const;
 export type Kind = (typeof KINDS)[number];
 
 /** One thing on a page, in CSS px from its top left corner. Later in the list: nearer the front. */
@@ -37,16 +50,21 @@ export type Item = {
   solid: number;
   flip: boolean;
   locked: boolean;
-  /** words on a sticky note */
+  /** words on a sticky note, or the typed rows of a table, chart or calendar */
   text: string;
   /** a picture, as a data URL */
   src: string;
   /** things with the same name here move together */
   group: string;
+  /** kind of chart, or the filter on a picture */
+  style: string;
+  /** what a picture is cut to */
+  frame: string;
 };
 
 export const MAX_ITEMS = 60;
 export const MAX_NOTE = 300;
+export const MAX_DATA = 600;
 /** A synced document may hold 2 MB: pictures get most of it. */
 export const MAX_PICTURES = 1_500_000;
 const MIN = 16;
@@ -54,16 +72,43 @@ const PICTURE = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/;
 
 type Size = { width: number; height: number };
 
+/** what a new table, chart or calendar starts with, so there is something to change */
+const DATA_DEFAULTS: Partial<Record<Kind, () => Partial<Item>>> = {
+  table: () => ({
+    w: 420,
+    h: 180,
+    weight: 2,
+    text: tr("หัวข้อ|หัวข้อ|หัวข้อ\n | | \n | | ", "Title|Title|Title\n | | \n | | "),
+  }),
+  chart: () => ({
+    w: 440,
+    h: 280,
+    weight: 2,
+    fill: "#2a78d6",
+    style: "column",
+    text: tr("ก,5\nข,8\nค,3", "A,5\nB,8\nC,3"),
+  }),
+  calendar: () => ({
+    w: 440,
+    h: 360,
+    weight: 1,
+    text: new Date().toLocaleDateString("sv").slice(0, 7),
+  }),
+};
+
 export function newItem(kind: Kind, page: number, size: Size, parts: Partial<Item> = {}): Item {
   const flat = kind === "line" || kind === "arrow";
   const w = parts.w ?? (kind === "note" ? 260 : 200);
   const h = parts.h ?? (flat ? 40 : kind === "note" ? 220 : 200);
+  const wide = DATA_DEFAULTS[kind]?.().w ?? w;
+  const tall = DATA_DEFAULTS[kind]?.().h ?? h;
+  const block = DATA_DEFAULTS[kind]?.();
   return {
     id: crypto.randomUUID(),
     page,
     kind,
-    x: Math.round((size.width - w) / 2),
-    y: Math.round((size.height - h) / 3),
+    x: Math.round((size.width - (parts.w ?? wide)) / 2),
+    y: Math.round((size.height - (parts.h ?? tall)) / 3),
     turn: 0,
     fill: kind === "note" ? "#fff2a8" : flat || kind === "image" ? "" : "#bfe3ff",
     line: kind === "note" || kind === "image" ? "" : "#1f2937",
@@ -74,14 +119,19 @@ export function newItem(kind: Kind, page: number, size: Size, parts: Partial<Ite
     text: "",
     src: "",
     group: "",
+    style: "",
+    frame: "",
+    ...block,
     ...parts,
-    w,
-    h,
+    w: parts.w ?? block?.w ?? w,
+    h: parts.h ?? block?.h ?? h,
   };
 }
 
 const colour = (value: unknown, other: string) =>
   value === "" || (typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value)) ? value : other;
+const one = (value: unknown, of: readonly string[], other: string) =>
+  typeof value === "string" && of.includes(value) ? value : other;
 const within = (value: unknown, low: number, high: number, other: number) =>
   typeof value === "number" && Number.isFinite(value)
     ? Math.round(Math.min(high, Math.max(low, value)))
@@ -114,7 +164,12 @@ export function toItems(value: unknown): Item[] {
           solid: within(item.solid, 10, 100, 100),
           flip: item.flip === true,
           locked: item.locked === true,
-          text: typeof item.text === "string" ? item.text.slice(0, MAX_NOTE) : "",
+          text:
+            typeof item.text === "string"
+              ? item.text.slice(0, item.kind === "note" ? MAX_NOTE : MAX_DATA)
+              : "",
+          style: one(item.style, item.kind === "chart" ? CHARTS : FILTERS, base.style),
+          frame: one(item.frame, FRAMES, ""),
           src: item.kind === "image" ? src : "",
           group: typeof item.group === "string" ? item.group.slice(0, 40) : "",
         },
@@ -184,12 +239,32 @@ export function outline(kind: Kind, w: number, h: number): string {
   return `${box}${tail}H${r}Q0 ${b} 0 ${b - r}V${r}Q0 0 ${r} 0Z`;
 }
 
+/** A picture with its filter and frame. The ids name what they hold, so repeats are harmless. */
+function picture({ w, h, src, style, frame }: Item): string {
+  const [filters, use] = filter(style);
+  const border = frame === "polaroid" ? Math.round(Math.min(w, h) * 0.06) : 0;
+  const [iw, ih] = [w - border * 2, h - border * (border ? 5 : 0)];
+  const cut = frame && !border ? `gn-c-${frame}-${w}x${h}` : "";
+  const clip = cut
+    ? `<clipPath id="${cut}"><path d="${outline(frame as Kind, w, h)}"/></clipPath>`
+    : "";
+  const paper = border ? `<rect width="${w}" height="${h}" fill="#ffffff" stroke="#d4d4d4"/>` : "";
+  const image = `<image href="${src}" x="${border}" y="${border}" width="${iw}" height="${ih}" preserveAspectRatio="${frame ? "xMidYMid slice" : "none"}"${cut ? ` clip-path="url(#${cut})"` : ""}${use}/>`;
+  return `${filters || clip ? `<defs>${filters}${clip}</defs>` : ""}${paper}${image}`;
+}
+
 function draw(item: Item, look: Look, hand?: Hand): string {
   const { x, y, w, h, turn, solid, flip, kind } = item;
   const paint = `fill="${item.fill || "none"}" stroke="${item.line || "none"}" stroke-width="${item.weight}" stroke-linejoin="round" stroke-linecap="round"`;
   let body: string;
   if (kind === "image") {
-    body = `<image href="${item.src}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
+    body = picture(item);
+  } else if (kind === "table") {
+    body = table(item.text, item);
+  } else if (kind === "chart") {
+    body = chart(item.text, item.style, item);
+  } else if (kind === "calendar") {
+    body = calendar(item.text, item);
   } else if (kind === "note") {
     // the first line of a sheet is written two lines down: bring it up to the top of the note
     const up = Math.round((look.size * look.leading) / 100) - 8;
@@ -202,7 +277,8 @@ function draw(item: Item, look: Look, hand?: Hand): string {
     body = `<path d="${outline(kind, w, h)}" ${paint}/>`;
   }
   // a mirrored picture or shape; words are never mirrored
-  const mirror = flip && kind !== "note" ? ` translate(${w} 0) scale(-1 1)` : "";
+  const reads = kind === "note" || DATA.includes(kind as (typeof DATA)[number]);
+  const mirror = flip && !reads ? ` translate(${w} 0) scale(-1 1)` : "";
   return `<g transform="translate(${x} ${y}) rotate(${turn} ${w / 2} ${h / 2})${mirror}" opacity="${solid / 100}">${body}</g>`;
 }
 

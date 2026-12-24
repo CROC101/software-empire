@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LOOK, write } from "./ink";
 import { align, group, KINDS, newItem, place, reorder, resize, toItems, withItems } from "./items";
+import { CHARTS, rows } from "./blocks";
 import { layout, layoutNames, theme } from "./templates";
 
 const size = { width: 794, height: 1123 };
@@ -73,5 +74,41 @@ describe("items", () => {
       const drawn = (i: typeof note) => withItems("<svg></svg>", [i], LOOK, undefined).length;
       expect(drawn(note), String(h)).toBeGreaterThan(drawn(empty) + 500);
     }
+  });
+
+  it("never lets typed data become markup", () => {
+    for (const kind of ["table", "chart", "calendar"] as const) {
+      const item = newItem(kind, 0, size, { text: '<script>"&,3' });
+      const svg = withItems("<svg></svg>", [item], LOOK, undefined);
+      expect(svg).not.toContain("<script");
+      expect(svg).not.toContain("NaN");
+    }
+  });
+
+  it("draws every chart, even from nothing but zeros", () => {
+    for (const style of CHARTS) {
+      for (const text of ["a,0\nb,0", "one,100", "a,1\nb,2\nc,3\nd,4\ne,5\nf,6\ng,7"]) {
+        const item = newItem("chart", 0, size, { style, text });
+        const svg = withItems("<svg></svg>", [item], LOOK, undefined);
+        expect(svg, style).not.toMatch(/NaN|Infinity|undefined/);
+      }
+    }
+    expect(rows("a, 2\nnot a row\nb,x\nc,-5")).toEqual([
+      ["a", 2],
+      ["c", 0],
+    ]);
+  });
+
+  it("keeps only filters and frames it knows", () => {
+    const src = "data:image/png;base64,AAAA";
+    const good = newItem("image", 0, size, { src, style: "sepia", frame: "heart" });
+    const bad = { ...good, id: "b", style: '"/><script>', frame: "url(x)" };
+    expect(toItems([good, bad]).map((i) => [i.style, i.frame])).toEqual([
+      ["sepia", "heart"],
+      ["", ""],
+    ]);
+    const svg = withItems("<svg></svg>", [good], LOOK, undefined);
+    expect(svg).toContain('filter="url(#gn-f-sepia)"');
+    expect(svg).toContain("clip-path=");
   });
 });

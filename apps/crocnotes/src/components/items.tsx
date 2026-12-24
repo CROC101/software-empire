@@ -4,7 +4,10 @@ import type { PointerEvent } from "react";
 import { tr } from "@/lib/lang";
 import {
   align,
+  DATA,
+  type FRAMES,
   group,
+  MAX_DATA,
   MAX_ITEMS,
   MAX_NOTE,
   MAX_PICTURES,
@@ -19,6 +22,7 @@ import {
   type Item,
   type Kind,
 } from "@/lib/items";
+import type { CHARTS, FILTERS } from "@/lib/blocks";
 import { layout, layoutNames, theme, THEMES } from "@/lib/templates";
 import { FileButton } from "./controls";
 import { shrink } from "./look";
@@ -40,6 +44,39 @@ const NAMES: Record<Kind, string> = {
   arrow: tr("ลูกศร", "Arrow"),
   note: tr("กระดาษโน้ต", "Sticky note"),
   image: tr("รูปภาพ", "Picture"),
+  table: tr("ตาราง", "Table"),
+  chart: tr("กราฟ", "Chart"),
+  calendar: tr("ปฏิทิน", "Calendar"),
+};
+const CHART_NAMES: Record<(typeof CHARTS)[number], string> = {
+  column: tr("แท่งตั้ง", "Column"),
+  bar: tr("แท่งนอน", "Bar"),
+  line: tr("เส้น", "Line"),
+  area: tr("พื้นที่", "Area"),
+  pie: tr("วงกลม", "Pie"),
+  donut: tr("โดนัท", "Donut"),
+  ring: tr("วงแหวน %", "Progress ring"),
+};
+const FILTER_NAMES: Record<(typeof FILTERS)[number], string> = {
+  mono: tr("ขาวดำ", "Mono"),
+  sepia: tr("ซีเปีย", "Sepia"),
+  bright: tr("สว่าง", "Bright"),
+  soft: tr("นุ่ม", "Soft"),
+  contrast: tr("คมเข้ม", "Contrast"),
+  vivid: tr("สีสด", "Vivid"),
+};
+const FRAME_NAMES: Record<(typeof FRAMES)[number], string> = {
+  round: tr("มุมมน", "Rounded"),
+  ellipse: tr("วงกลม", "Circle"),
+  diamond: tr("ข้าวหลามตัด", "Diamond"),
+  hexagon: tr("หกเหลี่ยม", "Hexagon"),
+  star: tr("ดาว", "Star"),
+  heart: tr("หัวใจ", "Heart"),
+  polaroid: tr("โพลารอยด์", "Polaroid"),
+};
+const HINTS: Partial<Record<Kind, string>> = {
+  table: tr("ตาราง: หนึ่งบรรทัดต่อแถว คั่นช่องด้วย |", "One row per line, cells split by |"),
+  chart: tr("ข้อมูล: บรรทัดละ ชื่อ,ตัวเลข", "One per line: name,number"),
 };
 const ALIGNS: [Align, string][] = [
   ["left", tr("ชิดซ้าย", "Left")],
@@ -113,16 +150,19 @@ export function AddItems({
           </svg>
         </button>
       ))}
-      <Button
-        size="sm"
-        variant="outline"
-        disabled={full}
-        onClick={() => {
-          put(newItem("note", page, size));
-        }}
-      >
-        {NAMES.note}
-      </Button>
+      {(["note", ...DATA] as const).map((kind) => (
+        <Button
+          key={kind}
+          size="sm"
+          variant="outline"
+          disabled={full}
+          onClick={() => {
+            put(newItem(kind, page, size));
+          }}
+        >
+          {NAMES[kind]}
+        </Button>
+      ))}
       {!full && (
         <FileButton accept="image/*" onFile={(file) => void picture(file)}>
           {NAMES.image}
@@ -294,6 +334,30 @@ export function ItemBar({
       {act(tr(`ไม่มี${label}`, `No ${label.toLowerCase()}`), () => set({ [key]: "" }), !item[key])}
     </span>
   );
+  const pick = (
+    label: string,
+    key: "style" | "frame",
+    names: Record<string, string>,
+    none?: string,
+  ) => (
+    <label className="gn-slide">
+      {label}
+      <select
+        value={item[key]}
+        disabled={item.locked}
+        onChange={(e) => {
+          set({ [key]: e.target.value });
+        }}
+      >
+        {none && <option value="">{none}</option>}
+        {Object.entries(names).map(([value, name]) => (
+          <option key={value} value={value}>
+            {name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
   return (
     <div className="gn-box-edit gn-item-bar" role="group" aria-label={NAMES[item.kind]}>
       {item.kind === "note" && (
@@ -310,6 +374,41 @@ export function ItemBar({
             }}
           />
         </label>
+      )}
+      {HINTS[item.kind] && (
+        <label>
+          {HINTS[item.kind]}
+          <textarea
+            key={item.id}
+            value={item.text}
+            maxLength={MAX_DATA}
+            spellCheck={false}
+            readOnly={item.locked}
+            onChange={(e) => {
+              set({ text: e.target.value });
+            }}
+          />
+        </label>
+      )}
+      {item.kind === "calendar" && (
+        <label className="gn-slide">
+          {tr("เดือน", "Month")}
+          <input
+            type="month"
+            value={item.text}
+            disabled={item.locked}
+            onChange={(e) => {
+              set({ text: e.target.value });
+            }}
+          />
+        </label>
+      )}
+      {item.kind === "chart" && pick(tr("แบบกราฟ", "Chart type"), "style", CHART_NAMES)}
+      {item.kind === "image" && (
+        <>
+          {pick(tr("ฟิลเตอร์", "Filter"), "style", FILTER_NAMES, tr("ไม่มี", "None"))}
+          {pick(tr("กรอบ", "Frame"), "frame", FRAME_NAMES, tr("ไม่มี", "None"))}
+        </>
       )}
       {item.kind !== "image" && (
         <>
