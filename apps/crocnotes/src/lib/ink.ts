@@ -76,7 +76,21 @@ export const VARY = {
 } as const;
 export type Vary = Record<keyof typeof VARY, number>;
 export const VARY_KEYS = Object.keys(VARY) as (keyof Vary)[];
+/** hands the crocodile makes up itself; "off" leaves the recorded or built-in letters */
+export const CROC = [
+  "off",
+  "mixed",
+  "neat",
+  "quick",
+  "round",
+  "square",
+  "bold",
+  "light",
+  "leaning",
+] as const;
+
 export type Look = Vary & {
+  croc: (typeof CROC)[number];
   paper: (typeof PAPERS)[number];
   ink: keyof typeof INKS;
   /** letter size in px on an A4 page 794 px wide */
@@ -112,6 +126,7 @@ export const LOOK: Look = {
   grain: false,
   landscape: false,
   stock: "a4",
+  croc: "off",
   ...vary((key) => VARY[key].usual),
 };
 export const SIZE = { min: 12, max: 160 };

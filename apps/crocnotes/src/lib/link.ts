@@ -4,6 +4,7 @@
  */
 import {
   ALIGNS,
+  CROC,
   INKS,
   LATIN,
   LEADING,
@@ -44,6 +45,7 @@ export function toLook(value: unknown): Look {
     leading: within("leading", LEADING),
     latin: within("latin", LATIN),
     grain: raw.grain === true,
+    croc: CROC.find((croc) => croc === raw.croc) ?? LOOK.croc,
   };
 }
 

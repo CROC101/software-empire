@@ -2,7 +2,7 @@
  * Handwriting that nobody wrote: one number makes one writer with habits that stay the same
  * over every letter, and each letter is drawn a few times, never quite alike.
  */
-import { builtInGlyph, LETTERS, type Glyph, type Hand } from "./ink";
+import { builtInGlyph, LETTERS, type Glyph, type Hand, type Look } from "./ink";
 import { strokesOf } from "./nib";
 import { smooth, type Point } from "./pen";
 
@@ -214,4 +214,32 @@ export function toWriter(value: unknown): Writer | undefined {
     if (typeof n === "number" && n >= from && n <= to) writer[key as "messy"] = n;
   }
   return writer;
+}
+
+const STYLES: Record<Exclude<Look["croc"], "off">, Partial<Writer>> = {
+  mixed: {},
+  neat: { messy: 0.05 },
+  quick: { messy: 0.9 },
+  round: { round: 1 },
+  square: { round: -1 },
+  bold: { weight: 1 },
+  light: { weight: 0 },
+  leaning: { slant: 18 },
+};
+
+/**
+ * One writer and two close relatives writing together, so a letter has nine shapes and the
+ * page still looks like one person's. The same seed and style always give the same hand.
+ */
+export function crocHand(croc: Look["croc"], seed: number): Hand | undefined {
+  if (croc === "off") return undefined;
+  const own: Writer = { seed: seed >>> 0, ...STYLES[croc] };
+  const hand: Hand = {};
+  for (const step of [0, 1, 2]) {
+    const writer = step ? { ...own, mate: (own.seed + step) >>> 0, share: 0.2 } : own;
+    for (const [char, samples] of Object.entries(invent(writer))) {
+      (hand[char] ??= []).push(...samples);
+    }
+  }
+  return hand;
 }

@@ -1,6 +1,6 @@
 import { tr } from "./lang";
 /** Thai names of the choices, used by more than one screen. */
-import { ALIGNS, INKS, LOOK, MARKERS, PAPERS, vary, type Vary } from "./ink";
+import { ALIGNS, INKS, LOOK, MARKERS, PAPERS, vary, type Look, type Vary } from "./ink";
 
 const papers = {
   lines: tr("เส้น", "Lined"),
@@ -75,3 +75,15 @@ export const HANDS: { value: string; label: string; vary: Vary }[] = [
     vary: { shape: 78, sizes: 20, slant: 9, gap: 24, space: 62, line: 82, press: 55 },
   },
 ];
+
+export const CROC_NAMES: Record<Look["croc"], string> = {
+  off: tr("ไม่ใช้", "Off"),
+  mixed: tr("ผสมสุ่ม", "Mixed"),
+  neat: tr("เรียบร้อย", "Neat"),
+  quick: tr("หวัด", "Quick"),
+  round: tr("กลม", "Round"),
+  square: tr("เหลี่ยม", "Square"),
+  bold: tr("หนักมือ", "Heavy"),
+  light: tr("มือเบา", "Light"),
+  leaning: tr("เอียง", "Leaning"),
+};

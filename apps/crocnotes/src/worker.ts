@@ -7,6 +7,7 @@ import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import {
   ALIGNS,
+  CROC,
   INKS,
   LATIN,
   LEADING,
@@ -20,6 +21,7 @@ import {
   write,
   type Vary,
 } from "./lib/ink";
+import { crocHand } from "./lib/invent";
 import { toHash } from "./lib/link";
 import { NAME } from "./lib/name";
 
@@ -39,6 +41,35 @@ const MAX_TEXT = 4000;
 /** Longer pages are hundreds of KB of SVG, which would fill the AI's context. */
 const SVG_TEXT = 400;
 
+/** Ready-made jobs an AI client can offer by name (MCP prompts). */
+const SKILLS = {
+  study_notes: {
+    title: "Study notes",
+    about: "Short handwritten notes with headings and highlighted key words",
+    how: "Write short study notes: a '# ' heading, '- ' bullets and ==key words== highlighted. Use paper=lines, croc=neat.",
+  },
+  exam_sheet: {
+    title: "Exam cheat sheet",
+    about: "One dense page for revision",
+    how: "Fit the essentials on one page: formulas and definitions only. Use paper=grid, size=18, leading=130, croc=neat.",
+  },
+  letter: {
+    title: "Handwritten letter",
+    about: "A warm personal letter",
+    how: "Write a warm personal letter in the language of the topic. Use paper=plain, ink=blue, croc=leaning.",
+  },
+  greeting_card: {
+    title: "Greeting card",
+    about: "A few big lines for a card",
+    how: "Write a greeting of at most four short lines. Use stock=a6, size=44, align=center, paper=plain, croc=round.",
+  },
+  quick_memo: {
+    title: "Quick memo",
+    about: "A hurried to-do list",
+    how: "Write a to-do list with '- ' bullets. Use paper=dots, stock=a5, croc=quick.",
+  },
+};
+
 const mcp = (origin: string) =>
   createMcpHandler(
     () => {
@@ -57,6 +88,12 @@ const mcp = (origin: string) =>
               .default(LOOK.size)
               .describe("Letter size in px on a page 794 px wide"),
             seed: z.number().int().default(LOOK.seed).describe("Another number, another hand"),
+            croc: z
+              .enum(CROC)
+              .default("mixed")
+              .describe(
+                "Made-up handwriting: three related writers mixed letter by letter. 'off' uses the plain built-in letters",
+              ),
             marker: z
               .enum(Object.keys(MARKERS) as (keyof typeof MARKERS)[])
               .default(LOOK.marker)
@@ -97,7 +134,7 @@ const mcp = (origin: string) =>
         },
         async ({ text, svg = text.length <= SVG_TEXT, vary: hand, ...rest }) => {
           const look = { ...rest, ...vary((key) => hand?.[key] ?? LOOK[key]) };
-          const { pages, missing } = write(text, look);
+          const { pages, missing } = write(text, look, crocHand(look.croc, look.seed));
           const lines = [`${origin}/#${await toHash({ text, look })}`, `Pages: ${pages.length}`];
           if (missing.length) lines.push(`Left out, no such letter: ${missing.join(" ")}`);
           return {
@@ -108,6 +145,29 @@ const mcp = (origin: string) =>
           };
         },
       );
+      for (const [name, { title, about, how }] of Object.entries(SKILLS)) {
+        server.registerPrompt(
+          name,
+          {
+            title,
+            description: about,
+            argsSchema: z.object({
+              topic: z.string().max(500).describe("What to write about"),
+            }),
+          },
+          ({ topic }) => ({
+            messages: [
+              {
+                role: "user" as const,
+                content: {
+                  type: "text" as const,
+                  text: `${how}\nThen call write_handwriting and give me the link.\nTopic: ${topic}`,
+                },
+              },
+            ],
+          }),
+        );
+      }
       return server;
     },
     { maxRequestBodySize: 64 * 1024 },

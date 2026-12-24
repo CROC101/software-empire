@@ -13,6 +13,8 @@ type Answer = {
   result?: {
     isError?: boolean;
     tools?: { name: string }[];
+    prompts?: { name: string }[];
+    messages?: { content: { text: string } }[];
     content?: { text: string }[];
     serverInfo?: { name: string };
   };
@@ -72,4 +74,17 @@ test("everything else goes to the page", async () => {
 
 test("exports only the handler, or the Worker does not start", () => {
   expect(Object.keys(entry)).toEqual(["default"]);
+});
+
+test("offers skills as prompts, and writes with a made-up hand unless told not to", async () => {
+  const list = await ask("prompts/list", {});
+  expect(list.result?.prompts?.map((p) => p.name)).toContain("study_notes");
+  const got = await ask("prompts/get", { name: "letter", arguments: { topic: "แม่" } });
+  expect(got.result?.messages?.[0]?.content.text).toContain("แม่");
+  const svg = async (croc?: string) =>
+    (await call({ text: "กขค", croc })).result?.content?.[1]?.text ?? "";
+  const mixed = await svg();
+  expect(mixed).toMatch(/^<svg /);
+  expect(mixed).not.toBe(await svg("off"));
+  expect(mixed).toBe(await svg("mixed"));
 });

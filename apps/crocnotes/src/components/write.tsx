@@ -3,11 +3,20 @@ import { Button } from "@empire/ui";
 import { useRef, useState, type ReactNode } from "react";
 import { useHistory } from "@/lib/history";
 import { decodeText, highlight, MAX_TEXT, type Doc } from "@/lib/doc";
-import { LATIN, LEADING, SIZE, VARY, vary, VARY_KEYS, withPaper, type Hand } from "@/lib/ink";
+import { CROC, LATIN, LEADING, SIZE, VARY, vary, VARY_KEYS, withPaper, type Hand } from "@/lib/ink";
 import { toPhoto } from "@/lib/settings";
 import { useStored } from "@/lib/stored";
 import { toHash } from "@/lib/link";
-import { ALIGN_NAMES, HANDS, INK_NAMES, MARKER_NAMES, PAPER_NAMES, VARY_NAMES } from "@/lib/words";
+import { crocHand } from "@/lib/invent";
+import {
+  ALIGN_NAMES,
+  CROC_NAMES,
+  HANDS,
+  INK_NAMES,
+  MARKER_NAMES,
+  PAPER_NAMES,
+  VARY_NAMES,
+} from "@/lib/words";
 import { Choice, CopyButton, Dialog, FileButton, Notice, type Message } from "./controls";
 import { Paper } from "./paper";
 import { PaperPhoto } from "./paper-photo";
@@ -206,6 +215,21 @@ export function Write({
           }}
         />
         <label className="gn-size">
+          <span>{tr("ลายมือจระเข้", "Crocodile hand")}</span>
+          <select
+            value={doc.look.croc}
+            onChange={(e) => {
+              look({ croc: CROC.find((croc) => croc === e.target.value) ?? "off" });
+            }}
+          >
+            {CROC.map((croc) => (
+              <option key={croc} value={croc}>
+                {CROC_NAMES[croc]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="gn-size">
           <span>{tr("ขนาดตัว", "Text size")}</span>
           <input
             type="range"
@@ -344,7 +368,7 @@ export function Write({
       <Paper
         doc={doc}
         under={(svg) => (doc.look.paper === "photo" ? withPaper(svg, photo, solid) : svg)}
-        hand={own ? hand : undefined}
+        hand={crocHand(doc.look.croc, doc.look.seed) ?? (own ? hand : undefined)}
         onMessage={onMessage}
         history={history}
         onPages={(pages) => {
