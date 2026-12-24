@@ -2105,3 +2105,63 @@ body {
 .gn-video > div {
   position: relative;
 }
+
+/* learn a language */
+.gn-learn {
+  display: grid;
+  grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+  gap: 1.5rem;
+  padding: 1.5rem;
+}
+.gn-learn section,
+.gn-learn label,
+.gn-learn-desk {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.gn-learn section {
+  gap: 1rem;
+  align-content: start;
+}
+.gn-learn select,
+.gn-learn textarea {
+  border: 1px solid var(--gn-line);
+  border-radius: 0.5rem;
+  background: var(--card);
+  padding: 0.5rem 0.75rem;
+}
+.gn-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.gn-meaning {
+  white-space: pre-line;
+}
+.gn-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.gn-words button {
+  min-height: 2.25rem;
+  border: 1px solid var(--gn-line);
+  border-radius: 0.5rem;
+  padding: 0 0.75rem;
+}
+.gn-learn-desk {
+  align-items: center;
+}
+.gn-learn-desk .gn-paper {
+  width: 100%;
+  max-width: 794px;
+}
+@media (max-width: 800px) {
+  .gn-learn {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1rem;
+  }
+}

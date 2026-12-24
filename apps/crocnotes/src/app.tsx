@@ -3,7 +3,16 @@ import { Logo } from "./components/logo";
 import { tr } from "./lib/lang";
 import { subsystems } from "@empire/core/subsystems";
 import { Button, HubSwitcher } from "@empire/ui";
-import { Gift, House, Library as Books, PanelLeft, PenLine, Settings, User } from "lucide-react";
+import {
+  Gift,
+  House,
+  Languages,
+  Library as Books,
+  PanelLeft,
+  PenLine,
+  Settings,
+  User,
+} from "lucide-react";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Connect } from "@/components/connect";
 import type { Message } from "@/components/controls";
@@ -32,6 +41,7 @@ import { signInError, useUser } from "@/lib/supabase";
 
 // the pictures of the cards are only loaded with this tab
 const Card = lazy(() => import("@/components/card"));
+const Learn = lazy(() => import("@/components/learn"));
 const Landing = lazy(() => import("@/components/landing"));
 
 const TABS = {
@@ -39,6 +49,7 @@ const TABS = {
   library: [tr("คลัง", "Library"), Books],
   write: [tr("สตูดิโอ", "Studio"), PenLine],
   card: [tr("การ์ด", "Cards"), Gift],
+  learn: [tr("เรียนภาษา", "Learn"), Languages],
   settings: [tr("ตั้งค่า", "Settings"), Settings],
 } as const;
 type Tab = keyof typeof TABS | "landing" | "hand" | "login";
@@ -385,6 +396,13 @@ export function App() {
                   setTab("hand");
                 }}
               />
+            </Suspense>
+          )}
+          {tab === "learn" && (
+            <Suspense
+              fallback={<p className="gn-note p-6">{tr("กำลังเปิดตำรา", "Opening the book")}</p>}
+            >
+              <Learn />
             </Suspense>
           )}
           {tab === "hand" && (
