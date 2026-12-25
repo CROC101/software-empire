@@ -1,3 +1,4 @@
+import type { SkyPhase } from "@empire/core/sky";
 import { horizonOf, project, type Camera } from "./camera";
 
 /** The lines (px) where text begins: left of one and below the other the cloth has no embroidery. */
@@ -12,12 +13,19 @@ export interface Pose {
   plain?: Plain;
 }
 
-/** Theme colours, as hex, in the order of PALETTE. */
-export const PALETTE = {
+/** The table takes the theme: the cloth is the page itself, text and cards lie on it. */
+export const CLOTH = {
   night: [
     "--em-ink-975", // cloth, the page itself
     "--em-ink-800", // cloth where the moon reaches it
     "--em-ink-300", // thread
+  ],
+  day: ["--em-ink-25", "--em-ink-0", "--em-ink-400"],
+} as const;
+
+/** What stands behind the table takes the real sun over the visitor, whatever theme was chosen. */
+export const SKY = {
+  night: [
     "--em-ink-975", // sky, high
     "--em-blue-900", // sky, low
     "--em-blue-950", // water, near
@@ -27,10 +35,17 @@ export const PALETTE = {
     "--em-moon",
     "--em-gold-300", // lamps
   ],
-  day: [
-    "--em-ink-25",
+  dawn: [
+    "--em-blue-800",
+    "--em-gold-300",
+    "--em-blue-900",
+    "--em-blue-400",
+    "--em-blue-600",
+    "--em-blue-950",
     "--em-ink-0",
-    "--em-ink-400",
+    "--em-gold-300",
+  ],
+  day: [
     "--em-blue-300",
     "--em-blue-50",
     "--em-blue-600",
@@ -40,7 +55,17 @@ export const PALETTE = {
     "--em-ink-0",
     "--em-ink-0",
   ],
-} as const;
+  dusk: [
+    "--em-violet-800",
+    "--em-coral-500",
+    "--em-violet-950",
+    "--em-coral-500",
+    "--em-violet-800",
+    "--em-violet-950",
+    "--em-gold-300",
+    "--em-gold-300",
+  ],
+} as const satisfies Record<SkyPhase, readonly string[]>;
 
 const VERT = `#version 300 es
 in vec2 p;

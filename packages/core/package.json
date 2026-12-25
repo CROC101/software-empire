@@ -10,6 +10,7 @@
     "./subsystems": "./src/subsystems.ts",
     "./theme": "./src/theme.ts",
     "./sky": "./src/sky.ts",
+    "./clock": "./src/clock.ts",
     "./festivals": "./src/festivals.ts",
     "./place": "./src/place.ts",
     "./lang": "./src/lang.ts",

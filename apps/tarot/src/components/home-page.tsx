@@ -147,7 +147,7 @@ function Today({ who, ready }: { who: string; ready: boolean }) {
         <div className="absolute" style={{ left: -w / 2, width: w }}>
           <p
             className={cn(
-              "absolute text-sm leading-snug",
+              "tt-on-sky absolute text-sm leading-snug",
               phone ? "text-right" : "text-right whitespace-nowrap",
             )}
             style={{

@@ -1,3 +1,5 @@
+import type { SkyPhase } from "@empire/core/sky";
+import { subscribeTheme } from "@empire/core/theme";
 import { cn, useAmbience, useReducedMotionAfterMount, useTokenColors } from "@empire/ui";
 import {
   createContext,
@@ -15,12 +17,14 @@ import {
 import { between, horizonOf, project } from "@/lib/camera";
 import { moonAt, moonLean, moonPath } from "@/lib/moon";
 import type { PoseFor } from "@/lib/poses";
-import { createScene, NOWHERE, PALETTE, type Pose, type SceneGl } from "@/lib/scene-gl";
+import { CLOTH, createScene, NOWHERE, SKY, type Pose, type SceneGl } from "@/lib/scene-gl";
 
 const viewport = () => {
   const { clientWidth: w, clientHeight: h } = document.documentElement;
   return `${String(w)} ${String(h)}`;
 };
+/** The real sky over the visitor (<html data-sun>, @empire/core/theme): midnight is never a day scene. */
+const realSun = () => (document.documentElement.dataset.sun ?? "day") as SkyPhase;
 const onResize = (cb: () => void) => {
   addEventListener("resize", cb);
   return () => {
@@ -112,7 +116,9 @@ function Scene({ poseFor, moveRef }: { poseFor: PoseFor; moveRef: RefObject<Move
   const { w, h } = useViewport();
   const { dark } = useAmbience();
   const reduced = useReducedMotionAfterMount();
-  const colors = useTokenColors(dark ? PALETTE.night : PALETTE.day);
+  const sun = useSyncExternalStore(subscribeTheme, realSun, () => "day" as const);
+  const night = sun === "night";
+  const colors = useTokenColors([...CLOTH[dark ? "night" : "day"], ...SKY[sun]]);
   const box = useRef<HTMLDivElement>(null);
   const scene = useRef<SceneGl>(null);
   const [ready, setReady] = useState(false);
@@ -146,12 +152,12 @@ function Scene({ poseFor, moveRef }: { poseFor: PoseFor; moveRef: RefObject<Move
     const gl = scene.current;
     if (!gl || !colors || w === 0) return;
     gl.resize(w, h, Math.min(devicePixelRatio, w < 600 ? 1.5 : 2));
-    gl.setColors(colors, dark);
+    gl.setColors(colors, night);
     gl.paint(moveRef.current ? poseAt(moveRef.current, performance.now()) : pose);
     setReady(true);
     // the pose has its own effect below
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [colors, dark, w, h]);
+  }, [colors, night, w, h]);
 
   // turn toward the new pose; a window that changes its size, or a picture without WebGL, jumps
   const size = useRef("");

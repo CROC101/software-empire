@@ -22,6 +22,7 @@ import {
   subscribeTheme,
   type Ambience as AmbienceChoice,
 } from "@empire/core/theme";
+import { DAY_PART, dayPart } from "@empire/core/clock";
 import { FESTIVAL_NAMES, FESTIVALS, nextFestival, type Festival } from "@empire/core/festivals";
 import { currentPlace, savePlace } from "@empire/core/place";
 import { skyPhase, sunTimes } from "@empire/core/sky";
@@ -339,12 +340,7 @@ function Card({
   );
 }
 
-const PHASE = {
-  dawn: { name: "รุ่งเช้า", Icon: Sunrise },
-  day: { name: "กลางวัน", Icon: Sun },
-  dusk: { name: "พลบค่ำ", Icon: Sunset },
-  night: { name: "กลางคืน", Icon: Moon },
-};
+const PHASE_ICON = { dawn: Sunrise, day: Sun, dusk: Sunset, night: Moon };
 const clock = (at: number) =>
   new Date(at).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
 
@@ -353,7 +349,7 @@ function Here({ cookieDomain }: { cookieDomain?: string }) {
   const [now] = useState(() => new Date());
   const [place, setPlace] = useState(currentPlace);
   const [note, setNote] = useState("");
-  const { name, Icon } = PHASE[skyPhase(now.getTime(), place.lat, place.lon)];
+  const Icon = PHASE_ICON[skyPhase(now.getTime(), place.lat, place.lon)];
   const { rise, set } = sunTimes(now.getTime(), place.lat, place.lon);
   const next = nextFestival(now, place.country);
 
@@ -382,14 +378,13 @@ function Here({ cookieDomain }: { cookieDomain?: string }) {
     <div className="mb-4 flex items-center gap-3 rounded-xl bg-[oklch(0.93_0.03_290)] p-3 text-xs">
       <Icon aria-hidden className="size-6 shrink-0 text-[var(--em-blue-600)]" />
       <div className="min-w-0 flex-1 leading-relaxed">
-        <p className="text-sm font-black">ตอนนี้{name}</p>
+        <p className="text-sm font-black">ตอนนี้ยาม{DAY_PART[dayPart(now.getTime(), place)]}</p>
         <p className="opacity-75">
           พระอาทิตย์ขึ้น {clock(rise)} ตก {clock(set)}
         </p>
         {next && (
           <p className="opacity-75">
-            {FESTIVAL_NAMES[next.id].th}{" "}
-            {next.days === 0 ? "วันนี้" : `อีก ${String(next.days)} วัน`}
+            ช่วง{FESTIVAL_NAMES[next.id].th}เริ่มในอีก {next.days} วัน
           </p>
         )}
         <p aria-live="polite" className="font-bold">

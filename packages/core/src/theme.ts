@@ -8,6 +8,8 @@
  * Contract on <html>, so any app's CSS works unchanged:
  *   class "dark" | "light"   — the resolved theme (@empire/ui tokens, Community)
  *   data-theme="light|dark|system" — the choice, or what the sun gives now (Canvas)
+ *   data-sun="night|dawn|day|dusk" — the real sky over the visitor, never bent by the choice:
+ *                              painted scenes follow this, text and surfaces follow the theme
  *   style.colorScheme        — native form controls and scrollbars
  *
  * public/theme-boot.js in each app repeats readChoice + apply before first paint; the
@@ -16,7 +18,8 @@
 
 import { dropHostOnlyTwin } from "./cookie";
 import { FESTIVALS, type Festival } from "./festivals";
-import { PLACE_COOKIE, sunIsDown } from "./place";
+import { currentPlace, PLACE_COOKIE, sunIsDown } from "./place";
+import { skyPhase } from "./sky";
 
 export { dropHostOnlyTwin };
 export { FESTIVALS, type Festival };
@@ -73,6 +76,8 @@ export function applyTheme(choice: ThemeChoice): ResolvedTheme {
   root.classList.toggle("dark", theme === "dark");
   root.classList.toggle("light", theme === "light");
   root.dataset.theme = choice === "sun" ? theme : choice;
+  const { lat, lon } = currentPlace();
+  root.dataset.sun = skyPhase(Date.now(), lat, lon);
   root.style.colorScheme = theme;
   return theme;
 }
@@ -122,24 +127,25 @@ try {
   var m = /(?:^|;\\s*)${THEME_COOKIE}=(light|dark|system)(?:;|$)/.exec(k);
   var c = m ? m[1] : "sun";
   var d = c === "dark" || (c === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
-  if (c === "sun") {
-    // sunHeight() of @empire/core/sky, at the place in ${PLACE_COOKIE} or the clock's longitude
-    var p = /(?:^|;\\s*)${PLACE_COOKIE}=(-?\\d+)_(-?\\d+)_/.exec(k);
-    var q = Math.PI / 180;
-    var n = Date.now() / 864e5 - 10957.5;
-    var a = (p ? +p[1] : 14) * q;
-    var o = p ? +p[2] : -new Date().getTimezoneOffset() / 4;
-    var g = (357.528 + 0.9856003 * n) * q;
-    var l = (280.46 + 0.9856474 * n + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * q;
-    var e = Math.asin(Math.sin(23.439 * q) * Math.sin(l));
-    var h = (280.46062 + 360.98564737 * n + o) * q;
-    h -= Math.atan2(Math.cos(23.439 * q) * Math.sin(l), Math.cos(l));
-    d = Math.sin(a) * Math.sin(e) + Math.cos(a) * Math.cos(e) * Math.cos(h) < Math.sin(-0.833 * q);
-  }
+  // sunHeight() of @empire/core/sky, at the place in ${PLACE_COOKIE} or the clock's longitude
+  var p = /(?:^|;\\s*)${PLACE_COOKIE}=(-?\\d+)_(-?\\d+)_/.exec(k);
+  var q = Math.PI / 180;
+  var n = Date.now() / 864e5 - 10957.5;
+  var a = (p ? +p[1] : 14) * q;
+  var o = p ? +p[2] : -new Date().getTimezoneOffset() / 4;
+  var g = (357.528 + 0.9856003 * n) * q;
+  var l = (280.46 + 0.9856474 * n + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * q;
+  var e = Math.asin(Math.sin(23.439 * q) * Math.sin(l));
+  var h = (280.46062 + 360.98564737 * n + o) * q;
+  h -= Math.atan2(Math.cos(23.439 * q) * Math.sin(l), Math.cos(l));
+  var s = Math.asin(Math.sin(a) * Math.sin(e) + Math.cos(a) * Math.cos(e) * Math.cos(h)) / q;
+  if (c === "sun") d = s < -0.833;
   var r = document.documentElement;
   r.classList.toggle("dark", d);
   r.classList.toggle("light", !d);
   r.dataset.theme = c === "sun" ? (d ? "dark" : "light") : c;
+  // skyPhase(): the real sun over the visitor, whatever theme was chosen
+  r.dataset.sun = s > 6 ? "day" : s < -9 ? "night" : Math.sin(h) < 0 ? "dawn" : "dusk";
   r.style.colorScheme = d ? "dark" : "light";
 } catch {
   // cookies blocked: keep the light theme of the page

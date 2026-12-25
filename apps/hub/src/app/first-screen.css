@@ -25,7 +25,7 @@
   height: auto;
 }
 /* The painting is the night. By day, at dusk and at dawn the glass shows that hour of the visitor's place
-   (html[data-phase], set by the season sky) and its light falls into the room, both only once the film has landed.
+   (html[data-sun], set before first paint) and its light falls into the room, both only once the film has landed.
    The pictures come from scripts/window-light/paint.py. */
 .room-window {
   position: absolute;
@@ -55,30 +55,30 @@
 .room-window::before {
   background: 0 0 / 100% 100% no-repeat;
 }
-html[data-phase="day"] .room-picture {
+html[data-sun="day"] .room-picture {
   --room-daylight: rgb(120 160 195 / 0.45);
 }
-html[data-phase="day"] .room-window::before {
+html[data-sun="day"] .room-window::before {
   background-image: url("/scenes/window-day.webp");
 }
-html[data-phase="dusk"] .room-picture {
+html[data-sun="dusk"] .room-picture {
   --room-daylight: rgb(210 120 80 / 0.4);
 }
-html[data-phase="dusk"] .room-window::before {
+html[data-sun="dusk"] .room-window::before {
   background-image: url("/scenes/window-dusk.webp");
 }
-html[data-phase="dawn"] .room-picture {
+html[data-sun="dawn"] .room-picture {
   --room-daylight: rgb(200 165 175 / 0.4);
 }
-html[data-phase="dawn"] .room-window::before {
+html[data-sun="dawn"] .room-window::before {
   background-image: url("/scenes/window-dawn.webp");
 }
-html:is([data-phase="day"], [data-phase="dusk"], [data-phase="dawn"]):not(.em-intro)
+html:is([data-sun="day"], [data-sun="dusk"], [data-sun="dawn"]):not(.em-intro)
   :is(.room-picture, .room-window)::before {
   opacity: 1;
 }
 /* clouds for the rain, a pale haze for the cold */
-html[data-phase="day"][data-season="rain"] .room-picture {
+html[data-sun="day"][data-season="rain"] .room-picture {
   --room-daylight: rgb(110 130 150 / 0.3);
 }
 html[data-season="rain"] .room-window::before {
@@ -88,10 +88,7 @@ html[data-season="snow"] .room-window::before {
   filter: saturate(0.6) brightness(1.06);
 }
 /* lanterns go up in the dark */
-html:is([data-phase="day"], [data-phase="dawn"]):not(.em-intro)
-  .room-picture
-  .em-room-life
-  > canvas {
+html:is([data-sun="day"], [data-sun="dawn"]):not(.em-intro) .room-picture .em-room-life > canvas {
   opacity: 0;
 }
 /* against the view: pale, not the ink of the page */
@@ -107,6 +104,11 @@ html:is([data-phase="day"], [data-phase="dawn"]):not(.em-intro)
 @media (min-aspect-ratio: 1/1) {
   html:has(.room) {
     --em-garland-top: 4.5rem;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  html:has(.room) .em-garland {
+    display: none;
   }
 }
 

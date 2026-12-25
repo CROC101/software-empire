@@ -66,12 +66,39 @@
   --tt-gutter: color-mix(in oklab, var(--em-ink-900) 17%, transparent);
   --tt-ribbon: color-mix(in oklab, var(--em-coral-500) 84%, var(--em-ink-900));
 }
-.dark {
+/* the sky is the real one over the visitor, whatever theme was chosen (SKY in lib/scene-gl.ts) */
+:root[data-sun="night"] {
   --tt-sky-high: var(--em-ink-975);
   --tt-sky-low: var(--em-blue-900);
   --tt-water-far: var(--em-blue-800);
   --tt-water-near: var(--em-blue-950);
   --tt-moon: var(--em-moon);
+}
+:root[data-sun="dawn"] {
+  --tt-sky-high: var(--em-blue-800);
+  --tt-sky-low: var(--em-gold-300);
+  --tt-water-far: var(--em-blue-400);
+  --tt-water-near: var(--em-blue-900);
+}
+:root[data-sun="dusk"] {
+  --tt-sky-high: var(--em-violet-800);
+  --tt-sky-low: var(--em-coral-500);
+  --tt-water-far: var(--em-coral-500);
+  --tt-water-near: var(--em-violet-950);
+  --tt-moon: var(--em-gold-300);
+}
+/* text that stands on that sky takes the light of the sky, not of the theme */
+.tt-on-sky {
+  --foreground: var(--em-ink-25);
+  --muted-foreground: var(--em-ink-200);
+  color: var(--foreground);
+}
+:root[data-sun="day"] .tt-on-sky {
+  --foreground: var(--em-ink-900);
+  --muted-foreground: var(--em-ink-700);
+}
+
+.dark {
   --tt-rim: color-mix(in oklab, var(--em-moon) 82%, transparent);
   --tt-thread: color-mix(in oklab, var(--em-ink-200) 38%, transparent);
   --tt-shade: color-mix(in oklab, var(--em-ink-975) 80%, transparent);

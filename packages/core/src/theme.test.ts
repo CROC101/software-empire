@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
-import { HORIZON, sunHeight } from "./sky";
+import { HORIZON, skyPhase, sunHeight } from "./sky";
 import { readChoice, resolve, THEME_BOOT_SCRIPT, themeCookie } from "./theme";
 
 const apps = join(import.meta.dirname, "../../../apps");
@@ -39,7 +39,7 @@ describe("shared theme cookie", () => {
     const boot = (cookie: string, now: number, offset: number) => {
       const root = {
         classList: { toggle: () => false },
-        dataset: { theme: "" },
+        dataset: { theme: "", sun: "" },
         style: { colorScheme: "" },
       };
       class Clock extends Date {
@@ -51,7 +51,7 @@ describe("shared theme cookie", () => {
         matchMedia: () => ({ matches: false }),
         Date: Clock,
       });
-      return [root.dataset.theme, root.style.colorScheme];
+      return [root.dataset.theme, root.style.colorScheme, root.dataset.sun];
     };
     for (const [lat, lon] of [
       [14, 101],
@@ -66,12 +66,14 @@ describe("shared theme cookie", () => {
         expect(boot(`a=1; em-place=${String(lat)}_${String(lon)}_TH`, at, 0)).toEqual([
           theme,
           theme,
+          skyPhase(at, lat, lon),
         ]);
       }
     const midnightInBangkok = Date.UTC(2026, 11, 25, 17);
-    expect(boot("", midnightInBangkok, -420)).toEqual(["dark", "dark"]);
-    expect(boot("", midnightInBangkok, 300)).toEqual(["light", "light"]); // noon in New York
-    expect(boot("em-theme=light", midnightInBangkok, -420)).toEqual(["light", "light"]);
+    expect(boot("", midnightInBangkok, -420)).toEqual(["dark", "dark", "night"]);
+    expect(boot("", midnightInBangkok, 300)).toEqual(["light", "light", "day"]); // noon in New York
+    // a chosen theme colours the page, never the sun outside
+    expect(boot("em-theme=light", midnightInBangkok, -420)).toEqual(["light", "light", "night"]);
   });
 
   // every app — today 5, later 100+ — must run the same pre-paint script, or themes drift

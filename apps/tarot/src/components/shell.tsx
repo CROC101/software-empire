@@ -1,4 +1,5 @@
 import { Button, CrocAssistant, HubLauncher, HubSwitcher, cn } from "@empire/ui";
+import { DAY_PART, dayPart } from "@empire/core/clock";
 import { subsystems } from "@empire/core/subsystems";
 import { BookOpen, RotateCw, UserRound } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, ViewTransition } from "react";
@@ -51,18 +52,6 @@ const PLACES = [
 ];
 
 const SECTIONS = PLACES.map(({ href, label, keywords }) => ({ href, label, keywords }));
-
-/** Good morning / afternoon / evening, by the Bangkok clock. */
-function greeting() {
-  const h = Number(
-    new Intl.DateTimeFormat("en-GB", {
-      hour: "numeric",
-      hourCycle: "h23",
-      timeZone: "Asia/Bangkok",
-    }).format(new Date()),
-  );
-  return h < 12 ? "สวัสดีตอนเช้า" : h < 17 ? "สวัสดีตอนบ่าย" : "สวัสดีตอนเย็น";
-}
 
 /** The table by the water, the bar above it and, on a phone, the tabs under the thumb. */
 export function Shell() {
@@ -142,6 +131,8 @@ function Header() {
         className={cn(
           "vt-top z-30 border-b lg:sticky lg:top-0",
           stuck ? "lg:border-border lg:bg-background" : "border-transparent",
+          // on /read the bar lies on the cloth, only its controls float over the water
+          !stuck && !buoy && "tt-on-sky",
         )}
       >
         <div className="mx-auto flex h-14 max-w-[90rem] items-center gap-2 px-4 sm:px-6 lg:h-16 lg:px-24">
@@ -154,7 +145,7 @@ function Header() {
             className="-ml-2 size-11 justify-center rounded-md border-transparent bg-transparent p-0 text-foreground hover:bg-foreground/8"
           />
           <div className="min-w-0 leading-tight">
-            <p className="text-xs">{greeting()}</p>
+            <p className="text-xs">สวัสดีตอน{DAY_PART[dayPart()]}</p>
             <p className="truncate text-[15px] font-semibold">
               {profile?.nickname ?? "crocwork tarot"}
             </p>
