@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
+import { AmbienceButton } from "@empire/ui";
+import { env } from "@/lib/env";
 import { Link } from "@/lib/router";
 import { usePathname } from "@/lib/router";
 import {
@@ -223,6 +225,10 @@ export function MobileTopBar() {
             </button>
           </div>
 
+          <div className="flex h-12 items-center gap-3 px-4">
+            <span className="flex-1 text-[0.9375rem]">พื้นหลัง</span>
+            <AmbienceButton cookieDomain={env.supabase.cookieDomain} className="size-9" />
+          </div>
           <div className="px-3 pt-2">
             <SessionCard />
           </div>
