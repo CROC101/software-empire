@@ -102,7 +102,7 @@ export function MyFontsSection({ current, canApply, onApply }: { current: string
   return (
     <section
       aria-label="ฟอนต์ของฉัน"
-      className={cx('mx-2 mt-2 rounded-2xl border p-3', over ? 'border-primary bg-primary-soft' : 'border-line bg-surface-muted')}
+      className={cx('mx-2 mt-2 rounded-xl border p-3', over ? 'border-primary bg-primary-soft' : 'border-line bg-surface-muted')}
       onDragOver={(event) => {
         if (!Array.from(event.dataTransfer.types).includes('Files')) return;
         event.preventDefault();
@@ -122,12 +122,12 @@ export function MyFontsSection({ current, canApply, onApply }: { current: string
       }}
     >
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-cv-caption font-bold text-ink">ฟอนต์ของฉัน</h3>
+        <h3 className="text-cv-caption font-semibold text-ink">ฟอนต์ของฉัน</h3>
         <button
           type="button"
           disabled={busy}
           onClick={() => inputRef.current?.click()}
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line-strong bg-surface px-3 text-cv-caption font-semibold text-ink hover:bg-surface-muted disabled:opacity-60"
+          className="inline-flex min-h-tap items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 text-cv-caption font-semibold text-ink hover:bg-surface-muted disabled:opacity-60"
         >
           <Upload aria-hidden className="size-4" /> {busy ? 'กำลังอัปโหลด…' : 'อัปโหลดฟอนต์'}
         </button>
@@ -170,11 +170,11 @@ export function MyFontsSection({ current, canApply, onApply }: { current: string
                   disabled={!canApply}
                   onClick={() => onApply(id)}
                   aria-pressed={id === current}
-                  className="flex min-h-12 w-full items-center gap-3 rounded-xl px-2 text-left hover:bg-surface disabled:opacity-50"
+                  className="flex min-h-tap w-full items-center gap-3 rounded-lg px-2 text-left hover:bg-surface disabled:opacity-50"
                 >
                   <FontName id={id} label={userFontName(asset.fileName)} className="flex-1 truncate text-cv-body text-ink" />
                   <span className="text-cv-caption text-muted">ของฉัน</span>
-                  {id === current && <Check aria-hidden className="size-5 text-ink" />}
+                  {id === current && <Check aria-hidden className="size-4.5 text-ink" />}
                 </button>
               </li>
             );

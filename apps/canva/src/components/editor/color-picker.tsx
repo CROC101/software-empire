@@ -139,7 +139,7 @@ export function ColorPicker({ value, onChange }: { value: string; onChange: (col
             emit({ ...hsv, ...keys[event.key] });
           }
         }}
-        className="relative h-36 w-full cursor-crosshair touch-none rounded-xl focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
+        className="relative h-36 w-full cursor-crosshair touch-none rounded-lg focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
         style={{
           backgroundColor: `hsl(${hsv.h} 100% 50%)`,
           backgroundImage: 'linear-gradient(to top, rgb(0 0 0), transparent), linear-gradient(to right, rgb(255 255 255), transparent)',
@@ -183,7 +183,7 @@ export function ColorPicker({ value, onChange }: { value: string; onChange: (col
         />
       </div>
       <div className="flex items-center gap-2">
-        <div className="flex min-h-11 flex-1 items-center gap-2 rounded-xl border border-line-strong px-2">
+        <div className="flex min-h-tap flex-1 items-center gap-2 rounded-lg border border-line-strong px-2">
           <span aria-hidden className="size-6 shrink-0 rounded-full border border-line" style={{ background: current }} />
           <label htmlFor={hexId} className="sr-only">รหัสสี</label>
           <input
@@ -205,9 +205,9 @@ export function ColorPicker({ value, onChange }: { value: string; onChange: (col
             aria-label="ดูดสีจากหน้าจอ"
             title="ดูดสีจากหน้าจอ"
             onClick={() => void pickScreenColor().then((color) => color && emit(hexToHsv(toInputColor(color))))}
-            className="inline-flex size-11 items-center justify-center rounded-xl border border-line-strong text-ink hover:bg-surface-muted"
+            className="inline-flex size-tap items-center justify-center rounded-lg border border-line-strong text-ink hover:bg-surface-muted"
           >
-            <Pipette aria-hidden className="size-5" />
+            <Pipette aria-hidden className="size-4.5" />
           </button>
         )}
       </div>
@@ -241,7 +241,7 @@ export function RainbowSwatch({
           'conic-gradient(rgb(255 0 0), rgb(255 200 0), rgb(0 200 0), rgb(0 200 255), rgb(80 80 255), rgb(255 0 255), rgb(255 0 0))',
       }}
     >
-      <span className="inline-flex size-7 items-center justify-center rounded-full bg-surface text-cv-h3 leading-none font-bold text-ink">+</span>
+      <span className="inline-flex size-7 items-center justify-center rounded-full bg-surface text-cv-h3 leading-none font-semibold text-ink">+</span>
       {active && <span aria-hidden className="absolute -inset-1 rounded-full border-2 border-primary" />}
     </button>
   );

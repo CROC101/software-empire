@@ -7,6 +7,7 @@
 @import "./palette.css";
 @import "./launcher.css";
 @import "./guide.css";
+@import "./sky.css";
 
 /* scan this package's components; each app's own files are detected automatically */
 @source "./";
@@ -158,266 +159,6 @@
   transform-origin: var(--vt-origin, 50% 50%);
 }
 
-/* ── ambience (components/ambience.tsx): transform + opacity only, contained, never hit-tested ── */
-.em-ambience {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  pointer-events: none;
-  overflow: hidden;
-  contain: strict;
-}
-.em-ambience > span {
-  position: absolute;
-  left: var(--x);
-  top: -10%;
-  will-change: transform, opacity;
-  animation: em-fall var(--t) linear var(--d) infinite;
-}
-.em-ambience > span > i {
-  display: block;
-}
-
-/* rain: thin slanted streaks */
-.em-ambience--rain > span > i {
-  width: 1px;
-  height: calc(70px * var(--s));
-  background: linear-gradient(to bottom, transparent, oklch(0.62 0.12 245 / 0.55));
-  transform: rotate(12deg);
-}
-.em-ambience--rain > span {
-  animation-duration: calc(var(--t) * 0.18);
-}
-
-/* cool season: soft frost flakes that sway */
-.em-ambience--snow > span > i {
-  width: calc(7px * var(--s));
-  height: calc(7px * var(--s));
-  border-radius: 9999px;
-  background: oklch(0.86 0.04 240 / 0.85);
-  box-shadow: 0 0 6px oklch(0.9 0.05 240 / 0.8);
-  animation: em-sway 3.2s ease-in-out var(--d) infinite alternate;
-}
-.em-ambience--snow > span {
-  animation-duration: calc(var(--t) * 1.8);
-}
-
-/* hot season: golden-shower (ดอกคูน) petals tumbling */
-.em-ambience--bloom > span > i {
-  width: calc(11px * var(--s));
-  height: calc(7px * var(--s));
-  border-radius: 80% 10% 80% 10%;
-  background: linear-gradient(135deg, oklch(0.88 0.16 92), oklch(0.78 0.17 75));
-  animation: em-tumble 4s linear var(--d) infinite;
-}
-.em-ambience--bloom > span {
-  animation-duration: calc(var(--t) * 2.2);
-}
-
-/* night sky: a meteor now and then, long idle between passes */
-.em-ambience--space > span {
-  top: var(--y);
-  animation: em-meteor var(--t) cubic-bezier(0.3, 0, 0.7, 1) var(--d) infinite;
-  opacity: 0;
-}
-.em-ambience--space > span > i {
-  width: calc(160px * var(--s));
-  height: 1.5px;
-  border-radius: 9999px;
-  background: linear-gradient(
-    90deg,
-    oklch(0.98 0.02 230),
-    oklch(0.75 0.12 240 / 0.6) 30%,
-    transparent
-  );
-  box-shadow: 0 0 8px oklch(0.85 0.1 230 / 0.8);
-  transform: rotate(-35deg);
-  transform-origin: left center;
-}
-
-/* festivals ─────────────────────────────────────────────────────────────── */
-/* halloween: bats flitting across, wings beating */
-.em-bat-shape,
-.em-ambience--halloween > span > i {
-  clip-path: polygon(
-    0% 30%,
-    18% 18%,
-    30% 40%,
-    42% 20%,
-    46% 0%,
-    50% 14%,
-    54% 0%,
-    58% 20%,
-    70% 40%,
-    82% 18%,
-    100% 30%,
-    86% 55%,
-    74% 48%,
-    62% 80%,
-    50% 62%,
-    38% 80%,
-    26% 48%,
-    14% 55%
-  );
-}
-.em-ambience--halloween > span {
-  top: var(--y);
-  left: -6%;
-  animation: em-bat var(--t) ease-in-out var(--d) infinite;
-}
-.em-ambience--halloween > span > i {
-  width: calc(30px * var(--s));
-  height: calc(14px * var(--s));
-  background: oklch(0.2 0.05 295);
-  filter: drop-shadow(0 0 6px oklch(0.7 0.16 50 / 0.7));
-  animation: em-flap 0.22s ease-in-out infinite alternate;
-}
-@keyframes em-bat {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(55vw, -6vh, 0);
-  }
-  100% {
-    transform: translate3d(115vw, 4vh, 0);
-  }
-}
-@keyframes em-flap {
-  to {
-    transform: scaleY(0.35);
-  }
-}
-
-/* loy krathong: khom loy lanterns drifting up, glowing */
-.em-ambience--loykrathong > span {
-  top: auto;
-  bottom: -8%;
-  animation: em-rise calc(var(--t) * 2.4) linear var(--d) infinite;
-}
-.em-ambience--loykrathong > span > i {
-  width: calc(14px * var(--s));
-  height: calc(18px * var(--s));
-  border-radius: 45% 45% 20% 20%;
-  background: radial-gradient(
-    circle at 50% 75%,
-    oklch(0.97 0.08 95),
-    oklch(0.8 0.16 65) 60%,
-    oklch(0.62 0.17 45)
-  );
-  box-shadow: 0 0 14px oklch(0.8 0.17 65 / 0.75);
-  animation: em-sway 3.4s ease-in-out var(--d) infinite alternate;
-}
-@keyframes em-rise {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 0, 0);
-  }
-  10% {
-    opacity: 1;
-  }
-  85% {
-    opacity: 0.8;
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(3vw, -118vh, 0) scale(0.55);
-  }
-}
-
-/* christmas: the frost flakes, whiter and slower */
-.em-ambience--christmas > span > i {
-  width: calc(8px * var(--s));
-  height: calc(8px * var(--s));
-  border-radius: 9999px;
-  background: oklch(0.98 0.01 240 / 0.95);
-  box-shadow: 0 0 8px oklch(0.95 0.03 240 / 0.9);
-  animation: em-sway 3.6s ease-in-out var(--d) infinite alternate;
-}
-.em-ambience--christmas > span {
-  animation-duration: calc(var(--t) * 2);
-}
-
-/* new year: confetti in the studio colours (and a little gold), tumbling */
-.em-ambience--newyear > span > i {
-  width: calc(10px * var(--s));
-  height: calc(5px * var(--s));
-  border-radius: 1px;
-  background: var(--em-blue-500);
-  animation: em-tumble 1.6s linear var(--d) infinite;
-}
-.em-ambience--newyear > span:nth-child(4n + 1) > i {
-  background: var(--em-violet-400);
-}
-.em-ambience--newyear > span:nth-child(4n + 2) > i {
-  background: var(--em-gold-300);
-}
-.em-ambience--newyear > span:nth-child(4n + 3) > i {
-  background: var(--em-sky-500);
-}
-.em-ambience--newyear > span {
-  animation-duration: calc(var(--t) * 1.4);
-}
-
-/* songkran: cool water drops */
-.em-ambience--songkran > span > i {
-  width: calc(9px * var(--s));
-  height: calc(9px * var(--s));
-  border-radius: 0 50% 50% 50%;
-  transform: rotate(45deg);
-  background: linear-gradient(135deg, oklch(0.95 0.04 220), oklch(0.7 0.13 235));
-  box-shadow: inset -1px -1px 2px oklch(1 0 0 / 0.7);
-  opacity: 0.85;
-}
-.em-ambience--songkran > span {
-  animation-duration: calc(var(--t) * 0.5);
-}
-
-@keyframes em-fall {
-  to {
-    transform: translate3d(-4vw, 120vh, 0);
-  }
-}
-@keyframes em-sway {
-  from {
-    transform: translate3d(-14px, 0, 0);
-  }
-  to {
-    transform: translate3d(14px, 0, 0);
-  }
-}
-@keyframes em-tumble {
-  to {
-    transform: rotate(360deg) translate3d(10px, 0, 0);
-  }
-}
-@keyframes em-meteor {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 0, 0);
-  }
-  2% {
-    opacity: 1;
-  }
-  12% {
-    opacity: 0;
-    transform: translate3d(-38vw, 27vw, 0);
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(-38vw, 27vw, 0);
-  }
-}
-.em-ambience--local {
-  position: absolute;
-  z-index: 0;
-}
-@media (prefers-reduced-motion: reduce) {
-  .em-ambience {
-    display: none;
-  }
-}
-
 /* theme switch: elements marked .vt-live keep moving through the reveal instead of freezing in
    the old snapshot (they swap colour instantly; everything else reveals with the effect) */
 .vt-live {
@@ -458,130 +199,6 @@ html.vt-flat .vt-top {
 }
 ::view-transition-new(*.top) {
   animation: none;
-}
-
-/* ambience picker: slides up from the bottom edge */
-@media (prefers-reduced-motion: no-preference) {
-  .em-amb-sheet[open] {
-    animation: em-amb-up 460ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-}
-@keyframes em-amb-up {
-  from {
-    transform: translate3d(0, 40px, 0);
-    opacity: 0;
-  }
-}
-
-/* picker thumbnails: the sky of the picked card (or the one under the pointer) comes alive;
-   the rest stay paused, so a full sheet costs no frames */
-@media (prefers-reduced-motion: no-preference) {
-  .em-amb-thumb .em-amb-bit {
-    animation: 2.4s ease-in-out infinite paused;
-  }
-  .em-amb-thumb[data-live] .em-amb-bit {
-    animation-play-state: running;
-  }
-  @media (hover: hover) {
-    .em-amb-card:hover .em-amb-bit {
-      animation-play-state: running;
-    }
-  }
-  .em-amb-thumb[data-bits="stars"] .em-amb-bit {
-    animation-name: em-amb-twinkle;
-  }
-  .em-amb-thumb[data-bits="drops"] .em-amb-bit {
-    animation-name: em-amb-drop;
-    animation-duration: 0.9s;
-    animation-timing-function: linear;
-  }
-  .em-amb-thumb:is([data-bits="flakes"], [data-bits="petals"], [data-bits="confetti"]) .em-amb-bit {
-    animation-name: em-amb-drift;
-    animation-duration: 3.6s;
-    animation-timing-function: linear;
-  }
-  .em-amb-thumb[data-bits="confetti"] .em-amb-bit {
-    animation-duration: 2.4s;
-  }
-  .em-amb-thumb[data-bits="lanterns"] .em-amb-bit {
-    animation-name: em-amb-rise;
-    animation-duration: 5s;
-    animation-timing-function: linear;
-  }
-  .em-amb-thumb[data-bits="bats"] .em-amb-bit {
-    animation-name: em-amb-fly;
-    animation-duration: 3s;
-    animation-timing-function: linear;
-  }
-  .em-amb-check {
-    animation: em-amb-pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-  .em-amb-go {
-    animation: em-amb-pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-}
-@keyframes em-amb-twinkle {
-  50% {
-    opacity: 0.25;
-    scale: 0.6;
-  }
-}
-@keyframes em-amb-drop {
-  from {
-    translate: 0 -2.5rem;
-  }
-  to {
-    translate: -0.4rem 4rem;
-  }
-}
-@keyframes em-amb-drift {
-  from {
-    translate: 0 -2rem;
-    opacity: 0;
-  }
-  15% {
-    opacity: 1;
-  }
-  50% {
-    translate: 0.5rem 1.2rem;
-  }
-  85% {
-    opacity: 1;
-  }
-  to {
-    translate: -0.3rem 4rem;
-    opacity: 0;
-  }
-}
-@keyframes em-amb-rise {
-  from {
-    translate: 0 3rem;
-    opacity: 0;
-  }
-  20% {
-    opacity: 1;
-  }
-  to {
-    translate: 0.4rem -2.5rem;
-    opacity: 0;
-  }
-}
-@keyframes em-amb-fly {
-  from {
-    translate: -3rem 0.3rem;
-  }
-  50% {
-    translate: 0 -0.3rem;
-  }
-  to {
-    translate: 3rem 0.3rem;
-  }
-}
-@keyframes em-amb-pop {
-  from {
-    scale: 0.6;
-    opacity: 0;
-  }
 }
 
 /* MeshGhost: float and blink on the compositor (transform only) */
@@ -3680,19 +3297,197 @@ html.vt-flat .vt-top {
     opacity: 0;
   }
 }
-/* first visit: the boot script hides the page before paint until the tour takes over; if the
-   tour never starts (script error), the page shows itself after 5 s */
-html.em-intro [data-tour-root] {
-  animation: em-tour-failsafe 0s linear 5s both;
+/* ── orbit intro (components/orbit-intro.tsx): the flight from orbit down to the page's first screen ── */
+/* The boot script puts em-intro on <html> before paint, so night sky and first title are the first thing drawn.
+   If the script behind it never arrives, the overlay leaves by itself after 6 s. */
+.em-orbit {
+  display: none;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  z-index: 80;
+  overflow: clip;
+  background: color-mix(in oklab, var(--em-ink-975) 35%, black);
+  color: var(--em-ink-0);
+  outline: none;
 }
-@keyframes em-tour-failsafe {
+html.em-intro .em-orbit,
+.em-orbit[data-phase="leaving"] {
+  display: block;
+}
+html.em-intro .em-orbit[data-phase="idle"] {
+  animation: em-orbit-failsafe 0s linear 6s both;
+}
+@keyframes em-orbit-failsafe {
   from {
-    opacity: 0;
+    visibility: visible;
   }
   to {
+    visibility: hidden;
+  }
+}
+.em-orbit[data-phase="leaving"] {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+html:has(.em-orbit[data-phase="live"]) {
+  overflow: hidden;
+}
+/* no snow or bats over the film */
+html.em-intro .em-ambience,
+html.em-intro .vt-live {
+  display: none;
+}
+.em-orbit-titles {
+  position: absolute;
+  inset: 0;
+  padding: 0 max(1.5rem, 7.5vw);
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 46rem 26rem at 0 100%,
+    color-mix(in oklab, var(--em-ink-975) 78%, transparent) 35%,
+    transparent
+  );
+  text-shadow: 0 0 1.5rem color-mix(in oklab, var(--em-ink-975) 80%, transparent);
+}
+.em-orbit-titles > div {
+  position: absolute;
+  bottom: calc(9.5rem + 6vh);
+  opacity: 0;
+  transform: translateY(0.75rem);
+  transition:
+    opacity 0.36s ease-out,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.em-orbit-titles > div[data-on] {
+  opacity: 1;
+  transform: none;
+}
+.em-orbit-hud {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 5rem max(1.5rem, 7.5vw) calc(1rem + env(safe-area-inset-bottom));
+  background: linear-gradient(
+    to top,
+    color-mix(in oklab, var(--em-ink-975) 72%, transparent),
+    transparent
+  );
+  transition: opacity 0.36s ease-out;
+}
+.em-orbit[data-landing] :is(.em-orbit-hud, .em-orbit-titles) {
+  opacity: 0;
+}
+.em-orbit-bar {
+  display: block;
+  height: 0.375rem;
+  margin-top: 0.375rem;
+  border: 1px solid currentColor;
+  border-top: 0;
+}
+.em-orbit-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.75rem;
+  border: 1px solid color-mix(in oklab, var(--em-ink-0) 16%, transparent);
+  border-radius: 0.75rem;
+  background: color-mix(in oklab, var(--em-ink-975) 55%, transparent);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition: background-color 0.14s ease-out;
+}
+.em-orbit-button:hover {
+  background: color-mix(in oklab, var(--em-ink-0) 14%, transparent);
+}
+.em-orbit-ruler {
+  position: relative;
+  height: 2.75rem;
+  margin-top: 1rem;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.em-orbit-ruler > svg {
+  width: 100%;
+  height: 0.75rem;
+  overflow: visible;
+  fill: none;
+  stroke: color-mix(in oklab, var(--em-ink-0) 65%, transparent);
+}
+.em-orbit-ruler path {
+  vector-effect: non-scaling-stroke;
+}
+.em-orbit-ruler > span {
+  position: absolute;
+  top: 1.125rem;
+  transform: translateX(-50%);
+  color: var(--em-ink-200);
+  white-space: nowrap;
+}
+.em-orbit-ruler > i {
+  position: absolute;
+  top: -0.375rem;
+  left: calc(var(--t, 0) * 100%);
+  width: 2px;
+  height: 1.5rem;
+  margin-left: -1px;
+  background: var(--em-gold-300);
+}
+.em-orbit-ruler > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: grab;
+  touch-action: none;
+}
+.em-orbit-ruler > input:active {
+  cursor: grabbing;
+}
+.em-orbit-ruler > input::-webkit-slider-thumb {
+  width: 1px;
+  appearance: none;
+}
+.em-orbit-ruler > input::-moz-range-thumb {
+  width: 1px;
+  border: 0;
+}
+.em-orbit-ruler:has(input:focus-visible) {
+  outline: 2px solid var(--em-gold-300);
+  outline-offset: 0.5rem;
+  border-radius: 0.25rem;
+}
+/* the room after the landing: light of the lamp on the wall and desk, three breaths, then rest */
+.em-room-life {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.em-room-life > i {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(
+    circle at 61.5% 45.1%,
+    color-mix(in oklab, var(--em-gold-300) 55%, transparent),
+    transparent 24%
+  );
+  mix-blend-mode: soft-light;
+}
+.em-room-life[data-awake] > i {
+  animation: em-lamp-breath 4.2s ease-in-out 3;
+}
+@keyframes em-lamp-breath {
+  50% {
     opacity: 1;
   }
 }
+
 .em-tour-hud {
   border: 1px solid color-mix(in oklab, var(--em-ink-0) 14%, transparent);
   background: color-mix(in oklab, var(--em-ink-975) 92%, transparent);

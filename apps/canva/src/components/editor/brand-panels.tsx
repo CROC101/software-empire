@@ -1,6 +1,6 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Image as ImageIcon, Palette, Plus, Shuffle, Trash2, Type, X } from 'lucide-react';
+import { Image as ImageIcon, Plus, Shuffle, Trash2, Type, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { FloatingPanel, useAnchoredMenu } from '@/components/base/floating';
 import { Button, EmptyState, ErrorState, FormField, Spinner, cx, errorMessage, inputClass, useToast } from '@/components/base/primitives';
@@ -82,7 +82,6 @@ export function BrandPanel() {
         ) : creating || items.length === 0 ? (
           items.length === 0 && !creating ? (
             <EmptyState
-              icon={<Palette aria-hidden className="size-8" />}
               title="ยังไม่มีชุดแบรนด์"
               description="เก็บสี ฟอนต์ และโลโก้ของชมรม สาขา หรือโปรเจกต์ไว้ใช้ซ้ำได้ทุกงาน"
               action={<Button variant="primary" onClick={() => setCreating(true)}><Plus aria-hidden className="size-4" /> สร้างชุดแบรนด์</Button>}
@@ -148,7 +147,7 @@ function CreateKit({ onDone, canCancel }: { onDone: (id: string | null) => void;
       <FormField label="ชื่อชุดแบรนด์">
         {(field) => <input {...field} value={name} maxLength={80} onChange={(event) => setName(event.target.value)} placeholder="เช่น ชมรมคอมพิวเตอร์" className={inputClass} />}
       </FormField>
-      <label className="flex min-h-10 items-center gap-3 text-cv-caption text-ink">
+      <label className="flex min-h-tap items-center gap-3 text-cv-caption text-ink">
         <input type="checkbox" checked={fromDesign} onChange={(event) => setFromDesign(event.target.checked)} className="size-5 accent-primary" />
         เริ่มด้วยสีที่ใช้อยู่ในงานนี้
       </label>
@@ -210,7 +209,7 @@ function KitEditor({ kit, onDeleted }: { kit: BrandKit; onDeleted: () => void })
       <button
         type="button"
         onClick={() => window.confirm(`ลบชุดแบรนด์ “${kit.name}”? (โลโก้ในคลังรูปยังอยู่)`) && remove.mutate()}
-        className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl text-cv-caption font-semibold text-danger hover:bg-danger-bg"
+        className="mt-4 inline-flex min-h-tap items-center justify-center gap-2 rounded-lg text-cv-caption font-semibold text-danger hover:bg-danger-bg"
       >
         <Trash2 aria-hidden className="size-4" /> ลบชุดแบรนด์นี้
       </button>
@@ -234,7 +233,7 @@ function KitColors({ kit, onSave }: { kit: BrandKit; onSave: (colors: string[]) 
               onClick={() => applyColor(color)}
               aria-label={`ใส่สี ${color}`}
               title={color}
-              className="size-11 rounded-full ring-1 ring-line-strong ring-offset-2 ring-offset-surface hover:scale-105"
+              className="size-tap rounded-full ring-1 ring-line-strong ring-offset-2 ring-offset-surface hover:scale-105"
               style={{ background: color }}
             />
             <button
@@ -254,12 +253,12 @@ function KitColors({ kit, onSave }: { kit: BrandKit; onSave: (colors: string[]) 
           onClick={() => setOpen(!open)}
           aria-label="เพิ่มสีในชุด"
           title={full ? 'ใส่ได้ไม่เกิน 24 สี' : 'เพิ่มสี'}
-          className="inline-flex size-11 items-center justify-center rounded-full border-2 border-dashed border-line-strong text-ink hover:bg-surface-muted disabled:opacity-40"
+          className="inline-flex size-tap items-center justify-center rounded-full border-2 border-dashed border-line-strong text-ink hover:bg-surface-muted disabled:opacity-40"
         >
-          <Plus aria-hidden className="size-5" />
+          <Plus aria-hidden className="size-4.5" />
         </button>
       </div>
-      <FloatingPanel open={open} menuRef={menuRef} role="dialog" label="เพิ่มสีในชุดแบรนด์" className="w-72 rounded-2xl border border-line bg-surface p-3 shadow-cv-lg">
+      <FloatingPanel open={open} menuRef={menuRef} role="dialog" label="เพิ่มสีในชุดแบรนด์" className="w-72 rounded-xl border border-line bg-surface p-3 shadow-cv-lg">
         <ColorPicker value={draft} onChange={setDraft} />
         <div className="mt-3 flex justify-end gap-2">
           <Button onClick={() => setOpen(false)}>ยกเลิก</Button>
@@ -354,7 +353,7 @@ function KitLogos({ kit, onSave }: { kit: BrandKit; onSave: (ids: string[]) => v
         <div className="grid grid-cols-3 gap-2">
           {kit.logos.map((logo) => (
             <span key={logo.id} className="group relative">
-              <button type="button" onClick={() => insert(logo)} aria-label={`ใส่โลโก้ ${logo.fileName}`} className="flex aspect-square w-full items-center justify-center rounded-xl bg-surface-muted p-2 hover:ring-2 hover:ring-primary">
+              <button type="button" onClick={() => insert(logo)} aria-label={`ใส่โลโก้ ${logo.fileName}`} className="flex aspect-square w-full items-center justify-center rounded-lg bg-surface-muted p-2 hover:ring-2 hover:ring-primary">
                 
                 <img src={logo.contentUrl} alt="" className="max-h-full max-w-full object-contain" />
               </button>
@@ -428,7 +427,7 @@ export function StylesPanel() {
         </Button>
         {brandStyles.length > 0 && (
           <section className="mb-5">
-            <h3 className="mb-2 text-cv-body font-bold text-ink">ชุดแบรนด์ของฉัน</h3>
+            <h3 className="mb-2 text-cv-body font-semibold text-ink">ชุดแบรนด์ของฉัน</h3>
             <div className="grid grid-cols-2 gap-3">
               {brandStyles.map((k) => (
                 <StyleCard
@@ -442,7 +441,7 @@ export function StylesPanel() {
             </div>
           </section>
         )}
-        <h3 className="mb-2 text-cv-body font-bold text-ink">สไตล์สำเร็จรูป</h3>
+        <h3 className="mb-2 text-cv-body font-semibold text-ink">สไตล์สำเร็จรูป</h3>
         <div className="grid grid-cols-2 gap-3">
           {DESIGN_STYLES.map((style) => (
             <StyleCard key={style.id} name={style.name} colors={style.colors} heading={style.heading} onClick={() => apply(style.colors, style.heading, style.body, style.name)} />
@@ -455,7 +454,7 @@ export function StylesPanel() {
 
 function StyleCard({ name, colors, heading, onClick }: { name: string; colors: string[]; heading: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="flex flex-col overflow-hidden rounded-xl text-left ring-1 ring-line hover:ring-2 hover:ring-primary">
+    <button type="button" onClick={onClick} className="flex flex-col overflow-hidden rounded-lg text-left ring-1 ring-line hover:ring-2 hover:ring-primary">
       <span className="flex h-16 items-center justify-center text-cv-h3" style={{ background: colors[0], color: colors[1] }}>
         <FontName id={heading} label="Aa" />
       </span>

@@ -71,7 +71,7 @@ export function yesNo({ card, reversed }: Drawn): { answer: string; note: string
   if (unsure)
     return { answer: "ยังไม่ชัด", note: "ไพ่ใบนี้บอกให้รอดูอีกสักพัก ยังไม่ใช่เวลาตัดสิน" };
   return reversed
-    ? { answer: "ไม่ ตอนนี้", note: "ทางนี้ยังติดขัด ลองถามใหม่เมื่อสถานการณ์เปลี่ยน" }
+    ? { answer: "ตอนนี้ยังไม่ใช่", note: "ทางนี้ยังติดขัด ลองถามใหม่เมื่อสถานการณ์เปลี่ยน" }
     : { answer: "ใช่", note: "พลังของไพ่หนุนเรื่องที่คุณถาม" };
 }
 
@@ -197,5 +197,5 @@ export function interpret({ card, reversed }: Drawn, topic: Topic): string {
   const base = reversed ? card.rev : card.up;
   if (topic === "general") return base;
   const [up, rev] = LENS[card.suit][topic];
-  return `${base} · ${reversed ? rev : up}`;
+  return `${base}\n${reversed ? rev : up}`;
 }

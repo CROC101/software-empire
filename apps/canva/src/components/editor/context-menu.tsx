@@ -6,10 +6,12 @@ import {
 } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { ask } from '@/components/base/ask';
 import { useToast } from '@/components/base/primitives';
 import { exportSelection } from '@/lib/editor/export';
 import { dominantColors } from '@/lib/editor/image-filters';
 import { canCredit, creditText } from '@/lib/editor/image-sources';
+import { removePages } from '@/lib/editor/page-actions';
 import { getImage } from '@/lib/editor/render';
 import { canEditDoc, currentPage, useEditor } from '@/lib/editor/store';
 import { useEditorUi } from '@/lib/editor/ui-store';
@@ -101,7 +103,7 @@ function MenuBody({ x, y }: { x: number; y: number }) {
             icon: <Trash2 aria-hidden className="size-4" />,
             danger: true,
             disabled: !editable || state.doc.pages.length <= 1,
-            onSelect: () => window.confirm(`ลบหน้า ${state.pageIndex + 1}? (ย้อนกลับได้ด้วย Ctrl+Z)`) && state.deletePage(state.pageIndex),
+            onSelect: () => removePages([state.pageIndex]),
           },
         ]
       : [
@@ -206,17 +208,20 @@ function MenuBody({ x, y }: { x: number; y: number }) {
             icon: <Link aria-hidden className="size-4" />,
             shortcut: 'Ctrl+K',
             disabled: !editable || !single,
-            onSelect: () => promptLink(single?.link ?? '', (m) => toast(m, 'error')),
+            onSelect: () => void promptLink(single?.link ?? ''),
           },
           {
             label: 'ข้อความช่วยอธิบาย',
             icon: <Accessibility aria-hidden className="size-4" />,
             disabled: !editable || !single,
-            onSelect: () => {
-              const next = window.prompt('อธิบายชิ้นงานนี้สำหรับโปรแกรมอ่านหน้าจอ (ข้อความทดแทน)', single?.name ?? '');
-
-              if (next !== null && single) state.updateElements([single.id], () => ({ name: next.trim().slice(0, 200) }));
-            },
+            onSelect: () =>
+              void ask({
+                title: 'ข้อความช่วยอธิบาย',
+                action: 'บันทึก',
+                field: { label: 'อธิบายชิ้นงานนี้สำหรับโปรแกรมอ่านหน้าจอ', value: single?.name ?? '', maxLength: 200 },
+              }).then((name) => {
+                if (name !== null && single) state.updateElements([single.id], () => ({ name }));
+              }),
           },
           'divider',
           {
@@ -268,7 +273,7 @@ function MenuBody({ x, y }: { x: number; y: number }) {
       role="menu"
       aria-label="เมนูชิ้นงาน"
       style={{ position: 'fixed', left: 0, top: 0, visibility: 'hidden' }}
-      className="cv-pop z-50 w-72 rounded-xl border border-line bg-surface py-1.5 shadow-cv-lg"
+      className="cv-pop z-50 w-72 rounded-lg border border-line bg-surface py-1.5 shadow-cv-lg"
       onContextMenu={(event) => event.preventDefault()}
     >
       {items.map((item, index) =>
@@ -291,7 +296,7 @@ function MenuBody({ x, y }: { x: number; y: number }) {
                 closeMenu();
                 item.onSelect?.();
               }}
-              className={`flex min-h-10 w-full items-center gap-3 px-3 text-left text-cv-caption hover:bg-surface-muted disabled:opacity-40 ${item.danger ? 'text-danger' : 'text-ink'}`}
+              className={`flex min-h-tap w-full items-center gap-3 px-3 text-left text-cv-caption hover:bg-surface-muted disabled:opacity-40 ${item.danger ? 'text-danger' : 'text-ink'}`}
             >
               {item.icon}
               <span className="flex-1">{item.label}</span>
@@ -299,7 +304,7 @@ function MenuBody({ x, y }: { x: number; y: number }) {
               {item.submenu && <ChevronRight aria-hidden className="size-4" />}
             </button>
             {item.submenu && submenu === index && !item.disabled && (
-              <div role="menu" aria-label={item.label} className="absolute top-0 left-full z-10 ml-1 w-64 rounded-xl border border-line bg-surface py-1.5 shadow-cv-lg">
+              <div role="menu" aria-label={item.label} className="absolute top-0 left-full z-10 ml-1 w-64 rounded-lg border border-line bg-surface py-1.5 shadow-cv-lg">
                 {item.submenu.map((sub) => (
                   <button
                     key={sub.label}
@@ -309,7 +314,7 @@ function MenuBody({ x, y }: { x: number; y: number }) {
                       closeMenu();
                       sub.onSelect?.();
                     }}
-                    className="flex min-h-10 w-full items-center gap-3 px-3 text-left text-cv-caption text-ink hover:bg-surface-muted"
+                    className="flex min-h-tap w-full items-center gap-3 px-3 text-left text-cv-caption text-ink hover:bg-surface-muted"
                   >
                     {sub.icon}
                     <span className="flex-1">{sub.label}</span>
@@ -325,24 +330,24 @@ function MenuBody({ x, y }: { x: number; y: number }) {
   );
 }
 
-/// ตั้งลิงก์ให้ชิ้นงานที่เลือก (Ctrl+K) — รับเฉพาะ http(s) และ mailto
-export function promptLink(current: string, onError: (message: string) => void) {
-  const state = useEditor.getState();
-  const id = state.selection[0];
+/// ตั้งลิงก์ให้ชิ้นงานที่เลือก (Ctrl+K) รับเฉพาะ http(s) และ mailto
+export async function promptLink(current: string) {
+  const { selection, updateElements } = useEditor.getState();
+  const id = selection[0];
 
   if (!id) return;
 
-  const next = window.prompt('ใส่ลิงก์ (เว้นว่างเพื่อเอาลิงก์ออก)', current);
+  const link = await ask({
+    title: 'ลิงก์ของชิ้นงาน',
+    action: 'บันทึก',
+    field: {
+      label: 'ที่อยู่เว็บหรืออีเมล',
+      value: current,
+      placeholder: 'https://',
+      hint: 'เว้นว่างไว้เพื่อเอาลิงก์ออก',
+      check: (value) => (value && !/^(https?:\/\/|mailto:)/i.test(value) ? 'ลิงก์ต้องขึ้นต้นด้วย https:// หรือ mailto:' : null),
+    },
+  });
 
-  if (next === null) return;
-
-  const value = next.trim();
-
-  if (value && !/^(https?:\/\/|mailto:)/i.test(value)) {
-    onError('ลิงก์ต้องขึ้นต้นด้วย https:// หรือ mailto:');
-    return;
-  }
-
-  state.updateElements([id], () => ({ link: value || null }));
+  if (link !== null) updateElements([id], () => ({ link: link || null }));
 }
-

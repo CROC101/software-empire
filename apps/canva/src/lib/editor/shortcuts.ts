@@ -70,6 +70,7 @@ export const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { keys: "Mod+Enter", label: "เพิ่มหน้าใหม่" },
       { keys: "Mod+Backspace", label: "ลบหน้าปัจจุบัน" },
       { keys: "PageDown / PageUp", label: "หน้าถัดไป / ก่อนหน้า" },
+      { keys: "Alt+← / Alt+→", label: "ย้ายลำดับหน้าที่เลือกในแถบหน้า" },
       { keys: "Mod+Alt+P", label: "พรีเซนต์จากหน้านี้" },
       { keys: "Mod+P", label: "พิมพ์" },
     ],

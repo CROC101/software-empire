@@ -1,18 +1,20 @@
 /// <reference types="node" />
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
+import { HORIZON, skyPhase, sunHeight } from "./sky";
 import { readChoice, resolve, THEME_BOOT_SCRIPT, themeCookie } from "./theme";
 
 const apps = join(import.meta.dirname, "../../../apps");
 
 describe("shared theme cookie", () => {
-  it("reads the choice among other cookies and falls back to light", () => {
+  it("reads the choice among other cookies and falls back to the sun", () => {
     expect(readChoice("a=1; em-theme=dark; b=2")).toBe("dark");
     expect(readChoice("em-theme=system")).toBe("system");
-    expect(readChoice("xem-theme=dark")).toBe("light");
-    expect(readChoice("em-theme=<script>")).toBe("light");
-    expect(readChoice("")).toBe("light");
+    expect(readChoice("xem-theme=dark")).toBe("sun");
+    expect(readChoice("em-theme=<script>")).toBe("sun");
+    expect(readChoice("")).toBe("sun");
   });
 
   it("scopes the cookie to the parent domain only when one is configured", () => {
@@ -22,9 +24,56 @@ describe("shared theme cookie", () => {
   });
 
   it("resolves system from the OS setting", () => {
-    expect(resolve("system", true)).toBe("dark");
-    expect(resolve("system", false)).toBe("light");
-    expect(resolve("light", true)).toBe("light");
+    expect(resolve("system", true, false)).toBe("dark");
+    expect(resolve("system", false, true)).toBe("light");
+    expect(resolve("light", true, true)).toBe("light");
+  });
+
+  it("follows the sun by default, and an explicit choice beats it", () => {
+    expect(resolve("sun", false, true)).toBe("dark");
+    expect(resolve("sun", true, false)).toBe("light");
+    expect(resolve("dark", false, false)).toBe("dark");
+  });
+
+  it("the boot script sees the same sun as the app, all year and all over the world", () => {
+    const boot = (cookie: string, now: number, offset: number) => {
+      const root = {
+        classList: { toggle: () => false },
+        dataset: { theme: "", sun: "" },
+        style: { colorScheme: "" },
+      };
+      class Clock extends Date {
+        static override now = () => now;
+        override getTimezoneOffset = () => offset;
+      }
+      runInNewContext(THEME_BOOT_SCRIPT, {
+        document: { cookie, documentElement: root },
+        matchMedia: () => ({ matches: false }),
+        Date: Clock,
+      });
+      return [root.dataset.theme, root.style.colorScheme, root.dataset.sun];
+    };
+    for (const [lat, lon] of [
+      [14, 101],
+      [64, -22],
+      [-34, 151],
+      [41, -74],
+      [-55, -67],
+    ] as const)
+      for (let k = 0; k < 400; k++) {
+        const at = Date.UTC(2026, 0, 1) + k * 23.3 * 3_600_000;
+        const theme = sunHeight(at, lat, lon) < HORIZON ? "dark" : "light";
+        expect(boot(`a=1; em-place=${String(lat)}_${String(lon)}_TH`, at, 0)).toEqual([
+          theme,
+          theme,
+          skyPhase(at, lat, lon),
+        ]);
+      }
+    const midnightInBangkok = Date.UTC(2026, 11, 25, 17);
+    expect(boot("", midnightInBangkok, -420)).toEqual(["dark", "dark", "night"]);
+    expect(boot("", midnightInBangkok, 300)).toEqual(["light", "light", "day"]); // noon in New York
+    // a chosen theme colours the page, never the sun outside
+    expect(boot("em-theme=light", midnightInBangkok, -420)).toEqual(["light", "light", "night"]);
   });
 
   // every app — today 5, later 100+ — must run the same pre-paint script, or themes drift
@@ -50,29 +99,17 @@ describe("shared ambience", () => {
     expect(readAmbience("")).toBe("auto");
   });
 
-  it("follows the Thai seasons by day and goes to space at night", async () => {
+  it("has three seasons in the tropics, four further out, and turns the year in the south", async () => {
     const { seasonFor } = await import("./theme");
-    expect(seasonFor(3, false)).toBe("bloom"); // April
-    expect(seasonFor(9, false)).toBe("rain"); // October
-    expect(seasonFor(11, false)).toBe("snow"); // December
-    expect(seasonFor(3, true)).toBe("space");
+    const year = (lat: number) => [0, 3, 6, 9].map((month) => seasonFor(month, lat));
+    expect(year(14)).toEqual(["snow", "bloom", "rain", "rain"]); // Bangkok
+    expect(year(51)).toEqual(["snow", "bloom", "summer", "leaves"]); // London
+    expect(year(-34)).toEqual(["summer", "leaves", "snow", "bloom"]); // Sydney
+    expect(year(-6)).toEqual(["rain", "rain", "snow", "bloom"]); // Jakarta
   });
 
-  it("knows the festivals, Thai and international, by date", async () => {
-    const { festivalFor, readAmbience } = await import("./theme");
-    expect(festivalFor(9, 29, 2026)).toBe("halloween");
-    expect(festivalFor(9, 14, 2026)).toBe(null);
-    // Loy Krathong follows the full moon: 24 Nov 2026, 5 Nov 2025
-    expect(festivalFor(10, 24, 2026)).toBe("loykrathong");
-    expect(festivalFor(10, 18, 2026)).toBe("loykrathong");
-    expect(festivalFor(10, 10, 2026)).toBe(null);
-    expect(festivalFor(10, 5, 2025)).toBe("loykrathong");
-    expect(festivalFor(10, 24, 2025)).toBe(null);
-    expect(festivalFor(11, 24, 2026)).toBe("christmas");
-    expect(festivalFor(11, 31, 2026)).toBe("newyear");
-    expect(festivalFor(0, 2, 2027)).toBe("newyear");
-    expect(festivalFor(3, 13, 2026)).toBe("songkran");
-    expect(festivalFor(6, 1, 2026)).toBe(null);
+  it("reads a festival or a season back from the cookie", async () => {
+    const { readAmbience } = await import("./theme");
     expect(readAmbience("em-ambience=halloween")).toBe("halloween");
   });
 });

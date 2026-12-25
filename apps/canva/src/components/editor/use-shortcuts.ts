@@ -2,6 +2,7 @@
 import { useEffect } from 'react';
 import { notifyAction } from '@/lib/editor/action-toast';
 import { createShape, createText } from '@/lib/editor/factory';
+import { removePages } from '@/lib/editor/page-actions';
 import { canEditDoc, currentPage, useEditor } from '@/lib/editor/store';
 import { activeCell, useTableUi } from '@/lib/editor/table-ui';
 import type { TextElement } from '@/lib/editor/types';
@@ -165,13 +166,8 @@ export function useShortcuts() {
 
         if (state.doc.pages.length <= 1) return notifyAction('ลบหน้าสุดท้ายไม่ได้', 'Mod+Backspace', true);
         if (currentPage(state).locked) return notifyAction('หน้านี้ล็อกอยู่', 'Mod+Backspace', true);
-        if (!window.confirm(`ลบหน้า ${state.pageIndex + 1} ใช่ไหม? (กด Ctrl+Z เพื่อเลิกทำได้)`)) return;
 
-        const removed = state.pageIndex + 1;
-
-        state.deletePage(state.pageIndex);
-        notifyAction(`ลบหน้า ${removed}`, 'Mod+Backspace');
-        return;
+        return removePages([state.pageIndex]);
       }
 
       if (event.altKey && !mod && event.key === '1') {
@@ -283,7 +279,7 @@ export function useShortcuts() {
 
       if (mod && key === 'k' && !event.shiftKey) {
         event.preventDefault();
-        promptLink(picked[0]?.link ?? '', () => undefined);
+        void promptLink(picked[0]?.link ?? '');
         return;
       }
 

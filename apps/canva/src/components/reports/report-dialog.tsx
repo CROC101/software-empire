@@ -53,7 +53,7 @@ export function ReportDialog({ target, onClose }: { target: ReportTargetRef; onC
     >
       <div className="flex flex-col gap-4">
         {target.label && (
-          <p className="rounded-xl bg-surface-muted px-3 py-2 text-cv-caption text-ink">
+          <p className="rounded-lg bg-surface-muted px-3 py-2 text-cv-caption text-ink">
             <span className="text-muted">{TARGET_LABELS[target.kind]}: </span>
             <span className="font-semibold">{target.label}</span>
           </p>
@@ -64,7 +64,7 @@ export function ReportDialog({ target, onClose }: { target: ReportTargetRef; onC
             <label
               key={option.value}
               className={cx(
-                'flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border px-3 py-2',
+                'flex min-h-tap cursor-pointer items-start gap-3 rounded-lg border px-3 py-2',
                 reason === option.value ? 'border-primary bg-primary-soft' : 'border-line hover:bg-surface-muted',
               )}
             >

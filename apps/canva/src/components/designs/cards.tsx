@@ -1,151 +1,135 @@
-
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Copy, Flag, LayoutTemplate, Star } from 'lucide-react';
-import { Link } from '@/lib/router';
-import { useState, type ReactNode } from 'react';
+import { useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Star } from 'lucide-react';
+import { useState, type MouseEvent, type ReactNode } from 'react';
 import { api } from '@/lib/backend/api';
-import { categoryLabel, designType as findDesignType, designTypeGroup, designTypeLabel, type DesignType } from '@/lib/design-types';
-import { renderPageToCanvas } from '@/lib/editor/render';
-import { normalizeDocument } from '@/lib/editor/types';
+import { CREATE_DESIGN } from '@/lib/create-design';
+import { designType as findDesignType, designTypeLabel, type DesignType } from '@/lib/design-types';
 import { relativeTime } from '@/lib/format';
-import type { DesignSummary, Template, TemplateSummary } from '@/lib/types';
-import { cx, useToast } from '../base/primitives';
-import { ReportDialog } from '../reports/report-dialog';
+import { loadEditor, pickUp, type HeldSheet } from '@/lib/handoff';
+import type { DesignSummary, TemplateSummary } from '@/lib/types';
+import { cx, errorMessage, useToast } from '../base/primitives';
+import { Sheet, SheetLink, WallItem } from '../desk/sheet';
 import { TypeArt } from './type-art';
 
-/// ภาพย่อบนพื้นเทาอ่อนขอบมน (การ์ด "ดีไซน์ต่อ" ของ Canva)
-/// ไม่มีภาพย่อ = ภาพประกอบของประเภทงาน
-export function Thumbnail({
-  src,
-  width,
-  height,
-  designType,
-  alt,
-}: {
-  src: string | null;
-  width: number;
-  height: number;
-  designType: string;
-  alt: string;
-}) {
-  const type = findDesignType(designType) ?? { key: designType, width, height, group: 'document' as const };
+const typeOf = (key: string, width: number, height: number) => ({ key, group: findDesignType(key)?.group ?? ('document' as const), width, height });
 
+/// ภาพย่อในช่องคงที่ (แถวรายการ แผงข้าง ถังขยะ): แผ่นงานตามสัดส่วนจริงวางกลางช่อง
+export function Thumbnail({ src, width, height, designType, alt }: HeldSheet & { designType: string; alt: string }) {
   return (
-    <span className="flex aspect-4/3 w-full items-center justify-center overflow-hidden rounded-xl bg-surface-muted p-4 transition-colors group-hover:bg-primary-soft">
-      {src ? (
-        <img
-          src={src}
-          alt={alt}
-          className="max-h-full max-w-full rounded object-contain shadow-cv-md"
-          style={{ aspectRatio: `${width} / ${height}` }}
-        />
-      ) : (
-        <TypeArt type={type} className="h-full w-full" />
-      )}
+    <span className="flex aspect-4/3 w-full items-center justify-center rounded-lg bg-surface-muted p-[8%]">
+      <span
+        role={alt ? 'img' : undefined}
+        aria-label={alt || undefined}
+        className="cv-paper block"
+        // ช่อง 4:3 หักขอบแล้ว: แผ่นกว้างกว่านี้เต็มความกว้าง แผ่นสูงกว่านี้เต็มความสูง
+        style={{ aspectRatio: `${width} / ${height}`, ...(width / height > 4 / 3 ? { width: '100%' } : { height: '100%' }) }}
+      >
+        {src ? <img src={src} alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full rounded-[inherit] object-cover" /> : <TypeArt type={typeOf(designType, width, height)} className="absolute inset-0 size-full" />}
+      </span>
     </span>
   );
 }
 
-/// จุดสีเล็กหน้าประเภทงาน (แบบไอคอนวงกลมเล็กใต้การ์ดของ Canva)
-function TypeDot({ designType }: { designType: string }) {
-  const group = designTypeGroup(designType);
-  const Icon = group?.icon ?? LayoutTemplate;
-
+function Caption({ title, children, room }: { title: string; children: ReactNode; room?: boolean }) {
   return (
-    <span className={cx('inline-flex size-5 shrink-0 items-center justify-center rounded-full text-on-inverse', group?.tone ?? 'bg-chart-6')}>
-      <Icon aria-hidden className="size-3" />
+    <span className={cx('mt-3 block min-w-0', room && 'pointer-coarse:min-h-11 pointer-coarse:pr-9')}>
+      <span className="line-clamp-2 text-cv-caption leading-snug font-medium text-ink [overflow-wrap:anywhere]">{title}</span>
+      <span className="mt-0.5 block text-cv-micro text-muted">{children}</span>
     </span>
   );
 }
 
-export function DesignCard({ design, menu, href }: { design: DesignSummary; menu?: ReactNode; href?: string }) {
-  const body = (
-    <>
-      <Thumbnail src={design.thumbnail} width={design.width} height={design.height} designType={design.designType} alt={`ภาพย่อของ ${design.title}`} />
-      <span className="mt-2 block truncate text-cv-caption font-semibold text-ink">{design.title}</span>
-      <span className="flex items-center gap-1.5 text-cv-caption text-muted">
-        <TypeDot designType={design.designType} />
-        <span className="truncate">
-          {designTypeLabel(design.designType).replace(/\s*\(.*\)$/, '')} • แก้ไข {relativeTime(design.updatedAt)}
-        </span>
-      </span>
-    </>
-  );
+/// ปุ่มประจำแผ่น: เมาส์ชี้แล้วขึ้นที่มุมแผ่น จอสัมผัสอยู่ข้างชื่องานตลอด ไม่บังภาพ
+const CORNER = 'absolute z-10 pointer-fine:top-1.5 pointer-fine:left-1.5 pointer-coarse:-right-2 pointer-coarse:bottom-0';
+const ON_POINT = 'transition-opacity pointer-fine:opacity-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-hover:opacity-100';
+
+/// งานหนึ่งชิ้นบนกำแพงแผ่นงาน (เป็น <li> ใช้ใน SheetWall หรือ Carousel)
+export function DesignCard({ design, menu }: { design: DesignSummary; menu?: ReactNode }) {
+  const sheet = { src: design.thumbnail, width: design.width, height: design.height };
 
   return (
-    <div className="group relative">
-      {href ? (
-        <Link href={href} className="block rounded-xl">
-          {body}
-        </Link>
-      ) : (
-        <div>{body}</div>
-      )}
-      {menu && <div className="absolute top-2 right-2 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 md:has-aria-expanded:opacity-100">{menu}</div>}
-    </div>
+    <WallItem id={design.id} width={design.width} height={design.height}>
+      <SheetLink href={`/design/${design.id}`} sheet={sheet} className="block">
+        <Sheet {...sheet}>
+          <TypeArt type={typeOf(design.designType, design.width, design.height)} className="absolute inset-0 size-full" />
+        </Sheet>
+        <Caption title={design.title} room={!!menu}>
+          {designTypeLabel(design.designType)} <span className="whitespace-nowrap">· {relativeTime(design.updatedAt)}</span>
+        </Caption>
+      </SheetLink>
+      {menu && <span className={cx(CORNER, 'has-aria-expanded:opacity-100', ON_POINT)}>{menu}</span>}
+    </WallItem>
   );
 }
 
-/// ไทล์ประเภทงาน: ภาพประกอบบนพื้นเทา + ชื่อด้านล่าง (แถว "ใช้บ่อย" "ยอดนิยม")
-export function TypeTile({ type, onClick, disabled }: { type: DesignType; onClick: () => void; disabled?: boolean }) {
+/// แผ่นที่กดแล้วสร้างงานใหม่ ค้างอยู่ในมือจนตัวแก้ไขเปิด
+export function PickButton({ sheet, onPick, disabled, className, children, label }: { sheet: HeldSheet; onPick: () => void; disabled?: boolean; className?: string; children: ReactNode; label?: string }) {
+  const [picked, setPicked] = useState(false);
+  const creating = useIsMutating({ mutationKey: CREATE_DESIGN }) > 0;
+
+  const pick = (event: MouseEvent<HTMLButtonElement>) => {
+    pickUp(event.currentTarget, sheet);
+    setPicked(true);
+    onPick();
+  };
+
   return (
-    <button type="button" onClick={onClick} disabled={disabled} className="group block w-full text-left disabled:opacity-60">
-      <span className="flex aspect-4/3 w-full items-center justify-center rounded-xl bg-surface-muted p-3 transition-colors group-hover:bg-primary-soft">
-        <TypeArt type={type} className="h-full w-full" />
-      </span>
-      <span className="mt-2 block truncate text-cv-caption text-ink">{type.label}</span>
+    <button
+      type="button"
+      aria-label={label}
+      aria-busy={picked && creating}
+      data-held={picked && creating}
+      disabled={disabled || creating}
+      onClick={pick}
+      onPointerEnter={() => void loadEditor()}
+      className={cx('cv-pick text-left', className)}
+    >
+      {children}
     </button>
   );
 }
 
-/// การ์ดเทมเพลตขนาดใหญ่ (แถว "เทมเพลตสำหรับคุณ") — ภาพเต็มกรอบขอบมน
-export function TemplateCard({
-  template,
-  onUse,
-  footer,
-  size = 'md',
-}: {
-  template: TemplateSummary;
-  onUse: () => void;
-  footer?: ReactNode;
-  size?: 'md' | 'lg';
-}) {
-  const rendered = useRenderedPreview(template);
-  const src = template.thumbnail ?? rendered ?? null;
-
+/// ประเภทงาน: แผ่นเปล่าที่มีผังร่างด้วยดินสอ
+export function TypeTile({ type, onClick, disabled }: { type: DesignType; onClick: () => void; disabled?: boolean }) {
   return (
-    <div className="group relative">
-      <StarButton template={template} />
-      {!template.isMine && <ReportTemplateButton template={template} />}
-      <button type="button" onClick={onUse} className="block w-full text-left" aria-label={`ใช้เทมเพลต ${template.title}`}>
-        {size === 'lg' ? (
-          <span className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-xl border border-line bg-surface-muted transition-shadow group-hover:shadow-cv-lg">
-            {(template.pageCount ?? 1) > 1 && (
-              <span className="absolute bottom-2 left-2 z-10 inline-flex items-center gap-1 rounded-md bg-inverse/70 px-2 py-0.5 text-cv-caption font-semibold text-on-inverse">
-                <Copy aria-hidden className="size-3.5" /> {template.pageCount}
-                <span className="sr-only">หน้า</span>
-              </span>
-            )}
-            {src ? (
-              <img src={src} alt={`ตัวอย่างเทมเพลต ${template.title}`} className="h-full w-full object-contain" />
-            ) : (
-              <TypeArt type={findDesignType(template.designType) ?? { key: template.designType, width: template.width, height: template.height, group: 'document' }} className="h-2/3 w-2/3" />
-            )}
+    <WallItem width={type.width} height={type.height}>
+      <PickButton sheet={{ src: null, width: type.width, height: type.height }} onPick={onClick} disabled={disabled} className="block w-full">
+        <Sheet src={null} width={type.width} height={type.height}>
+          <TypeArt type={type} className="absolute inset-0 size-full" />
+        </Sheet>
+        <Caption title={type.label}>
+          <span className="tabular-nums">
+            {type.width} × {type.height}
           </span>
-        ) : (
-          <Thumbnail src={src} width={template.width} height={template.height} designType={template.designType} alt={`ตัวอย่างเทมเพลต ${template.title}`} />
-        )}
-        <span className="mt-2 block truncate text-cv-caption font-semibold text-ink">{template.title}</span>
-        <span className="block truncate text-cv-caption text-muted">
-          {categoryLabel(template.category)} • ใช้แล้ว {template.usageCount.toLocaleString('th-TH')} ครั้ง
-        </span>
-      </button>
-      {footer}
-    </div>
+        </Caption>
+      </PickButton>
+    </WallItem>
   );
 }
 
-/// ปุ่มดาวมุมขวาบนของการ์ดเทมเพลต — ติดดาวแล้วเห็นตลอด ยังไม่ติดดาวเห็นตอนชี้เมาส์
+/// เทมเพลตหนึ่งแบบ กดแล้วได้งานใหม่จากแบบนั้น
+export function TemplateCard({ template, onUse, footer, eager }: { template: TemplateSummary; onUse: () => void; footer?: ReactNode; eager?: boolean }) {
+  const sheet = { src: template.thumbnail, width: template.width, height: template.height };
+  const pages = template.pageCount ?? 1;
+
+  return (
+    <WallItem id={template.id} width={template.width} height={template.height}>
+      <PickButton sheet={sheet} onPick={onUse} className="block w-full">
+        <Sheet {...sheet} eager={eager}>
+          <TypeArt type={typeOf(template.designType, template.width, template.height)} className="absolute inset-0 size-full" />
+        </Sheet>
+        <Caption title={template.title} room>
+          {designTypeLabel(template.designType)}
+          {pages > 1 && ` · ${pages} หน้า`}
+        </Caption>
+      </PickButton>
+      <StarButton template={template} />
+      {footer}
+    </WallItem>
+  );
+}
+
+/// ปุ่มดาวที่มุมแผ่น: ติดดาวแล้วเห็นตลอด ยังไม่ติดเห็นตอนชี้หรือไล่ด้วยแป้นพิมพ์
 function StarButton({ template }: { template: TemplateSummary }) {
   const queryClient = useQueryClient();
   const toast = useToast();
@@ -162,11 +146,11 @@ function StarButton({ template }: { template: TemplateSummary }) {
     onMutate: (next) => setStarred(next),
     onSuccess: (_data, next) => {
       void queryClient.invalidateQueries({ queryKey: ['templates'] });
-      toast(next ? 'ติดดาวแล้ว ดูได้ที่ “คอนเทนต์ติดดาว”' : 'เลิกติดดาวแล้ว');
+      toast(next ? 'ติดดาวแล้ว ดูได้ที่แท็บติดดาวในหน้าเทมเพลต' : 'เลิกติดดาวแล้ว');
     },
     onError: (error) => {
       setStarred(template.isStarred);
-      toast(error instanceof Error ? error.message : 'ทำรายการไม่สำเร็จ', 'error');
+      toast(errorMessage(error), 'error');
     },
   });
 
@@ -176,60 +160,14 @@ function StarButton({ template }: { template: TemplateSummary }) {
       aria-pressed={starred}
       aria-label={starred ? `เลิกติดดาว ${template.title}` : `ติดดาว ${template.title}`}
       title={starred ? 'เลิกติดดาว' : 'ติดดาว'}
-      onClick={(event) => {
-        event.stopPropagation();
-        toggle.mutate(!starred);
-      }}
+      onClick={() => toggle.mutate(!starred)}
       className={cx(
-        'absolute top-2 right-2 z-10 inline-flex size-9 items-center justify-center rounded-lg bg-surface/90 shadow-cv-sm transition-opacity hover:bg-surface',
-        starred ? 'text-chart-5 opacity-100' : 'text-ink opacity-100 md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100',
+        CORNER,
+        'inline-flex size-9 items-center justify-center rounded-md pointer-coarse:text-muted pointer-fine:bg-paper pointer-fine:text-paper-ink pointer-fine:shadow-cv-md pointer-fine:hover:bg-(--em-ink-100)',
+        !starred && ON_POINT,
       )}
     >
-      <Star aria-hidden className={cx('cv-wiggle size-5', starred && 'fill-current')} />
+      <Star aria-hidden className={cx('size-4', starred && 'fill-current')} />
     </button>
   );
-}
-
-/// ปุ่มธงข้างปุ่มดาว — รายงานเทมเพลตของคนอื่นให้ผู้ดูแลตรวจ (เห็นตอนชี้เมาส์ · บนจอสัมผัสเห็นตลอด)
-function ReportTemplateButton({ template }: { template: TemplateSummary }) {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <>
-      <button
-        type="button"
-        aria-label={`รายงานเทมเพลต ${template.title}`}
-        title="รายงานเทมเพลต"
-        onClick={(event) => {
-          event.stopPropagation();
-          setOpen(true);
-        }}
-        className="absolute top-2 right-12 z-10 inline-flex size-9 items-center justify-center rounded-lg bg-surface/90 text-ink opacity-100 shadow-cv-sm transition-opacity hover:bg-surface md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100"
-      >
-        <Flag aria-hidden className="size-4" />
-      </button>
-      {open && <ReportDialog target={{ kind: 'TEMPLATE', id: template.id, label: template.title }} onClose={() => setOpen(false)} />}
-    </>
-  );
-}
-
-/// เทมเพลตตั้งต้นจาก seed ไม่มีภาพย่อ (หลังบ้านวาดรูปไม่ได้) — วาดหน้าแรกจาก JSON state ในเบราว์เซอร์แทน
-function useRenderedPreview(template: TemplateSummary): string | undefined {
-  const { data } = useQuery({
-    queryKey: ['template-preview', template.id, template.updatedAt],
-    queryFn: async () => {
-      const full = await api.get<Template>(`/templates/${template.id}`);
-      const doc = normalizeDocument(full.document);
-      const scale = Math.min(1, 640 / Math.max(full.width, full.height));
-      const canvas = await renderPageToCanvas(doc.pages[0], { width: full.width, height: full.height }, scale, {
-        background: doc.pages[0].background ? undefined : 'rgb(255 255 255)',
-      });
-
-      return canvas.toDataURL('image/jpeg', 0.85);
-    },
-    enabled: !template.thumbnail,
-    staleTime: Infinity,
-  });
-
-  return data;
 }

@@ -1,169 +1,257 @@
 import type { DesignType } from '@/lib/design-types';
 
-/// ภาพประกอบของประเภทงาน (ไทล์ "ใช้บ่อย" "ยอดนิยม" และป๊อปอัปสร้างดีไซน์) แบบ Canva
+/// ภาพร่างดินสอของแต่ละประเภทงาน: วางผังไว้บนกระดาษสัดส่วนจริงของผืนผ้าใบ
 ///
-/// วาดเป็น SVG ล้วนด้วยสีจาก token — กระดาษจำลองมีสัดส่วนเท่าผืนผ้าใบจริงของประเภทนั้น
-/// แล้วแต่งลายตามกลุ่ม (กราฟสำหรับสไลด์ ดอกไม้สำหรับโปสเตอร์ ตราสำหรับเกียรติบัตร ฯลฯ)
+/// ด้านสั้นยาว 100 หน่วยเสมอ เส้นทั้งหมดอยู่ใน path เดียวและหนาเท่ากันทุกขนาด
+/// มือสั่นเล็กน้อยแบบเดิมทุกครั้ง (สุ่มจากเลขตั้งต้น) ภาพจึงไม่กระพริบเมื่อวาดใหม่
 
-const V = (name: string) => `var(--cv-${name})`;
+type Kind = Pick<DesignType, 'key' | 'width' | 'height' | 'group'>;
 
-export function TypeArt({ type, className }: { type: Pick<DesignType, 'key' | 'width' | 'height' | 'group'>; className?: string }) {
-  // กล่องวาด 120 × 90 · กระดาษสูงไม่เกิน 70 กว้างไม่เกิน 92
-  const ratio = type.width / type.height;
-  const w = ratio >= 92 / 70 ? 92 : 70 * ratio;
-  const h = ratio >= 92 / 70 ? 92 / ratio : 70;
-  const x = (120 - w) / 2;
-  const y = (90 - h) / 2;
+class Pen {
+  d = '';
+  private n: number;
+
+  constructor(
+    readonly w: number,
+    readonly h: number,
+    seed: string,
+  ) {
+    this.n = [...seed].reduce((sum, c) => sum * 31 + c.charCodeAt(0), 7) % 2147483647 || 1;
+  }
+
+  /// ค่าที่เบี้ยวไปไม่เกินครึ่งของ by
+  private off(value: number, by = 1.1) {
+    this.n = (this.n * 16807) % 2147483647;
+
+    return +(value + (this.n / 2147483647 - 0.5) * by).toFixed(1);
+  }
+
+  line(x1: number, y1: number, x2: number, y2: number) {
+    this.d += `M${this.off(x1)} ${this.off(y1)}Q${this.off((x1 + x2) / 2, 2)} ${this.off((y1 + y2) / 2, 2)} ${this.off(x2)} ${this.off(y2)}`;
+  }
+
+  /// สี่เส้นที่ลากเลยมุมนิดหนึ่ง
+  box(x: number, y: number, w: number, h: number) {
+    this.line(x - 1, y, x + w + 1, y);
+    this.line(x + w, y - 1, x + w, y + h + 1);
+    this.line(x + w + 1, y + h, x - 1, y + h);
+    this.line(x, y + h + 1, x, y - 1);
+  }
+
+  /// ที่วางรูป: กรอบกับเส้นทแยงสองเส้น
+  photo(x: number, y: number, w: number, h: number) {
+    this.box(x, y, w, h);
+    this.line(x, y, x + w, y + h);
+    this.line(x + w, y, x, y + h);
+  }
+
+  oval(cx: number, cy: number, rx: number, ry = rx) {
+    const a = `${this.off(rx)} ${this.off(ry)} 0 0 1`;
+
+    this.d += `M${this.off(cx - rx)} ${this.off(cy)}A${a} ${this.off(cx + rx)} ${this.off(cy)}A${a} ${this.off(cx - rx + 1.5)} ${this.off(cy + 2)}`;
+  }
+
+  /// บรรทัดข้อความ บรรทัดสุดท้ายสั้นกว่า
+  text(x: number, y: number, w: number, rows: number, gap = 7) {
+    for (let i = 0; i < rows; i += 1) this.line(x, y + i * gap, x + w * (i === rows - 1 && rows > 1 ? 0.58 : 0.94 + (i % 3) * 0.03), y + i * gap);
+  }
+
+  centred(cy: number, ...widths: number[]) {
+    widths.forEach((w, i) => this.line((this.w - w) / 2, cy + i * 8, (this.w + w) / 2, cy + i * 8));
+  }
+
+  /// ทิวเขากับพระอาทิตย์ในกรอบ
+  view(x: number, y: number, w: number, h: number) {
+    this.box(x, y, w, h);
+    this.oval(x + w * 0.74, y + h * 0.27, Math.min(w, h) * 0.1);
+    this.line(x, y + h * 0.84, x + w * 0.34, y + h * 0.44);
+    this.line(x + w * 0.34, y + h * 0.44, x + w * 0.62, y + h * 0.8);
+    this.line(x + w * 0.5, y + h * 0.66, x + w * 0.7, y + h * 0.5);
+    this.line(x + w * 0.7, y + h * 0.5, x + w, y + h * 0.82);
+  }
+
+  star(cx: number, cy: number, r: number) {
+    for (let i = 0; i < 5; i += 1) {
+      const at = (k: number): [number, number] => [cx + r * Math.sin((k * 4 * Math.PI) / 5), cy - r * Math.cos((k * 4 * Math.PI) / 5)];
+
+      this.line(...at(i), ...at(i + 1));
+    }
+  }
+}
+
+type Sketch = (p: Pen) => void;
+
+const paragraphs: Sketch = (p) => {
+  p.text(12, p.h * 0.34, p.w - 24, 5);
+  p.text(12, p.h * 0.34 + 45, p.w - 24, 4);
+};
+
+const post: Sketch = (p) => {
+  p.view(10, p.h * 0.36, p.w - 20, p.h * 0.42);
+  p.text(10, p.h * 0.87, p.w * 0.5, 1);
+};
+
+const SKETCHES: Record<string, Sketch> = {
+  presentation: (p) => {
+    p.photo(p.w * 0.54, p.h * 0.22, p.w * 0.38, p.h * 0.62);
+    p.text(12, p.h * 0.5, p.w * 0.34, 4, 9);
+  },
+  poster: (p) => {
+    p.oval(p.w * 0.58, p.h * 0.52, 30);
+    p.line(p.w * 0.12, p.h * 0.78, p.w * 0.88, p.h * 0.78);
+    p.text(12, p.h * 0.85, 42, 2);
+  },
+  story: (p) => {
+    p.view(10, p.h * 0.26, 80, p.h * 0.46);
+    p.text(10, p.h * 0.79, 66, 2);
+    p.box(28, p.h * 0.89, 44, 10);
+  },
+  certificate: (p) => {
+    p.box(6, 6, p.w - 12, p.h - 12);
+    p.centred(p.h * 0.46, 74, 52);
+    p.oval(p.w * 0.5, p.h * 0.78, 8);
+    p.line(p.w * 0.47, p.h * 0.85, p.w * 0.45, p.h * 0.95);
+    p.line(p.w * 0.53, p.h * 0.85, p.w * 0.55, p.h * 0.95);
+  },
+  'business-card': (p) => {
+    p.oval(p.w - 26, 27, 12);
+    p.text(12, p.h * 0.7, 62, 2, 11);
+  },
+  invitation: (p) => {
+    p.oval(50, p.h * 0.5, 33, 45);
+    p.centred(p.h * 0.45, 34, 46, 26);
+    p.centred(p.h * 0.9, 40);
+  },
+  resume: (p) => {
+    p.line(36, p.h * 0.28, 36, p.h * 0.94);
+    p.oval(21, p.h * 0.36, 9);
+    p.text(12, p.h * 0.5, 18, 4, 9);
+    p.text(44, p.h * 0.34, 46, 4);
+    p.text(44, p.h * 0.62, 46, 5);
+  },
+  infographic: (p) => {
+    const step = (p.h * 0.72) / 4;
+
+    for (let i = 0; i < 4; i += 1) {
+      const y = p.h * 0.24 + step * i;
+
+      p.oval(22, y, 9);
+      p.text(40, y - 4, 48, 2, 8);
+      if (i < 3) p.line(22, y + 11, 22, y + step - 11);
+    }
+  },
+  whiteboard: (p) => {
+    p.box(18, 40, 24, 22);
+    p.box(60, 58, 24, 22);
+    p.box(104, 34, 24, 22);
+    p.line(43, 52, 59, 66);
+    p.line(85, 66, 103, 48);
+    p.text(63, 65, 16, 2, 6);
+  },
+  'mind-map': (p) => {
+    p.oval(p.w / 2, 56, 22, 12);
+    for (const [x, y] of [[24, 34], [26, 80], [134, 32], [136, 78]] as const) {
+      p.line(p.w / 2 + Math.sign(x - 80) * 21, 56, x - Math.sign(x - 80) * 12, y);
+      p.oval(x, y, 12, 7);
+    }
+  },
+  menu: (p) => {
+    for (const x of [12, 55]) {
+      for (let i = 0; i < 6; i += 1) {
+        p.line(x, p.h * 0.32 + i * 13, x + 21, p.h * 0.32 + i * 13);
+        p.line(x + 27, p.h * 0.32 + i * 13, x + 33, p.h * 0.32 + i * 13);
+      }
+    }
+  },
+  postcard: (p) => {
+    p.line(p.w / 2, 16, p.w / 2, 88);
+    p.box(p.w - 30, 12, 18, 22);
+    p.text(p.w / 2 + 10, 52, p.w / 2 - 22, 3, 11);
+    p.text(12, 46, p.w / 2 - 24, 4, 9);
+  },
+  bookmark: (p) => {
+    p.oval(50, 24, 7);
+    p.oval(50, p.h * 0.55, 28, 60);
+    p.centred(p.h * 0.88, 50, 34);
+  },
+  graph: (p) => {
+    p.line(16, 34, 16, 86);
+    p.line(14, 86, p.w - 12, 86);
+    [22, 36, 28, 46, 38].forEach((bar, i) => p.box(26 + i * 19, 86 - bar, 11, bar));
+  },
+  letter: (p) => {
+    p.text(12, 36, 34, 3, 6);
+    p.text(12, 64, 76, 6);
+    p.d += 'M58 115c4-9 8-9 7 0s8-8 10-3 5 3 12 0';
+  },
+  logo: (p) => {
+    p.oval(50, 56, 25);
+    p.line(50, 26, 50, 88);
+    p.line(18, 56, 82, 56);
+    p.box(33, 39, 34, 34);
+  },
+  'book-cover': (p) => {
+    p.line(9, 0, 9, p.h);
+    p.oval(54, p.h * 0.58, 26);
+    p.oval(54, p.h * 0.58, 15);
+    p.line(30, p.h * 0.9, 78, p.h * 0.9);
+  },
+  'magazine-cover': (p) => {
+    p.oval(58, p.h * 0.46, 15, 19);
+    p.d += `M28 ${p.h * 0.96}C30 ${p.h * 0.7} 44 ${p.h * 0.64} 58 ${p.h * 0.64}S88 ${p.h * 0.72} 90 ${p.h * 0.96}`;
+    p.text(10, p.h * 0.42, 20, 4, 8);
+  },
+  'photo-collage': (p) => {
+    p.photo(8, 26, p.w * 0.52, 66);
+    p.photo(p.w * 0.62, 26, p.w * 0.31, 30);
+    p.photo(p.w * 0.62, 62, p.w * 0.31, 30);
+  },
+  'photo-edit': (p) => p.view(8, p.h * 0.28, p.w - 16, p.h * 0.62),
+  sticker: (p) => {
+    p.oval(50, 58, 31);
+    p.star(50, 58, 19);
+  },
+  'report-cover': (p) => {
+    p.centred(p.h * 0.36, 56, 40);
+    p.oval(50, p.h * 0.58, 13);
+    p.centred(p.h * 0.82, 44, 54, 30);
+  },
+};
+
+const BY_GROUP: Record<string, Sketch> = {
+  presentation: SKETCHES.presentation,
+  document: paragraphs,
+  print: paragraphs,
+  whiteboard: SKETCHES.whiteboard,
+};
+
+const SAME: Record<string, string> = {
+  'presentation-4x3': 'presentation',
+  'tiktok-cover': 'story',
+  'phone-wallpaper': 'photo-edit',
+  'desktop-wallpaper': 'photo-edit',
+  'virtual-background': 'photo-edit',
+  'infographic-print': 'infographic',
+  flyer: 'poster',
+};
+
+/// หัวเรื่องหนาสองบรรทัดที่มุมซ้ายบน (แผ่นที่พิมพ์ชื่อจริงไว้แล้วไม่ต้องร่างซ้ำ)
+const heading: Sketch = (p) => {
+  const w = Math.min(p.w * 0.5, 74);
+
+  for (const y of [13, 14.6, 23, 24.6]) p.line(12, y, 12 + (y > 20 ? w * 0.62 : w), y);
+};
+
+export function TypeArt({ type, className, untitled = false }: { type: Kind; className?: string; untitled?: boolean }) {
+  const short = Math.min(type.width, type.height) / 100;
+  const pen = new Pen(type.width / short, type.height / short, type.key);
+
+  if (!untitled && type.key !== 'certificate') heading(pen);
+  (SKETCHES[SAME[type.key] ?? type.key] ?? BY_GROUP[type.group] ?? post)(pen);
 
   return (
-    <svg viewBox="0 0 120 90" aria-hidden className={className} role="presentation">
-      {/* เงาและกระดาษ */}
-      <rect x={x + 3} y={y + 3} width={w} height={h} rx={3} fill={V('color-border-strong')} opacity={0.6} />
-      <rect x={x} y={y} width={w} height={h} rx={3} fill={paperFill(type)} />
-      <Decoration type={type} x={x} y={y} w={w} h={h} />
+    <svg viewBox={`0 0 ${pen.w} ${pen.h}`} aria-hidden className={className}>
+      <path d={pen.d} fill="none" stroke="var(--cv-pencil)" strokeWidth="1.25" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
     </svg>
   );
-}
-
-function paperFill(type: Pick<DesignType, 'key' | 'group'>): string {
-  if (type.key === 'poster' || type.key === 'flyer' || type.key === 'infographic') return V('type-purple');
-  if (type.key === 'story' || type.key === 'instagram-post') return V('color-surface');
-  if (type.group === 'whiteboard') return V('color-surface');
-
-  return V('color-surface');
-}
-
-function Lines({ x, y, w, count, gap = 5, color = V('color-border-strong') }: { x: number; y: number; w: number; count: number; gap?: number; color?: string }) {
-  return (
-    <>
-      {Array.from({ length: count }, (_, i) => (
-        <rect key={i} x={x} y={y + i * gap} width={i === count - 1 ? w * 0.6 : w} height={2.2} rx={1.1} fill={color} />
-      ))}
-    </>
-  );
-}
-
-function Decoration({ type, x, y, w, h }: { type: Pick<DesignType, 'key' | 'group'>; x: number; y: number; w: number; h: number }) {
-  const pad = Math.min(w, h) * 0.12;
-
-  switch (type.key) {
-    case 'presentation':
-    case 'presentation-4x3':
-      return (
-        <>
-          <rect x={x + pad} y={y + pad} width={w * 0.35} height={3} rx={1.5} fill={V('color-border-strong')} />
-          <rect x={x + pad} y={y + pad + 6} width={w * 0.22} height={3} rx={1.5} fill={V('color-border-strong')} />
-          <path
-            d={`M${x + pad} ${y + h - pad} L${x + w * 0.35} ${y + h * 0.62} L${x + w * 0.55} ${y + h * 0.72} L${x + w - pad} ${y + h * 0.38} L${x + w - pad} ${y + h - pad} Z`}
-            fill={V('type-orange')}
-          />
-        </>
-      );
-    case 'certificate':
-      return (
-        <>
-          <rect x={x + 3} y={y + 3} width={w - 6} height={h - 6} rx={2} fill="none" stroke={V('chart-5')} strokeWidth={1.2} />
-          <rect x={x + w * 0.3} y={y + h * 0.25} width={w * 0.4} height={3.5} rx={1.7} fill={V('type-purple')} />
-          <Lines x={x + w * 0.25} y={y + h * 0.45} w={w * 0.5} count={2} />
-          <circle cx={x + w * 0.5} cy={y + h * 0.78} r={5} fill={V('chart-5')} />
-        </>
-      );
-    case 'business-card':
-      return (
-        <>
-          <rect x={x} y={y} width={w * 0.38} height={h} rx={3} fill={V('type-indigo')} />
-          <Lines x={x + w * 0.48} y={y + h * 0.35} w={w * 0.4} count={3} />
-        </>
-      );
-    case 'invitation':
-      return (
-        <>
-          <rect x={x + 4} y={y + 4} width={w - 8} height={h - 8} rx={6} fill={V('type-purple')} />
-          <Lines x={x + w * 0.25} y={y + h * 0.42} w={w * 0.5} count={2} color={V('color-surface')} />
-        </>
-      );
-    case 'sticker':
-      return <circle cx={x + w / 2} cy={y + h / 2} r={w * 0.42} fill={V('pastel-lilac')} stroke={V('type-purple')} strokeWidth={4} />;
-    case 'poster':
-    case 'flyer':
-      return (
-        <>
-          <rect x={x + pad} y={y + pad} width={w * 0.45} height={h * 0.32} rx={2} fill={V('pastel-lilac')} />
-          <circle cx={x + w * 0.62} cy={y + h * 0.3} r={w * 0.16} fill={V('type-pink')} />
-          <Lines x={x + pad} y={y + h * 0.62} w={w - pad * 2} count={3} color={V('pastel-lilac')} />
-        </>
-      );
-    case 'infographic':
-      return (
-        <>
-          <rect x={x + pad} y={y + pad} width={w - pad * 2} height={h * 0.12} rx={2} fill={V('pastel-lilac')} />
-          {[0, 1, 2].map((i) => (
-            <rect key={i} x={x + pad + i * ((w - pad * 2) / 3)} y={y + h * (0.75 - i * 0.12)} width={(w - pad * 2) / 3 - 2} height={h * (0.15 + i * 0.12)} fill={V('pastel-violet')} />
-          ))}
-        </>
-      );
-    case 'resume':
-      return (
-        <>
-          <rect x={x} y={y} width={w * 0.34} height={h} rx={3} fill={V('pastel-lilac')} />
-          <circle cx={x + w * 0.17} cy={y + h * 0.16} r={w * 0.09} fill={V('type-purple')} />
-          <Lines x={x + w * 0.42} y={y + h * 0.12} w={w * 0.48} count={6} gap={6} />
-        </>
-      );
-    case 'report-cover':
-      return (
-        <>
-          <rect x={x} y={y} width={w} height={h * 0.32} rx={3} fill={V('type-teal')} />
-          <rect x={x + w * 0.2} y={y + h * 0.45} width={w * 0.6} height={3.5} rx={1.7} fill={V('color-text')} />
-          <Lines x={x + w * 0.3} y={y + h * 0.62} w={w * 0.4} count={3} />
-        </>
-      );
-    case 'document-a4':
-      return <Lines x={x + pad} y={y + pad} w={w - pad * 2} count={Math.max(4, Math.floor((h - pad * 2) / 6))} gap={6} />;
-    case 'instagram-post':
-    case 'social-square':
-      return (
-        <>
-          <rect x={x + 3} y={y + 3} width={w - 6} height={h * 0.62} rx={2} fill={V('type-red')} />
-          <circle cx={x + w * 0.5} cy={y + h * 0.33} r={w * 0.14} fill={V('pastel-pink')} />
-          <Lines x={x + 4} y={y + h * 0.75} w={w - 8} count={2} />
-        </>
-      );
-    case 'story':
-      return (
-        <>
-          <rect x={x + 2} y={y + 2} width={w - 4} height={h - 4} rx={3} fill={V('type-pink')} />
-          <circle cx={x + w / 2} cy={y + h * 0.42} r={w * 0.22} fill={V('pastel-pink')} />
-          <rect x={x + w * 0.2} y={y + h * 0.78} width={w * 0.6} height={3} rx={1.5} fill={V('color-surface')} />
-        </>
-      );
-    case 'facebook-post':
-    case 'youtube-thumbnail':
-      return (
-        <>
-          <rect x={x + 2} y={y + 2} width={w - 4} height={h - 4} rx={2} fill={V('type-magenta')} />
-          <circle cx={x + w / 2} cy={y + h / 2} r={Math.min(w, h) * 0.18} fill={V('color-surface')} />
-          <path d={`M${x + w / 2 - 3} ${y + h / 2 - 4.5} L${x + w / 2 + 5} ${y + h / 2} L${x + w / 2 - 3} ${y + h / 2 + 4.5} Z`} fill={V('type-magenta')} />
-        </>
-      );
-    case 'photo-edit':
-      return (
-        <>
-          <rect x={x + 2} y={y + 2} width={w - 4} height={h - 4} rx={2} fill={V('pastel-sky')} />
-          <circle cx={x + w * 0.7} cy={y + h * 0.3} r={w * 0.08} fill={V('chart-5')} />
-          <path d={`M${x + 2} ${y + h - 2} L${x + w * 0.35} ${y + h * 0.45} L${x + w * 0.6} ${y + h * 0.75} L${x + w * 0.75} ${y + h * 0.6} L${x + w - 2} ${y + h - 2} Z`} fill={V('type-teal')} />
-        </>
-      );
-    case 'whiteboard':
-      return (
-        <>
-          <rect x={x} y={y} width={w} height={h * 0.16} rx={3} fill={V('type-green')} />
-          <rect x={x + w * 0.1} y={y + h * 0.32} width={w * 0.22} height={h * 0.3} rx={2} fill={V('pastel-mint')} />
-          <rect x={x + w * 0.4} y={y + h * 0.4} width={w * 0.22} height={h * 0.3} rx={2} fill={V('pastel-butter')} />
-          <rect x={x + w * 0.7} y={y + h * 0.3} width={w * 0.2} height={h * 0.3} rx={2} fill={V('pastel-sky')} />
-        </>
-      );
-    default:
-      return <Lines x={x + pad} y={y + pad} w={w - pad * 2} count={3} />;
-  }
 }

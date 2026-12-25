@@ -23,12 +23,12 @@ import { useUploadFonts } from './my-fonts';
 /// แผ่นบอก "ปล่อยไฟล์ที่นี่" ระหว่างลากไฟล์จากเครื่องมาเหนือผืนผ้าใบ
 export function FileDropOverlay({ target }: { target: 'page' | 'cell' | 'uploads' }) {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-2 z-30 flex items-center justify-center rounded-2xl border-2 border-dashed border-primary bg-primary-soft/70">
-      <div className="cv-pop flex flex-col items-center gap-2 rounded-2xl bg-surface px-6 py-4 text-center shadow-cv-lg">
+    <div aria-hidden className="pointer-events-none absolute inset-2 z-30 flex items-center justify-center rounded-xl border-2 border-dashed border-primary bg-primary-soft/70">
+      <div className="cv-pop flex flex-col items-center gap-2 rounded-xl bg-surface px-6 py-4 text-center shadow-cv-lg">
         <span className="flex size-14 items-center justify-center rounded-full bg-primary text-on-inverse">
           <UploadIcon className="size-8" animate />
         </span>
-        <p className="text-cv-body font-bold text-ink">
+        <p className="text-cv-body font-semibold text-ink">
           {target === 'cell' ? 'ปล่อยเพื่อใส่รูปลงในช่อง' : target === 'uploads' ? 'ปล่อยเพื่ออัปโหลดเก็บไว้' : 'ปล่อยเพื่อเพิ่มลงในดีไซน์'}
         </p>
         <p className="text-cv-caption text-muted">รูป · วิดีโอ · เสียง · ฟอนต์ · ข้อความ (.txt) · ตาราง (.csv)</p>

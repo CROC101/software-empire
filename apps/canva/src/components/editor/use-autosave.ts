@@ -1,32 +1,43 @@
 
+import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
+import { useToast } from '@/components/base/primitives';
 import { api } from '@/lib/backend/api';
 import { notifyAction } from '@/lib/editor/action-toast';
 import { announceSaved } from '@/lib/editor/presence';
 import { thumbnailOf } from '@/lib/editor/export';
-import { useEditor } from '@/lib/editor/store';
+import { canEditDoc, useEditor } from '@/lib/editor/store';
 
 export type SaveStatus = 'saved' | 'pending' | 'saving' | 'error';
 
 const DEBOUNCE_MS = 1200;
 
-/// บันทึกอัตโนมัติ: รอให้หยุดแก้ 1.2 วินาทีแล้ว PATCH ทั้งก้อน (JSON state + ขนาด + ภาพย่อ)
+/// การบันทึกตอนออกจากหน้าแก้ไข · เปิดงานใหม่ต้องรอให้จบก่อนโหลด ไม่อย่างนั้นอาจได้ของเก่า
+let parting: Promise<unknown> = Promise.resolve();
+
+export const partingSave = () => parting;
+
+/// บันทึกอัตโนมัติ: รอให้หยุดแก้ 1.2 วินาทีแล้ว PATCH ทั้งก้อน (JSON state + ขนาด + ภาพย่อ) ออกจากหน้าก่อนครบเวลาก็บันทึกทันที
 ///
-/// ระหว่างบันทึกถ้ามีการแก้เพิ่ม จะบันทึกซ้ำอีกรอบเมื่อรอบแรกเสร็จ — ไม่ส่งพร้อมกันสองคำขอ
+/// ระหว่างบันทึกถ้ามีการแก้เพิ่ม จะบันทึกซ้ำอีกรอบเมื่อรอบแรกเสร็จ ไม่ส่งพร้อมกันสองคำขอ
 /// เพราะคำขอที่มาถึงทีหลังอาจเป็นข้อมูลเก่ากว่า
 export function useAutosave(needsThumbnail = false) {
   const [status, setStatus] = useState<SaveStatus>('saved');
   const saving = useRef(false);
   const savedRevision = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const queryClient = useQueryClient();
+  const toast = useToast();
 
   useEffect(() => {
+    let left = false;
+    let flight: Promise<void> = Promise.resolve();
+
     savedRevision.current = useEditor.getState().revision;
 
-    const save = async () => {
-      if (saving.current) return;
+    const save = (state = useEditor.getState()) => (saving.current ? flight : (flight = write(state)));
 
-      const state = useEditor.getState();
+    const write = async (state: ReturnType<typeof useEditor.getState>) => {
       const revision = state.revision;
 
       if (revision === savedRevision.current || !state.designId || (state.access !== 'OWNER' && state.access !== 'EDIT')) return;
@@ -59,6 +70,7 @@ export function useAutosave(needsThumbnail = false) {
 
     const schedule = () => {
       if (timer.current) clearTimeout(timer.current);
+      if (left) return;
       timer.current = setTimeout(() => void save(), DEBOUNCE_MS);
     };
 
@@ -69,7 +81,7 @@ export function useAutosave(needsThumbnail = false) {
       }
     });
 
-    // ปิดแท็บระหว่างที่ยังไม่บันทึก — ให้เบราว์เซอร์ถามก่อน
+    // ปิดแท็บระหว่างที่ยังไม่บันทึก ให้เบราว์เซอร์ถามก่อน
     const beforeUnload = (event: BeforeUnloadEvent) => {
       if (useEditor.getState().revision !== savedRevision.current) {
         event.preventDefault();
@@ -87,13 +99,13 @@ export function useAutosave(needsThumbnail = false) {
 
       const saved = useEditor.getState().revision === savedRevision.current;
 
-      notifyAction(saved ? 'บันทึกแล้ว' : 'บันทึกไม่สำเร็จ — ลองอีกครั้ง', 'Mod+S', !saved);
+      notifyAction(saved ? 'บันทึกแล้ว' : 'บันทึกไม่สำเร็จ ลองอีกครั้ง', 'Mod+S', !saved);
     };
     const onSaveNow = () => void saveNow();
 
     window.addEventListener('csc-save-now', onSaveNow);
 
-    // งานที่สร้างจากเทมเพลตตั้งต้นยังไม่มีภาพย่อ — บันทึกหนึ่งครั้งเพื่อสร้างภาพย่อให้การ์ดในหน้าแรก
+    // งานที่สร้างจากเทมเพลตตั้งต้นยังไม่มีภาพย่อ บันทึกหนึ่งครั้งเพื่อสร้างภาพย่อให้การ์ดในหน้าแรก
     if (needsThumbnail) {
       savedRevision.current = -1;
       schedule();
@@ -104,8 +116,19 @@ export function useAutosave(needsThumbnail = false) {
       window.removeEventListener('beforeunload', beforeUnload);
       window.removeEventListener('csc-save-now', onSaveNow);
       if (timer.current) clearTimeout(timer.current);
+
+      const last = useEditor.getState();
+
+      left = true;
+      parting = flight
+        .then(() => save(last))
+        .then(() => {
+          if (last.revision !== savedRevision.current && canEditDoc(last)) toast('บันทึกการแก้ไขล่าสุดไม่สำเร็จ', 'error');
+
+          return queryClient.invalidateQueries({ queryKey: ['designs'] });
+        });
     };
-  }, [needsThumbnail]);
+  }, [needsThumbnail, queryClient, toast]);
 
   const retry = () => {
     setStatus('pending');

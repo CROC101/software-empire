@@ -83,14 +83,14 @@ export function FilterPopover({
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         className={cx(
-          'inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 text-cv-caption',
+          'inline-flex min-h-tap items-center gap-2 rounded-lg border px-3 text-cv-caption',
           selected ? 'border-primary bg-primary-soft text-primary' : 'border-line-strong bg-surface text-ink hover:bg-surface-muted',
         )}
       >
         <span className="whitespace-nowrap">{selected ? `${label}: ${selected.label}` : label}</span>
         <ChevronDown aria-hidden className="size-4" />
       </button>
-      <FloatingPanel open={open} menuRef={menuRef} label={label} className="max-h-80 min-w-60 overflow-y-auto rounded-xl border border-line bg-surface py-1 shadow-cv-lg">
+      <FloatingPanel open={open} menuRef={menuRef} label={label} className="max-h-80 min-w-60 overflow-y-auto rounded-lg border border-line bg-surface py-1 shadow-cv-lg">
         <ul role="listbox" aria-label={label}>
           {options.map((option) => (
             <li key={option.value || 'all'} role="option" aria-selected={option.value === current}>
@@ -101,7 +101,7 @@ export function FilterPopover({
                   setOpen(false);
                 }}
                 className={cx(
-                  'flex min-h-11 w-full items-center px-4 text-left text-cv-caption hover:bg-surface-muted',
+                  'flex min-h-tap w-full items-center px-4 text-left text-cv-caption hover:bg-surface-muted',
                   option.value === current ? 'font-semibold text-primary' : 'text-ink',
                 )}
               >

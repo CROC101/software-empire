@@ -1,24 +1,19 @@
 
-import { useQuery } from '@tanstack/react-query';
 import {
-  AppWindow, Aperture, BookOpen, Inbox, Camera, ClipboardPaste, Eraser, ExternalLink, Image as ImageIcon, Images, Info, Library, Lightbulb, MousePointer2,
-  PanelRight, Quote, Rocket, Search, ShieldAlert, X, type LucideIcon,
+  AppWindow, Aperture, BookOpen, Inbox, Camera, Eraser, ExternalLink, Image as ImageIcon, Library, Lightbulb, Quote,
+  Rocket, Search, X, type LucideIcon,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { Button, EmptyState, ErrorState, FormField, Spinner, cx, errorMessage, inputClass, useToast } from '@/components/base/primitives';
-import { api, qs } from '@/lib/backend/api';
-import { setImageDragData } from '@/lib/editor/frame-actions';
-import { insertImported } from '@/lib/editor/insert-asset';
+import { useEffect, useId, useState } from 'react';
+import { Button, useToast } from '@/components/base/primitives';
 import {
-  IMAGE_SOURCES, IMPORTED_GROUPS, INSPIRATION_GROUP_LABEL, SITE_LABELS, SOURCE_WINDOW_NAME, canCredit, createCreditText, hostOf, needsPermission, originOfAsset,
-  sideWindowFeatures, sourceUrl, useImportHint, useSourceIntent, type ImageSourceSite, type KnownSite, type SourceSite,
+  IMAGE_SOURCES, INSPIRATION_GROUP_LABEL, SITE_LABELS, SOURCE_WINDOW_NAME, canCredit, createCreditText,
+  needsPermission, sideWindowFeatures, sourceUrl, useImportHint, useSourceIntent, type ImageSourceSite, type KnownSite,
 } from '@/lib/editor/image-sources';
 import { useSourcesWindow } from '@/lib/editor/sources-window';
 import { canEditDoc, currentPage, useEditor } from '@/lib/editor/store';
 import type { ImageElement } from '@/lib/editor/types';
 import { useEditorUi } from '@/lib/editor/ui-store';
-import type { Asset } from '@/lib/types';
-import { SectionHeading } from './panel-parts';
+import { PanelSearch, SectionHeading } from './panel-parts';
 import { TrayLink, trayHint } from './receive-tray';
 
 /// "แหล่งภาพ" (ตามที่ PL ตัดสิน): ทางลัดไปเว็บคลังภาพที่เปิดข้างจอ · ผู้ใช้คัดลอก/ลากภาพกลับมาเองอย่างถูกสิทธิ์
@@ -47,7 +42,7 @@ export function useOpenSource() {
     const win = window.open(sourceUrl(source, q), SOURCE_WINDOW_NAME, sideWindowFeatures(screenInfo));
 
     if (!win) {
-      toast('เบราว์เซอร์บล็อกหน้าต่างใหม่ — อนุญาตป๊อปอัปสำหรับ Empire Canvas หรือกด “เปิดในแท็บใหม่”', 'error');
+      toast('เบราว์เซอร์บล็อกหน้าต่างใหม่ อนุญาตป๊อปอัปก่อน หรือกดเปิดในแท็บใหม่', 'error');
       return;
     }
 
@@ -62,150 +57,90 @@ export function useOpenSource() {
   };
 }
 
-export function ImageSourcesBrowser({ onShowImported }: { onShowImported?: () => void }) {
-  const free = IMAGE_SOURCES.filter((s) => s.group === 'free');
-  const inspiration = IMAGE_SOURCES.filter((s) => s.group === 'inspiration');
+export function ImageSourcesBrowser() {
   const floating = useSourcesWindow((s) => s.open);
 
   return (
-    <div className="flex flex-col gap-5">
-      <button
-        type="button"
-        aria-pressed={floating}
-        onClick={() => useSourcesWindow.getState().toggle()}
-        className={cx(
-          'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 text-cv-caption font-semibold',
-          floating ? 'border-primary bg-primary-soft text-primary' : 'border-line-strong bg-surface text-ink hover:bg-surface-muted',
-        )}
-      >
-        <AppWindow aria-hidden className="size-4" /> {floating ? 'ปิดหน้าต่างลอยแหล่งภาพ' : 'แยกเป็นหน้าต่างลอย (ย้าย/ย่อได้ เหนือหน้างาน)'}
-      </button>
-      <p className="text-cv-caption text-body">
-        เปิดเว็บคลังภาพไว้ข้างจอ แล้วคัดลอกหรือลากภาพกลับมาใส่งาน — Empire Canvas ไม่ฝังหรือดึงภาพจากเว็บเหล่านี้เอง และไม่ส่งข้อมูลของคุณไปให้ (คำค้นที่พิมพ์จะไปที่เว็บนั้นโดยตรง)
-      </p>
-      <p className="flex gap-2 rounded-xl bg-info-bg px-3 py-2 text-cv-caption text-body">
-        <PanelRight aria-hidden className="mt-0.5 size-4 shrink-0" />
-        <span>“เปิดข้างจอ” จะเปิดเว็บไว้ครึ่งขวาของจอ · Empire Canvas ย่อหน้าต่างตัวเองไม่ได้ ให้จัดหน้าต่างนี้ไปครึ่งซ้ายเอง (Windows: กด Win + ←)</span>
-      </p>
-
-      <ImportGuide />
-
-      <section aria-label={INSPIRATION_GROUP_LABEL}>
-        <h3 className="mb-2 text-cv-body font-bold text-ink">{INSPIRATION_GROUP_LABEL}</h3>
-        <ul className="flex flex-col gap-3">
-          {inspiration.map((source) => (
-            <li key={source.key}>
-              <SourceCard source={source} />
-            </li>
-          ))}
-        </ul>
+    <div className="flex flex-col gap-6">
+      <SourceList />
+      <section aria-label="วิธีนำภาพเข้า">
+        <SectionHeading>เจอภาพแล้ว เอามาใส่งาน</SectionHeading>
+        <ol className="flex list-decimal flex-col gap-2 pl-5 text-cv-caption text-body marker:text-muted">
+          <li>ลากภาพจากเว็บมาวางบนหน้างาน หรือคลิกขวาที่ภาพ เลือกคัดลอกรูปภาพ แล้วกลับมากด Ctrl+V</li>
+          <li>ถ้าเว็บไม่ยอมให้ลาก ให้บันทึกไฟล์ลงเครื่องก่อน แล้วลากไฟล์มาวาง</li>
+        </ol>
       </section>
-
-      <section aria-label="คลังภาพสัญญาอนุญาตเสรี">
-        <h3 className="mb-2 text-cv-body font-bold text-ink">คลังภาพสัญญาอนุญาตเสรี</h3>
-        <ul className="flex flex-col gap-3">
-          {free.map((source) => (
-            <li key={source.key}>
-              <SourceCard source={source} />
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {onShowImported && (
-        <Button onClick={onShowImported}>
-          <Images aria-hidden className="size-4" /> ดูภาพที่นำเข้าแล้ว (แยกตามแหล่ง)
-        </Button>
-      )}
+      <Button aria-pressed={floating} onClick={() => useSourcesWindow.getState().toggle()}>
+        <AppWindow aria-hidden className="size-4" strokeWidth={1.5} /> {floating ? 'ปิดหน้าต่างลอย' : 'แยกเป็นหน้าต่างลอย'}
+      </Button>
+      <p className="text-cv-micro text-muted">
+        เว็บจะเปิดที่ครึ่งขวาของจอ จัดหน้าต่างนี้ไปครึ่งซ้ายได้ด้วย Win + ลูกศรซ้าย คำค้นส่งไปที่เว็บนั้นโดยตรง ไม่มีข้อมูลอื่นของคุณส่งไปด้วย
+      </p>
     </div>
   );
 }
 
-function ImportGuide() {
+const SOURCE_GROUPS = [
+  { key: 'free', label: 'ใช้ฟรีตามสัญญาของแต่ละเว็บ' },
+  { key: 'inspiration', label: INSPIRATION_GROUP_LABEL },
+] as const;
+
+/// รายชื่อเว็บคลังภาพ ค้นครั้งเดียวใช้ได้ทุกเว็บ (แผงแหล่งภาพ และหน้าต่างลอย)
+export function SourceList() {
+  const [q, setQ] = useState('');
+  const id = useId();
+
   return (
-    <section aria-label="วิธีนำภาพเข้า" className="rounded-2xl border border-line bg-surface-muted p-3">
-      <h3 className="mb-1 text-cv-body font-bold text-ink">วิธีนำภาพเข้า</h3>
-      <ol className="flex flex-col gap-1.5 text-cv-caption text-body">
-        <li className="flex gap-2">
-          <ClipboardPaste aria-hidden className="mt-0.5 size-4 shrink-0" />
-          <span>คลิกขวาที่ภาพ → “คัดลอกรูปภาพ” → กลับมาที่ Empire Canvas แล้วกด Ctrl+V</span>
-        </li>
-        <li className="flex gap-2">
-          <MousePointer2 aria-hidden className="mt-0.5 size-4 shrink-0" />
-          <span>หรือลากภาพจากหน้าต่างนั้นมาวางบนหน้างาน</span>
-        </li>
-        <li className="flex gap-2">
-          <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
-          <span>ถ้าเว็บไม่ยอมให้ดึงภาพ ให้บันทึกไฟล์ลงเครื่องก่อน แล้วลากไฟล์มาวาง · ภาพที่นำเข้าจะอยู่ในหมวด “ภาพที่นำเข้า” แยกตามแหล่ง</span>
-        </li>
-      </ol>
-    </section>
+    <div className="flex flex-col gap-6">
+      <PanelSearch id={id} label="อยากได้ภาพอะไร" value={q} onChange={setQ} />
+      {SOURCE_GROUPS.map((group) => (
+        <section key={group.key} aria-label={group.label}>
+          <SectionHeading>{group.label}</SectionHeading>
+          <ul className="divide-y divide-line border-y border-line">
+            {IMAGE_SOURCES.filter((source) => source.group === group.key).map((source) => (
+              <SourceRow key={source.key} source={source} q={q} />
+            ))}
+          </ul>
+          {group.key === 'inspiration' && <p className="mt-2 text-cv-micro text-muted">{trayHint()}</p>}
+        </section>
+      ))}
+    </div>
   );
 }
 
-function SourceCard({ source }: { source: ImageSourceSite }) {
-  const [q, setQ] = useState('');
+const ROW_ACTION = 'inline-flex size-tap shrink-0 items-center justify-center rounded-lg text-body hover:bg-surface-muted hover:text-ink';
+
+function SourceRow({ source, q }: { source: ImageSourceSite; q: string }) {
   const open = useOpenSource();
   const Icon = SOURCE_ICONS[source.key];
-  const warn = source.group === 'inspiration';
-  const href = sourceUrl(source, q);
 
   return (
-    <article className="rounded-2xl border border-line bg-surface p-3">
-      <div className="flex items-start gap-3">
-        <span aria-hidden className={cx('inline-flex size-11 shrink-0 items-center justify-center rounded-xl', warn ? 'bg-warning-bg text-warning' : 'bg-primary-soft text-primary')}>
-          <Icon className="size-5" />
+    <li className="flex items-start gap-1 py-2">
+      <button type="button" onClick={() => open(source, q)} aria-label={`เปิด ${source.name} ข้างจอ`} className="group flex min-w-0 flex-1 items-start gap-3 py-1 text-left">
+        <Icon aria-hidden className="mt-0.5 size-4.5 shrink-0 text-body" strokeWidth={1.5} />
+        <span className="min-w-0">
+          <span className="block text-cv-caption font-medium text-ink group-hover:underline">{source.name}</span>
+          <span className="block text-cv-micro text-body">{source.description}</span>
+          <span className="mt-0.5 block text-cv-micro text-muted">{source.licence}</span>
         </span>
-        <div className="min-w-0">
-          <h4 className="text-cv-body font-bold text-ink">{source.name}</h4>
-          <p className="text-cv-caption text-body">{source.description}</p>
-        </div>
-      </div>
-      <p className={cx('mt-2 flex gap-1.5 rounded-lg px-2 py-1 text-cv-caption', warn ? 'bg-warning-bg text-warning' : 'text-muted')}>
-        {warn && <ShieldAlert aria-hidden className="mt-0.5 size-4 shrink-0" />}
-        <span>{source.licence}</span>
-      </p>
-      <form
-        className="mt-2 flex flex-col gap-2"
-        onSubmit={(event) => {
-          event.preventDefault();
-          open(source, q);
-        }}
+      </button>
+      <a
+        href={sourceUrl(source, q)}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() => useSourceIntent.getState().remember(source.key)}
+        aria-label={`เปิด ${source.name} ในแท็บใหม่`}
+        title="เปิดในแท็บใหม่"
+        className={ROW_ACTION}
       >
-        <FormField label={`ค้นใน ${source.name} (ไม่ใส่ก็ได้)`}>
-          {(field) => <input {...field} type="search" value={q} maxLength={100} onChange={(e) => setQ(e.target.value)} className={inputClass} />}
-        </FormField>
-        <div className="flex flex-wrap gap-2">
-          <button type="submit" className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-3 text-cv-caption font-semibold text-on-inverse hover:bg-primary-hover">
-            <PanelRight aria-hidden className="size-4" /> เปิดข้างจอ
-          </button>
-          <a
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => useSourceIntent.getState().remember(source.key)}
-            className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-line-strong bg-surface px-3 text-cv-caption font-medium text-ink hover:bg-surface-muted"
-          >
-            <ExternalLink aria-hidden className="size-4" /> เปิดในแท็บใหม่
-          </a>
-        </div>
-        <TrayLink
-          source={source}
-          q={q}
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line-strong bg-surface px-3 text-cv-caption font-medium text-ink hover:bg-surface-muted"
-        >
-          <Inbox aria-hidden className="size-4" /> เปิดถาดรับภาพ แล้วไปที่ {source.name}
-        </TrayLink>
-        {source.key === 'pinterest' && <p className="text-cv-caption text-muted">{trayHint()}</p>}
-      </form>
-    </article>
+        <ExternalLink aria-hidden className="size-4" strokeWidth={1.5} />
+      </a>
+      <TrayLink source={source} q={q} label={`เปิด ${source.name} พร้อมถาดรับภาพ`} className={ROW_ACTION}>
+        <Inbox aria-hidden className="size-4" strokeWidth={1.5} />
+      </TrayLink>
+    </li>
   );
 }
-
-// ── ภาพที่นำเข้า (แยกตามแหล่ง) ──────────────────────────────────
-
-const PREVIEW_PER_GROUP = 6;
-const PAGE_LIMIT = 40;
 
 /// เลือกรูปแล้วเปิดแผง "ลบพื้นหลัง" (แผงทำงานกับรูปที่เลือกอยู่)
 export function openBgRemoveFor(id: string) {
@@ -223,190 +158,6 @@ export function insertCreditFor(el: ImageElement): boolean {
   state.addElements([createCreditText({ width: state.width, height: state.height }, el, el.origin)]);
 
   return true;
-}
-
-export function ImportedImagesBrowser({ onOpenSources }: { onOpenSources?: () => void }) {
-  const [site, setSite] = useState<SourceSite | null>(null);
-
-  if (site) return <ImportedSiteList site={site} onBack={() => setSite(null)} />;
-
-  return <ImportedOverview onSeeAll={setSite} onOpenSources={onOpenSources} />;
-}
-
-function ImportedOverview({ onSeeAll, onOpenSources }: { onSeeAll: (site: SourceSite) => void; onOpenSources?: () => void }) {
-  const imported = useQuery({
-    queryKey: ['assets', 'imported'],
-    queryFn: () => api.list<Asset>(`/assets${qs({ kind: 'image', imported: true, limit: 100 })}`),
-  });
-
-  if (imported.isLoading) return <Spinner />;
-  if (imported.isError) return <ErrorState message={errorMessage(imported.error)} onRetry={() => void imported.refetch()} />;
-
-  const items = imported.data!.items;
-
-  if (items.length === 0) {
-    return (
-      <EmptyState
-        icon={<Images aria-hidden className="size-8" />}
-        title="ยังไม่มีภาพที่นำเข้า"
-        description="เปิดแหล่งภาพไว้ข้างจอ แล้วคัดลอก (Ctrl+V) หรือลากภาพมาวาง ภาพจะมาอยู่ที่นี่โดยแยกตามแหล่ง"
-        action={onOpenSources ? <Button variant="primary" onClick={onOpenSources}>เปิดแหล่งภาพ</Button> : undefined}
-      />
-    );
-  }
-
-  const groups = IMPORTED_GROUPS.map((key) => ({ key, assets: items.filter((a) => (a.sourceSite ?? 'other') === key) })).filter((g) => g.assets.length > 0);
-
-  return (
-    <div className="flex flex-col gap-6">
-      <p className="text-cv-caption text-muted">ภาพที่คุณคัดลอกหรือลากมาจากเว็บอื่น · กดเพื่อใส่ลงหน้า · ลากไปวางบนกรอบได้ · เก็บในพื้นที่ของคุณเท่านั้น</p>
-      {groups.map((group) => (
-        <section key={group.key} aria-label={`ภาพจาก ${SITE_LABELS[group.key]}`}>
-          <SectionHeading onSeeAll={() => onSeeAll(group.key)}>
-            {SITE_LABELS[group.key]} <span className="font-normal text-muted">· {group.assets.length}{group.assets.length >= 100 ? '+' : ''} ภาพ</span>
-          </SectionHeading>
-          <ImportedGrid assets={group.assets.slice(0, PREVIEW_PER_GROUP)} />
-        </section>
-      ))}
-      {onOpenSources && (
-        <Button onClick={onOpenSources}>
-          <PanelRight aria-hidden className="size-4" /> เปิดแหล่งภาพเพิ่ม
-        </Button>
-      )}
-    </div>
-  );
-}
-
-function ImportedSiteList({ site, onBack }: { site: SourceSite; onBack: () => void }) {
-  const [limit, setLimit] = useState(PAGE_LIMIT);
-  const list = useQuery({
-    queryKey: ['assets', 'imported', site, limit],
-    queryFn: () => api.list<Asset>(`/assets${qs({ kind: 'image', source: site, limit: Math.min(100, limit) })}`),
-  });
-
-  return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="text-cv-body font-bold text-ink">ภาพจาก {SITE_LABELS[site]}</h3>
-        <button type="button" onClick={onBack} className="min-h-11 px-2 text-cv-caption font-semibold text-ink hover:underline">
-          ทุกแหล่ง
-        </button>
-      </div>
-      {needsPermission(site) && (
-        <p className="flex gap-1.5 rounded-lg bg-warning-bg px-2 py-1 text-cv-caption text-warning">
-          <ShieldAlert aria-hidden className="mt-0.5 size-4 shrink-0" /> ภาพส่วนใหญ่มีเจ้าของ ใช้ในงานได้เมื่อได้รับอนุญาตจากเจ้าของเท่านั้น
-        </p>
-      )}
-      {list.isLoading ? (
-        <Spinner />
-      ) : list.isError ? (
-        <ErrorState message={errorMessage(list.error)} onRetry={() => void list.refetch()} />
-      ) : list.data!.items.length === 0 ? (
-        <EmptyState title={`ยังไม่มีภาพจาก ${SITE_LABELS[site]}`} />
-      ) : (
-        <>
-          <ImportedGrid assets={list.data!.items} />
-          {list.data!.meta.total > list.data!.items.length && limit < 100 && (
-            <Button onClick={() => setLimit(100)}>แสดงเพิ่ม ({list.data!.meta.total - list.data!.items.length} ภาพ)</Button>
-          )}
-          {list.data!.meta.total > 100 && limit >= 100 && <p className="text-cv-caption text-muted">แสดง 100 ภาพล่าสุด · ภาพเก่ากว่านี้อยู่ในแผงอัปโหลด</p>}
-        </>
-      )}
-    </div>
-  );
-}
-
-function ImportedGrid({ assets }: { assets: Asset[] }) {
-  const toast = useToast();
-  const [busy, setBusy] = useState<string | null>(null);
-
-  const insert = async (asset: Asset, removeBg: boolean) => {
-    if (!canEditDoc(useEditor.getState())) {
-      toast('งานนี้เปิดแบบดูหรือแสดงความคิดเห็นได้อย่างเดียว', 'error');
-      return;
-    }
-
-    setBusy(asset.id);
-
-    try {
-      const id = await insertImported(asset);
-
-      if (removeBg) {
-        if (id) openBgRemoveFor(id);
-        else toast('ใส่รูปลงกรอบแล้ว — การลบพื้นหลังใช้กับรูปเดี่ยว ลองยกเลิกการเลือกกรอบก่อน');
-      }
-    } catch (error) {
-      toast(errorMessage(error), 'error');
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  return (
-    <ul className="columns-2 gap-2">
-      {assets.map((asset) => {
-        const origin = originOfAsset(asset);
-        const host = hostOf(asset.sourceUrl);
-
-        return (
-          <li key={asset.id} className="group relative mb-3 break-inside-avoid">
-            <button
-              type="button"
-              draggable
-              disabled={busy === asset.id}
-              onDragStart={(event) => {
-                const img = event.currentTarget.querySelector('img');
-
-                setImageDragData(event.dataTransfer, {
-                  src: asset.contentUrl,
-                  assetId: asset.id,
-                  naturalWidth: img?.naturalWidth || 400,
-                  naturalHeight: img?.naturalHeight || 400,
-                  name: asset.fileName,
-                  origin,
-                });
-              }}
-              onClick={() => void insert(asset, false)}
-              aria-label={`ใส่รูป ${asset.fileName} (จาก ${SITE_LABELS[origin?.site ?? 'other']})`}
-              title={asset.fileName}
-              className="cv-checker block w-full overflow-hidden rounded-xl border border-line hover:shadow-cv-md disabled:opacity-60"
-            >
-              
-              <img src={asset.contentUrl} alt="" className="block w-full" loading="lazy" />
-            </button>
-            {needsPermission(origin?.site) && (
-              <span className="pointer-events-none absolute top-1 left-1 inline-flex items-center gap-1 rounded-full bg-warning-bg px-2 py-0.5 text-cv-caption font-semibold text-warning shadow-cv-sm">
-                <ShieldAlert aria-hidden className="size-3.5" /> ตรวจสิทธิ์ก่อนใช้
-              </span>
-            )}
-            <button
-              type="button"
-              disabled={busy === asset.id}
-              onClick={() => void insert(asset, true)}
-              className="absolute right-1 bottom-9 inline-flex min-h-9 items-center gap-1 rounded-full bg-surface px-2.5 text-cv-caption font-semibold text-ink opacity-0 shadow-cv-md group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-primary-soft focus-visible:opacity-100"
-            >
-              <Eraser aria-hidden className="size-4" /> ลบพื้นหลัง
-            </button>
-            <div className="mt-1 flex items-center justify-between gap-1 text-cv-caption text-muted">
-              <span className="truncate">{SITE_LABELS[origin?.site ?? 'other']}{host ? ` · ${host}` : ''}</span>
-              {asset.sourceUrl && (
-                <a
-                  href={asset.sourceUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`เปิดหน้าต้นฉบับของ ${asset.fileName}`}
-                  title="เปิดหน้าต้นฉบับ"
-                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-ink hover:bg-surface-muted"
-                >
-                  <ExternalLink aria-hidden className="size-4" />
-                </a>
-              )}
-            </div>
-          </li>
-        );
-      })}
-    </ul>
-  );
 }
 
 // ── แถบแนะนำหลังนำภาพเข้า ───────────────────────────────────────
@@ -432,12 +183,12 @@ export function ImportHintBar() {
   const label = origin.site === 'other' ? 'เว็บอื่น' : SITE_LABELS[origin.site];
 
   return (
-    <div role="status" className="cv-pop absolute inset-x-4 bottom-4 z-20 mx-auto flex w-fit max-w-full flex-wrap items-center gap-2 rounded-2xl border border-line bg-surface px-3 py-2 shadow-cv-lg">
+    <div role="status" className="cv-pop absolute inset-x-4 bottom-4 z-20 mx-auto flex w-fit max-w-full flex-wrap items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 shadow-cv-lg">
       <span className="text-cv-caption text-ink">
         นำภาพจาก {label} เข้ามาแล้ว
         {needsPermission(origin.site) && <span className="ml-1 font-semibold text-warning">· ตรวจสิทธิ์ก่อนใช้</span>}
       </span>
-      <Button variant="primary" onClick={() => openBgRemoveFor(el.id)} className="min-h-10">
+      <Button variant="primary" onClick={() => openBgRemoveFor(el.id)} className="min-h-tap">
         <Eraser aria-hidden className="size-4" /> ลบพื้นหลังภาพนี้
       </Button>
       {canCredit(origin.site) && (
@@ -448,12 +199,12 @@ export function ImportHintBar() {
               toast('ใส่เครดิตภาพใต้รูปแล้ว · แก้ข้อความได้ตามต้องการ');
             }
           }}
-          className="min-h-10"
+          className="min-h-tap"
         >
           <Quote aria-hidden className="size-4" /> ใส่เครดิตภาพ
         </Button>
       )}
-      <button type="button" aria-label="ปิดคำแนะนำ" title="ปิด" onClick={() => useImportHint.getState().clear()} className="inline-flex size-10 items-center justify-center rounded-xl text-ink hover:bg-surface-muted">
+      <button type="button" aria-label="ปิดคำแนะนำ" title="ปิด" onClick={() => useImportHint.getState().clear()} className="inline-flex size-10 items-center justify-center rounded-lg text-ink hover:bg-surface-muted">
         <X aria-hidden className="size-4" />
       </button>
     </div>

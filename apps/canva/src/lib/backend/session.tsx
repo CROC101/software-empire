@@ -1,7 +1,7 @@
 import type { User } from "@supabase/supabase-js";
-import { LogIn } from "lucide-react";
 import { createContext, use, useCallback, useEffect, useState, type ReactNode } from "react";
 import { ShellSkeleton } from "@/components/base/primitives";
+import { SignIn } from "@/components/shell/sign-in";
 import { env } from "@/lib/env";
 import { supabase } from "@/lib/supabase";
 
@@ -56,26 +56,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   if (state.status === "loading") return <ShellSkeleton />;
-  if (state.status === "signed-out") return <SignInScreen />;
+  if (state.status === "signed-out") {
+    return <SignIn href={loginHref()} returning={currentPath().startsWith("/design/")} />;
+  }
   return <MeContext value={state.me}>{children}</MeContext>;
-}
-
-function SignInScreen() {
-  return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-canvas px-6 text-center">
-      <h1 className="text-cv-h2 font-bold">Empire Canvas</h1>
-      <p className="max-w-md text-muted">
-        เข้าสู่ระบบด้วยบัญชี Software Empire เพื่อสร้างและบันทึกงานออกแบบของคุณ
-      </p>
-      <a
-        href={loginHref()}
-        className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 font-semibold text-on-inverse hover:bg-primary-hover"
-      >
-        <LogIn aria-hidden className="size-5" />
-        เข้าสู่ระบบ
-      </a>
-    </main>
-  );
 }
 
 export function useMe(): Me {

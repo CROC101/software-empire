@@ -13,7 +13,7 @@ import { useAmbience } from "./ambience";
 /**
  * The studio mascots: a little ghost and an owl, each filled with a live mesh-gradient shader,
  * eyes that follow the pointer, a slow float and a blink. During a festival (picked from the sky
- * menu, or by date on "ตามฤดูกาล") they dress for it: witch hat, Loy Krathong float, Santa hat,
+ * menu, or by date on "ตามเวลาจริง") they dress for it: witch hat, Loy Krathong float, Santa hat,
  * party hat, Songkran flower.
  *
  * Light by construction: the eyes ride motion values (no React re-render per pointer move),

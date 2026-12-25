@@ -19,7 +19,7 @@ import { useEditor } from '@/lib/editor/store';
 import type { ShapeKind } from '@/lib/editor/types';
 import { CHART_PRESETS, FRAME_PRESETS, GRID_PRESETS, TABLE_PRESETS, type ElementPreset } from './element-presets';
 import { CategoryTile, type TileKind } from './element-tiles';
-import { ImageSourcesBrowser, ImportedImagesBrowser } from './image-sources-panel';
+import { ImageSourcesBrowser } from './image-sources-panel';
 import { AudioLibrary, VideoLibrary } from './media-panel';
 import { BackHeader, PanelFrame, PanelSearch, SectionHeading, useLibrary, usePageSize } from './panel-parts';
 import { LINES, SHAPES, ShapeGlyph } from './tools-palette';
@@ -62,7 +62,6 @@ const CATEGORIES: { key: Category; label: string }[] = [
   { key: 'graphics', label: 'กราฟิก' },
   { key: 'photos', label: 'ภาพถ่าย' },
   { key: 'sources', label: 'แหล่งภาพ' },
-  { key: 'imported', label: 'ภาพที่นำเข้า' },
   { key: 'videos', label: 'วิดีโอ' },
   { key: 'audio', label: 'เสียง' },
   { key: 'stickers', label: 'สติกเกอร์' },
@@ -168,7 +167,7 @@ function ElementGlyph({ item, className = 'size-10' }: { item: RecentElement; cl
       );
     }
 
-    return <ShapeGlyph kind={(key === 'rect-rounded' ? 'rect' : key) as ShapeKind} rounded={key === 'rect-rounded'} className={cx(className, 'text-type-teal')} />;
+    return <ShapeGlyph kind={(key === 'rect-rounded' ? 'rect' : key) as ShapeKind} rounded={key === 'rect-rounded'} className={cx(className, 'text-tone-3')} />;
   }
 
   if (kind === 'icon') {
@@ -278,9 +277,7 @@ export function ElementsPanel() {
         ) : category === 'photos' ? (
           <PhotosBrowser onPick={add} />
         ) : category === 'sources' ? (
-          <ImageSourcesBrowser onShowImported={() => setCategory('imported')} />
-        ) : category === 'imported' ? (
-          <ImportedImagesBrowser onOpenSources={() => setCategory('sources')} />
+          <ImageSourcesBrowser />
         ) : category === 'videos' ? (
           <VideoLibrary />
         ) : category === 'audio' ? (
@@ -319,7 +316,7 @@ export function ElementsPanel() {
                   <button
                     type="button"
                     onClick={() => setCategory(c.key)}
-                    className="group flex w-full flex-col items-center gap-2 rounded-xl py-1 text-cv-caption text-ink focus-visible:bg-surface-muted"
+                    className="group flex w-full flex-col items-center gap-2 rounded-lg py-1 text-cv-caption text-ink focus-visible:bg-surface-muted"
                   >
                     <CategoryTile kind={c.key} />
                     {c.label}
@@ -347,7 +344,7 @@ function RecentTile({ item, onPick }: { item: RecentElement; onPick: (item: Rece
       onClick={() => onPick(item)}
       aria-label={`เพิ่ม ${elementLabel(item.id)}`}
       title={elementLabel(item.id)}
-      className="flex size-22 items-center justify-center overflow-hidden rounded-xl bg-surface-muted hover:bg-primary-soft"
+      className="flex size-22 items-center justify-center overflow-hidden rounded-lg bg-surface-muted hover:bg-primary-soft"
     >
       <ElementGlyph item={item} />
     </button>
@@ -375,7 +372,7 @@ function ScrollRow({ label, children }: { label: string; children: ReactNode }) 
         }}
         className="absolute top-1/2 right-0 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-surface text-ink shadow-cv-md hover:bg-surface-muted"
       >
-        <ChevronRight aria-hidden className="size-5" />
+        <ChevronRight aria-hidden className="size-4.5" />
       </button>
     </div>
   );
@@ -403,7 +400,7 @@ function PresetGrid({ presets }: { presets: ElementPreset[] }) {
       {presets.map((preset) => (
         <li key={preset.key}>
           <button type="button" onClick={preset.insert} aria-label={`เพิ่ม${preset.label}`} className="group flex w-full flex-col items-center gap-1.5 text-cv-caption text-ink">
-            <span className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-surface-muted p-3 transition-colors group-hover:bg-primary-soft">
+            <span className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg bg-surface-muted p-3 transition-colors group-hover:bg-primary-soft">
               {preset.glyph}
             </span>
             <span className="leading-tight">{preset.label}</span>
@@ -530,7 +527,7 @@ function GraphicTile({ item, onPick }: { item: RecentElement; onPick: (item: Rec
       onClick={() => onPick(item)}
       aria-label={`เพิ่ม${elementLabel(item.id)}`}
       title={elementLabel(item.id)}
-      className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-surface-muted p-2 hover:bg-primary-soft"
+      className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg bg-surface-muted p-2 hover:bg-primary-soft"
     >
       <ElementGlyph item={item} className="size-12" />
     </button>
@@ -574,7 +571,7 @@ function PhotoPreviewRow({ onPick, onMore }: { onPick: (item: RecentElement) => 
 
 function LibraryTile({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" onClick={onClick} aria-label={`เพิ่ม${label}`} title={label} className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-surface-muted p-2 hover:bg-primary-soft">
+    <button type="button" onClick={onClick} aria-label={`เพิ่ม${label}`} title={label} className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg bg-surface-muted p-2 hover:bg-primary-soft">
       {children}
     </button>
   );
@@ -634,7 +631,7 @@ function GraphicsBrowser({ onPick, initialQuery = '' }: { onPick: (item: RecentE
             ))}
           </ul>
           {list.length > limit && (
-            <button type="button" onClick={() => setLimit(limit + PAGE_STEP)} className="mt-3 min-h-11 w-full rounded-xl border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface-muted">
+            <button type="button" onClick={() => setLimit(limit + PAGE_STEP)} className="mt-3 min-h-tap w-full rounded-lg border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface-muted">
               แสดงเพิ่ม ({list.length - limit} ชิ้น)
             </button>
           )}
@@ -657,7 +654,7 @@ function StickersBrowser({ onPick }: { onPick: (item: RecentElement) => void }) 
     <div>
       {groups.map((g) => (
         <section key={g} className="mb-5">
-          <h3 className="mb-2 text-cv-caption font-bold text-ink">{g}</h3>
+          <h3 className="mb-2 text-cv-caption font-semibold text-ink">{g}</h3>
           <ul className="grid grid-cols-5 gap-1">
             {stickers.data!.filter((s) => s.g === g).map((s) => (
               <li key={s.id}>
@@ -687,7 +684,7 @@ function PhotoGrid({ photos, onPick }: { photos: LibraryPhoto[]; onPick: (item: 
             onClick={() => onPick({ id: `photo:${p.id}`, w: p.w, h: p.h })}
             aria-label={`เพิ่มภาพ ${p.title}`}
             title={`${p.title} — ${p.credit} (Cleveland Museum of Art, CC0)`}
-            className="block w-full overflow-hidden rounded-xl bg-surface-muted hover:shadow-cv-md"
+            className="block w-full overflow-hidden rounded-lg bg-surface-muted hover:shadow-cv-md"
             style={{ aspectRatio: `${p.w} / ${p.h}` }}
           >
             
@@ -711,7 +708,7 @@ function PhotosBrowser({ onPick }: { onPick: (item: RecentElement) => void }) {
     <div>
       {groups.map((g) => (
         <section key={g} className="mb-5">
-          <h3 className="mb-2 text-cv-caption font-bold text-ink">{g}</h3>
+          <h3 className="mb-2 text-cv-caption font-semibold text-ink">{g}</h3>
           <PhotoGrid photos={photos.data!.filter((p) => p.g === g)} onPick={onPick} />
         </section>
       ))}
@@ -747,7 +744,7 @@ function ElementSearch({ query, onPick, onMore }: { query: string; onPick: (item
           <ul className="flex flex-wrap gap-2">
             {categoryHits.map((c) => (
               <li key={c.key}>
-                <button type="button" onClick={() => onMore(c.key)} className="min-h-11 rounded-xl border border-line-strong px-4 text-cv-caption font-semibold text-ink hover:bg-surface-muted">
+                <button type="button" onClick={() => onMore(c.key)} className="min-h-tap rounded-lg border border-line-strong px-4 text-cv-caption font-semibold text-ink hover:bg-surface-muted">
                   {c.label}
                 </button>
               </li>
@@ -802,7 +799,7 @@ function ElementGrid({ items, onPick, columns }: { items: RecentElement[]; onPic
             onClick={() => onPick(item)}
             aria-label={`เพิ่ม ${elementLabel(item.id)}`}
             title={elementLabel(item.id)}
-            className="flex aspect-square w-full items-center justify-center rounded-xl bg-surface-muted hover:bg-primary-soft"
+            className="flex aspect-square w-full items-center justify-center rounded-lg bg-surface-muted hover:bg-primary-soft"
           >
             <ElementGlyph item={item} className={columns === 4 ? 'size-8' : 'size-12'} />
           </button>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <style>
+    path { fill: #0f0f14 }
+    .m { fill: none; stroke: #0f0f14; stroke-width: 1.5 }
+    @media (prefers-color-scheme: dark) { path { fill: #fff } .m { fill: none; stroke: #fff } }
+  </style>
+  <path d="M6.5 5h11v14h-11z" />
+  <path class="m" d="M6.5 0v3M0 5h4.5M17.5 0v3M24 5h-4.5M6.5 24v-3M0 19h4.5M17.5 24v-3M24 19h-4.5" />
+</svg>

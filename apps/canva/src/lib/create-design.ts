@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "@/lib/router";
 import { api } from "@/lib/backend/api";
+import { useTravel } from "@/lib/handoff";
 import { createImage } from "./editor/factory";
 import { blankDocument } from "./editor/types";
 import type { Asset, Design } from "./types";
@@ -15,16 +15,19 @@ export interface NewDesignInput {
   document?: unknown;
 }
 
+export const CREATE_DESIGN = ["create-design"];
+
 /// สร้างงานแล้วเปิด editor ทันที
 export function useCreateDesign() {
-  const router = useRouter();
+  const travel = useTravel();
   const queryClient = useQueryClient();
 
   return useMutation({
+    mutationKey: CREATE_DESIGN,
     mutationFn: (input: NewDesignInput) => api.post<Design>("/designs", input),
     onSuccess: (design) => {
       void queryClient.invalidateQueries({ queryKey: ["designs"] });
-      router.push(`/design/${design.id}`);
+      travel(`/design/${design.id}`);
     },
   });
 }

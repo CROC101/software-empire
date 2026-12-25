@@ -1,7 +1,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  ArrowDownUp, ChevronDown, ChevronLeft, CloudUpload, Ellipsis, Folder as FolderIcon, FolderPlus, LayoutGrid, Link2,
+  ArrowDownUp, ChevronDown, ChevronLeft, CloudUpload, Ellipsis, FolderPlus, LayoutGrid, Link2,
   List, Lock, Plus, Search,
 } from 'lucide-react';
 import { Link } from '@/lib/router';
@@ -12,6 +12,7 @@ import { Pager } from '@/components/base/list-controls';
 import { CardGridSkeleton, EmptyState, ErrorState, Menu, Spinner, cx, errorMessage, useToast } from '@/components/base/primitives';
 import { DesignCard, Thumbnail } from '@/components/designs/cards';
 import { Carousel } from '@/components/designs/carousel';
+import { SheetWall } from '@/components/desk/sheet';
 import { DesignMenu, RenameDialog } from '@/components/designs/design-menu';
 import { EDITED_OPTIONS, FilterPopover } from '@/components/home/search-filters';
 import { UploadsView } from '@/components/projects/uploads-view';
@@ -92,16 +93,16 @@ function Projects() {
           </div>
         )}
         {(folderId || view) && !isMobile && (
-          <Link href="/projects" className="absolute top-5 left-5 inline-flex min-h-11 items-center gap-1 rounded-xl px-3 text-cv-caption font-semibold text-ink hover:bg-surface/60">
-            <ChevronLeft aria-hidden className="size-5" /> โปรเจกต์ทั้งหมด
+          <Link href="/projects" className="absolute top-5 left-5 inline-flex min-h-tap items-center gap-1 rounded-lg px-3 text-cv-caption font-semibold text-ink hover:bg-surface/60">
+            <ChevronLeft aria-hidden className="size-4.5" /> โปรเจกต์ทั้งหมด
           </Link>
         )}
-        {!isMobile && <h1 className="text-cv-h1 font-bold text-ink md:text-cv-display">{title}</h1>}
+        {!isMobile && <h1 className="text-cv-h1 font-semibold text-ink md:text-cv-display">{title}</h1>}
         {view !== 'uploads' && (
           <>
             <form role="search" onSubmit={(e) => e.preventDefault()} className="mx-auto mt-5 max-w-2xl md:mt-6">
-              <div className="cv-search relative rounded-2xl">
-                <Search aria-hidden className="pointer-events-none absolute top-1/2 left-5 size-5 -translate-y-1/2 text-ink" />
+              <div className="cv-search relative rounded-xl">
+                <Search aria-hidden className="pointer-events-none absolute top-1/2 left-5 size-4.5 -translate-y-1/2 text-ink" />
                 <label htmlFor="proj-q" className="sr-only">ค้นหาดีไซน์และโฟลเดอร์</label>
                 <input
                   id="proj-q"
@@ -109,7 +110,7 @@ function Projects() {
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   placeholder="ค้นหาดีไซน์ โฟลเดอร์ และไฟล์อัปโหลดต่างๆ"
-                  className="min-h-14 w-full rounded-2xl bg-transparent pr-4 pl-14 text-cv-body text-ink placeholder:text-muted focus:outline-none"
+                  className="min-h-14 w-full rounded-xl bg-transparent pr-4 pl-14 text-cv-body text-ink placeholder:text-muted focus:outline-none"
                 />
               </div>
             </form>
@@ -139,14 +140,14 @@ function Projects() {
             {!filtering && !folderId && view !== 'recent' && !isMobile && <RecentRow />}
             {isMobile && (
               <div className="mt-5 flex items-center justify-between">
-                <h2 className="text-cv-h3 font-bold text-ink">{folderId || view ? 'ดีไซน์' : 'ล่าสุด'}</h2>
+                <h2 className="text-cv-h3 font-semibold text-ink">{folderId || view ? 'ดีไซน์' : 'ล่าสุด'}</h2>
                 <button
                   type="button"
                   onClick={() => setLayout(layout === 'grid' ? 'list' : 'grid')}
                   aria-label={layout === 'grid' ? 'แสดงเป็นรายการ' : 'แสดงเป็นตาราง'}
-                  className="inline-flex size-11 items-center justify-center rounded-xl text-ink"
+                  className="inline-flex size-tap items-center justify-center rounded-lg text-ink"
                 >
-                  {layout === 'grid' ? <List aria-hidden className="size-6" /> : <LayoutGrid aria-hidden className="size-6" />}
+                  {layout === 'grid' ? <List aria-hidden className="size-4.5" /> : <LayoutGrid aria-hidden className="size-4.5" />}
                 </button>
               </div>
             )}
@@ -205,9 +206,9 @@ function QuotaChip() {
   return (
     <Link
       href="/account/storage"
-      className="absolute top-5 right-5 hidden min-h-11 items-center gap-2 rounded-full bg-surface px-4 text-cv-caption font-semibold text-ink shadow-cv-sm hover:shadow-cv-md sm:inline-flex"
+      className="absolute top-5 right-5 hidden min-h-tap items-center gap-2 rounded-full bg-surface px-4 text-cv-caption font-semibold text-ink shadow-cv-sm hover:shadow-cv-md sm:inline-flex"
     >
-      <CloudUpload aria-hidden className="size-4 text-chart-5" />
+      <CloudUpload aria-hidden className="size-4 text-ink" />
       พื้นที่คงเหลือ {formatBytes(Math.max(0, data.quotaBytes - data.usedBytes))}
     </Link>
   );
@@ -233,7 +234,7 @@ function Toolbar({
     <div className="flex items-center justify-end gap-2 py-4">
       <Menu
         label={`เรียงตาม: ${SORT_LABEL[sort]}`}
-        trigger={<ArrowDownUp aria-hidden className="size-5" />}
+        trigger={<ArrowDownUp aria-hidden className="size-4.5" />}
         triggerClassName="shadow-none bg-transparent hover:bg-surface-muted"
         items={(Object.keys(SORT_LABEL) as Sort[]).map((key) => ({
           label: `${key === sort ? '✓ ' : ''}${SORT_LABEL[key]}`,
@@ -245,13 +246,13 @@ function Toolbar({
         onClick={() => onLayout(layout === 'grid' ? 'list' : 'grid')}
         aria-label={layout === 'grid' ? 'แสดงเป็นรายการ' : 'แสดงเป็นตาราง'}
         title={layout === 'grid' ? 'แสดงเป็นรายการ' : 'แสดงเป็นตาราง'}
-        className="inline-flex size-11 items-center justify-center rounded-xl text-ink hover:bg-surface-muted"
+        className="inline-flex size-tap items-center justify-center rounded-lg text-ink hover:bg-surface-muted"
       >
-        {layout === 'grid' ? <List aria-hidden className="size-5" /> : <LayoutGrid aria-hidden className="size-5" />}
+        {layout === 'grid' ? <List aria-hidden className="size-4.5" /> : <LayoutGrid aria-hidden className="size-4.5" />}
       </button>
       <Menu
         label="สร้างใหม่"
-        trigger={<Plus aria-hidden className="size-5" />}
+        trigger={<Plus aria-hidden className="size-4.5" />}
         triggerClassName="rounded-full border border-line-strong shadow-none bg-surface hover:bg-surface-muted"
         items={[
           { label: 'ดีไซน์ใหม่', icon: <Plus aria-hidden className="size-4" />, onSelect: () => openCreate() },
@@ -268,8 +269,8 @@ function Collapsible({ title, children }: { title: string; children: ReactNode }
 
   return (
     <section className="mt-8">
-      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="mb-4 flex min-h-11 items-center gap-2 text-cv-h2 font-bold text-ink">
-        <ChevronDown aria-hidden className={cx('size-5 transition-transform', !open && '-rotate-90')} />
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="mb-4 flex min-h-tap items-center gap-2 text-cv-h2 font-semibold text-ink">
+        <ChevronDown aria-hidden className={cx('size-4.5 transition-transform', !open && '-rotate-90')} />
         {title}
       </button>
       {open && children}
@@ -287,12 +288,10 @@ function RecentRow() {
 
   return (
     <section>
-      <h2 className="mb-4 text-cv-h2 font-bold text-ink">ล่าสุด</h2>
+      <h2 className="mb-4 text-cv-h2 font-semibold text-ink">ล่าสุด</h2>
       <Carousel label="ดีไซน์ล่าสุด">
         {recent.data!.items.map((design) => (
-          <li key={design.id} className="w-56 shrink-0 snap-start">
-            <DesignCard design={design} href={`/design/${design.id}`} menu={<DesignMenu design={design} />} />
-          </li>
+          <DesignCard key={design.id} design={design} menu={<DesignMenu design={design} />} />
         ))}
       </Carousel>
     </section>
@@ -306,7 +305,7 @@ function FolderGrid({ folders, loading }: { folders: Folder[]; loading: boolean 
   return (
     <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       <li>
-        <FolderTile href="/projects?view=uploads" name="อัปโหลด" detail={quota ? `${quota.assetCount.toLocaleString('th-TH')} รายการ` : ''} icon={<CloudUpload aria-hidden className="size-5" />} />
+        <FolderTile href="/projects?view=uploads" name="อัปโหลด" detail={quota ? `${quota.assetCount.toLocaleString('th-TH')} รายการ` : ''} icon={<CloudUpload aria-hidden className="size-4.5" />} />
       </li>
       {loading ? (
         <li className="text-cv-caption text-muted">กำลังโหลดโฟลเดอร์…</li>
@@ -326,7 +325,7 @@ function FolderGrid({ folders, loading }: { folders: Folder[]; loading: boolean 
 
 function FolderTile({ href, name, detail, icon }: { href: string; name: string; detail: string; icon?: ReactNode }) {
   return (
-    <Link href={href} className="flex min-h-16 items-center gap-3 rounded-xl py-2 pr-14 pl-2 hover:bg-surface-muted">
+    <Link href={href} className="flex min-h-16 items-center gap-3 rounded-lg py-2 pr-14 pl-2 hover:bg-surface-muted">
       <span className="relative flex h-12 w-14 shrink-0 items-end justify-center">
         <span className="absolute top-0 left-0 h-4 w-7 rounded-t-md bg-primary-soft-hover" />
         <span className="relative flex h-10 w-14 items-center justify-center rounded-md bg-primary-soft-hover text-primary">{icon}</span>
@@ -367,7 +366,7 @@ function FolderMenu({ folder }: { folder: Folder }) {
     <>
       <Menu
         label={`ตัวเลือกของโฟลเดอร์ ${folder.name}`}
-        trigger={<Ellipsis aria-hidden className="size-5" />}
+        trigger={<Ellipsis aria-hidden className="size-4.5" />}
         triggerClassName="shadow-none bg-transparent hover:bg-surface"
         items={[
           { label: 'เปลี่ยนชื่อ', onSelect: () => setRenaming(true) },
@@ -392,7 +391,7 @@ function FolderMatches({ folders, query }: { folders: Folder[]; query: string })
 
   return (
     <section className="mt-6">
-      <h2 className="mb-3 text-cv-h3 font-bold text-ink">โฟลเดอร์</h2>
+      <h2 className="mb-3 text-cv-h3 font-semibold text-ink">โฟลเดอร์</h2>
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {matches.map((folder) => (
           <li key={folder.id}>
@@ -442,10 +441,9 @@ function DesignsList({
       <EmptyState
         title={searching ? 'ไม่พบดีไซน์ที่ตรงกับการค้นหา' : folderId ? 'โฟลเดอร์นี้ยังว่าง' : 'ยังไม่มีดีไซน์'}
         description={folderId && !searching ? 'ใช้เมนู “…” บนการ์ดดีไซน์แล้วเลือก “ย้ายไปโฟลเดอร์”' : undefined}
-        icon={<FolderIcon aria-hidden className="size-8" />}
         action={
           !folderId && !searching ? (
-            <button type="button" onClick={() => openCreate()} className="min-h-11 rounded-xl bg-primary px-5 text-cv-caption font-semibold text-on-inverse hover:bg-primary-hover">
+            <button type="button" onClick={() => openCreate()} className="min-h-tap rounded-lg bg-primary px-5 text-cv-caption font-semibold text-on-inverse hover:bg-primary-hover">
               สร้างดีไซน์
             </button>
           ) : undefined
@@ -485,13 +483,11 @@ function DesignsList({
           ))}
         </ul>
       ) : layout === 'grid' ? (
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        <SheetWall label="งานทั้งหมด">
           {designs.data!.items.map((design) => (
-            <li key={design.id}>
-              <DesignCard design={design} href={`/design/${design.id}`} menu={<DesignMenu design={design} />} />
-            </li>
+            <DesignCard key={design.id} design={design} menu={<DesignMenu design={design} />} />
           ))}
-        </ul>
+        </SheetWall>
       ) : (
         <table className="w-full text-left text-cv-caption">
           <thead className="text-muted">
@@ -539,15 +535,15 @@ function ViewMenu({ title, folders }: { title: string; folders: Folder[] }) {
 
   return (
     <>
-      <button ref={anchorRef} type="button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="inline-flex min-h-11 min-w-0 items-center gap-2 text-cv-h1 font-bold text-ink">
+      <button ref={anchorRef} type="button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="inline-flex min-h-tap min-w-0 items-center gap-2 text-cv-h1 font-semibold text-ink">
         <span className="truncate">{title}</span>
         <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-line-strong bg-surface">
           <ChevronDown aria-hidden className="size-4" />
         </span>
       </button>
-      <FloatingPanel open={open} menuRef={menuRef} label="เลือกมุมมอง" className="max-h-popover w-64 overflow-y-auto rounded-2xl border border-line bg-surface py-1 shadow-cv-lg">
+      <FloatingPanel open={open} menuRef={menuRef} label="เลือกมุมมอง" className="max-h-popover w-64 overflow-y-auto rounded-xl border border-line bg-surface py-1 shadow-cv-lg">
         {items.map((item) => (
-          <Link key={item.href} href={item.href} role="menuitem" onClick={() => setOpen(false)} className="flex min-h-12 items-center px-4 text-cv-body text-ink hover:bg-surface-muted">
+          <Link key={item.href} href={item.href} role="menuitem" onClick={() => setOpen(false)} className="flex min-h-tap items-center px-4 text-cv-body text-ink hover:bg-surface-muted">
             {item.label}
           </Link>
         ))}

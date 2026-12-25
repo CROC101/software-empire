@@ -5,8 +5,11 @@ import { useSession } from "./session";
 type Data = {
   status: Status | null;
   profile: Profile | null;
-  /** true once the signed-in reader's profile and coins have loaded (or failed) */
+  /** true once the signed-in reader's profile and coins have loaded */
   loaded: boolean;
+  /** the last load did not get through; `reload` tries again */
+  failed: boolean;
+  reload: () => void;
   setStatus: (s: Status) => void;
   setProfile: (p: Profile) => void;
 };
@@ -15,6 +18,8 @@ const DataContext = createContext<Data>({
   status: null,
   profile: null,
   loaded: false,
+  failed: false,
+  reload: () => {},
   setStatus: () => {},
   setProfile: () => {},
 });
@@ -24,7 +29,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const { user } = useSession();
   const [status, setStatus] = useState<Status | null>(null);
   const [profile, setProfileState] = useState<Profile | null>(null);
-  const [loaded, setLoaded] = useState(false);
+  const [state, setState] = useState<"loading" | "loaded" | "failed">("loading");
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!user) return;
@@ -34,18 +40,21 @@ export function DataProvider({ children }: { children: ReactNode }) {
         if (!active) return;
         setStatus(s);
         setProfileState(p);
+        setState("loaded");
       })
       .catch((error: unknown) => {
         console.error("โหลดข้อมูลไพ่ไม่สำเร็จ", error);
-      })
-      .finally(() => {
-        if (active) setLoaded(true);
+        if (active) setState("failed");
       });
     return () => {
       active = false;
     };
-  }, [user]);
+  }, [user, attempt]);
 
+  const reload = useCallback(() => {
+    setState("loading");
+    setAttempt((n) => n + 1);
+  }, []);
   const setProfile = useCallback((p: Profile) => {
     setProfileState(p);
   }, []);
@@ -55,7 +64,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
       value={{
         status: user ? status : null,
         profile: user ? profile : null,
-        loaded: Boolean(user) && loaded,
+        loaded: Boolean(user) && state === "loaded",
+        failed: Boolean(user) && state === "failed",
+        reload,
         setStatus,
         setProfile,
       }}

@@ -1,32 +1,16 @@
-
-import { useQuery } from '@tanstack/react-query';
-import { Lock, LockOpen, Ruler, Search, Sparkles } from 'lucide-react';
-import { createContext, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
-import {
-  Button,
-  Dialog,
-  EmptyState,
-  FormField,
-  IconButton,
-  cx,
-  errorMessage,
-  inputClass,
-  useToast,
-} from '@/components/base/primitives';
+import { ImageUp, LayoutTemplate, Lock, LockOpen, RulerDimensionLine, Search } from 'lucide-react';
+import { createContext, useContext, useRef, useState, type ReactNode } from 'react';
+import { Button, Dialog, EmptyState, FormField, IconButton, cx, errorMessage, inputClass, useToast } from '@/components/base/primitives';
 import { TemplateCard, TypeTile } from '@/components/designs/cards';
 import { Carousel } from '@/components/designs/carousel';
 import { TypeArt } from '@/components/designs/type-art';
-import { api, qs } from '@/lib/backend/api';
-import { designFromUpload, useCreateDesign } from '@/lib/create-design';
-import {
-  CUSTOM_TYPE,
-  DESIGN_GROUPS,
-  DESIGN_TYPES,
-  type DesignGroupKey,
-  type DesignType,
-} from '@/lib/design-types';
-import type { DesignTypeUsage, TemplateSummary } from '@/lib/types';
+import { SheetWall } from '@/components/desk/sheet';
+import { useFrequentTypes } from '@/components/home/size-index';
+import { useAllTemplates } from '@/components/home/use-templates';
 import { UploadIcon } from '@/components/shell/upload-icon';
+import { designFromUpload, useCreateDesign, type NewDesignInput } from '@/lib/create-design';
+import { CUSTOM_TYPE, DESIGN_GROUPS, DESIGN_TYPES, type DesignGroupKey, type DesignType } from '@/lib/design-types';
+import { pickUp } from '@/lib/handoff';
 
 type Tab = 'for-you' | DesignGroupKey | 'custom' | 'upload';
 
@@ -51,107 +35,82 @@ export function CreateDesignProvider({ children }: { children: ReactNode }) {
   );
 }
 
-function CreateDesignDialog({
-  tab,
-  onTab,
-  onClose,
-}: {
-  tab: Tab | null;
-  onTab: (tab: Tab) => void;
-  onClose: () => void;
-}) {
+const icon = 'size-4.5 shrink-0 stroke-[1.5]';
+const TABS: { key: Tab; label: string; icon: ReactNode }[] = [
+  { key: 'for-you', label: 'สำหรับคุณ', icon: <LayoutTemplate aria-hidden className={icon} /> },
+  ...DESIGN_GROUPS.filter((group) => group.available).map((group) => ({ key: group.key, label: group.label, icon: <group.icon aria-hidden className={icon} /> })),
+  { key: 'custom', label: 'กำหนดขนาดเอง', icon: <RulerDimensionLine aria-hidden className={icon} /> },
+  { key: 'upload', label: 'เริ่มจากรูป', icon: <ImageUp aria-hidden className={icon} /> },
+];
+const LATER = DESIGN_GROUPS.filter((group) => !group.available)
+  .map((group) => group.label)
+  .join(' ');
+
+type Start = (input: NewDesignInput) => void;
+
+function CreateDesignDialog({ tab, onTab, onClose }: { tab: Tab | null; onTab: (tab: Tab) => void; onClose: () => void }) {
   const [query, setQuery] = useState('');
   const create = useCreateDesign();
   const toast = useToast();
+  const q = query.trim().toLowerCase();
+  const matches = q ? DESIGN_TYPES.filter((type) => type.label.toLowerCase().includes(q) || type.key.includes(q)) : [];
 
-  const startBlank = (type: DesignType) => {
-    create.mutate(
-      { title: 'ดีไซน์ที่ไม่มีชื่อ', designType: type.key, width: type.width, height: type.height },
-      { onSuccess: onClose, onError: (error) => toast(errorMessage(error), 'error') },
-    );
-  };
-
-  const matches = useMemo(() => {
-    const q = query.trim().toLowerCase();
-
-    return q ? DESIGN_TYPES.filter((t) => t.label.toLowerCase().includes(q) || t.key.includes(q)) : [];
-  }, [query]);
-
-  const tabs: { key: Tab; label: string; icon: ReactNode; available: boolean }[] = [
-    { key: 'for-you', label: 'สำหรับคุณ', icon: <Sparkles aria-hidden className="size-6 text-primary" />, available: true },
-    ...DESIGN_GROUPS.map((g) => ({
-      key: g.key,
-      label: g.label,
-      icon: (
-        <span className={cx('flex size-6 items-center justify-center rounded-md text-on-inverse', g.tone)}>
-          <g.icon aria-hidden className="size-4" />
-        </span>
-      ),
-      available: g.available,
-    })),
-    { key: 'custom', label: 'กำหนดขนาดเอง', icon: <Ruler aria-hidden className="size-5" />, available: true },
-    { key: 'upload', label: 'อัปโหลด', icon: <UploadIcon className="size-5" />, available: true },
-  ];
+  const start: Start = (input) => create.mutate(input, { onSuccess: onClose, onError: (error) => toast(errorMessage(error), 'error') });
+  const blank = (type: DesignType) => start({ title: 'ดีไซน์ที่ไม่มีชื่อ', designType: type.key, width: type.width, height: type.height });
 
   return (
-    <Dialog open={tab !== null} onClose={onClose} title="สร้างดีไซน์" size="xl" bare>
+    <Dialog open={tab !== null} onClose={onClose} title="เริ่มงานใหม่" size="xl" bare>
       <div className="flex h-dialog flex-col md:flex-row">
-        <div className="shrink-0 border-b border-line px-5 pt-6 pb-3 md:w-72 md:overflow-y-auto md:border-b-0 md:px-6">
-        <h2 className="mb-5 text-cv-h1 font-bold text-ink">สร้างดีไซน์</h2>
-        <nav aria-label="หมวดงาน" className="cv-scroll-x flex gap-1 overflow-x-auto md:flex-col md:overflow-visible">
-          {tabs.map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              onClick={() => {
-                setQuery('');
-                onTab(t.key);
-              }}
-              aria-current={tab === t.key ? 'page' : undefined}
-              className={cx(
-                'flex min-h-11 shrink-0 items-center gap-3 rounded-xl px-3 text-left text-cv-caption',
-                tab === t.key ? 'bg-primary-soft font-semibold text-primary' : 'text-ink hover:bg-surface-muted',
-              )}
-            >
-              {t.icon}
-              <span className="whitespace-nowrap">{t.label}</span>
-              {!t.available && <span className="ml-auto hidden text-cv-caption text-muted md:inline">เร็ว ๆ นี้</span>}
-            </button>
-          ))}
-        </nav>
+        <div className="flex shrink-0 flex-col border-line max-md:border-b md:w-60 md:overflow-y-auto md:border-r">
+          <h2 className="px-5 pt-5 pb-4 text-cv-h3 font-semibold text-ink md:px-6">เริ่มงานใหม่</h2>
+          <nav aria-label="หมวดงาน" className="cv-scroll-x relative flex gap-0.5 overflow-x-auto px-3 pb-3 md:flex-col md:overflow-visible">
+            {TABS.map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => {
+                  setQuery('');
+                  onTab(item.key);
+                }}
+                aria-current={tab === item.key ? 'page' : undefined}
+                className={cx(
+                  'flex min-h-tap shrink-0 items-center gap-3 rounded-lg px-3 text-left text-cv-caption whitespace-nowrap transition-colors',
+                  tab === item.key ? 'bg-inverse font-medium text-on-inverse' : 'text-body hover:bg-surface-muted hover:text-ink',
+                )}
+              >
+                {item.icon}
+                {item.label}
+              </button>
+            ))}
+          </nav>
+          <p className="mt-auto hidden px-6 pt-4 pb-6 text-cv-micro leading-relaxed text-muted md:block">ยังทำที่นี่ไม่ได้: {LATER}</p>
         </div>
 
-        <div key={tab ?? 'none'} className="cv-fade-in min-w-0 flex-1 overflow-y-auto px-5 pt-6 pb-6 md:pr-16 md:pl-2">
-          {tab !== 'custom' && (
-          <div className="relative mb-5">
-            <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted" />
-            <label className="sr-only" htmlFor="create-search">
-              คุณต้องการสร้างอะไร
-            </label>
-            <input
-              id="create-search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="คุณต้องการสร้างอะไร เช่น โปสเตอร์ เกียรติบัตร"
-              className={cx(inputClass, 'rounded-xl pl-10')}
-            />
-          </div>
+        <div key={tab ?? 'none'} className="cv-fade-in min-h-0 min-w-0 flex-1 overflow-y-auto px-5 pt-5 pb-8 md:px-8">
+          {tab !== 'custom' && tab !== 'upload' && (
+            <div className="relative mb-7 max-w-110 max-md:mr-0 md:mr-12">
+              <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4.5 -translate-y-1/2 stroke-[1.5] text-muted" />
+              <label className="sr-only" htmlFor="create-search">
+                ค้นหาชนิดงาน
+              </label>
+              <input id="create-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="เช่น โปสเตอร์ เกียรติบัตร" autoComplete="off" className={cx(inputClass, 'pl-10')} />
+            </div>
           )}
 
-          {query.trim() ? (
+          {q ? (
             matches.length > 0 ? (
-              <TypeGrid types={matches} onPick={startBlank} busy={create.isPending} />
+              <TypeWall types={matches} onPick={blank} />
             ) : (
-              <EmptyState title="ไม่พบประเภทงานที่ค้นหา" description="ลองคำอื่น หรือเลือก “กำหนดขนาดเอง”" />
+              <EmptyState title="ไม่เจอชนิดงานนี้" description="ลองคำอื่น หรือใส่ขนาดที่ต้องการเอง" action={<Button onClick={() => onTab('custom')}>กำหนดขนาดเอง</Button>} />
             )
           ) : tab === 'for-you' ? (
-            <ForYou onPick={startBlank} busy={create.isPending} onClose={onClose} />
+            <ForYou onPick={blank} onStart={start} />
           ) : tab === 'custom' ? (
-            <CustomSize onClose={onClose} />
+            <CustomSize onStart={start} busy={create.isPending} />
           ) : tab === 'upload' ? (
-            <UploadStart onClose={onClose} />
+            <UploadStart onStart={start} busy={create.isPending} />
           ) : tab ? (
-            <GroupPanel group={tab} onPick={startBlank} busy={create.isPending} />
+            <TypeWall types={DESIGN_TYPES.filter((type) => type.group === tab)} onPick={blank} />
           ) : null}
         </div>
       </div>
@@ -159,104 +118,44 @@ function CreateDesignDialog({
   );
 }
 
-function GroupPanel({ group, onPick, busy }: { group: DesignGroupKey; onPick: (t: DesignType) => void; busy: boolean }) {
-  const meta = DESIGN_GROUPS.find((g) => g.key === group)!;
-  const types = DESIGN_TYPES.filter((t) => t.group === group);
-
-  if (!meta.available) {
-    return (
-      <EmptyState
-        title={`${meta.label} จะเปิดให้ใช้ในช่วงถัดไป`}
-        description="ช่วงแรกของ Empire Canvas รองรับงานกราฟิกนิ่ง (สไลด์ โพสต์ งานพิมพ์ เอกสาร ไวท์บอร์ด) ก่อน ประเภทงานนี้อยู่ในแผนของช่วงถัดไป"
-      />
-    );
-  }
-
-  return <TypeGrid types={types} onPick={onPick} busy={busy} />;
-}
-
-/// ตารางไทล์ประเภทงาน (ภาพประกอบ + ชื่อ + ขนาด) แบบหน้าหมวดในป๊อปอัปของ Canva
-export function TypeGrid({ types, onPick, busy }: { types: DesignType[]; onPick: (t: DesignType) => void; busy: boolean }) {
+function TypeWall({ types, onPick }: { types: DesignType[]; onPick: (type: DesignType) => void }) {
   return (
-    <ul className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 lg:grid-cols-4">
+    <SheetWall label="ชนิดงาน" className="[--row:7.5rem]">
       {types.map((type) => (
-        <li key={type.key}>
-          <TypeTile type={type} onClick={() => onPick(type)} disabled={busy} />
-          <span className="block text-cv-caption text-muted tabular-nums">
-            {type.width} × {type.height} px
-          </span>
-        </li>
+        <TypeTile key={type.key} type={type} onClick={() => onPick(type)} />
       ))}
-    </ul>
+    </SheetWall>
   );
 }
 
-function ForYou({ onPick, busy, onClose }: { onPick: (t: DesignType) => void; busy: boolean; onClose: () => void }) {
-  const usage = useQuery({
-    queryKey: ['design-type-usages'],
-    queryFn: () => api.list<DesignTypeUsage>(`/design-type-usages${qs({ limit: 8 })}`),
-  });
-  const popular = useQuery({
-    queryKey: ['templates', 'popular-4'],
-    queryFn: () => api.list<TemplateSummary>(`/templates${qs({ sort: 'popular', limit: 4 })}`),
-  });
-  const create = useCreateDesign();
-  const toast = useToast();
+const READY = ['presentation', 'poster', 'instagram-post', 'document-a4', 'certificate', 'story', 'flyer', 'resume', 'whiteboard'];
 
-  const frequent = (usage.data?.items ?? [])
-    .map((u) => DESIGN_TYPES.find((t) => t.key === u.designType))
-    .filter((t): t is DesignType => Boolean(t));
+function ForYou({ onPick, onStart }: { onPick: (type: DesignType) => void; onStart: Start }) {
+  const frequent = useFrequentTypes();
+  const { items } = useAllTemplates();
+  const types = frequent.length > 0 ? frequent : DESIGN_TYPES.filter((type) => READY.includes(type.key));
+  const matching = items.filter((template) => frequent.some((type) => type.key === template.designType));
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-10">
       <section>
-        <h3 className="mb-2 text-cv-body font-semibold text-ink">ใช้บ่อย</h3>
-        {frequent.length > 0 ? (
-          <Carousel label="ประเภทที่ใช้บ่อย">
-            {frequent.map((type) => (
-              <li key={type.key} className="w-52 shrink-0 snap-start">
-                <TypeTile type={type} onClick={() => onPick(type)} disabled={busy} />
-              </li>
-            ))}
-          </Carousel>
-        ) : (
-          <p className="text-cv-caption text-muted">
-            {usage.isLoading ? 'กำลังโหลด…' : 'ยังไม่มีสถิติ — ประเภทที่คุณสร้างบ่อยจะขึ้นที่นี่'}
-          </p>
-        )}
-      </section>
-      <section>
-        <h3 className="mb-2 text-cv-body font-semibold text-ink">เทมเพลตยอดนิยม</h3>
-        {(popular.data?.items.length ?? 0) > 0 ? (
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {popular.data!.items.map((template) => (
-              <li key={template.id}>
-                <TemplateCard
-                  template={template}
-                  onUse={() =>
-                    create.mutate(
-                      { title: template.title, templateId: template.id },
-                      { onSuccess: onClose, onError: (error) => toast(errorMessage(error), 'error') },
-                    )
-                  }
-                />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-cv-caption text-muted">{popular.isLoading ? 'กำลังโหลด…' : 'ยังไม่มีเทมเพลต'}</p>
-        )}
-      </section>
-      <section>
-        <h3 className="mb-2 text-cv-body font-semibold text-ink">ยอดนิยม</h3>
-        <Carousel label="ประเภทยอดนิยม">
-          {DESIGN_TYPES.filter((t) => ['instagram-post', 'flyer', 'presentation', 'resume', 'poster', 'certificate', 'story', 'whiteboard'].includes(t.key)).map((type) => (
-            <li key={type.key} className="w-52 shrink-0 snap-start">
-              <TypeTile type={type} onClick={() => onPick(type)} disabled={busy} />
-            </li>
+        <h3 className="mb-4 text-cv-body font-semibold text-ink">{frequent.length > 0 ? 'ขนาดที่คุณทำบ่อย' : 'แผ่นเปล่า'}</h3>
+        <Carousel label={frequent.length > 0 ? 'ขนาดที่คุณทำบ่อย' : 'แผ่นเปล่า'}>
+          {types.map((type) => (
+            <TypeTile key={type.key} type={type} onClick={() => onPick(type)} />
           ))}
         </Carousel>
       </section>
+      {items.length > 0 && (
+        <section>
+          <h3 className="mb-4 text-cv-body font-semibold text-ink">เทมเพลต</h3>
+          <SheetWall label="เทมเพลต" className="[--row:8rem]">
+            {[...matching, ...items.filter((template) => !matching.includes(template))].slice(0, 8).map((template) => (
+              <TemplateCard key={template.id} template={template} onUse={() => onStart({ title: template.title, templateId: template.id })} />
+            ))}
+          </SheetWall>
+        </section>
+      )}
     </div>
   );
 }
@@ -265,30 +164,34 @@ type Unit = 'px' | 'in' | 'cm' | 'mm';
 
 /// พิกเซลต่อหน่วย (กระดาษคิดที่ 96 dpi ให้ตรงกับประเภทงานอื่นในระบบ)
 const PX_PER: Record<Unit, number> = { px: 1, in: 96, cm: 96 / 2.54, mm: 96 / 25.4 };
-const UNIT_LABEL: Record<Unit, string> = { px: 'px', in: 'นิ้ว', cm: 'ซม.', mm: 'มม.' };
+const UNIT_LABEL: Record<Unit, string> = { px: 'พิกเซล', in: 'นิ้ว', cm: 'ซม.', mm: 'มม.' };
 
-/// เลย์เอาต์ยอดนิยมตามภาพบรีฟ (กดแล้วเติมขนาดให้ในช่องด้านบน)
-const POPULAR_LAYOUTS: { label: string; width: number; height: number; unit: Unit }[] = [
-  { label: 'เอกสาร (ไซส์ US แนวตั้ง)', width: 8.5, height: 11, unit: 'in' },
-  { label: 'เอกสาร (A4 แนวนอน)', width: 29.7, height: 21, unit: 'cm' },
-  { label: 'เอกสาร (โปสเตอร์แนวตั้ง A3)', width: 29.7, height: 42, unit: 'cm' },
-  { label: 'เอกสาร (โปสเตอร์แนวนอน A3)', width: 420, height: 297, unit: 'mm' },
-  { label: 'เอกสาร (A4 แนวตั้ง)', width: 21, height: 29.7, unit: 'cm' },
+/// ขนาดกระดาษที่ใช้กันบ่อย กดแล้วเติมลงช่องให้
+const PAPERS: { label: string; width: number; height: number; unit: Unit }[] = [
+  { label: 'A4 แนวตั้ง', width: 21, height: 29.7, unit: 'cm' },
+  { label: 'A4 แนวนอน', width: 29.7, height: 21, unit: 'cm' },
+  { label: 'A3 แนวตั้ง', width: 29.7, height: 42, unit: 'cm' },
+  { label: 'A3 แนวนอน', width: 42, height: 29.7, unit: 'cm' },
+  { label: 'Letter', width: 8.5, height: 11, unit: 'in' },
 ];
 
-function CustomSize({ onClose }: { onClose: () => void }) {
+const round = (n: number) => Math.round(n * 100) / 100;
+
+function CustomSize({ onStart, busy }: { onStart: Start; busy: boolean }) {
   const [width, setWidth] = useState('');
   const [height, setHeight] = useState('');
   const [unit, setUnit] = useState<Unit>('px');
   const [locked, setLocked] = useState(false);
-  const create = useCreateDesign();
-  const toast = useToast();
+  const preview = useRef<HTMLDivElement>(null);
   const w = Number(width);
   const h = Number(height);
   const pxW = Math.round(w * PX_PER[unit]);
   const pxH = Math.round(h * PX_PER[unit]);
   const filled = width.trim() !== '' && height.trim() !== '';
   const valid = filled && w > 0 && h > 0 && pxW >= 16 && pxH >= 16 && pxW <= 8000 && pxH <= 8000;
+  // แผ่นตัวอย่างพอดีกรอบ 260 × 200 เสมอ เห็นสัดส่วนก่อนสร้าง
+  const sheet = valid ? { width: pxW, height: pxH } : { width: 1080, height: 1080 };
+  const shown = Math.max(6, Math.min(260, (200 * sheet.width) / sheet.height));
 
   const changeWidth = (value: string) => {
     if (locked && w > 0 && h > 0 && Number(value) > 0) setHeight(String(round(Number(value) * (h / w))));
@@ -305,151 +208,136 @@ function CustomSize({ onClose }: { onClose: () => void }) {
     setUnit(next);
   };
 
-  const submit = () => {
-    if (!valid) return;
-    create.mutate(
-      { title: 'ดีไซน์ที่ไม่มีชื่อ', designType: CUSTOM_TYPE, width: pxW, height: pxH },
-      { onSuccess: onClose, onError: (error) => toast(errorMessage(error), 'error') },
-    );
-  };
-
   return (
-    <div>
-      <h3 className="mb-4 text-cv-h2 font-bold text-ink">กำหนดขนาดเอง</h3>
-      <form
-        className="grid grid-cols-2 items-end gap-3 lg:grid-cols-5"
-        onSubmit={(event) => {
-          event.preventDefault();
-          submit();
-        }}
-      >
-        <FormField label="ความกว้าง">
-          {(props) => <input {...props} inputMode="decimal" value={width} onChange={(e) => changeWidth(e.target.value)} className={cx(inputClass, 'rounded-xl')} />}
-        </FormField>
-        <FormField label="ความยาว">
-          {(props) => <input {...props} inputMode="decimal" value={height} onChange={(e) => changeHeight(e.target.value)} className={cx(inputClass, 'rounded-xl')} />}
-        </FormField>
-        <FormField label="หน่วย">
-          {(props) => (
-            <select {...props} value={unit} onChange={(e) => changeUnit(e.target.value as Unit)} className={cx(inputClass, 'rounded-xl')}>
-              {(Object.keys(UNIT_LABEL) as Unit[]).map((u) => (
-                <option key={u} value={u}>{UNIT_LABEL[u]}</option>
-              ))}
-            </select>
-          )}
-        </FormField>
-        <IconButton
-          label={locked ? 'ปลดล็อกสัดส่วน' : 'ล็อกสัดส่วนกว้าง:ยาว'}
-          active={locked}
-          aria-pressed={locked}
-          onClick={() => setLocked((v) => !v)}
-          className="mb-0"
-        >
-          {locked ? <Lock aria-hidden className="size-4" /> : <LockOpen aria-hidden className="size-4" />}
-        </IconButton>
-        <Button type="submit" variant={valid ? 'primary' : 'secondary'} disabled={!valid} loading={create.isPending} className="col-span-2 lg:col-span-1">
-          สร้างดีไซน์ใหม่
-        </Button>
-      </form>
-      <p className={cx('mt-2 text-cv-caption', filled && !valid ? 'text-danger' : 'text-muted')}>
-        {filled && !valid
-          ? 'ขนาดต้องอยู่ระหว่าง 16–8000 พิกเซล'
-          : filled && unit !== 'px'
-            ? `= ${pxW.toLocaleString('th-TH')} × ${pxH.toLocaleString('th-TH')} พิกเซล (96 dpi)`
-            : 'กรอกความกว้างและความยาว หรือเลือกจากเลย์เอาต์ด้านล่าง'}
-      </p>
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!valid) return;
+        pickUp(preview.current, { src: null, width: pxW, height: pxH });
+        onStart({ title: 'ดีไซน์ที่ไม่มีชื่อ', designType: CUSTOM_TYPE, width: pxW, height: pxH });
+      }}
+    >
+      <h3 className="text-cv-h3 font-semibold text-ink md:mr-12">กำหนดขนาดเอง</h3>
+      <div className="mt-5 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div ref={preview} aria-hidden className="cv-mat flex h-72 items-center justify-center rounded-lg max-lg:order-first">
+          <span className="cv-paper block" style={{ width: shown, aspectRatio: `${sheet.width} / ${sheet.height}` }}>
+            <span className="cv-crop" />
+            <span className="absolute -top-7 left-1/2 -translate-x-1/2 text-cv-micro whitespace-nowrap text-mat-ink tabular-nums">{valid ? pxW : 'กว้าง'}</span>
+            <span className="absolute top-1/2 -right-3 translate-x-full -translate-y-1/2 text-cv-micro whitespace-nowrap text-mat-ink tabular-nums">{valid ? pxH : 'สูง'}</span>
+          </span>
+        </div>
+        <div>
+          <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
+            <FormField label="กว้าง">{(props) => <input {...props} inputMode="decimal" autoComplete="off" value={width} onChange={(event) => changeWidth(event.target.value)} className={cx(inputClass, 'tabular-nums')} />}</FormField>
+            <IconButton label={locked ? 'เลิกล็อกสัดส่วน' : 'ล็อกสัดส่วน'} active={locked} aria-pressed={locked} onClick={() => setLocked((value) => !value)}>
+              {locked ? <Lock aria-hidden className="size-4" /> : <LockOpen aria-hidden className="size-4" />}
+            </IconButton>
+            <FormField label="สูง">{(props) => <input {...props} inputMode="decimal" autoComplete="off" value={height} onChange={(event) => changeHeight(event.target.value)} className={cx(inputClass, 'tabular-nums')} />}</FormField>
+          </div>
+          <div className="mt-4">
+            <FormField label="หน่วย">
+              {(props) => (
+                <select {...props} value={unit} onChange={(event) => changeUnit(event.target.value as Unit)} className={inputClass}>
+                  {(Object.keys(UNIT_LABEL) as Unit[]).map((key) => (
+                    <option key={key} value={key}>
+                      {UNIT_LABEL[key]}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </FormField>
+          </div>
+          <p role="status" className={cx('mt-3 text-cv-caption tabular-nums', filled && !valid ? 'text-danger' : 'text-muted')}>
+            {filled && !valid ? 'แต่ละด้านต้องอยู่ระหว่าง 16 ถึง 8000 พิกเซล' : filled && unit !== 'px' ? `เท่ากับ ${pxW} × ${pxH} พิกเซล ที่ 96 dpi` : 'ใส่ตัวเลข หรือเลือกขนาดกระดาษด้านล่าง'}
+          </p>
+          <Button type="submit" variant="primary" disabled={!valid} loading={busy} className="mt-4 w-full">
+            สร้างแผ่นนี้
+          </Button>
+        </div>
+      </div>
 
-      <h3 className="mt-8 mb-4 text-cv-h3 font-bold text-ink">เลย์เอาต์ยอดนิยม</h3>
-      <ul className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 lg:grid-cols-4">
-        {POPULAR_LAYOUTS.map((layout) => (
-          <li key={layout.label}>
+      <h4 className="mt-8 mb-1 text-cv-caption font-semibold text-ink">ขนาดกระดาษที่ใช้บ่อย</h4>
+      <ul className="gap-x-10 sm:columns-2">
+        {PAPERS.map((paper) => (
+          <li key={paper.label} className="break-inside-avoid border-t border-line">
             <button
               type="button"
               onClick={() => {
-                setUnit(layout.unit);
-                setWidth(String(layout.width));
-                setHeight(String(layout.height));
+                setUnit(paper.unit);
+                setWidth(String(paper.width));
+                setHeight(String(paper.height));
               }}
-              className="group block w-full text-left"
+              className="cv-size-row flex min-h-10 w-full items-center gap-3 text-left text-cv-caption text-body"
             >
-              <span className="flex aspect-4/3 w-full items-center justify-center rounded-xl bg-surface-muted p-3 transition-colors group-hover:bg-primary-soft">
-                <TypeArt type={{ key: 'flyer', width: layout.width, height: layout.height, group: 'print' }} className="h-full w-full" />
+              <span aria-hidden className="flex size-6 shrink-0 items-center justify-center">
+                <span className="cv-glyph" style={{ aspectRatio: `${paper.width} / ${paper.height}`, [paper.width > paper.height ? 'width' : 'height']: '100%' }} />
               </span>
-              <span className="mt-2 block truncate text-cv-caption text-ink">{layout.label}</span>
-              <span className="block text-cv-caption text-muted tabular-nums">
-                {layout.width} × {layout.height} {UNIT_LABEL[layout.unit]}
+              <span className="min-w-0 flex-1 truncate">{paper.label}</span>
+              <span className="text-cv-micro text-muted tabular-nums">
+                {paper.width} × {paper.height} {UNIT_LABEL[paper.unit]}
               </span>
             </button>
           </li>
         ))}
       </ul>
-    </div>
+    </form>
   );
 }
 
-function round(n: number): number {
-  return Math.round(n * 100) / 100;
-}
-
-function UploadStart({ onClose }: { onClose: () => void }) {
+function UploadStart({ onStart, busy }: { onStart: Start; busy: boolean }) {
   const input = useRef<HTMLInputElement>(null);
-  const [busy, setBusy] = useState(false);
+  const [reading, setReading] = useState(false);
   const [over, setOver] = useState(false);
-  const create = useCreateDesign();
   const toast = useToast();
+  const working = reading || busy;
 
   const onFile = async (file: File | undefined) => {
     if (!file) return;
 
-    setBusy(true);
+    setReading(true);
 
     try {
-      const design = await designFromUpload(file);
-
-      create.mutate(design, { onSuccess: onClose, onError: (error) => toast(errorMessage(error), 'error') });
+      onStart(await designFromUpload(file));
     } catch (error) {
       toast(errorMessage(error), 'error');
     } finally {
-      setBusy(false);
+      setReading(false);
     }
   };
 
   return (
-    <div
-      className={cx(
-        'flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed px-6 py-12 text-center transition-colors',
-        over ? 'border-primary bg-primary-soft' : 'border-line-strong',
-      )}
-      onDragOver={(event) => {
-        if (!Array.from(event.dataTransfer.types).includes('Files')) return;
-        event.preventDefault();
-        if (!over) setOver(true);
-      }}
-      onDragLeave={(event) => {
-        if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return;
-        setOver(false);
-      }}
-      onDrop={(event) => {
-        setOver(false);
-        if (event.dataTransfer.files.length === 0) return;
-        event.preventDefault();
-        void onFile(event.dataTransfer.files[0]);
-      }}
-    >
-      <UploadIcon className="size-10 text-primary" animate={over || busy || create.isPending} />
-      <p className="text-cv-body font-semibold text-ink">{over ? 'ปล่อยรูปเพื่อเริ่มงาน' : 'ลากรูปมาวางที่นี่ หรือเลือกไฟล์จากเครื่อง'}</p>
-      <p className="text-cv-caption text-muted">PNG, JPEG, WebP, GIF หรือ SVG ไม่เกิน 10 MB · ผืนผ้าใบจะมีขนาดเท่ารูป</p>
-      <input
-        ref={input}
-        type="file"
-        accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
-        className="sr-only"
-        aria-label="เลือกไฟล์รูป"
-        onChange={(event) => void onFile(event.target.files?.[0])}
-      />
-      <Button variant="primary" loading={busy || create.isPending} onClick={() => input.current?.click()}>
-        เลือกไฟล์รูป
-      </Button>
+    <div>
+      <h3 className="text-cv-h3 font-semibold text-ink md:mr-12">เริ่มจากรูป</h3>
+      <p className="mt-1 text-cv-caption text-muted">แผ่นงานจะมีขนาดเท่ารูปที่เลือก</p>
+      <div
+        className="cv-mat cv-drop mt-5 flex min-h-80 flex-col items-center justify-center gap-4 rounded-lg px-10 py-14 text-center"
+        data-over={over}
+        onDragOver={(event) => {
+          if (!Array.from(event.dataTransfer.types).includes('Files')) return;
+          event.preventDefault();
+          setOver(true);
+        }}
+        onDragLeave={(event) => {
+          if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return;
+          setOver(false);
+        }}
+        onDrop={(event) => {
+          setOver(false);
+          if (event.dataTransfer.files.length === 0) return;
+          event.preventDefault();
+          void onFile(event.dataTransfer.files[0]);
+        }}
+      >
+        <span aria-hidden className="cv-crop" />
+        <TypeArt type={{ key: 'photo', width: 1200, height: 900, group: 'photo' }} className="cv-paper h-24 w-32 rotate-[-4deg]" />
+        <p className="text-cv-body font-semibold">{over ? 'ปล่อยได้เลย' : 'ลากรูปมาวางบนแผ่นรอง'}</p>
+        <p className="text-cv-caption text-mat-note">PNG, JPEG, WebP, GIF หรือ SVG ไม่เกิน 10 MB</p>
+        <input ref={input} type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" className="sr-only" aria-label="เลือกไฟล์รูป" onChange={(event) => void onFile(event.target.files?.[0])} />
+        <button type="button" disabled={working} onClick={() => input.current?.click()} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-paper px-5 text-cv-caption font-medium text-paper-ink hover:bg-(--em-ink-100) disabled:opacity-60">
+          <UploadIcon className="size-4.5" animate={working} />
+          {working ? 'กำลังอ่านรูป' : 'เลือกไฟล์จากเครื่อง'}
+        </button>
+      </div>
     </div>
   );
 }

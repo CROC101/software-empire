@@ -1,9 +1,9 @@
 
 import { useQuery } from '@tanstack/react-query';
-import { ChevronLeft, Wallpaper } from 'lucide-react';
+import { Wallpaper } from 'lucide-react';
 import { Link } from '@/lib/router';
 import { useEffect, useState } from 'react';
-import { ErrorState, Spinner, cx, errorMessage } from '@/components/base/primitives';
+import { ErrorState, errorMessage } from '@/components/base/primitives';
 import { api, ApiError } from '@/lib/backend/api';
 import { canEditDoc, useEditor } from '@/lib/editor/store';
 import { notifyAction } from '@/lib/editor/action-toast';
@@ -25,11 +25,16 @@ import { ToolsPalette } from './tools-palette';
 import { BottomBar, PagesGrid } from './page-strip';
 import { Presenter, presentFromCurrent } from './presenter';
 import { TimerWidget, stopTimerAudio } from './timer';
-import { useAutosave } from './use-autosave';
+import { LogoMark } from '@/components/desk/tools';
+import { landed } from '@/lib/handoff';
+import { useIsMobile } from '@/lib/use-media';
+import { partingSave, useAutosave } from './use-autosave';
 import { usePasteAndDropImport } from './file-import';
 import { ImportHintBar } from './image-sources-panel';
 import { useShortcuts } from './use-shortcuts';
 import { ActionToasts, ShortcutSheet } from './action-toasts';
+import { PanelHeader } from './controls';
+import { EditorSkeleton } from './editor-skeleton';
 import { ToolsHub, VisionFilters } from './tools-hub';
 import { SavedBanner, useLivePresence } from './presence-ui';
 import { SourcesLayer } from './sources-window';
@@ -40,6 +45,8 @@ export function EditorScreen({ id }: { id: string }) {
   const query = useQuery({
     queryKey: ['design', id],
     queryFn: async () => {
+      await partingSave();
+
       const d = await api.get<Design>(`/designs/${id}`);
 
       useEditor.getState().load(
@@ -47,7 +54,10 @@ export function EditorScreen({ id }: { id: string }) {
         normalizeDocument(d.document),
       );
 
-      // ลิงก์ "คัดลอกลิงก์ไปที่หน้านี้" (?page=3) เปิดที่หน้านั้น
+      // เส้นไกด์เป็นของงานที่เพิ่งปิดไป
+      useEditorUi.setState({ guideLines: [] });
+
+      // ลิงก์ "คัดลอกลิงก์ของหน้านี้" (?page=3) เปิดที่หน้านั้น
       const wanted = Number(new URLSearchParams(window.location.search).get('page'));
       const pages = useEditor.getState().doc.pages.length;
 
@@ -59,9 +69,20 @@ export function EditorScreen({ id }: { id: string }) {
     gcTime: 0,
   });
 
-  if (query.isLoading) {
-    return <div className="grid min-h-dvh place-items-center"><Spinner label="กำลังเปิดงาน…" /></div>;
-  }
+  // แผ่นที่หยิบมาต้องวางลงก่อน แล้วค่อยสลับโครงร่างเป็นผืนผ้าใบจริง
+  const [down, setDown] = useState(false);
+
+  useEffect(() => {
+    let here = true;
+
+    void landed().then(() => here && setDown(true));
+
+    return () => {
+      here = false;
+    };
+  }, []);
+
+  if (query.isLoading || !down) return <EditorSkeleton />;
 
   if (query.isError) {
     const missing = query.error instanceof ApiError && (query.error.status === 404 || query.error.status === 400);
@@ -70,10 +91,10 @@ export function EditorScreen({ id }: { id: string }) {
       <div className="grid min-h-dvh place-items-center px-4">
         <div className="w-full max-w-md">
           <ErrorState
-            message={missing ? 'ไม่พบงานนี้ — อาจถูกลบถาวรแล้ว หรือเป็นงานของคนอื่น' : errorMessage(query.error)}
+            message={missing ? 'ไม่พบงานนี้ อาจถูกลบถาวรไปแล้ว หรือเป็นงานของบัญชีอื่น' : errorMessage(query.error)}
             onRetry={missing ? undefined : () => void query.refetch()}
           />
-          <Link href="/" className="mt-4 inline-flex min-h-11 w-full items-center justify-center text-cv-body font-medium text-primary hover:underline">
+          <Link href="/" className="mt-4 inline-flex min-h-tap w-full items-center justify-center text-cv-body font-medium text-primary hover:underline">
             กลับหน้าหลัก
           </Link>
         </div>
@@ -116,7 +137,7 @@ function EditorLayout({ needsThumbnail }: { needsThumbnail: boolean }) {
 
   const pagesView = useEditorUi((s) => s.pagesView);
 
-  // เปิดแผงอื่น = ปิดแถบเครื่องมือและเลิกโหมดวาด (แบบ Canva ที่แสดงทีละอย่าง)
+  // เปิดแผงอื่น = ปิดแถบเครื่องมือและเลิกโหมดวาด แสดงทีละอย่าง
   const setPanel = (next: PanelKey | null) => {
     useEditorUi.getState().setPanel(next);
     useEditor.getState().setTool({ mode: 'select' });
@@ -126,79 +147,64 @@ function EditorLayout({ needsThumbnail }: { needsThumbnail: boolean }) {
     useEditorUi.getState().setToolsOpen(false);
     useEditor.getState().setTool({ mode: 'select' });
   };
-  const onRail = (key: RailKey) => {
-    if (key === 'tools') {
-      if (toolsOpen) closeTools();
-      else openTools();
-      return;
-    }
-
-    setPanel(panel === key ? null : key);
+  const isOpen = (key: DrawerKey) =>
+    key === 'tools' ? toolsOpen || panel === 'signature' : panel === key || (key === 'background' && panel === 'color' && colorTarget === 'background');
+  const onDrawer = (key: DrawerKey) => {
+    if (key !== 'tools') setPanel(isOpen(key) ? null : key);
+    else if (toolsOpen) closeTools();
+    else openTools();
   };
-  const railActive = (key: RailKey | 'starred' | 'background') =>
-    key === 'tools'
-      ? toolsOpen || panel === 'signature'
-      : key === 'background'
-        ? panel === 'background' || (panel === 'color' && colorTarget === 'background')
-        : panel === key;
+  const mobile = useIsMobile();
   const [publishing, setPublishing] = useState(false);
   const readOnly = useEditor((s) => !canEditDoc(s));
+  const rulers = useEditorUi((s) => s.rulers) && !readOnly && pagesView !== 'grid';
   const { status, retry } = useAutosave(needsThumbnail && !readOnly);
 
   useShortcuts();
   useLivePresence();
   usePasteAndDropImport();
 
+  const shown = panel && (!readOnly || panel === 'notes') ? panel : null;
+  const drawer = shown && (
+    <section
+      key={shown}
+      aria-label={PANEL_LABELS[shown]}
+      className="cv-panel-in relative z-10 flex h-sheet shrink-0 flex-col border-line bg-surface max-md:border-t max-md:[--from:0_16px] md:h-auto md:w-(--ed-panel) md:border-r"
+    >
+      {NEEDS_HEADER.includes(shown) && <PanelHeader title={PANEL_LABELS[shown]} onClose={() => setPanel(null)} />}
+      <PanelContent panel={shown} onNavigate={setPanel} onBackToTools={openTools} onClose={() => setPanel(null)} />
+    </section>
+  );
+
   return (
-    <div className="flex h-dvh flex-col bg-stage">
-      <TopBar status={status} onRetry={retry} onPublish={() => setPublishing(true)} />
-      <div className="flex min-h-0 flex-1">
-        {/* แถบซ้าย (จอใหญ่) แบบ Canva: ไอคอน + ป้าย · ที่เลือกอยู่เป็นกล่องขาวไอคอนสี · "ติดดาวแล้ว" ปักล่างสุด */}
-        {!readOnly && (
-          <nav aria-label="แผงเครื่องมือ" className="hidden w-22 shrink-0 flex-col items-center gap-1 overflow-y-auto bg-stage py-3 md:flex">
-            {RAIL.map((item) => (
-              <RailButton key={item.key} label={item.label} icon={item.icon} tone={item.tone} active={railActive(item.key)} onClick={() => onRail(item.key)} />
-            ))}
-            <span aria-hidden className="mt-auto mb-1 h-px w-8 bg-line-strong" />
-            <RailButton label="แบ็กกราวด์" icon={Wallpaper} tone="text-type-red" active={railActive('background')} onClick={() => setPanel(railActive('background') ? null : 'background')} />
-            <RailButton label="ติดดาวแล้ว" icon={StarredIcon} tone="text-type-orange" active={railActive('starred')} onClick={() => setPanel(panel === 'starred' ? null : 'starred')} />
-          </nav>
-        )}
-        {panel && (!readOnly || panel === 'notes') && (
-          <aside key={panel} aria-label={PANEL_LABELS[panel]} className="cv-slide-in relative hidden w-100 shrink-0 bg-surface shadow-cv-sm md:flex md:flex-col">
-            <PanelContent panel={panel} onNavigate={setPanel} onBackToTools={openTools} onClose={() => setPanel(null)} />
-            {/* ปุ่มพับแผงตรงขอบแบบ Canva */}
-            <button
-              type="button"
-              onClick={() => setPanel(null)}
-              aria-label="พับแผง"
-              title="พับแผง"
-              className="absolute top-1/2 -right-4 z-10 flex h-20 w-4 -translate-y-1/2 items-center justify-center rounded-r-xl border border-l-0 border-line bg-surface text-ink shadow-cv-sm hover:bg-surface-muted"
-            >
-              <ChevronLeft aria-hidden className="size-4" />
-            </button>
-          </aside>
-        )}
-
-        <div className="relative flex min-w-0 flex-1 flex-col">
-          <div className="relative flex min-h-0 flex-1 flex-col">
-            <Stage />
-            <Rulers />
-            <CommentPins />
-            {!readOnly && <ContextToolbar />}
-            {!readOnly && <SelectionToolbar />}
-            {!readOnly && toolsOpen && <ToolsPalette onClose={closeTools} onSignature={() => setPanel('signature')} />}
-            <TimerWidget />
-            {!readOnly && <ImportHintBar />}
-            {pagesView === 'grid' && <PagesGrid />}
+    <div className="cv-editor flex h-dvh overflow-hidden bg-stage">
+      {!readOnly && !mobile && <Drawers isOpen={isOpen} onPick={onDrawer} />}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <TopBar status={status} onRetry={retry} onPublish={() => setPublishing(true)} railed={!readOnly} />
+        {!readOnly && <ContextToolbar />}
+        <div className="relative flex min-h-0 flex-1">
+          {!mobile && drawer}
+          <div className="relative flex min-w-0 flex-1 flex-col">
+            <div className="cv-bench" data-rulers={rulers} style={mobile ? ({ '--ed-ruler': '20px' } as React.CSSProperties) : undefined}>
+              <div className="cv-bench-top">
+                <Stage />
+                <CommentPins />
+                {!readOnly && <SelectionToolbar />}
+                {!readOnly && toolsOpen && <ToolsPalette onClose={closeTools} onSignature={() => setPanel('signature')} />}
+                <TimerWidget />
+                {!readOnly && <ImportHintBar />}
+                {pagesView === 'grid' && <PagesGrid />}
+              </div>
+              {pagesView !== 'grid' && <Rulers on={rulers} />}
+            </div>
+            {/* มือถือเปิดแผงอยู่ = พับแถบล่าง ให้เห็นหน้ากระดาษเหนือแผง */}
+            {!(mobile && drawer) && <BottomBar readOnly={readOnly} onPresent={() => presentFromCurrent()} />}
           </div>
-          <BottomBar readOnly={readOnly} onPresent={() => presentFromCurrent()} />
+          <CommentsPanel />
         </div>
-        <CommentsPanel />
+        {mobile && drawer}
+        {mobile && !readOnly && <Drawers phone isOpen={isOpen} onPick={onDrawer} />}
       </div>
-
-      {/* มือถือ: แผงเลื่อนขึ้นจากล่าง + แถบแท็บล่าง */}
-      {!readOnly && <MobileSheet panel={panel} onPanel={setPanel} onRail={onRail} railActive={railActive} onBackToTools={openTools} />}
 
       {publishing && <PublishTemplateDialog open onClose={() => setPublishing(false)} />}
       <EditorDialogs />
@@ -215,89 +221,38 @@ function EditorLayout({ needsThumbnail }: { needsThumbnail: boolean }) {
   );
 }
 
-/// ปุ่มบนแถบซ้าย — ไอคอนในกล่องขาวมีเงาเมื่อเลือก (แบบ Canva)
-function RailButton({
-  label,
-  icon: Icon,
-  tone,
-  active,
-  onClick,
-}: {
-  label: string;
-  icon: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>;
-  tone: string;
-  active: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className="group flex w-20 flex-col items-center gap-1 py-1.5 text-cv-caption text-ink"
-    >
-      <span
-        className={cx(
-          'flex size-11 items-center justify-center rounded-xl transition-all',
-          active ? cx('bg-surface shadow-cv-md', tone) : 'text-ink group-hover:bg-surface/70',
-        )}
-      >
-        <Icon aria-hidden className="cv-wiggle size-6" />
-      </span>
-      <span className={cx('leading-tight', active && 'font-bold')}>{label}</span>
+type DrawerKey = RailKey | 'starred' | 'background';
+
+/// แผงที่ไม่มีหัวของตัวเอง
+const NEEDS_HEADER: PanelKey[] = ['templates', 'elements', 'text', 'uploads', 'projects', 'starred', 'layers'];
+
+/// ลิ้นชักของหน้าแก้ไข: จอใหญ่ตั้งริมซ้าย มือถือเป็นแถบล่าง ลิ้นชักที่เปิดอยู่เป็นป้ายกระดาษที่ติดกับแผงของมัน
+function Drawers({ isOpen, onPick, phone = false }: { isOpen: (key: DrawerKey) => boolean; onPick: (key: DrawerKey) => void; phone?: boolean }) {
+  const tab = (key: DrawerKey, label: string, Icon: (typeof RAIL)[number]['icon']) => (
+    <button key={key} type="button" aria-pressed={isOpen(key)} onClick={() => onPick(key)} className="cv-tab">
+      <Icon aria-hidden className="size-4.5" strokeWidth={1.5} />
+      <span className="max-w-full truncate">{label}</span>
     </button>
   );
-}
+  const drawers = RAIL.map((item) => tab(item.key, item.label, item.icon));
 
-function MobileSheet({
-  panel,
-  onPanel,
-  onRail,
-  railActive,
-  onBackToTools,
-}: {
-  panel: PanelKey | null;
-  onPanel: (panel: PanelKey | null) => void;
-  onRail: (key: RailKey) => void;
-  railActive: (key: RailKey) => boolean;
-  onBackToTools: () => void;
-}) {
-  return (
-    <div className="md:hidden">
-      {panel && (
-        <section
-          key={panel}
-          aria-label={PANEL_LABELS[panel]}
-          className="cv-slide-in fixed inset-x-0 bottom-16 z-30 flex h-sheet max-h-sheet flex-col rounded-t-3xl border-t border-line bg-surface shadow-cv-lg"
-        >
-          <div className="flex shrink-0 items-center justify-between px-4 pt-2">
-            <span className="mx-auto h-1.5 w-12 rounded-full bg-line-strong" aria-hidden />
-          </div>
-          <div className="flex shrink-0 justify-end px-2">
-            <button type="button" onClick={() => onPanel(null)} className="min-h-11 px-3 text-cv-caption font-medium text-primary">
-              พับเก็บ
-            </button>
-          </div>
-          <PanelContent panel={panel} onNavigate={onPanel} onBackToTools={onBackToTools} onClose={() => onPanel(null)} />
-        </section>
-      )}
-      <nav aria-label="แผงเครื่องมือ (มือถือ)" className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-surface">
-        {RAIL.map((item) => (
-          <button
-            key={item.key}
-            type="button"
-            aria-pressed={railActive(item.key)}
-            onClick={() => onRail(item.key)}
-            className={cx(
-              'flex min-h-16 flex-1 flex-col items-center justify-center text-cv-caption',
-              railActive(item.key) ? cx('font-semibold', item.tone) : 'text-body',
-            )}
-          >
-            <item.icon aria-hidden className="size-5" />
-            <span className="truncate">{item.label}</span>
-          </button>
-        ))}
+  if (phone) {
+    return (
+      <nav aria-label="แผงเครื่องมือ" className="relative z-20 shrink-0 overflow-clip bg-mat pb-safe">
+        <div className="flex">{drawers}</div>
       </nav>
-    </div>
+    );
+  }
+
+  return (
+    <nav aria-label="แผงเครื่องมือ" className="flex w-(--ed-rail) shrink-0 flex-col overflow-x-hidden overflow-y-auto bg-mat pb-2">
+      <Link href="/" aria-label="กลับหน้าแรก" title="กลับหน้าแรก" className="grid h-(--ed-top) shrink-0 place-items-center text-mat-ink transition-opacity hover:opacity-75">
+        <LogoMark className="size-7" />
+      </Link>
+      {drawers}
+      <span aria-hidden className="min-h-3 flex-1" />
+      {tab('background', 'แบ็กกราวด์', Wallpaper)}
+      {tab('starred', 'ติดดาวแล้ว', StarredIcon)}
+    </nav>
   );
 }

@@ -1,4 +1,6 @@
 import { create } from "zustand";
+import { useEditor } from "./store";
+import type { DesignDocument } from "./types";
 
 /// ป๊อปอัปเล็กมุมขวาบอกว่าคีย์ลัด (หรือปุ่ม) เพิ่งทำอะไร เช่น "เลิกทำ · Ctrl+Z"
 ///
@@ -12,9 +14,12 @@ export interface ActionToast {
   count: number;
   /// ทำไม่ได้ (เช่น ไม่มีอะไรให้เลิกทำ) — แสดงเป็นโทนจาง
   muted: boolean;
+  /// งานหลังเปลี่ยน: มีปุ่ม "เลิกทำ" ตราบที่งานยังเป็นชุดนี้ (แก้อย่างอื่นต่อแล้วปุ่มหาย ไม่เลิกทำผิดเรื่อง)
+  undoOf?: DesignDocument;
 }
 
 export const ACTION_TOAST_MS = 1600;
+const UNDO_TOAST_MS = 6000;
 const MAX_TOASTS = 3;
 const PREF_KEY = "csc-action-toasts";
 
@@ -29,7 +34,7 @@ function readEnabled(): boolean {
 interface ActionToastState {
   toasts: ActionToast[];
   enabled: boolean;
-  push(label: string, keys?: string | null, muted?: boolean): void;
+  push(label: string, keys?: string | null, muted?: boolean, undoOf?: DesignDocument): void;
   dismiss(id: number): void;
   setEnabled(enabled: boolean): void;
 }
@@ -40,8 +45,8 @@ const timers = new Map<number, ReturnType<typeof setTimeout>>();
 export const useActionToasts = create<ActionToastState>((set, get) => ({
   toasts: [],
   enabled: readEnabled(),
-  push(label, keys = null, muted = false) {
-    if (!get().enabled) return;
+  push(label, keys = null, muted = false, undoOf) {
+    if (!get().enabled && !undoOf) return;
 
     const same = get().toasts.find((t) => t.label === label && t.keys === keys);
     const id = same?.id ?? nextId++;
@@ -49,17 +54,20 @@ export const useActionToasts = create<ActionToastState>((set, get) => ({
     clearTimeout(timers.get(id));
     timers.set(
       id,
-      setTimeout(() => get().dismiss(id), ACTION_TOAST_MS),
+      setTimeout(() => get().dismiss(id), undoOf ? UNDO_TOAST_MS : ACTION_TOAST_MS),
     );
 
     if (same) {
       set({
-        toasts: [{ ...same, count: same.count + 1 }, ...get().toasts.filter((t) => t.id !== id)],
+        toasts: [
+          { ...same, undoOf, count: same.count + 1 },
+          ...get().toasts.filter((t) => t.id !== id),
+        ],
       });
       return;
     }
 
-    const next = [{ id, label, keys, count: 1, muted }, ...get().toasts];
+    const next = [{ id, label, keys, count: 1, muted, undoOf }, ...get().toasts];
 
     for (const dropped of next.slice(MAX_TOASTS)) clearTimeout(timers.get(dropped.id));
     set({ toasts: next.slice(0, MAX_TOASTS) });
@@ -83,4 +91,9 @@ export const useActionToasts = create<ActionToastState>((set, get) => ({
 /// เรียกจากคีย์ลัดหรือปุ่มต่าง ๆ — `keys` ใช้รูปแบบเดียวกับตารางคีย์ลัด เช่น "Mod+Z"
 export function notifyAction(label: string, keys?: string | null, muted = false) {
   useActionToasts.getState().push(label, keys ?? null, muted);
+}
+
+/// เรียกหลังเปลี่ยนงานครั้งใหญ่ (ลบหน้า วางเทมเพลต) แทนการถามก่อน · แสดงเสมอแม้ปิดป๊อปอัปคีย์ลัดไว้
+export function notifyUndo(label: string) {
+  useActionToasts.getState().push(label, null, false, useEditor.getState().doc);
 }

@@ -365,7 +365,7 @@ export function SmartCutoutView({
 
   return (
     <div>
-      <div className="cv-checker relative overflow-hidden rounded-xl border border-line">
+      <div className="cv-checker relative overflow-hidden rounded-lg border border-line">
         <div className="relative mx-auto w-fit">
           <canvas ref={previewRef} aria-label="ตัวอย่างรูปหลังลบพื้นหลัง" className="block max-h-72 w-auto max-w-full" />
           <canvas
@@ -384,7 +384,7 @@ export function SmartCutoutView({
         </div>
         {busy && (
           <span role="status" className="absolute inset-0 flex items-center justify-center gap-2 bg-surface/60 text-cv-caption font-semibold text-ink">
-            <Loader2 aria-hidden className="size-5 animate-spin" /> กำลังวิเคราะห์ภาพ…
+            <Loader2 aria-hidden className="size-4.5 animate-spin" /> กำลังวิเคราะห์ภาพ…
           </span>
         )}
       </div>
@@ -439,7 +439,7 @@ export function SmartCutoutView({
       )}
 
       <p className="mt-4 mb-2 text-cv-caption font-semibold text-ink">แก้ด้วยมือ</p>
-      <div role="radiogroup" aria-label="เครื่องมือแก้การลบพื้นหลัง" className={cx('grid gap-1 rounded-xl bg-surface-muted p-1', layers ? 'grid-cols-5' : 'grid-cols-4')}>
+      <div role="radiogroup" aria-label="เครื่องมือแก้การลบพื้นหลัง" className={cx('grid gap-1 rounded-lg bg-surface-muted p-1', layers ? 'grid-cols-5' : 'grid-cols-4')}>
         {TOOLS.map((item) => (
           <button
             key={item.key}
@@ -448,7 +448,7 @@ export function SmartCutoutView({
             aria-checked={tool === item.key}
             onClick={() => setTool(item.key)}
             className={cx(
-              'flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-lg text-cv-caption',
+              'flex min-h-tap flex-col items-center justify-center gap-0.5 rounded-lg text-cv-caption',
               tool === item.key ? 'bg-surface font-semibold text-ink shadow-cv-sm' : 'text-body',
             )}
           >
@@ -474,7 +474,7 @@ export function SmartCutoutView({
             setExcludedPoints([]);
             setTexts([]);
           }}
-          className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-lg px-2 text-cv-caption font-semibold text-primary hover:bg-primary-soft"
+          className="mt-3 inline-flex min-h-tap items-center gap-2 rounded-lg px-2 text-cv-caption font-semibold text-primary hover:bg-primary-soft"
         >
           <RotateCcw aria-hidden className="size-4" /> ล้างที่แก้ทั้งหมด
         </button>

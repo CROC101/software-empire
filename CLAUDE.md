@@ -30,7 +30,7 @@ apps/design     ระบบย่อย 5 — component & prompt registry      
 apps/canva      ระบบย่อย 6 — canvas editor (dupe จาก canvas)       (Vite)
 apps/stream     ระบบย่อย 7 — หนัง/เพลง/คลิปสั้นจาก YouTube ทางการ + ดูพร้อมเพื่อน (Vite)
 apps/versus     ระบบย่อย 8 — เทียบ Claude Code สองเครื่อง (ปลั๊กอิน MCP สกิล) กับไฟล์หรือกับคนที่ออนไลน์ (Vite)
-apps/goodnotes  ระบบย่อย 9 — พิมพ์แล้วได้ลายมือไทย ปากกาเขียนทับ และ MCP ให้ AI เขียนให้ (Vite + Worker)
+apps/crocnotes  ระบบย่อย 9 — พิมพ์แล้วได้ลายมือไทย ปากกาเขียนทับ และ MCP ให้ AI เขียนให้ (Vite + Worker)
 apps/hardware   ระบบย่อย 10 — ประกอบคอม 3 มิติ เช็คการใส่กัน และเทียบสเป็กโน้ตบุ๊ก พีซี ชิ้นส่วน (Vite)
 packages/ui     design system กลาง
 packages/config eslint / tsconfig / tailwind preset
@@ -64,7 +64,7 @@ pnpm --filter @empire/community smoke  # social graph ผ่าน HTTP จร�
 pnpm --filter @empire/crocbyte dev     # http://localhost:3007 เว็บรับงานเดิม (ยังใช้ Firebase)
 pnpm --filter @empire/stream dev       # http://localhost:3008 YouTube ทางการ (youtube-nocookie + oEmbed ไม่ใช้ key) · ดูพร้อมเพื่อนผ่าน Realtime ส่วนตัว `stream-room:<id>`
 pnpm --filter @empire/versus dev       # http://localhost:3011 schema `versus` · แถวมีอยู่ = กำลังแชร์ คนอื่นอ่านผ่าน versus.shared_pcs() เท่านั้น · public/scan-pc.mjs --test
-pnpm --filter @empire/goodnotes dev    # http://localhost:3012 ไม่มีฐานข้อมูล · MCP ที่ /mcp อยู่ใน src/worker.ts (รันด้วย wrangler dev) · ลายมือเริ่มต้น = tools/hand.py
+pnpm --filter @empire/crocnotes dev    # http://localhost:3012 ไม่มีฐานข้อมูล · MCP ที่ /mcp อยู่ใน src/worker.ts (รันด้วย wrangler dev) · ลายมือเริ่มต้น = tools/hand.py
 pnpm --filter @empire/hardware dev     # http://localhost:3013 ไม่มีฐานข้อมูล · รายการชิ้นส่วนอยู่ใน data/ ที่มาและวิธีสร้างใหม่ = DATA.md
 ```
 

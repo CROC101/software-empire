@@ -35,13 +35,13 @@ const ACCESS_OPTIONS = [
     value: 'private',
     title: 'คุณเท่านั้นที่เข้าถึงได้',
     description: 'เฉพาะคุณเท่านั้นที่เปิดดีไซน์นี้ได้ด้วยลิงก์นี้',
-    icon: <Lock aria-hidden className="size-5" />,
+    icon: <Lock aria-hidden className="size-4.5" />,
   },
   {
     value: 'link',
     title: 'ทุกคนที่มีลิงก์',
     description: 'ทุกคนที่มีบัญชี Software Empire เปิดดีไซน์นี้ได้ด้วยลิงก์นี้ (ต้องเข้าสู่ระบบก่อน)',
-    icon: <Globe aria-hidden className="size-5" />,
+    icon: <Globe aria-hidden className="size-4.5" />,
   },
 ] as const;
 
@@ -74,7 +74,7 @@ export function ShareDialog({ design, onClose }: { design: Pick<DesignSummary, '
           </div>
           <span className="text-cv-caption font-semibold text-ink">เจ้าของ</span>
         </div>
-        <p className="rounded-xl bg-surface-muted px-3 py-2 text-cv-caption text-muted">
+        <p className="rounded-lg bg-surface-muted px-3 py-2 text-cv-caption text-muted">
           การเพิ่มคนทีละคนด้วยชื่อหรืออีเมลยังทำไม่ได้ เพราะระบบกลาง Software Empire ยังไม่เปิดให้ระบบย่อยค้นรายชื่อผู้ใช้ — ใช้การแชร์ด้วยลิงก์แทน
         </p>
         <div className="h-px bg-line" />
@@ -86,14 +86,14 @@ export function ShareDialog({ design, onClose }: { design: Pick<DesignSummary, '
               aria-haspopup="listbox"
               aria-expanded={picker === 'access'}
               onClick={() => setPicker(picker === 'access' ? null : 'access')}
-              className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-xl px-2 text-left hover:bg-surface-muted"
+              className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-lg px-2 text-left hover:bg-surface-muted"
             >
               <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-line-strong text-ink">{current.icon}</span>
               <span className="min-w-0 flex-1">
                 <span className="block text-cv-caption font-semibold text-ink">{current.title}</span>
                 {isLink && <span className="block text-cv-caption text-muted">ต้องมีลิงก์เพื่อเข้าถึง</span>}
               </span>
-              <ChevronDown aria-hidden className="size-5 text-muted" />
+              <ChevronDown aria-hidden className="size-4.5 text-muted" />
             </button>
             {isLink && (
               <button
@@ -101,14 +101,14 @@ export function ShareDialog({ design, onClose }: { design: Pick<DesignSummary, '
                 aria-haspopup="listbox"
                 aria-expanded={picker === 'role'}
                 onClick={() => setPicker(picker === 'role' ? null : 'role')}
-                className="flex min-h-14 shrink-0 items-center gap-2 rounded-xl px-3 text-cv-caption font-semibold text-ink hover:bg-surface-muted"
+                className="flex min-h-14 shrink-0 items-center gap-2 rounded-lg px-3 text-cv-caption font-semibold text-ink hover:bg-surface-muted"
               >
                 {linkAccess === 'EDIT' ? 'แก้ไขได้' : linkAccess === 'COMMENT' ? 'แสดงความคิดเห็นได้' : 'ดูได้'}
                 <ChevronDown aria-hidden className="size-4" />
               </button>
             )}
             {picker === 'access' && (
-              <ul role="listbox" aria-label="ระดับการเข้าถึง" className="cv-pop absolute top-full left-0 z-10 mt-1 w-full rounded-xl border border-line bg-surface py-1 shadow-cv-lg">
+              <ul role="listbox" aria-label="ระดับการเข้าถึง" className="cv-pop absolute top-full left-0 z-10 mt-1 w-full rounded-lg border border-line bg-surface py-1 shadow-cv-lg">
                 {ACCESS_OPTIONS.map((option) => {
                   const selected = option.value === current.value;
 
@@ -127,7 +127,7 @@ export function ShareDialog({ design, onClose }: { design: Pick<DesignSummary, '
                           <span className="block text-cv-caption font-semibold text-ink">{option.title}</span>
                           <span className="block text-cv-caption text-muted">{option.description}</span>
                         </span>
-                        {selected && <Check aria-hidden className="size-5 text-ink" />}
+                        {selected && <Check aria-hidden className="size-4.5 text-ink" />}
                       </button>
                     </li>
                   );
@@ -135,7 +135,7 @@ export function ShareDialog({ design, onClose }: { design: Pick<DesignSummary, '
               </ul>
             )}
             {picker === 'role' && (
-              <ul role="listbox" aria-label="สิทธิ์ของผู้มีลิงก์" className="cv-pop absolute top-full right-0 z-10 mt-1 w-56 rounded-xl border border-line bg-surface py-1 shadow-cv-lg">
+              <ul role="listbox" aria-label="สิทธิ์ของผู้มีลิงก์" className="cv-pop absolute top-full right-0 z-10 mt-1 w-56 rounded-lg border border-line bg-surface py-1 shadow-cv-lg">
                 {(
                   [
                     ['EDIT', 'แก้ไขได้'],
@@ -150,10 +150,10 @@ export function ShareDialog({ design, onClose }: { design: Pick<DesignSummary, '
                         setPicker(null);
                         save.mutate(value);
                       }}
-                      className="flex min-h-11 w-full items-center gap-3 px-4 text-left text-cv-caption text-ink hover:bg-surface-muted"
+                      className="flex min-h-tap w-full items-center gap-3 px-4 text-left text-cv-caption text-ink hover:bg-surface-muted"
                     >
                       <span className="flex-1">{label}</span>
-                      {linkAccess === value && <Check aria-hidden className="size-5" />}
+                      {linkAccess === value && <Check aria-hidden className="size-4.5" />}
                     </button>
                   </li>
                 ))}
@@ -212,18 +212,18 @@ export function DetailsPanel({ design, onClose, onShare }: { design: DesignSumma
       ref={ref}
       tabIndex={-1}
       aria-label={`รายละเอียดของ ${design.title}`}
-      className="cv-slide-in fixed top-2 right-2 bottom-2 z-40 flex w-96 max-w-full flex-col rounded-3xl border border-line bg-surface shadow-cv-lg outline-none"
+      className="cv-slide-in fixed top-2 right-2 bottom-2 z-40 flex w-96 max-w-full flex-col rounded-xl border border-line bg-surface shadow-cv-lg outline-none"
     >
       <div className="flex items-center justify-between gap-2 px-5 py-4">
-        <h2 className="truncate text-cv-h3 font-bold text-ink">{design.title}</h2>
+        <h2 className="truncate text-cv-h3 font-semibold text-ink">{design.title}</h2>
         <IconButton label="ปิดรายละเอียด" onClick={onClose}>
-          <X aria-hidden className="size-5" />
+          <X aria-hidden className="size-4.5" />
         </IconButton>
       </div>
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 pb-5">
         <Thumbnail src={design.thumbnail} width={design.width} height={design.height} designType={design.designType} alt={`ภาพย่อของ ${design.title}`} />
 
-        <section className="rounded-2xl border border-line p-4">
+        <section className="rounded-xl border border-line p-4">
           <div className="flex items-center justify-between">
             <h3 className="text-cv-caption font-semibold text-ink">คนที่มีสิทธิ์เข้าถึง</h3>
             <span className="text-cv-caption text-muted">
@@ -240,10 +240,10 @@ export function DetailsPanel({ design, onClose, onShare }: { design: DesignSumma
           </div>
         </section>
 
-        <section className="rounded-2xl border border-line p-4">
-          <button type="button" onClick={() => setOpenDetails((v) => !v)} aria-expanded={openDetails} className="flex min-h-11 w-full items-center justify-between text-cv-caption font-semibold text-ink">
+        <section className="rounded-xl border border-line p-4">
+          <button type="button" onClick={() => setOpenDetails((v) => !v)} aria-expanded={openDetails} className="flex min-h-tap w-full items-center justify-between text-cv-caption font-semibold text-ink">
             รายละเอียด
-            {openDetails ? <ChevronUp aria-hidden className="size-5" /> : <ChevronDown aria-hidden className="size-5" />}
+            {openDetails ? <ChevronUp aria-hidden className="size-4.5" /> : <ChevronDown aria-hidden className="size-4.5" />}
           </button>
           {openDetails && (
             <dl className="grid grid-cols-2 gap-y-2 text-cv-caption">
@@ -257,10 +257,10 @@ export function DetailsPanel({ design, onClose, onShare }: { design: DesignSumma
           )}
         </section>
 
-        <section className="rounded-2xl border border-line p-4">
-          <button type="button" onClick={() => setOpenTags((v) => !v)} aria-expanded={openTags} className="flex min-h-11 w-full items-center justify-between text-cv-caption font-semibold text-ink">
+        <section className="rounded-xl border border-line p-4">
+          <button type="button" onClick={() => setOpenTags((v) => !v)} aria-expanded={openTags} className="flex min-h-tap w-full items-center justify-between text-cv-caption font-semibold text-ink">
             แท็ก
-            {openTags ? <ChevronUp aria-hidden className="size-5" /> : <ChevronDown aria-hidden className="size-5" />}
+            {openTags ? <ChevronUp aria-hidden className="size-4.5" /> : <ChevronDown aria-hidden className="size-4.5" />}
           </button>
           {openTags && <TagEditor design={design} />}
         </section>

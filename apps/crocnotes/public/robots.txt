@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://crocwork-crocnotes.crocwork.workers.dev/sitemap.xml

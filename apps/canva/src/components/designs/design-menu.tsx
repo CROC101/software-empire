@@ -63,7 +63,7 @@ export function DesignMenu({ design }: { design: DesignSummary }) {
     fn();
   };
 
-  const item = 'flex min-h-11 w-full items-center gap-3 px-4 text-left text-cv-caption text-ink hover:bg-surface-muted';
+  const item = 'flex min-h-tap w-full items-center gap-3 px-4 text-left text-cv-caption text-ink hover:bg-surface-muted';
 
   return (
     <div className="relative">
@@ -79,11 +79,11 @@ export function DesignMenu({ design }: { design: DesignSummary }) {
           event.stopPropagation();
           setOpen((v) => !v);
         }}
-        className={cx('inline-flex size-9 items-center justify-center rounded-lg text-on-inverse shadow-cv-sm', open ? 'bg-primary' : 'bg-primary/90 hover:bg-primary')}
+        className={cx('inline-flex size-9 items-center justify-center rounded-md pointer-coarse:text-muted pointer-fine:bg-paper pointer-fine:text-paper-ink pointer-fine:shadow-cv-md pointer-fine:hover:bg-(--em-ink-100)', open && 'pointer-fine:bg-(--em-ink-100)')}
       >
-        <Ellipsis aria-hidden className="size-5" />
+        <Ellipsis aria-hidden className="size-4.5" />
       </button>
-      <FloatingPanel open={open} menuRef={menuRef} label={`ตัวเลือกของ ${design.title}`} className="max-h-popover w-72 overflow-y-auto rounded-2xl border border-line bg-surface py-1 shadow-cv-lg">
+      <FloatingPanel open={open} menuRef={menuRef} label={`ตัวเลือกของ ${design.title}`} className="max-h-popover w-72 overflow-y-auto rounded-xl border border-line bg-surface py-1 shadow-cv-lg">
           <div className="border-b border-line px-4 py-3">
             <div className="flex items-center gap-2">
               <p className="truncate text-cv-body font-semibold text-ink">{design.title}</p>
@@ -99,14 +99,14 @@ export function DesignMenu({ design }: { design: DesignSummary }) {
           </div>
           <div className="py-1">
             <button type="button" role="menuitem" className={item} onClick={run(() => window.open(`/design/${design.id}`, '_blank', 'noopener'))}>
-              <ExternalLink aria-hidden className="size-5" /> เปิดในแท็บใหม่
+              <ExternalLink aria-hidden className="size-4.5" /> เปิดในแท็บใหม่
             </button>
             <button type="button" role="menuitem" className={item} onClick={run(() => setDialog('details'))}>
-              <Info aria-hidden className="size-5" /> รายละเอียด
+              <Info aria-hidden className="size-4.5" /> รายละเอียด
             </button>
             {canPublish && (
               <button type="button" role="menuitem" className={item} onClick={run(() => setDialog('publish'))}>
-                <LayoutTemplate aria-hidden className="size-5" /> บันทึกเป็นเทมเพลต
+                <LayoutTemplate aria-hidden className="size-4.5" /> บันทึกเป็นเทมเพลต
               </button>
             )}
           </div>
@@ -119,19 +119,19 @@ export function DesignMenu({ design }: { design: DesignSummary }) {
                 create.mutate({ title: `สำเนาของ ${design.title}`.slice(0, 120), copyFromDesignId: design.id }, { onError: (error) => toast(errorMessage(error), 'error') }),
               )}
             >
-              <Copy aria-hidden className="size-5" /> ทำสำเนา
+              <Copy aria-hidden className="size-4.5" /> ทำสำเนา
             </button>
             <button type="button" role="menuitem" className={item} onClick={run(() => void download())}>
-              <Download aria-hidden className="size-5" /> ดาวน์โหลด (PNG)
+              <Download aria-hidden className="size-4.5" /> ดาวน์โหลด (PNG)
             </button>
           </div>
           {isOwner && (
             <div className="border-t border-line py-1">
               <button type="button" role="menuitem" className={item} onClick={run(() => setDialog('folder'))}>
-                <FolderInput aria-hidden className="size-5" /> ย้ายโฟลเดอร์
+                <FolderInput aria-hidden className="size-4.5" /> ย้ายโฟลเดอร์
               </button>
               <button type="button" role="menuitem" className={item} onClick={run(() => setDialog('share'))}>
-                <UserPlus aria-hidden className="size-5" /> แชร์
+                <UserPlus aria-hidden className="size-4.5" /> แชร์
               </button>
               <button
                 type="button"
@@ -143,7 +143,7 @@ export function DesignMenu({ design }: { design: DesignSummary }) {
                     .catch(() => toast('คัดลอกไม่สำเร็จ', 'error')),
                 )}
               >
-                <Link2 aria-hidden className="size-5" /> คัดลอกลิงก์
+                <Link2 aria-hidden className="size-4.5" /> คัดลอกลิงก์
               </button>
             </div>
           )}
@@ -155,7 +155,7 @@ export function DesignMenu({ design }: { design: DesignSummary }) {
                 className={item}
                 onClick={run(() => update.mutate({ trashed: true }, { onSuccess: () => toast(`ย้าย “${design.title}” ไปถังขยะแล้ว`) }))}
               >
-                <Trash2 aria-hidden className="size-5" /> ย้ายไปที่ถังขยะ
+                <Trash2 aria-hidden className="size-4.5" /> ย้ายไปที่ถังขยะ
               </button>
             </div>
           )}

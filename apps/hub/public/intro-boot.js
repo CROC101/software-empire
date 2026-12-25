@@ -1,11 +1,15 @@
-// First-visit build tour, decided before first paint: home page, first visit ever in this browser (or ?intro),
-// motion allowed.
-// The flag name matches the one BuildTour (@empire/ui) sets when it finishes.
+// First-visit film, decided before first paint: home page, first visit ever in this browser (or ?intro), motion
+// allowed, a browser that can draw it, no data saving, and not on the way to a section of the page.
+// OrbitIntro (@empire/ui) takes over from the class and remembers the visit.
 try {
+  const asked = location.search.includes("intro");
   if (
     location.pathname === "/" &&
-    // ?intro replays it on demand
-    (location.search.includes("intro") || !localStorage.getItem("em-intro-seen")) &&
+    (asked ||
+      (!localStorage.getItem("em-intro-seen") &&
+        !location.hash &&
+        !navigator.connection?.saveData)) &&
+    window.WebGL2RenderingContext &&
     !matchMedia("(prefers-reduced-motion: reduce)").matches
   )
     document.documentElement.classList.add("em-intro");

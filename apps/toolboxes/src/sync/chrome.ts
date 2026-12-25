@@ -4,7 +4,13 @@
  * with the hub and every other tab, and the visit written to this browser's history.
  * Lives in a closed shadow root so the app's CSS cannot reach it, and it cannot reach the app.
  */
-import { currentChoice, resolve, osDark, setThemeChoice, subscribeTheme } from "@empire/core/theme";
+import {
+  choiceFor,
+  currentChoice,
+  resolvedNow,
+  setThemeChoice,
+  subscribeTheme,
+} from "@empire/core/theme";
 import { logVisit } from "@/lib/history";
 
 const match = /^\/(apps|craft)\/([a-z0-9-]+)\//.exec(location.pathname);
@@ -50,7 +56,7 @@ const ARROW = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 
 function keepTheme(kind: string) {
   const apply = () => {
-    const theme = resolve(currentChoice(), osDark());
+    const theme = resolvedNow(currentChoice());
     const root = document.documentElement;
     root.style.colorScheme = theme;
     // /apps read :root[data-theme="dark"] (crocwork.css); craft builds read the dark class
@@ -67,9 +73,9 @@ function keepTheme(kind: string) {
   new MutationObserver(() => {
     const root = document.documentElement;
     const now = root.dataset.theme;
-    if (now === resolve(currentChoice(), osDark())) return;
+    if (now === resolvedNow(currentChoice())) return;
     if (ready && (now === "light" || now === "dark"))
-      setThemeChoice(now, import.meta.env.VITE_COOKIE_DOMAIN);
+      setThemeChoice(choiceFor(now), import.meta.env.VITE_COOKIE_DOMAIN);
     apply();
   }).observe(document.documentElement, { attributeFilter: ["data-theme"] });
 }

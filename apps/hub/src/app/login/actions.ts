@@ -114,6 +114,9 @@ export async function authenticate(_prev: AuthState, formData: FormData): Promis
   if (botCheckFailed(error)) return { email: typed, name, error: BOT_CHECK };
   if (error?.status === 429)
     return { email: typed, name, error: "ส่งอีเมลถี่เกินไป รอสักครู่แล้วลองใหม่" };
+  // the project has sign-ups switched off: retrying cannot help, so say so
+  if (error?.code === "signup_disabled")
+    return { email: typed, name, error: "ตอนนี้ระบบยังปิดรับสมัครสมาชิกใหม่" };
   if (error) return { email: typed, name, error: "สมัครไม่สำเร็จ ลองใหม่อีกครั้ง" };
   // email confirmation on: no session until the emailed code (or link) is used
   if (!data.session) return { email: input.data.email, verify: "signup" };

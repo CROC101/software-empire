@@ -71,7 +71,7 @@ jobs:
           - { app: tarot, kind: spa }
           - { app: stream, kind: spa }
           - { app: versus, kind: spa }
-          - { app: goodnotes, kind: spa }
+          - { app: crocnotes, kind: spa }
           - { app: hardware, kind: spa }
           # Next static export (no server): built like a Next app, shipped like a SPA
           - { app: design, kind: export }
@@ -95,7 +95,7 @@ jobs:
       SITE_TAROT: ${{ vars.SITE_TAROT }}
       SITE_STREAM: ${{ vars.SITE_STREAM }}
       SITE_VERSUS: ${{ vars.SITE_VERSUS }}
-      SITE_GOODNOTES: ${{ vars.SITE_GOODNOTES }}
+      SITE_CROCNOTES: ${{ vars.SITE_CROCNOTES }}
       SITE_HARDWARE: ${{ vars.SITE_HARDWARE }}
       SITE_DESIGN: ${{ vars.SITE_DESIGN }}
       SITE_CROCBYTE: ${{ vars.SITE_CROCBYTE }}
@@ -127,7 +127,7 @@ jobs:
             echo "URL_TAROT=$(url tarot crocwork-tarot)"
             echo "URL_STREAM=$(url stream crocwork-stream)"
             echo "URL_VERSUS=$(url versus crocwork-versus)"
-            echo "URL_GOODNOTES=$(url goodnotes crocwork-goodnotes)"
+            echo "URL_CROCNOTES=$(url crocnotes crocwork-crocnotes)"
             echo "URL_HARDWARE=$(url hardware crocwork-hardware)"
             echo "URL_DESIGN=$(url design crocwork-design)"
             echo "URL_CROCBYTE=$(url crocbyte crocbyte)"
@@ -153,7 +153,7 @@ jobs:
             echo "APP_URL_TAROT=$URL_TAROT"
             echo "APP_URL_STREAM=$URL_STREAM"
             echo "APP_URL_VERSUS=$URL_VERSUS"
-            echo "APP_URL_GOODNOTES=$URL_GOODNOTES"
+            echo "APP_URL_CROCNOTES=$URL_CROCNOTES"
             echo "APP_URL_HARDWARE=$URL_HARDWARE"
             echo "APP_URL_DESIGN=$URL_DESIGN"
             echo "APP_URL_COMMERCE=$URL_COMMERCE"

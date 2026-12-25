@@ -99,7 +99,7 @@ export function QrPanel() {
               role="radio"
               aria-checked={kind === k.key}
               onClick={() => setKind(k.key)}
-              className={cx('min-h-10 rounded-full px-3 text-cv-caption', kind === k.key ? 'bg-primary text-on-inverse' : 'bg-surface-muted text-ink hover:bg-line')}
+              className={cx('min-h-tap rounded-full px-3 text-cv-caption', kind === k.key ? 'bg-primary text-on-inverse' : 'bg-surface-muted text-ink hover:bg-line')}
             >
               {k.label}
             </button>
@@ -145,11 +145,11 @@ export function QrPanel() {
               </select>
             )}
           </FormField>
-          <label className="flex min-h-10 items-center gap-3 text-cv-caption text-ink">
+          <label className="flex min-h-tap items-center gap-3 text-cv-caption text-ink">
             <input type="checkbox" checked={solidBg} onChange={(e) => setSolidBg(e.target.checked)} className="size-5 accent-primary" />
             พื้นขาว (ปิด = โปร่งใส)
           </label>
-          <div ref={holder} className="flex aspect-square items-center justify-center rounded-xl bg-surface-muted p-4 text-ink">
+          <div ref={holder} className="flex aspect-square items-center justify-center rounded-lg bg-surface-muted p-4 text-ink">
             {payload && !tooLong ? (
               <QRCodeSVG value={payload} level={level} size={256} marginSize={solidBg ? 2 : 0} bgColor={solidBg ? 'rgb(255 255 255)' : 'transparent'} fgColor="currentColor" className="h-full w-full" title={`QR: ${payload}`} />
             ) : (
@@ -294,13 +294,13 @@ function PaletteTab() {
             type="button"
             aria-pressed={kind === h.key}
             onClick={() => setKind(h.key)}
-            className={cx('min-h-10 rounded-lg px-2 text-cv-caption text-ink ring-1 ring-line hover:bg-surface-muted', kind === h.key && 'bg-primary-soft ring-2 ring-primary')}
+            className={cx('min-h-tap rounded-lg px-2 text-cv-caption text-ink ring-1 ring-line hover:bg-surface-muted', kind === h.key && 'bg-primary-soft ring-2 ring-primary')}
           >
             {h.label}
           </button>
         ))}
       </div>
-      <div className="flex overflow-hidden rounded-xl ring-1 ring-line">
+      <div className="flex overflow-hidden rounded-lg ring-1 ring-line">
         {palette.map((c) => (
           <span key={c} className="h-16 flex-1" style={{ background: c }} title={c} />
         ))}
@@ -336,11 +336,11 @@ function GradientTab() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="h-24 rounded-xl ring-1 ring-line" style={{ background: gradient }} />
+      <div className="h-24 rounded-lg ring-1 ring-line" style={{ background: gradient }} />
       <Swatches label="สีหลัก" value={base} onChange={setBase} />
       <RangeField label="ความต่างของเฉด" value={spread} min={10} max={180} suffix="°" onChange={setSpread} />
       <RangeField label="ทิศทาง" value={angle} min={0} max={359} suffix="°" onChange={setAngle} />
-      <label className="flex min-h-10 items-center gap-3 text-cv-caption text-ink">
+      <label className="flex min-h-tap items-center gap-3 text-cv-caption text-ink">
         <input type="checkbox" checked={three} onChange={(e) => setThree(e.target.checked)} className="size-5 accent-primary" />
         ไล่ 3 สี
       </label>
@@ -413,7 +413,7 @@ function CalendarTab() {
           )}
         </FormField>
       </div>
-      <label className="flex min-h-10 items-center gap-3 text-cv-caption text-ink">
+      <label className="flex min-h-tap items-center gap-3 text-cv-caption text-ink">
         <input type="checkbox" checked={mondayFirst} onChange={(e) => setMondayFirst(e.target.checked)} className="size-5 accent-primary" />
         เริ่มสัปดาห์วันจันทร์
       </label>

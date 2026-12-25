@@ -14,7 +14,7 @@ const nextConfig: NextConfig = {
           { key: "Content-Security-Policy", value: contentSecurityPolicy },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" },
           // HTTPS only for two years; this window is never framed by or opened into another site's
           // (only /admin/live frames our own pages)
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },

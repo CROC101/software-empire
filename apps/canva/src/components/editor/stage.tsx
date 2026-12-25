@@ -1,6 +1,8 @@
 
 import { LayoutGrid, Maximize } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { subscribeTheme } from '@empire/core/theme';
 import { FloatingPanel, useAnchoredMenu } from '@/components/base/floating';
 import { useToast } from '@/components/base/primitives';
 import { cssFamily } from '@/lib/editor/fonts';
@@ -42,13 +44,14 @@ import { previewLength, previewMotion } from '@/lib/editor/animation';
 import { gifRedrawDelay, withGifClock } from '@/lib/editor/gif-player';
 import { CURSOR_IDLE_MS, sendCursor, usePresence } from '@/lib/editor/presence';
 import { brushStyle, drawFrameEditGhost, drawPage, getImage, pageGifSources, strokeFreehand, subscribeImageReady } from '@/lib/editor/render';
+import { measure } from '@/lib/editor/ruler';
 import { snapRect, type Guide } from '@/lib/editor/snapping';
 import { tableCellAt, tableCellCorners } from '@/lib/editor/table-render';
 import { activeCell, useTableUi } from '@/lib/editor/table-ui';
 import { brushWidth, canEditDoc, cloneElements, currentPage, selectionBox, useEditor, type DrawBrush } from '@/lib/editor/store';
 import { pageSizeOf, type CanvasElement, type ImageElement, type Page, type PathElement, type TextElement } from '@/lib/editor/types';
 import { useEditorUi } from '@/lib/editor/ui-store';
-import { animateViewport, cancelViewportAnimation, clampZoom, fitRect, setStageSize, stageSize, wheelPixels, wheelZoomFactor, zoomBy } from '@/lib/editor/viewport';
+import { animateViewport, cancelViewportAnimation, clampZoom, fitRect, setStageSize, stageSize, viewportTarget, wheelPixels, wheelZoomFactor, zoomBy } from '@/lib/editor/viewport';
 import { FileDropOverlay, dragHasFiles, imageUrlFrom, originFrom, useFileImport } from './file-import';
 import { TableCellEditor } from './table-editor';
 
@@ -64,7 +67,9 @@ export { clampZoom } from '@/lib/editor/viewport';
 ///   ส่วนอื่น (ไม้บรรทัด กล่องแก้ข้อความ หมุดความคิดเห็น) จึงทำงานเหมือนเดิม
 /// - เมื่อหน้าที่เปิดเปลี่ยน (หรือหน้าถูกย้าย) ผืนผ้าใบชดเชย `pan` ให้กล้องอยู่ที่เดิมในพิกัดโลก — ภาพบนจอไม่กระโดด
 
-const HANDLE_SIZE = 10;
+/// นิ้วจับยากกว่าเมาส์ จุดจับจึงใหญ่ขึ้นและรับแตะกว้างขึ้น
+const COARSE = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+const GRAB = COARSE ? 18 : 10;
 const ROTATE_OFFSET = 28;
 const SNAP_PX = 6;
 const MIN_SIZE = 4;
@@ -171,6 +176,8 @@ export function Stage() {
   const toast = useToast();
   const fitted = useRef<string | null>(null);
   const sizeRef = useRef(size);
+  /// ขนาดและมุมซ้ายบน (พิกัดจอ) ของพื้นที่วาดครั้งล่าสุด
+  const place = useRef({ width: 0, height: 0, left: 0, top: 0 });
   /// ตำแหน่งเมาส์ล่าสุด (พิกัดหน้า) — ใช้วาดวงยางลบ
   const hover = useRef<Point | null>(null);
   /// ใช้วาดเฟรมถัดไประหว่างเล่นตัวอย่างแอนิเมชัน (อ้างถึง draw ล่าสุดโดยไม่ต้องอ้างตัวเอง)
@@ -302,8 +309,11 @@ export function Stage() {
     const page = state.doc.pages[activeIndex];
     const origin = activeOrigin();
     const { zoom, pan } = state;
-    const primary = cssVar('--cv-color-primary', 'rgb(0 76 153)');
-    const ink = cssVar('--cv-color-ink', 'rgb(15 23 42)');
+    const accent = cssVar('--cv-color-accent', 'blue');
+    const ink = cssVar('--cv-color-text', 'black');
+    const onInk = cssVar('--cv-color-text-inverse', 'white');
+    const pencil = cssVar('--cv-color-text-muted', 'gray');
+    const font = cssVar('--cv-font-body', 'system-ui, sans-serif');
     const stageColor = cssVar('--cv-color-stage', 'rgb(235 236 240)');
     const g = gesture.current;
     const screenOf = (i: number): Point => ({ x: pan.x + (layout.rects[i].x - origin.x) * zoom, y: pan.y + (layout.rects[i].y - origin.y) * zoom });
@@ -339,10 +349,15 @@ export function Stage() {
       // หน้า (พิกัดของหน้านั้น)
       ctx.setTransform(dpr * zoom, 0, 0, dpr * zoom, dpr * s.x, dpr * s.y);
       ctx.save();
-      ctx.shadowColor = 'rgba(15, 23, 42, 0.15)';
-      ctx.shadowBlur = 24 / zoom;
       ctx.fillStyle = 'rgb(255 255 255)';
-      ctx.fillRect(0, 0, r.width, r.height);
+      // แสงมาจากขวาบน: เงาชิดกระดาษหนึ่งชั้น เงานุ่มอีกชั้น (หน่วยของเงาคือพิกเซลจอ ไม่ตามซูม)
+      for (const [blur, x, y, alpha] of [[22, -5, 9, 0.12], [2, 0, 1, 0.16]]) {
+        ctx.shadowColor = `rgb(0 0 0 / ${alpha})`;
+        ctx.shadowBlur = blur * dpr;
+        ctx.shadowOffsetX = x * dpr;
+        ctx.shadowOffsetY = y * dpr;
+        ctx.fillRect(0, 0, r.width, r.height);
+      }
       ctx.restore();
 
       if (!pg.background) drawChecker(ctx, r.width, r.height, zoom);
@@ -404,13 +419,8 @@ export function Stage() {
 
     if (multi) {
       const danger = cssVar('--cv-color-danger-text', 'rgb(185 28 28)');
-      const font = cssVar('--cv-font-body', 'system-ui, sans-serif');
 
-      labelRects.current = drawPageLabels(ctx, state.doc.pages, visible, screenOf, layout.mode, activeIndex, { primary, ink, font });
-
-      const a = screenOf(activeIndex);
-
-      outline(ctx, rectCorners({ x: a.x, y: a.y, width: layout.rects[activeIndex].width * zoom, height: layout.rects[activeIndex].height * zoom }), primary, [], 2);
+      labelRects.current = drawPageLabels(ctx, state.doc.pages, visible, screenOf, layout.mode, activeIndex, { accent, ink, onInk, font });
 
       const target = g.kind === 'move' && g.moved ? g.cross : null;
 
@@ -421,10 +431,10 @@ export function Stage() {
 
         ctx.save();
         ctx.globalAlpha = 0.1;
-        ctx.fillStyle = blocked ? danger : primary;
+        ctx.fillStyle = blocked ? danger : accent;
         ctx.fillRect(box.x, box.y, box.width, box.height);
         ctx.restore();
-        outline(ctx, rectCorners(box), blocked ? danger : primary, [8, 5], 3);
+        outline(ctx, rectCorners(box), blocked ? danger : accent, [8, 5], 3);
       }
     } else {
       labelRects.current = [];
@@ -442,18 +452,20 @@ export function Stage() {
     // ส่วนควบคุม (พิกัดจอ)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const guide = 'rgb(236 72 153)';
+    const sheet = screenOf(activeIndex);
+
+    cropMarks(ctx, { ...sheet, width: layout.rects[activeIndex].width * zoom, height: layout.rects[activeIndex].height * zoom }, multi ? accent : pencil);
+
     const selected = page.elements.filter((el) => state.selection.includes(el.id));
 
     for (const el of selected) {
-      outline(ctx, corners(el).map(toScreen), primary, el.locked ? [4, 4] : []);
+      outline(ctx, corners(el).map(toScreen), accent, el.locked ? [4, 4] : []);
     }
 
     // ผู้ร่วมงานแบบสด: กรอบของชิ้นที่แต่ละคนเลือก (เส้นประสีของคนนั้น) และเคอร์เซอร์พร้อมป้ายชื่อ
     const live = usePresence.getState();
 
     if (live.status === 'live') {
-      const font = cssVar('--cv-font-body', 'system-ui, sans-serif');
       const now = Date.now();
 
       for (const [peerId, ids] of Object.entries(live.selections)) {
@@ -521,12 +533,12 @@ export function Stage() {
           if (k === 0) ctx.moveTo(p.x, p.y);
           else ctx.lineTo(p.x, p.y);
         }
-        ctx.strokeStyle = primary;
+        ctx.strokeStyle = accent;
         ctx.lineWidth = 2;
         ctx.setLineDash([6, 5]);
         ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = primary;
+        ctx.fillStyle = accent;
         ctx.beginPath();
         ctx.arc(end.x, end.y, 5, 0, Math.PI * 2);
         ctx.fill();
@@ -545,12 +557,12 @@ export function Stage() {
 
         ctx.save();
         ctx.globalAlpha = 0.12;
-        ctx.fillStyle = primary;
+        ctx.fillStyle = accent;
         ctx.beginPath();
         pts.forEach((pt, i) => (i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
         ctx.fill();
         ctx.restore();
-        outline(ctx, pts, primary, []);
+        outline(ctx, pts, accent, []);
       }
     }
 
@@ -558,9 +570,9 @@ export function Stage() {
     const single = selected.length === 1 ? selected[0] : null;
 
     if (editingFrame && frameEdit) {
-      outline(ctx, cellCorners(editingFrame, frameEdit.cell).map(toScreen), primary, [], 2.5);
+      outline(ctx, cellCorners(editingFrame, frameEdit.cell).map(toScreen), accent, [], 2.5);
     } else if (single?.type === 'grid' && ui.frameCell?.id === single.id) {
-      outline(ctx, cellCorners(single, ui.frameCell.cell).map(toScreen), primary, [], 2.5);
+      outline(ctx, cellCorners(single, ui.frameCell.cell).map(toScreen), accent, [], 2.5);
     }
 
     const drop = dropTarget.current;
@@ -570,44 +582,42 @@ export function Stage() {
       const pts = cellCorners(dropEl, drop.cell).map(toScreen);
 
       ctx.save();
-      ctx.fillStyle = 'rgba(0, 76, 153, 0.18)';
+      ctx.fillStyle = accent;
+      ctx.globalAlpha = 0.18;
       ctx.beginPath();
       pts.forEach((pt, i) => (i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
       ctx.closePath();
       ctx.fill();
       ctx.restore();
-      outline(ctx, pts, primary, [6, 4], 2.5);
+      outline(ctx, pts, accent, [6, 4], 2.5);
     }
 
     if (single && !single.locked && state.editingTextId !== single.id && frameEdit?.id !== single.id) {
-      drawHandles(ctx, selected[0], toScreen, primary);
+      drawHandles(ctx, selected[0], toScreen, accent);
     } else if (selected.length > 1) {
       const box = selectionBox(page, state.selection)!;
 
-      outline(ctx, rectCorners(box).map(toScreen), primary, [6, 4]);
+      outline(ctx, rectCorners(box).map(toScreen), accent, [6, 4]);
     }
 
-    ctx.strokeStyle = guide;
-    ctx.lineWidth = 1;
-
     for (const gd of state.guides) {
-      ctx.beginPath();
+      const at = (along: number) => toScreen(gd.axis === 'x' ? { x: gd.at, y: along } : { x: along, y: gd.at });
 
-      if (gd.axis === 'x') {
-        const a = toScreen({ x: gd.at, y: gd.from });
-        const b = toScreen({ x: gd.at, y: gd.to });
+      snapLine(ctx, at(gd.from), at(gd.to), gd.axis, accent);
+    }
 
-        ctx.moveTo(Math.round(a.x) + 0.5, a.y);
-        ctx.lineTo(Math.round(b.x) + 0.5, b.y);
-      } else {
-        const a = toScreen({ x: gd.from, y: gd.at });
-        const b = toScreen({ x: gd.to, y: gd.at });
+    // ตัวเลขใต้ชิ้นงานตอนลาก ปรับขนาด และหมุน
+    if (ui.handling && selected.length > 0 && g.kind !== 'none') {
+      const box = selectionBox(page, state.selection)!;
+      const a = toScreen(box);
+      const text =
+        g.kind === 'rotate'
+          ? `${Math.round(selected[0].rotation)}°`
+          : g.kind === 'resize'
+            ? `${measure(selected[0].width, ui.rulerUnit)} × ${measure(selected[0].height, ui.rulerUnit)}`
+            : `${measure(box.x, ui.rulerUnit)}, ${measure(box.y, ui.rulerUnit)}`;
 
-        ctx.moveTo(a.x, Math.round(a.y) + 0.5);
-        ctx.lineTo(b.x, Math.round(b.y) + 0.5);
-      }
-
-      ctx.stroke();
+      readout(ctx, text, a.x + (box.width * zoom) / 2, a.y + box.height * zoom, sizeRef.current, { ink, onInk, font });
     }
 
     const imageErase = ui.imageErase;
@@ -620,7 +630,7 @@ export function Stage() {
       ctx.arc(c.x, c.y, radius * zoom, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
       ctx.fill();
-      ctx.strokeStyle = 'rgb(100 116 139)';
+      ctx.strokeStyle = ink;
       ctx.lineWidth = 1;
       ctx.stroke();
     }
@@ -629,9 +639,12 @@ export function Stage() {
       const m = marquee.current;
       const a = toScreen({ x: m.x, y: m.y });
 
-      ctx.fillStyle = 'rgba(0, 76, 153, 0.08)';
-      ctx.strokeStyle = primary;
+      ctx.fillStyle = accent;
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 1;
+      ctx.globalAlpha = 0.1;
       ctx.fillRect(a.x, a.y, m.width * zoom, m.height * zoom);
+      ctx.globalAlpha = 1;
       ctx.strokeRect(a.x + 0.5, a.y + 0.5, m.width * zoom, m.height * zoom);
     }
   }, [toScreen, getLayout, activeOrigin, viewWorld]);
@@ -658,7 +671,8 @@ export function Stage() {
     const observer = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
 
-      setSize({ width: Math.floor(width), height: Math.floor(height) });
+      // วาดใหม่ก่อนเฟรมนี้ขึ้นจอ ภาพจะได้ไม่ยืดหรือกะพริบตอนแผงเปิด
+      flushSync(() => setSize({ width: Math.floor(width), height: Math.floor(height) }));
     });
 
     observer.observe(wrap);
@@ -666,7 +680,7 @@ export function Stage() {
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const canvas = canvasRef.current;
 
     sizeRef.current = size;
@@ -684,13 +698,28 @@ export function Stage() {
     // ซูมพอดีจอเมื่อเปิดงานใหม่หรือเปลี่ยนขนาดผืนผ้าใบ
     const key = `${state.designId}:${state.width}x${state.height}`;
 
+    const box = wrapRef.current!.getBoundingClientRect();
+    const was = place.current;
+
+    place.current = { ...size, left: box.left, top: box.top };
+
     if (fitted.current !== key) {
       fitted.current = key;
       fitToScreen(size);
+    } else if (was.width > 0) {
+      // แผงหรือแถบเปิดปิด: งานอยู่ที่เดิมบนจอ ถ้ายังเป็นมุมมองพอดีจออยู่ก็ขยับให้พอดีกับที่ที่เหลือ
+      const fit = fitOf(was);
+      const target = viewportTarget();
+      const untouched = Math.abs(fit.zoom - target.zoom) < 0.001 && Math.hypot(fit.pan.x - target.pan.x, fit.pan.y - target.pan.y) < 1;
+
+      state.setViewport(state.zoom, { x: state.pan.x + was.left - box.left, y: state.pan.y + was.top - box.top });
+      if (untouched) fitToScreen(size, Math.max(Math.abs(was.width - size.width), Math.abs(was.height - size.height)) > 120);
     }
 
-    requestDraw();
-  }, [size, requestDraw]);
+    draw();
+  }, [size, draw]);
+
+  useEffect(() => subscribeTheme(requestDraw), [requestDraw]);
 
   /// เลื่อนมุมมองไปหาหน้าที่ถูกเปิดจากที่อื่น (แถบภาพย่อ ลิงก์ ?page= ย้อนกลับ) ถ้ามองเห็นไม่ถึงครึ่ง
   const revealPage = useCallback(
@@ -826,14 +855,14 @@ export function Stage() {
       const up = rotatePoint({ x: c.x, y: el.y - ROTATE_OFFSET / zoom }, c, el.rotation);
       const rotateScreen = toScreen(up);
 
-      if (Math.hypot(screen.x - rotateScreen.x, screen.y - rotateScreen.y) <= HANDLE_SIZE) return 'rotate';
+      if (Math.hypot(screen.x - rotateScreen.x, screen.y - rotateScreen.y) <= GRAB) return 'rotate';
 
       for (const handle of visibleHandles(el, zoom)) {
         const anchorPoint = HANDLE_ANCHOR[handle];
         const local = { x: el.x + anchorPoint.x * el.width, y: el.y + anchorPoint.y * el.height };
         const p = toScreen(rotatePoint(local, c, el.rotation));
 
-        if (Math.abs(screen.x - p.x) <= HANDLE_SIZE && Math.abs(screen.y - p.y) <= HANDLE_SIZE) return handle;
+        if (Math.abs(screen.x - p.x) <= GRAB && Math.abs(screen.y - p.y) <= GRAB) return handle;
       }
 
       return null;
@@ -1236,6 +1265,7 @@ export function Stage() {
 
       if (!g.moved && Math.hypot(dx, dy) * state.zoom < 3) return;
       if (!g.moved && g.duplicate) duplicateForDrag(g);
+      holdOn();
 
       g.moved = true;
 
@@ -1319,6 +1349,8 @@ export function Stage() {
     }
 
     if (g.kind === 'resize') {
+      holdOn();
+
       const p = toPage(input.clientX, input.clientY);
       // Shift = สลับการล็อกสัดส่วน (มุม) · Alt = ย่อขยายจากกึ่งกลาง
       const next = resizeRect(g.start, g.handle, p, {
@@ -1348,6 +1380,8 @@ export function Stage() {
       const el = currentPage(state).elements.find((e) => e.id === g.id);
 
       if (!el) return;
+
+      holdOn();
 
       let rotation = normalizeAngle(g.startRotation + angleFromCenter(center(el), p) - g.startAngle);
 
@@ -1966,8 +2000,8 @@ export function Stage() {
         role="img"
         aria-label={
           pagesLayout === 'single'
-            ? 'ผืนผ้าใบ — ใช้แผงเลเยอร์เพื่อเลือกชิ้นงานด้วยคีย์บอร์ด'
-            : 'ผืนผ้าใบ แสดงทุกหน้า — คลิกหน้าเพื่อเปิด ลากชิ้นงานไปวางบนหน้าอื่นเพื่อย้าย · ใช้แผงเลเยอร์เพื่อเลือกชิ้นงานด้วยคีย์บอร์ด'
+            ? 'ผืนผ้าใบ ใช้แผงเลเยอร์เพื่อเลือกชิ้นงานด้วยคีย์บอร์ด'
+            : 'ผืนผ้าใบ แสดงทุกหน้า คลิกหน้าเพื่อเปิด ลากชิ้นงานไปวางบนหน้าอื่นเพื่อย้าย ใช้แผงเลเยอร์เพื่อเลือกชิ้นงานด้วยคีย์บอร์ด'
         }
         tabIndex={0}
         style={{ width: size.width, height: size.height, cursor, filter: visionSim ? `url(#csc-vision-${visionSim})` : undefined }}
@@ -2011,11 +2045,11 @@ function BoardToolbar() {
   };
 
   return (
-    <div className="absolute top-3 left-3 z-10 flex items-center gap-1 rounded-xl border border-line bg-surface p-1 shadow-cv-md">
+    <div className="absolute top-3 left-3 z-10 flex items-center gap-1 rounded-lg border border-line bg-surface p-1 shadow-cv-md">
       <button
         type="button"
         onClick={() => fitView()}
-        className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2.5 text-cv-caption font-medium text-ink hover:bg-surface-muted"
+        className="inline-flex min-h-tap items-center gap-1.5 rounded-lg px-2.5 text-cv-caption font-medium text-ink hover:bg-surface-muted"
       >
         <Maximize aria-hidden className="size-4" />
         ดูทุกหน้า
@@ -2028,17 +2062,17 @@ function BoardToolbar() {
             aria-haspopup="menu"
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2.5 text-cv-caption font-medium text-ink hover:bg-surface-muted"
+            className="inline-flex min-h-tap items-center gap-1.5 rounded-lg px-2.5 text-cv-caption font-medium text-ink hover:bg-surface-muted"
           >
             <LayoutGrid aria-hidden className="size-4" />
             จัดเรียงอัตโนมัติ
           </button>
-          <FloatingPanel open={open} menuRef={menuRef} label="จัดเรียงอัตโนมัติ" className="w-64 rounded-xl border border-line bg-surface py-1.5 shadow-cv-lg">
-            <button type="button" role="menuitem" onClick={() => arrange('row')} className="flex min-h-10 w-full flex-col items-start px-3 py-1.5 text-left hover:bg-surface-muted">
+          <FloatingPanel open={open} menuRef={menuRef} label="จัดเรียงอัตโนมัติ" className="w-64 rounded-lg border border-line bg-surface py-1.5 shadow-cv-lg">
+            <button type="button" role="menuitem" onClick={() => arrange('row')} className="flex min-h-tap w-full flex-col items-start px-3 py-1.5 text-left hover:bg-surface-muted">
               <span className="text-cv-caption font-medium text-ink">เรียงเป็นแถวเดียว</span>
               <span className="text-cv-caption text-muted">ตามลำดับหน้า จากซ้ายไปขวา</span>
             </button>
-            <button type="button" role="menuitem" onClick={() => arrange('grid')} className="flex min-h-10 w-full flex-col items-start px-3 py-1.5 text-left hover:bg-surface-muted">
+            <button type="button" role="menuitem" onClick={() => arrange('grid')} className="flex min-h-tap w-full flex-col items-start px-3 py-1.5 text-left hover:bg-surface-muted">
               <span className="text-cv-caption font-medium text-ink">เรียงเป็นตาราง</span>
               <span className="text-cv-caption text-muted">ตามลำดับหน้า ทีละแถว</span>
             </button>
@@ -2096,7 +2130,7 @@ function TextEditor({ id }: { id: string }) {
       }}
       onBlur={() => useEditor.getState().setEditingText(null)}
       spellCheck={false}
-      className="absolute resize-none overflow-hidden border-0 bg-transparent p-0 outline-2 outline-primary"
+      className="absolute resize-none overflow-hidden border-0 bg-transparent p-0 outline-2 outline-accent"
       style={{
         left: pan.x + element.x * zoom,
         top: pan.y + element.y * zoom,
@@ -2127,14 +2161,37 @@ export function isTyping(target: EventTarget | null): boolean {
   return Boolean(el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable));
 }
 
-/// ซูมให้หน้าที่เปิดอยู่พอดีพื้นที่ (เว้นขอบ) · animate = เลื่อนไปแบบนุ่มนวล
+/// มุมมองที่หน้าที่เปิดอยู่พอดีพื้นที่ (เว้นขอบเท่ากับ --ed-margin)
+function fitOf(area: { width: number; height: number }) {
+  const { width, height } = useEditor.getState();
+
+  return fitRect({ x: 0, y: 0, width, height }, area, area.width < 640 ? 24 : 56);
+}
+
+/// ระหว่างที่มือยังจับชิ้นงานอยู่ แถบลอยหลบไปแล้วแสดงตัวเลขแทน
+function holdOn() {
+  const ui = useEditorUi.getState();
+
+  if (ui.handling) return;
+
+  const off = () => {
+    ui.set({ handling: false });
+    window.removeEventListener('pointerup', off);
+    window.removeEventListener('pointercancel', off);
+  };
+
+  ui.set({ handling: true });
+  window.addEventListener('pointerup', off);
+  window.addEventListener('pointercancel', off);
+}
+
+/// ซูมให้หน้าที่เปิดอยู่พอดีพื้นที่ · animate = เลื่อนไปแบบนุ่มนวล
 export function fitToScreen(area: { width: number; height: number }, animate = false) {
   const state = useEditor.getState();
 
   if (area.width === 0 || area.height === 0) return;
 
-  const margin = area.width < 640 ? 24 : 56;
-  const { zoom, pan } = fitRect({ x: 0, y: 0, width: state.width, height: state.height }, area, margin);
+  const { zoom, pan } = fitOf(area);
 
   if (animate) animateViewport(zoom, pan);
   else state.setViewport(zoom, pan);
@@ -2173,7 +2230,7 @@ function drawPageLabels(
   screenOf: (i: number) => Point,
   mode: PagesLayout,
   activeIndex: number,
-  colors: { primary: string; ink: string; font: string },
+  colors: { accent: string; ink: string; onInk: string; font: string },
 ): LabelHit[] {
   const hits: LabelHit[] = [];
 
@@ -2196,23 +2253,23 @@ function drawPageLabels(
       const r = 15;
       const cy = s.y - 10 - r;
 
-      ctx.fillStyle = active ? colors.primary : colors.ink;
+      ctx.fillStyle = active ? colors.accent : colors.ink;
       ctx.beginPath();
       ctx.arc(s.x + r, cy, r, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = 'rgb(255 255 255)';
-      ctx.font = `700 15px ${colors.font}`;
+      ctx.fillStyle = colors.onInk;
+      ctx.font = `600 14px ${colors.font}`;
       ctx.textAlign = 'center';
       ctx.fillText(String(i + 1), s.x + r, cy + 1);
       ctx.textAlign = 'left';
       ctx.font = `${active ? 600 : 500} 14px ${colors.font}`;
-      ctx.fillStyle = active ? colors.primary : colors.ink;
+      ctx.fillStyle = active ? colors.accent : colors.ink;
       ctx.fillText(text, s.x + r * 2 + 8, cy);
       hits.push({ index: i, x: s.x - 4, y: cy - r - 4, width: r * 2 + 16 + textWidth, height: r * 2 + 8 });
     } else {
       const cy = s.y - 14;
 
-      ctx.fillStyle = active ? colors.primary : colors.ink;
+      ctx.fillStyle = active ? colors.accent : colors.ink;
       ctx.fillText(text, s.x, cy);
       hits.push({ index: i, x: s.x - 4, y: cy - 12, width: textWidth + 8, height: 24 });
     }
@@ -2277,15 +2334,98 @@ function rectCorners(r: Rect): Point[] {
   ];
 }
 
+/// เส้นรอบชิ้นงาน มีขอบขาวบาง ๆ รองไว้ให้เห็นชัดบนงานทุกสี
 function outline(ctx: CanvasRenderingContext2D, pts: Point[], color: string, dash: number[], width = 1.5) {
   ctx.save();
-  ctx.strokeStyle = color;
-  ctx.lineWidth = width;
   ctx.setLineDash(dash);
   ctx.beginPath();
   pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
   ctx.closePath();
+  stroke(ctx, color, width);
+  ctx.restore();
+}
+
+function stroke(ctx: CanvasRenderingContext2D, color: string, width: number) {
+  ctx.strokeStyle = 'rgb(255 255 255 / 0.8)';
+  ctx.lineWidth = width + 2;
   ctx.stroke();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.stroke();
+}
+
+/// รอยตัดที่มุมทั้งสี่ของหน้าที่เปิดอยู่ (พิกัดจอ)
+function cropMarks(ctx: CanvasRenderingContext2D, box: Rect, color: string) {
+  const near = 6;
+  const far = 18;
+
+  ctx.save();
+  ctx.beginPath();
+
+  for (const [x, sx] of [[Math.round(box.x) + 0.5, -1], [Math.round(box.x + box.width) - 0.5, 1]]) {
+    for (const [y, sy] of [[Math.round(box.y) + 0.5, -1], [Math.round(box.y + box.height) - 0.5, 1]]) {
+      ctx.moveTo(x, y + sy * near);
+      ctx.lineTo(x, y + sy * far);
+      ctx.moveTo(x + sx * near, y);
+      ctx.lineTo(x + sx * far, y);
+    }
+  }
+
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.restore();
+}
+
+/// เส้นที่บอกว่าชิ้นงานตรงกับอะไร ปลายทั้งสองมีขีดปิดแบบเส้นบอกระยะ
+function snapLine(ctx: CanvasRenderingContext2D, a: Point, b: Point, axis: 'x' | 'y', color: string) {
+  const cap = 4;
+
+  ctx.save();
+  ctx.beginPath();
+
+  if (axis === 'x') {
+    const x = Math.round(a.x) + 0.5;
+
+    ctx.moveTo(x, a.y);
+    ctx.lineTo(x, b.y);
+    for (const y of [a.y, b.y]) {
+      ctx.moveTo(x - cap, y);
+      ctx.lineTo(x + cap, y);
+    }
+  } else {
+    const y = Math.round(a.y) + 0.5;
+
+    ctx.moveTo(a.x, y);
+    ctx.lineTo(b.x, y);
+    for (const x of [a.x, b.x]) {
+      ctx.moveTo(x, y - cap);
+      ctx.lineTo(x, y + cap);
+    }
+  }
+
+  stroke(ctx, color, 1);
+  ctx.restore();
+}
+
+/// ป้ายตัวเลขใต้กรอบ (x = กึ่งกลาง, bottom = ขอบล่างของกรอบ) ไม่หลุดออกนอกพื้นที่วาด
+function readout(ctx: CanvasRenderingContext2D, text: string, x: number, bottom: number, area: { width: number; height: number }, colors: { ink: string; onInk: string; font: string }) {
+  ctx.save();
+  ctx.font = `500 12px ${colors.font}`;
+
+  const width = Math.ceil(ctx.measureText(text).width) + 14;
+  const height = 22;
+  const left = Math.round(Math.min(Math.max(x - width / 2, 8), area.width - width - 8));
+  const top = Math.round(Math.min(Math.max(bottom + 12, 8), area.height - height - 8));
+
+  ctx.fillStyle = colors.ink;
+  ctx.beginPath();
+  ctx.roundRect(left, top, width, height, 4);
+  ctx.fill();
+  ctx.fillStyle = colors.onInk;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, left + width / 2, top + height / 2 + 0.5);
   ctx.restore();
 }
 
@@ -2299,37 +2439,48 @@ function visibleHandles(el: CanvasElement, zoom: number): Handle[] {
   return small ? ['nw', 'ne', 'se', 'sw'] : HANDLES;
 }
 
+/// มุมเป็นสี่เหลี่ยมเล็ก ขอบเป็นแท่งสั้น หมุนตามชิ้นงาน · ก้านด้านบนไว้หมุน
 function drawHandles(ctx: CanvasRenderingContext2D, el: CanvasElement, toScreen: (p: Point) => Point, color: string) {
   const { zoom } = useEditor.getState();
   const c = center(el);
+  const at = (x: number, y: number) => toScreen(rotatePoint({ x, y }, c, el.rotation));
+  const big = COARSE ? 1.5 : 1;
+  const edge = at(c.x, el.y);
+  const knob = at(c.x, el.y - ROTATE_OFFSET / zoom);
 
   ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(edge.x, edge.y);
+  ctx.lineTo(knob.x, knob.y);
+  stroke(ctx, color, 1);
   ctx.fillStyle = 'rgb(255 255 255)';
-  ctx.strokeStyle = color;
   ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(knob.x, knob.y, 5.5 * big, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(knob.x, knob.y, 1.75 * big, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgb(255 255 255)';
 
   for (const handle of visibleHandles(el, zoom)) {
     const anchor = HANDLE_ANCHOR[handle];
-    const p = toScreen(rotatePoint({ x: el.x + anchor.x * el.width, y: el.y + anchor.y * el.height }, c, el.rotation));
+    const p = at(el.x + anchor.x * el.width, el.y + anchor.y * el.height);
+    const [w, h] = handle.length === 2 ? [9, 9] : handle === 'n' || handle === 's' ? [16, 6] : [6, 16];
 
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate((el.rotation * Math.PI) / 180);
+    ctx.scale(big, big);
     ctx.beginPath();
-    ctx.arc(p.x, p.y, HANDLE_SIZE / 2 + 1, 0, Math.PI * 2);
+    ctx.roundRect(-w / 2, -h / 2, w, h, handle.length === 2 ? 1.5 : 3);
     ctx.fill();
     ctx.stroke();
+    ctx.restore();
   }
 
-  // จุดหมุน
-  const top = toScreen(rotatePoint({ x: c.x, y: el.y }, c, el.rotation));
-  const knob = toScreen(rotatePoint({ x: c.x, y: el.y - ROTATE_OFFSET / zoom }, c, el.rotation));
-
-  ctx.beginPath();
-  ctx.moveTo(top.x, top.y);
-  ctx.lineTo(knob.x, knob.y);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(knob.x, knob.y, HANDLE_SIZE / 2 + 2, 0, Math.PI * 2);
-  ctx.fillStyle = color;
-  ctx.fill();
   ctx.restore();
 }
 
@@ -2337,7 +2488,7 @@ function drawChecker(ctx: CanvasRenderingContext2D, width: number, height: numbe
   const cell = 12 / zoom;
 
   ctx.save();
-  ctx.fillStyle = 'rgb(226 232 240)';
+  ctx.fillStyle = 'rgb(0 0 0 / 0.08)';
 
   for (let y = 0; y < height; y += cell) {
     for (let x = (Math.floor(y / cell) % 2) * cell; x < width; x += cell * 2) {

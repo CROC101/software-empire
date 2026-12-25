@@ -12,6 +12,7 @@ import { cssFamily, shortFontLabel, useUserFonts } from '@/lib/editor/fonts';
 import { formatDuration, trimRange } from '@/lib/editor/media';
 import { SITE_LABELS, canCredit } from '@/lib/editor/image-sources';
 import { isGradient } from '@/lib/editor/paint';
+import { removePages } from '@/lib/editor/page-actions';
 import { currentPage, useEditor } from '@/lib/editor/store';
 import {
   isLineShape, type CanvasElement, type ChartElement, type FrameElement, type FrameImage, type GridElement, type ImageElement, type PathElement,
@@ -75,15 +76,12 @@ export function ContextToolbar() {
   else content = <MixedTools els={selected} />;
 
   return (
-    <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex justify-center">
-      <div
-        role="toolbar"
-        aria-label="เครื่องมือของสิ่งที่เลือก"
-        className="cv-scroll-x pointer-events-auto flex max-w-full items-center gap-0.5 overflow-x-auto rounded-xl border border-line bg-surface px-1.5 py-1 shadow-cv-md"
-        onPointerDown={(event) => event.stopPropagation()}
-      >
-        {content}
-      </div>
+    <div
+      role="toolbar"
+      aria-label="เครื่องมือของสิ่งที่เลือก"
+      className="cv-scroll-x relative flex h-(--ed-tools) shrink-0 items-center gap-0.5 overflow-x-auto border-b border-line bg-surface px-2"
+    >
+      {content}
     </div>
   );
 }
@@ -96,7 +94,7 @@ function Swatch({ value }: { value: string | null }) {
   return (
     <span
       aria-hidden
-      className={cx('block size-6 rounded-full border border-line-strong', !value && 'cv-checker')}
+      className={cx('block size-5 rounded border border-line-strong', !value && 'cv-checker')}
       style={value ? { background: value } : undefined}
     />
   );
@@ -146,7 +144,7 @@ function TrailingTools({ effects = true }: { effects?: boolean }) {
           useEditorUi.getState().setPainting(true);
         }}
       >
-        <PaintRoller aria-hidden className="size-5" />
+        <PaintRoller aria-hidden className="size-4.5" />
       </ToolbarButton>
     </>
   );
@@ -219,7 +217,7 @@ function PageTools() {
   return (
     <>
       <ColorButton label="สีพื้นหลังหน้า" value={page.background} target="background" />
-      <PopoverButton label="เวลาแสดงหน้านี้ตอนเล่นอัตโนมัติ" wide trigger={<><Clock aria-hidden className="size-5" /> {duration.toFixed(1)}วิ</>}>
+      <PopoverButton label="เวลาแสดงหน้านี้ตอนเล่นอัตโนมัติ" wide trigger={<><Clock aria-hidden className="size-4.5" /> {duration.toFixed(1)}วิ</>}>
         <RangeField
           label="เวลาแสดงหน้า (วินาที)"
           value={duration}
@@ -245,7 +243,7 @@ function PageTools() {
               <span aria-hidden className="pb-3 text-muted">×</span>
               <SizeField label="สูง" value={h} onChange={setH} />
             </div>
-            <button type="submit" className="min-h-11 rounded-xl bg-primary text-cv-caption font-semibold text-on-inverse hover:bg-primary-hover">
+            <button type="submit" className="min-h-tap rounded-lg bg-primary text-cv-caption font-semibold text-on-inverse hover:bg-primary-hover">
               ปรับขนาด
             </button>
           </form>
@@ -257,11 +255,9 @@ function PageTools() {
       <ToolbarButton
         label="ลบหน้านี้"
         disabled={pageCount <= 1}
-        onClick={() => {
-          if (window.confirm(`ลบหน้า ${pageIndex + 1}? (ย้อนกลับได้ด้วย Ctrl+Z)`)) useEditor.getState().deletePage(pageIndex);
-        }}
+        onClick={() => removePages([pageIndex])}
       >
-        <Trash2 aria-hidden className="size-5" />
+        <Trash2 aria-hidden className="size-4.5" />
       </ToolbarButton>
     </>
   );
@@ -277,7 +273,7 @@ function SizeField({ label, value, onChange }: { label: string; value: string; o
         max={8000}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="min-h-11 rounded-xl border border-line-strong bg-surface px-3 text-cv-body text-ink tabular-nums focus:border-primary focus:outline-none"
+        className="min-h-tap rounded-lg border border-line-strong bg-surface px-3 text-cv-body text-ink tabular-nums focus:border-primary focus:outline-none"
       />
     </label>
   );
@@ -325,30 +321,30 @@ function TextTools({ els }: { els: TextElement[] }) {
       </div>
       <ToolbarButton label="สีข้อความ" active={panel === 'color'} onClick={() => useEditorUi.getState().openColor('text')}>
         <span aria-hidden className="flex flex-col items-center leading-none">
-          <span className="text-cv-body font-bold">A</span>
+          <span className="text-cv-body font-semibold">A</span>
           <span className="mt-0.5 h-1 w-5 rounded-full" style={{ background: el.color }} />
         </span>
       </ToolbarButton>
       <ToolbarButton label="ตัวหนา (Ctrl+B)" active={el.fontWeight === 700} onClick={() => patch(ids, { fontWeight: el.fontWeight === 700 ? 400 : 700 })}>
-        <Bold aria-hidden className="size-5" />
+        <Bold aria-hidden className="size-4.5" />
       </ToolbarButton>
       <ToolbarButton label="ตัวเอียง (Ctrl+I)" active={el.italic} onClick={() => patch(ids, { italic: !el.italic })}>
-        <Italic aria-hidden className="size-5" />
+        <Italic aria-hidden className="size-4.5" />
       </ToolbarButton>
       <ToolbarButton label="ขีดเส้นใต้ (Ctrl+U)" active={el.underline} onClick={() => patch(ids, { underline: !el.underline })}>
-        <Underline aria-hidden className="size-5" />
+        <Underline aria-hidden className="size-4.5" />
       </ToolbarButton>
       <ToolbarButton label="ขีดฆ่า" active={el.strike} onClick={() => patch(ids, { strike: !el.strike })}>
-        <Strikethrough aria-hidden className="size-5" />
+        <Strikethrough aria-hidden className="size-4.5" />
       </ToolbarButton>
       <ToolbarButton label="ตัวพิมพ์ใหญ่" active={el.uppercase} onClick={() => patch(ids, { uppercase: !el.uppercase })}>
-        <CaseSensitive aria-hidden className="size-5" />
+        <CaseSensitive aria-hidden className="size-4.5" />
       </ToolbarButton>
       <ToolbarButton label={`จัดแนว: ${{ left: 'ชิดซ้าย', center: 'กึ่งกลาง', right: 'ชิดขวา', justify: 'เต็มแนว' }[el.align]}`} onClick={() => patch(ids, { align: ALIGN_NEXT[el.align] })}>
-        <AlignIcon aria-hidden className="size-5" />
+        <AlignIcon aria-hidden className="size-4.5" />
       </ToolbarButton>
       <ToolbarButton label={`รายการ: ${{ none: 'ไม่มี', bullet: 'สัญลักษณ์', number: 'ตัวเลข' }[list]}`} active={list !== 'none'} onClick={() => patch(ids, { list: LIST_NEXT[list] })}>
-        {list === 'number' ? <ListOrdered aria-hidden className="size-5" /> : <List aria-hidden className="size-5" />}
+        {list === 'number' ? <ListOrdered aria-hidden className="size-4.5" /> : <List aria-hidden className="size-4.5" />}
       </ToolbarButton>
       <PopoverButton label="ระยะห่าง" trigger={<SpacingIcon />}>
         <div className="flex flex-col gap-4">
@@ -418,7 +414,7 @@ function BorderPopover({
                 aria-pressed={style === s.key}
                 onClick={() => onStyle(s.key)}
                 className={cx(
-                  'inline-flex h-11 flex-1 items-center justify-center rounded-xl border-2 text-ink',
+                  'inline-flex h-11 flex-1 items-center justify-center rounded-lg border-2 text-ink',
                   style === s.key ? 'border-primary' : 'border-line hover:border-line-strong',
                 )}
               >
@@ -512,7 +508,7 @@ function EraseTools({ el, size }: { el: ImageElement; size: number }) {
   return (
     <>
       <span className="flex items-center gap-2 px-2 text-cv-caption font-semibold text-ink">
-        <Eraser aria-hidden className="size-5" /> ยางลบพิกเซล
+        <Eraser aria-hidden className="size-4.5" /> ยางลบพิกเซล
       </span>
       <ToolbarDivider />
       <label className="flex items-center gap-2 px-2 text-cv-caption text-ink">
@@ -529,13 +525,13 @@ function EraseTools({ el, size }: { el: ImageElement; size: number }) {
       </label>
       <ToolbarDivider />
       <ToolbarButton label="ย้อนรอยลบล่าสุด" wide disabled={strokes.length === 0} onClick={() => patch([el.id], { erase: strokes.slice(0, -1) })}>
-        <Undo2 aria-hidden className="size-5" /> ย้อนรอย
+        <Undo2 aria-hidden className="size-4.5" /> ย้อนรอย
       </ToolbarButton>
       <ToolbarButton label="คืนรูปเดิมทั้งหมด" wide disabled={strokes.length === 0} onClick={() => patch([el.id], { erase: null })}>
-        <RotateCcw aria-hidden className="size-5" /> คืนรูปเดิม
+        <RotateCcw aria-hidden className="size-4.5" /> คืนรูปเดิม
       </ToolbarButton>
       <ToolbarDivider />
-      <button type="button" onClick={done} className="min-h-10 rounded-lg bg-primary px-4 text-cv-caption font-semibold text-on-inverse hover:bg-primary-hover">
+      <button type="button" onClick={done} className="min-h-tap rounded-lg bg-primary px-4 text-cv-caption font-semibold text-on-inverse hover:bg-primary-hover">
         เสร็จแล้ว
       </button>
     </>
@@ -555,11 +551,11 @@ function ImageTools({ el }: { el: ImageElement }) {
       <PanelButton panel="magic-layers" label="แยกเลเยอร์" />
       {canCredit(el.origin?.site) && (
         <ToolbarButton label={`ใส่เครดิตภาพจาก ${SITE_LABELS[el.origin.site]} ใต้รูป`} wide disabled={el.locked} onClick={() => insertCreditFor(el)}>
-          <Quote aria-hidden className="size-5" /> ใส่เครดิตภาพ
+          <Quote aria-hidden className="size-4.5" /> ใส่เครดิตภาพ
         </ToolbarButton>
       )}
       <ToolbarButton label="ยางลบพิกเซล — ลากบนรูปเพื่อลบส่วนนั้น" wide disabled={el.locked} onClick={() => useEditorUi.getState().set({ imageErase: { id: el.id, size: 40 } })}>
-        <Eraser aria-hidden className="size-5" /> ยางลบ
+        <Eraser aria-hidden className="size-4.5" /> ยางลบ
       </ToolbarButton>
       <ToolbarDivider />
       <BorderPopover
@@ -576,14 +572,14 @@ function ImageTools({ el }: { el: ImageElement }) {
       />
       <CornerPopover value={el.cornerRadius} max={Math.min(el.width, el.height) / 2} onChange={(v) => patch(ids, { cornerRadius: v })} />
       <PanelButton panel="crop" label="ครอป" />
-      <PopoverButton label="พลิก" wide trigger={<><FlipHorizontal2 aria-hidden className="size-5" /> พลิก</>} panelClassName="w-60 p-1">
+      <PopoverButton label="พลิก" wide trigger={<><FlipHorizontal2 aria-hidden className="size-4.5" /> พลิก</>} panelClassName="w-60 p-1">
         {(close) => (
           <div className="flex flex-col">
-            <button type="button" onClick={() => { patch(ids, { flipX: !el.flipX }); close(); }} className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-left text-cv-caption text-ink hover:bg-surface-muted">
-              <FlipHorizontal2 aria-hidden className="size-5" /> พลิกแนวนอน
+            <button type="button" onClick={() => { patch(ids, { flipX: !el.flipX }); close(); }} className="flex min-h-tap items-center gap-3 rounded-lg px-3 text-left text-cv-caption text-ink hover:bg-surface-muted">
+              <FlipHorizontal2 aria-hidden className="size-4.5" /> พลิกแนวนอน
             </button>
-            <button type="button" onClick={() => { patch(ids, { flipY: !el.flipY }); close(); }} className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-left text-cv-caption text-ink hover:bg-surface-muted">
-              <FlipVertical2 aria-hidden className="size-5" /> พลิกแนวตั้ง
+            <button type="button" onClick={() => { patch(ids, { flipY: !el.flipY }); close(); }} className="flex min-h-tap items-center gap-3 rounded-lg px-3 text-left text-cv-caption text-ink hover:bg-surface-muted">
+              <FlipVertical2 aria-hidden className="size-4.5" /> พลิกแนวตั้ง
             </button>
           </div>
         )}
@@ -596,7 +592,7 @@ function ImageTools({ el }: { el: ImageElement }) {
 
 // ── กรอบและกริด ────────────────────────────────────────────────────
 
-const MENU_ITEM = 'flex min-h-11 items-center gap-3 rounded-lg px-3 text-left text-cv-caption text-ink hover:bg-surface-muted';
+const MENU_ITEM = 'flex min-h-tap items-center gap-3 rounded-lg px-3 text-left text-cv-caption text-ink hover:bg-surface-muted';
 
 /// ปุ่มของช่องที่มีรูป: แก้ไข · แทนที่ · ปรับตำแหน่ง · แยกรูปออก · ลบรูป · พลิก
 function CellImageTools({ el, cell, image }: { el: FrameLike; cell: number; image: FrameImage }) {
@@ -612,22 +608,22 @@ function CellImageTools({ el, cell, image }: { el: FrameLike; cell: number; imag
         disabled={el.locked}
         onClick={() => ui().set({ frameCell: { id: el.id, cell }, frameEdit: { id: el.id, cell } })}
       >
-        <Move aria-hidden className="size-5" /> ปรับตำแหน่ง
+        <Move aria-hidden className="size-4.5" /> ปรับตำแหน่ง
       </ToolbarButton>
       <ToolbarButton label="แยกรูปออกจากกรอบเป็นรูปเดี่ยว" wide disabled={el.locked} onClick={() => detachCell(el.id, cell)}>
-        <Unlink aria-hidden className="size-5" /> แยกรูปออก
+        <Unlink aria-hidden className="size-4.5" /> แยกรูปออก
       </ToolbarButton>
       <ToolbarButton label="ลบรูปออกจากกรอบ (กรอบยังอยู่)" wide disabled={el.locked} onClick={() => clearCell(el.id, cell)}>
-        <ImageOff aria-hidden className="size-5" /> ลบรูป
+        <ImageOff aria-hidden className="size-4.5" /> ลบรูป
       </ToolbarButton>
-      <PopoverButton label="พลิกรูปในกรอบ" wide trigger={<><FlipHorizontal2 aria-hidden className="size-5" /> พลิก</>} panelClassName="w-60 p-1">
+      <PopoverButton label="พลิกรูปในกรอบ" wide trigger={<><FlipHorizontal2 aria-hidden className="size-4.5" /> พลิก</>} panelClassName="w-60 p-1">
         {(close) => (
           <div className="flex flex-col">
             <button type="button" onClick={() => { patchCellImage(el.id, cell, { flipX: !image.flipX }); close(); }} className={MENU_ITEM}>
-              <FlipHorizontal2 aria-hidden className="size-5" /> พลิกแนวนอน
+              <FlipHorizontal2 aria-hidden className="size-4.5" /> พลิกแนวนอน
             </button>
             <button type="button" onClick={() => { patchCellImage(el.id, cell, { flipY: !image.flipY }); close(); }} className={MENU_ITEM}>
-              <FlipVertical2 aria-hidden className="size-5" /> พลิกแนวตั้ง
+              <FlipVertical2 aria-hidden className="size-4.5" /> พลิกแนวตั้ง
             </button>
           </div>
         )}
@@ -649,7 +645,7 @@ function EmptyCellTools({ el, cell }: { el: FrameLike; cell: number }) {
           useEditorUi.getState().setPanel('uploads');
         }}
       >
-        <Upload aria-hidden className="size-5" /> เลือกรูป
+        <Upload aria-hidden className="size-4.5" /> เลือกรูป
       </ToolbarButton>
       <span className="px-2 text-cv-caption whitespace-nowrap text-muted">หรือลากรูปมาวางในช่อง</span>
     </>
@@ -673,7 +669,7 @@ function FrameShapePopover({ el }: { el: FrameElement }) {
                 close();
               }}
               className={cx(
-                'flex aspect-square items-center justify-center rounded-xl border-2 text-ink',
+                'flex aspect-square items-center justify-center rounded-lg border-2 text-ink',
                 el.shape === s.key ? 'border-primary bg-primary-soft' : 'border-line hover:border-line-strong',
               )}
             >
@@ -722,7 +718,7 @@ function GridTools({ el, cell }: { el: GridElement; cell: number | null }) {
                   close();
                 }}
                 className={cx(
-                  'flex aspect-square items-center justify-center rounded-xl border-2 text-ink',
+                  'flex aspect-square items-center justify-center rounded-lg border-2 text-ink',
                   el.layout === l.key ? 'border-primary bg-primary-soft' : 'border-line hover:border-line-strong',
                 )}
               >
@@ -764,7 +760,7 @@ function FrameEditTools({ el, cell }: { el: FrameLike; cell: number }) {
   return (
     <>
       <span className="flex items-center gap-2 px-2 text-cv-caption font-semibold whitespace-nowrap text-ink">
-        <Move aria-hidden className="size-5" /> ลากรูปเพื่อจัดตำแหน่ง
+        <Move aria-hidden className="size-4.5" /> ลากรูปเพื่อจัดตำแหน่ง
       </span>
       <ToolbarDivider />
       <label className="flex items-center gap-2 px-2 text-cv-caption text-ink">
@@ -782,10 +778,10 @@ function FrameEditTools({ el, cell }: { el: FrameLike; cell: number }) {
         <span className="w-12 tabular-nums">{zoom}%</span>
       </label>
       <ToolbarButton label="รีเซ็ตตำแหน่งและการซูม" wide onClick={() => patchCellImage(el.id, cell, { zoom: 1, offsetX: 0.5, offsetY: 0.5 })}>
-        <RotateCcw aria-hidden className="size-5" /> รีเซ็ต
+        <RotateCcw aria-hidden className="size-4.5" /> รีเซ็ต
       </ToolbarButton>
       <ToolbarDivider />
-      <button type="button" onClick={done} className="min-h-10 rounded-lg bg-primary px-4 text-cv-caption font-semibold text-on-inverse hover:bg-primary-hover">
+      <button type="button" onClick={done} className="min-h-tap rounded-lg bg-primary px-4 text-cv-caption font-semibold text-on-inverse hover:bg-primary-hover">
         เสร็จแล้ว
       </button>
     </>
@@ -805,13 +801,13 @@ function VideoTools({ el }: { el: VideoElement }) {
         {formatDuration(length)}
       </span>
       <ToolbarButton label={el.muted ? 'เปิดเสียงของคลิป' : 'ปิดเสียงของคลิป'} active={el.muted} disabled={el.locked} onClick={() => patch(ids, { muted: !el.muted })}>
-        {el.muted ? <VolumeX aria-hidden className="size-5" /> : <Volume2 aria-hidden className="size-5" />}
+        {el.muted ? <VolumeX aria-hidden className="size-4.5" /> : <Volume2 aria-hidden className="size-4.5" />}
       </ToolbarButton>
       <ToolbarButton label={el.loop ? 'เลิกเล่นวนซ้ำ' : 'เล่นวนซ้ำ'} active={el.loop} disabled={el.locked} onClick={() => patch(ids, { loop: !el.loop })}>
-        <Repeat aria-hidden className="size-5" />
+        <Repeat aria-hidden className="size-4.5" />
       </ToolbarButton>
       {duration > 0 && (
-        <PopoverButton label="ตัดต่อช่วงที่เล่น" wide trigger={<><Scissors aria-hidden className="size-5" /> ตัดต่อ</>} panelClassName="w-80 p-4">
+        <PopoverButton label="ตัดต่อช่วงที่เล่น" wide trigger={<><Scissors aria-hidden className="size-4.5" /> ตัดต่อ</>} panelClassName="w-80 p-4">
           <div className="flex flex-col gap-3">
             {/* ตัวอย่างเล่นเฉพาะช่วงที่ตัด (media fragment #t=เริ่ม,จบ) จากไฟล์ของผู้ใช้ในระบบ */}
             <video
@@ -847,7 +843,7 @@ function VideoTools({ el }: { el: VideoElement }) {
               <button
                 type="button"
                 onClick={() => patch(ids, { trimStart: 0, trimEnd: null })}
-                className="min-h-11 rounded-lg border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface-muted"
+                className="min-h-tap rounded-lg border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface-muted"
               >
                 เล่นทั้งคลิป
               </button>
@@ -898,12 +894,12 @@ function MixedTools({ els }: { els: CanvasElement[] }) {
     <>
       {els.length > 1 && !grouped && (
         <ToolbarButton label="จัดกลุ่ม (Ctrl+G)" wide onClick={() => state().groupSelected()}>
-          <Group aria-hidden className="size-5" /> จัดกลุ่ม
+          <Group aria-hidden className="size-4.5" /> จัดกลุ่ม
         </ToolbarButton>
       )}
       {grouped && (
         <ToolbarButton label="ยกเลิกการจัดกลุ่ม (Ctrl+Shift+G)" wide onClick={() => state().ungroupSelected()}>
-          <Ungroup aria-hidden className="size-5" /> ยกเลิกกลุ่ม
+          <Ungroup aria-hidden className="size-4.5" /> ยกเลิกกลุ่ม
         </ToolbarButton>
       )}
       <TransparencyButton els={els} />

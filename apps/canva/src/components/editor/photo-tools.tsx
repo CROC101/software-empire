@@ -47,14 +47,14 @@ export function canReset(image: PhotoImage): boolean {
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
-  return <h3 className="mb-3 text-cv-body font-bold text-ink">{children}</h3>;
+  return <h3 className="mb-3 text-cv-body font-semibold text-ink">{children}</h3>;
 }
 
 function ColorInput({ label, value, onChange }: { label: string; value: string; onChange: (color: string) => void }) {
   const id = useId();
 
   return (
-    <div className="flex min-h-11 items-center gap-3">
+    <div className="flex min-h-tap items-center gap-3">
       <input
         id={id}
         type="color"
@@ -205,7 +205,7 @@ export function ComparePreview({ image }: { image: PhotoImage }) {
   return (
     <section className="mb-6">
       <SectionTitle>เทียบก่อน/หลัง</SectionTitle>
-      <div className="cv-checker overflow-hidden rounded-xl border border-line">
+      <div className="cv-checker overflow-hidden rounded-lg border border-line">
         <canvas ref={canvasRef} role="img" aria-label={holding ? 'ภาพเดิมก่อนแก้ไข' : `ภาพเทียบ: ซ้าย ${split}% เป็นภาพเดิม ที่เหลือเป็นภาพที่แก้แล้ว`} className="block h-auto w-full" />
       </div>
       <div className="mt-3 flex flex-col gap-1">
@@ -225,9 +225,9 @@ export function ComparePreview({ image }: { image: PhotoImage }) {
         }}
         onKeyUp={() => setHolding(false)}
         onBlur={() => setHolding(false)}
-        className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface-muted"
+        className="mt-3 inline-flex min-h-tap w-full items-center justify-center gap-2 rounded-lg border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface-muted"
       >
-        <Eye aria-hidden className="size-5" /> กดค้างเพื่อดูภาพเดิม
+        <Eye aria-hidden className="size-4.5" /> กดค้างเพื่อดูภาพเดิม
       </button>
     </section>
   );
@@ -248,7 +248,7 @@ function EffectControls({ effect, onChange }: { effect: ImageEffect; onChange: (
   const setColors = (next: string[]) => onChange({ ...effect, colors: next });
 
   return (
-    <div className="flex flex-col gap-4 rounded-xl bg-surface-muted p-3">
+    <div className="flex flex-col gap-4 rounded-lg bg-surface-muted p-3">
       {def.params.map((p) =>
         p.options ? (
           <div key={p.key} className="flex flex-col gap-1">
@@ -303,7 +303,7 @@ function EffectControls({ effect, onChange }: { effect: ImageEffect; onChange: (
             <button
               type="button"
               onClick={() => setColors([...colors, colors[colors.length - 1] ?? 'rgb(255 255 255)'])}
-              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface"
+              className="inline-flex min-h-tap items-center justify-center gap-2 rounded-lg border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface"
             >
               <Plus aria-hidden className="size-4" /> เพิ่มสี
             </button>
@@ -344,13 +344,13 @@ export function EffectsView({ image, apply }: { image: PhotoImage; apply: Apply 
               const label = def?.label ?? effect.kind;
 
               return (
-                <li key={`${effect.kind}-${i}`} className="rounded-xl border border-line">
+                <li key={`${effect.kind}-${i}`} className="rounded-lg border border-line">
                   <div className="flex items-center gap-1 p-1">
                     <button
                       type="button"
                       aria-expanded={open === i}
                       onClick={() => setOpen(open === i ? null : i)}
-                      className={cx('min-h-10 flex-1 rounded-lg px-2 text-left text-cv-caption font-semibold', effect.off ? 'text-muted line-through' : 'text-ink')}
+                      className={cx('min-h-tap flex-1 rounded-lg px-2 text-left text-cv-caption font-semibold', effect.off ? 'text-muted line-through' : 'text-ink')}
                     >
                       {i + 1}. {label}
                     </button>
@@ -442,7 +442,7 @@ function ChannelPicker({ value, onChange }: { value: ToneChannel; onChange: (c: 
           aria-pressed={value === c.key}
           onClick={() => onChange(c.key)}
           className={cx(
-            'min-h-10 rounded-xl border text-cv-caption font-semibold',
+            'min-h-tap rounded-lg border text-cv-caption font-semibold',
             value === c.key ? 'border-primary bg-primary-soft text-primary' : 'border-line-strong text-ink hover:bg-surface-muted',
           )}
         >
@@ -524,7 +524,7 @@ function LevelsEditor({ image, apply, channel, hist }: { image: PhotoImage; appl
   return (
     <>
       {hist && (
-        <svg viewBox="0 0 256 256" preserveAspectRatio="none" aria-hidden className={cx('mb-4 h-24 w-full rounded-xl bg-surface-muted', CHANNEL_INK[channel])}>
+        <svg viewBox="0 0 256 256" preserveAspectRatio="none" aria-hidden className={cx('mb-4 h-24 w-full rounded-lg bg-surface-muted', CHANNEL_INK[channel])}>
           <path d={histogramPath(hist[channel])} fill="currentColor" opacity={0.35} />
           <line x1={current.black} x2={current.black} y1={0} y2={256} stroke="currentColor" strokeWidth={2} />
           <line x1={current.white} x2={current.white} y1={0} y2={256} stroke="currentColor" strokeWidth={2} />
@@ -542,7 +542,7 @@ function LevelsEditor({ image, apply, channel, hist }: { image: PhotoImage; appl
           type="button"
           disabled={!hist}
           onClick={() => hist && apply({ levels: autoLevels(hist) })}
-          className="min-h-11 rounded-xl border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface-muted disabled:opacity-50"
+          className="min-h-tap rounded-lg border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface-muted disabled:opacity-50"
         >
           ปรับอัตโนมัติ
         </button>
@@ -550,7 +550,7 @@ function LevelsEditor({ image, apply, channel, hist }: { image: PhotoImage; appl
           type="button"
           disabled={isLevelsIdentity(levels[channel])}
           onClick={() => set(LEVELS_IDENTITY)}
-          className="min-h-11 rounded-xl border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface-muted disabled:opacity-50"
+          className="min-h-tap rounded-lg border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface-muted disabled:opacity-50"
         >
           รีเซ็ตช่องนี้
         </button>
@@ -637,7 +637,7 @@ export function CurvesEditor({
       <svg
         ref={svgRef}
         viewBox="-6 -6 268 268"
-        className={cx('aspect-square w-full touch-none rounded-xl bg-surface-muted', CHANNEL_INK[channel])}
+        className={cx('aspect-square w-full touch-none rounded-lg bg-surface-muted', CHANNEL_INK[channel])}
         onPointerMove={onMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
@@ -718,7 +718,7 @@ export function CurvesEditor({
           if (index >= 0) setActive(index);
         }}
         disabled={pts.length >= 14}
-        className="mt-2 inline-flex min-h-10 items-center gap-2 rounded-xl border border-line-strong px-3 text-cv-caption font-semibold text-ink hover:bg-surface-muted disabled:opacity-50"
+        className="mt-2 inline-flex min-h-tap items-center gap-2 rounded-lg border border-line-strong px-3 text-cv-caption font-semibold text-ink hover:bg-surface-muted disabled:opacity-50"
       >
         <Plus aria-hidden className="size-4" /> เพิ่มจุด
       </button>
@@ -761,14 +761,14 @@ export function TonesView({ image, apply }: { image: PhotoImage; apply: Apply })
         ) : (
           <>
             <CurvesEditor points={points} onChange={setPoints} channel={channel} hist={hist?.[channel]} />
-            <h3 className="mt-5 mb-2 text-cv-caption font-bold text-ink">เส้นโค้งสำเร็จรูป</h3>
+            <h3 className="mt-5 mb-2 text-cv-caption font-semibold text-ink">เส้นโค้งสำเร็จรูป</h3>
             <div className="grid grid-cols-2 gap-2">
               {CURVE_PRESETS.map((preset) => (
                 <button
                   key={preset.key}
                   type="button"
                   onClick={() => setPoints(preset.points)}
-                  className="min-h-10 rounded-xl border border-line-strong px-2 text-cv-caption text-ink hover:bg-surface-muted"
+                  className="min-h-tap rounded-lg border border-line-strong px-2 text-cv-caption text-ink hover:bg-surface-muted"
                 >
                   {preset.label}
                 </button>
@@ -778,7 +778,7 @@ export function TonesView({ image, apply }: { image: PhotoImage; apply: Apply })
               type="button"
               disabled={isCurveIdentity(curves[channel])}
               onClick={() => setPoints(CURVE_IDENTITY)}
-              className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface-muted disabled:opacity-50"
+              className="mt-3 inline-flex min-h-tap w-full items-center justify-center gap-2 rounded-lg border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface-muted disabled:opacity-50"
             >
               <RotateCcw aria-hidden className="size-4" /> รีเซ็ตเส้นโค้งช่องนี้
             </button>
@@ -788,7 +788,7 @@ export function TonesView({ image, apply }: { image: PhotoImage; apply: Apply })
           type="button"
           disabled={!image.levels && !image.curves}
           onClick={() => apply({ levels: null, curves: null })}
-          className="mt-3 min-h-11 w-full rounded-xl border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface-muted disabled:opacity-50"
+          className="mt-3 min-h-tap w-full rounded-lg border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface-muted disabled:opacity-50"
         >
           รีเซ็ตระดับสีและเส้นโค้งทั้งหมด
         </button>
@@ -812,7 +812,7 @@ export function StyleStrip({ image, apply, owner, onSeeAll }: { image: PhotoImag
   return (
     <section className="mb-6">
       <div className="mb-3 flex items-center justify-between">
-        <h3 className="text-cv-body font-bold text-ink">สไตล์ภาพ</h3>
+        <h3 className="text-cv-body font-semibold text-ink">สไตล์ภาพ</h3>
         <button type="button" onClick={onSeeAll} className="min-h-9 px-2 text-cv-caption font-semibold text-ink hover:underline">
           ดูทั้งหมด
         </button>
@@ -897,7 +897,7 @@ export function StylesView({ image, apply, owner }: { image: PhotoImage; apply: 
           <button
             type="submit"
             disabled={!canSave}
-            className="min-h-11 rounded-xl bg-primary text-cv-caption font-semibold text-on-inverse hover:bg-primary-hover disabled:opacity-50"
+            className="min-h-tap rounded-lg bg-primary text-cv-caption font-semibold text-on-inverse hover:bg-primary-hover disabled:opacity-50"
           >
             บันทึกค่าปัจจุบันเป็นสไตล์
           </button>
@@ -935,14 +935,14 @@ export function LayerStyleControls({ el, apply }: { el: Pick<ImageElement, 'laye
       </p>
       <Toggle label="เส้นขอบสติกเกอร์" checked={Boolean(style.outline)} onChange={(on) => set('outline', on ? LAYER_DEFAULTS.outline : null)} />
       {style.outline && (
-        <div className="mb-3 flex flex-col gap-3 rounded-xl bg-surface-muted p-3">
+        <div className="mb-3 flex flex-col gap-3 rounded-lg bg-surface-muted p-3">
           <RangeField label="ความหนาเส้นขอบ" value={style.outline.size} min={0.5} max={10} step={0.5} onChange={(v) => set('outline', { ...style.outline!, size: v })} />
           <ColorInput label="สีเส้นขอบ" value={style.outline.color} onChange={(c) => set('outline', { ...style.outline!, color: c })} />
         </div>
       )}
       <Toggle label="แสงเรือง" checked={Boolean(style.glow)} onChange={(on) => set('glow', on ? LAYER_DEFAULTS.glow : null)} />
       {style.glow && (
-        <div className="mb-3 flex flex-col gap-3 rounded-xl bg-surface-muted p-3">
+        <div className="mb-3 flex flex-col gap-3 rounded-lg bg-surface-muted p-3">
           <RangeField label="ขนาดแสง" value={style.glow.size} min={0.5} max={10} step={0.5} onChange={(v) => set('glow', { ...style.glow!, size: v })} />
           <RangeField label="ความเข้มแสง" value={style.glow.opacity} min={0} max={100} onChange={(v) => set('glow', { ...style.glow!, opacity: v })} />
           <ColorInput label="สีแสง" value={style.glow.color} onChange={(c) => set('glow', { ...style.glow!, color: c })} />
@@ -950,7 +950,7 @@ export function LayerStyleControls({ el, apply }: { el: Pick<ImageElement, 'laye
       )}
       <Toggle label="เงาด้านใน" checked={Boolean(style.innerShadow)} onChange={(on) => set('innerShadow', on ? LAYER_DEFAULTS.innerShadow : null)} />
       {style.innerShadow && (
-        <div className="mb-3 flex flex-col gap-3 rounded-xl bg-surface-muted p-3">
+        <div className="mb-3 flex flex-col gap-3 rounded-lg bg-surface-muted p-3">
           <RangeField label="ความกว้างเงา" value={style.innerShadow.size} min={0.5} max={15} step={0.5} onChange={(v) => set('innerShadow', { ...style.innerShadow!, size: v })} />
           <RangeField label="ความเข้มเงา" value={style.innerShadow.opacity} min={0} max={100} onChange={(v) => set('innerShadow', { ...style.innerShadow!, opacity: v })} />
           <ColorInput label="สีเงา" value={style.innerShadow.color} onChange={(c) => set('innerShadow', { ...style.innerShadow!, color: c })} />

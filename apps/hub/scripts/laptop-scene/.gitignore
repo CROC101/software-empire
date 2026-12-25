@@ -1,0 +1,4 @@
+# what the scripts write next to themselves; the finished files live in public/laptop
+*
+!.gitignore
+!*.py

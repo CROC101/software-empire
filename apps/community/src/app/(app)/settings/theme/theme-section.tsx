@@ -1,4 +1,4 @@
-import { Monitor, Moon, Sun } from "lucide-react";
+import { Monitor, Moon, Sun, SunMoon } from "lucide-react";
 import { useThemeChoice, type ThemeChoice } from "@/components/base/theme-toggle";
 import { SettingsHeading } from "../settings-shell";
 
@@ -8,6 +8,12 @@ import { SettingsHeading } from "../settings-shell";
 /// ใช้ `useThemeChoice` ตัวเดียวกับแถบซ้าย ไม่เขียนการสลับคลาส `.dark` ซ้ำ —
 /// ถ้ามีสองชุด วันหนึ่งชุดหนึ่งจะลืมเขียน localStorage แล้วรีเฟรชทีธีมเด้งกลับ
 const OPTIONS: { value: ThemeChoice; label: string; hint: string; Icon: typeof Sun }[] = [
+  {
+    value: "sun",
+    label: "ตามเวลา",
+    hint: "กลางวันสว่าง หลังตะวันตกมืด ตามที่อยู่ของคุณ",
+    Icon: SunMoon,
+  },
   { value: "light", label: "สว่าง", hint: "พื้นขาว ตัวอักษรเข้ม", Icon: Sun },
   { value: "dark", label: "มืด", hint: "พื้นเข้ม ถนอมสายตาตอนกลางคืน", Icon: Moon },
   { value: "system", label: "ตามระบบ", hint: "ใช้ตามที่ตั้งไว้ในเครื่องของคุณ", Icon: Monitor },

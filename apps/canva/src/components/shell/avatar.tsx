@@ -13,7 +13,7 @@ export function Avatar({ email, size = 'md' }: { email: string; size?: 'sm' | 'm
     <span
       aria-hidden
       className={cx(
-        'cv-gradient-button flex shrink-0 items-center justify-center rounded-full font-semibold',
+        'bg-primary text-on-inverse hover:bg-primary-hover flex shrink-0 items-center justify-center rounded-full font-semibold',
         size === 'lg' ? 'size-14 text-cv-h3' : size === 'sm' ? 'size-7 text-cv-caption' : 'size-10 text-cv-body',
       )}
     >

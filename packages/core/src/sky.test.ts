@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { loyKrathong, moonLight, moonPhase, sunTimes, tideLevel } from "./sky";
+import {
+  HORIZON,
+  loyKrathong,
+  moonLight,
+  moonPhase,
+  skyPhase,
+  sunHeight,
+  sunTimes,
+  tideLevel,
+} from "./sky";
 
 const HOUR = 3_600_000;
 // distance between two phases on the circle (0.99 and 0.01 are close)
@@ -84,5 +93,24 @@ describe("skyFacts", () => {
     expect(dusk.golden).toBe(true);
     const full = skyFacts(Date.UTC(2026, 10, 24, 14, 53));
     expect(full.light).toBeGreaterThan(98);
+  });
+
+  it("puts the sun on the horizon at sunrise and sunset, and overhead at an equinox noon", () => {
+    for (const [lat, lon] of [
+      [18.79, 98.98],
+      [51.5, -0.1],
+      [-33.9, 151.2],
+      [40.7, -74],
+    ] as const)
+      for (let month = 0; month < 12; month++) {
+        const { rise, set } = sunTimes(Date.UTC(2026, month, 15, 12), lat, lon);
+        expect(Math.abs(sunHeight(rise, lat, lon) - HORIZON)).toBeLessThan(0.3);
+        expect(Math.abs(sunHeight(set, lat, lon) - HORIZON)).toBeLessThan(0.3);
+        expect(skyPhase(rise, lat, lon)).toBe("dawn");
+        expect(skyPhase(set, lat, lon)).toBe("dusk");
+        expect(skyPhase((rise + set) / 2, lat, lon)).toBe("day");
+        expect(skyPhase((rise + set) / 2 + 43_200_000, lat, lon)).toBe("night");
+      }
+    expect(sunHeight(Date.UTC(2026, 2, 20, 12, 7), 0, 0)).toBeGreaterThan(89);
   });
 });

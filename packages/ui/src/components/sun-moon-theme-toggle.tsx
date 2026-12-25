@@ -10,9 +10,9 @@ import {
 } from "react";
 import { Moon, Sun } from "lucide-react";
 import {
+  choiceFor,
   currentChoice,
-  osDark,
-  resolve,
+  resolvedNow,
   setThemeChoice,
   subscribeTheme,
   type ResolvedTheme,
@@ -277,7 +277,7 @@ export function revealPage(
     .catch(skip);
 }
 
-const resolvedNow = (): ResolvedTheme => resolve(currentChoice(), osDark());
+const currentTheme = (): ResolvedTheme => resolvedNow(currentChoice());
 
 export function SunMoonThemeToggle({
   cookieDomain,
@@ -297,7 +297,7 @@ export function SunMoonThemeToggle({
   style?: CSSProperties;
 }) {
   // server render can't see the cookie; the boot script already painted the right page colors
-  const theme = useSyncExternalStore(subscribeTheme, resolvedNow, () => null);
+  const theme = useSyncExternalStore(subscribeTheme, currentTheme, () => null);
   const moon = useRef<HTMLSpanElement>(null);
   const sun = useRef<HTMLSpanElement>(null);
   const night = useRef<HTMLSpanElement>(null);
@@ -375,7 +375,7 @@ export function SunMoonThemeToggle({
       effect,
       event.currentTarget,
       () => {
-        setThemeChoice(next, cookieDomain);
+        setThemeChoice(choiceFor(next), cookieDomain);
         // this tab wrote the cookie; nudge the store (cookieStore may not report our own write)
         window.dispatchEvent(new Event("focus"));
       },

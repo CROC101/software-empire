@@ -28,9 +28,6 @@ export const WaterRippleCarousel = part(() =>
 export const PolaroidLineCarousel = part(() =>
   import("@empire/ui/components/polaroid-line-carousel").then((m) => m.PolaroidLineCarousel),
 );
-export const LaptopPreview = part(() =>
-  import("@empire/ui/components/laptop-preview").then((m) => m.LaptopPreview),
-);
 export const IconFolder = part(() =>
   import("@empire/ui/components/icon-folder").then((m) => m.IconFolder),
 );

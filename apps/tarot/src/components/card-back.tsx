@@ -12,7 +12,7 @@ const CX = W / 2;
 const CY = H / 2;
 
 /** A four-point star (a sparkle) centred on x, y. */
-function sparkle(x: number, y: number, r: number) {
+export function sparkle(x: number, y: number, r: number) {
   const k = r * 0.22;
   return `M${x} ${y - r} Q${x + k} ${y - k} ${x + r} ${y} Q${x + k} ${y + k} ${x} ${y + r} Q${x - k} ${y + k} ${x - r} ${y} Q${x - k} ${y - k} ${x} ${y - r}Z`;
 }

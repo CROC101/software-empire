@@ -238,7 +238,7 @@ function BgRemoveBody({ el }: { el: ImageElement }) {
     <div className="flex min-h-0 flex-1 flex-col">
       <PanelHeader title="ลบพื้นหลัง" onClose={close} />
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6">
-        <div role="radiogroup" aria-label="วิธีลบพื้นหลัง" className="mb-3 grid grid-cols-3 rounded-xl bg-surface-muted p-1">
+        <div role="radiogroup" aria-label="วิธีลบพื้นหลัง" className="mb-3 grid grid-cols-3 rounded-lg bg-surface-muted p-1">
           {MODES.map(([key, label]) => (
             <button
               key={key}
@@ -246,7 +246,7 @@ function BgRemoveBody({ el }: { el: ImageElement }) {
               role="radio"
               aria-checked={options.mode === key}
               onClick={() => set({ mode: key })}
-              className={cx('min-h-10 rounded-lg text-cv-caption', options.mode === key ? 'bg-surface font-semibold text-ink shadow-cv-sm' : 'text-body')}
+              className={cx('min-h-tap rounded-lg text-cv-caption', options.mode === key ? 'bg-surface font-semibold text-ink shadow-cv-sm' : 'text-body')}
             >
               {label}
             </button>
@@ -271,7 +271,7 @@ function BgRemoveBody({ el }: { el: ImageElement }) {
           </>
         ) : (
           <>
-            <div className={cx('cv-checker relative overflow-hidden rounded-xl border border-line', picking && 'ring-2 ring-primary')}>
+            <div className={cx('cv-checker relative overflow-hidden rounded-lg border border-line', picking && 'ring-2 ring-primary')}>
               <canvas
                 ref={previewRef}
                 onClick={pickColor}
@@ -291,7 +291,7 @@ function BgRemoveBody({ el }: { el: ImageElement }) {
                 aria-pressed={picking}
                 onClick={() => setPicking((v) => !v)}
                 className={cx(
-                  'inline-flex min-h-10 items-center gap-2 rounded-lg border px-3 text-cv-caption font-semibold',
+                  'inline-flex min-h-tap items-center gap-2 rounded-lg border px-3 text-cv-caption font-semibold',
                   picking ? 'border-primary bg-primary-soft text-primary' : 'border-line-strong text-ink hover:bg-surface-muted',
                 )}
               >
@@ -300,7 +300,7 @@ function BgRemoveBody({ el }: { el: ImageElement }) {
               {options.sample && (
                 <>
                   <span aria-label="สีพื้นหลังที่เลือก" className="size-8 rounded-full border border-line-strong" style={{ background: `rgb(${options.sample.join(' ')})` }} />
-                  <button type="button" onClick={() => set({ sample: null })} className="min-h-10 px-2 text-cv-caption font-semibold text-primary">
+                  <button type="button" onClick={() => set({ sample: null })} className="min-h-tap px-2 text-cv-caption font-semibold text-primary">
                     หาจากขอบรูป
                   </button>
                 </>
@@ -312,7 +312,7 @@ function BgRemoveBody({ el }: { el: ImageElement }) {
               <RangeField label="ขอบนุ่ม" value={options.softness} min={0} max={10} onChange={(v) => set({ softness: v })} />
             </div>
 
-            <p className="mt-4 rounded-xl bg-surface-muted px-3 py-2 text-cv-caption text-muted">
+            <p className="mt-4 rounded-lg bg-surface-muted px-3 py-2 text-cv-caption text-muted">
               ได้ผลดีกับพื้นหลังสีเรียบ เช่น รูปสินค้าบนพื้นขาว โลโก้ หรือภาพบนฉากสีเดียว · พื้นหลังที่มีลวดลายใช้โหมด “อัจฉริยะ”
             </p>
           </>
@@ -323,13 +323,13 @@ function BgRemoveBody({ el }: { el: ImageElement }) {
           type="button"
           disabled={busy || !editable || el.locked || Boolean(error) || (smart && !objects)}
           onClick={() => void apply()}
-          className="inline-flex min-h-12 items-center justify-center rounded-xl bg-primary text-cv-body font-semibold text-on-inverse hover:bg-primary-hover disabled:opacity-50"
+          className="inline-flex min-h-tap items-center justify-center rounded-lg bg-primary text-cv-body font-semibold text-on-inverse hover:bg-primary-hover disabled:opacity-50"
         >
           {busy ? 'กำลังลบพื้นหลัง…' : el.bgRemoved ? 'ลบพื้นหลังใหม่ด้วยค่านี้' : 'ลบพื้นหลัง'}
         </button>
         <div className="flex gap-2">
           {el.bgRemoved && (
-            <button type="button" disabled={!editable || el.locked} onClick={restore} className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface-muted disabled:opacity-50">
+            <button type="button" disabled={!editable || el.locked} onClick={restore} className="inline-flex min-h-tap flex-1 items-center justify-center gap-2 rounded-lg border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface-muted disabled:opacity-50">
               <RotateCcw aria-hidden className="size-4" /> คืนพื้นหลัง
             </button>
           )}
@@ -337,7 +337,7 @@ function BgRemoveBody({ el }: { el: ImageElement }) {
             type="button"
             disabled={!editable || el.locked}
             onClick={() => useEditorUi.getState().set({ imageErase: { id: el.id, size: 40 } })}
-            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface-muted disabled:opacity-50"
+            className="inline-flex min-h-tap flex-1 items-center justify-center rounded-lg border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface-muted disabled:opacity-50"
           >
             เก็บรายละเอียดด้วยยางลบ
           </button>

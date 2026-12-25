@@ -62,12 +62,12 @@ export function SignaturePanel({ onBack, onClose }: { onBack: () => void; onClos
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 items-center gap-2 px-3 pt-3">
-        <button type="button" onClick={onBack} aria-label="กลับไปที่เครื่องมือ" className="inline-flex size-11 items-center justify-center rounded-xl text-ink hover:bg-surface-muted">
-          <ArrowLeft aria-hidden className="size-5" />
+        <button type="button" onClick={onBack} aria-label="กลับไปที่เครื่องมือ" className="inline-flex size-tap items-center justify-center rounded-lg text-ink hover:bg-surface-muted">
+          <ArrowLeft aria-hidden className="size-4.5" />
         </button>
-        <h2 className="flex-1 text-cv-body font-bold text-ink">สร้างลายเซ็น</h2>
-        <button type="button" onClick={onClose} aria-label="ปิดแผงลายเซ็น" className="inline-flex size-11 items-center justify-center rounded-xl text-ink hover:bg-surface-muted">
-          <X aria-hidden className="size-5" />
+        <h2 className="flex-1 text-cv-body font-semibold text-ink">สร้างลายเซ็น</h2>
+        <button type="button" onClick={onClose} aria-label="ปิดแผงลายเซ็น" className="inline-flex size-tap items-center justify-center rounded-lg text-ink hover:bg-surface-muted">
+          <X aria-hidden className="size-4.5" />
         </button>
       </div>
       <div role="tablist" aria-label="วิธีสร้างลายเซ็น" className="mx-4 mt-3 flex shrink-0">
@@ -79,7 +79,7 @@ export function SignaturePanel({ onBack, onClose }: { onBack: () => void; onClos
             aria-selected={tab === t.key}
             onClick={() => setTab(t.key)}
             className={cx(
-              'min-h-11 flex-1 border-b-4 text-cv-body transition-colors',
+              'min-h-tap flex-1 border-b-4 text-cv-body transition-colors',
               tab === t.key ? 'border-primary font-semibold text-ink' : 'border-transparent text-body hover:text-ink',
             )}
           >
@@ -116,7 +116,7 @@ function SignatureColor({ value, onChange }: { value: string; onChange: (color: 
         {custom && <Swatch color={value} label="สีที่เลือก" selected onClick={() => setOpen(true)} />}
         <RainbowSwatch buttonRef={anchorRef} label="เลือกสีเอง" active={open} onClick={() => setOpen((v) => !v)} />
       </div>
-      <FloatingPanel open={open} menuRef={menuRef} role="dialog" label="เลือกสีลายเซ็น" className="rounded-2xl border border-line bg-surface p-4 shadow-cv-lg">
+      <FloatingPanel open={open} menuRef={menuRef} role="dialog" label="เลือกสีลายเซ็น" className="rounded-xl border border-line bg-surface p-4 shadow-cv-lg">
         <ColorPicker value={value} onChange={onChange} />
       </FloatingPanel>
     </fieldset>
@@ -163,7 +163,7 @@ function TextSignature({ initial }: { initial?: SavedSignature['text'] }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex min-h-48 items-center justify-center overflow-hidden rounded-2xl border border-line bg-surface-muted px-4 py-6">
+      <div className="flex min-h-48 items-center justify-center overflow-hidden rounded-xl border border-line bg-surface-muted px-4 py-6">
         <p
           className={cx('text-center text-cv-display leading-snug break-all', !name.trim() && 'text-muted')}
           style={{ fontFamily: cssFamily(font), color: name.trim() ? color : undefined }}
@@ -264,7 +264,7 @@ function DrawSignature({ initial }: { initial?: SavedSignature['draw'] }) {
         }}
         onPointerUp={() => (drawing.current = null)}
         onPointerCancel={() => (drawing.current = null)}
-        className="aspect-5/3 w-full cursor-crosshair touch-none rounded-2xl border border-line bg-surface-muted"
+        className="aspect-5/3 w-full cursor-crosshair touch-none rounded-xl border border-line bg-surface-muted"
       />
       <div className="grid grid-cols-2 gap-3">
         <Button disabled={strokes.length === 0} onClick={() => setStrokes((prev) => prev.slice(0, -1))}>
@@ -288,7 +288,7 @@ function DrawSignature({ initial }: { initial?: SavedSignature['draw'] }) {
             max={10}
             value={weight}
             onChange={(e) => setWeight(Math.min(10, Math.max(1, Number(e.target.value) || 1)))}
-            className="min-h-11 w-16 rounded-xl border border-line-strong bg-surface text-center text-cv-body text-ink tabular-nums focus:border-primary focus:outline-none"
+            className="min-h-tap w-16 rounded-lg border border-line-strong bg-surface text-center text-cv-body text-ink tabular-nums focus:border-primary focus:outline-none"
           />
         </div>
       </div>
@@ -363,7 +363,7 @@ function UploadSignature() {
       <button
         type="button"
         onClick={() => input.current?.click()}
-        className="flex min-h-60 flex-col items-center justify-center gap-3 overflow-hidden rounded-2xl border border-line bg-surface-muted p-4 text-cv-body text-body hover:border-primary"
+        className="flex min-h-60 flex-col items-center justify-center gap-3 overflow-hidden rounded-xl border border-line bg-surface-muted p-4 text-cv-body text-body hover:border-primary"
       >
         {preview ? (
           <img src={preview} alt="ตัวอย่างลายเซ็นที่เลือก" className="max-h-48 max-w-full object-contain" />

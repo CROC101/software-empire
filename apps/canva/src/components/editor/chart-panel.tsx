@@ -94,61 +94,61 @@ export function ChartKindGlyph({ kind, className = 'size-10' }: { kind: ChartKin
       case 'column':
         return (
           <>
-            <rect x={8} y={20} width={6} height={18} rx={1} className="fill-type-purple" />
-            <rect x={15} y={12} width={6} height={26} rx={1} className="fill-type-teal" />
-            <rect x={26} y={16} width={6} height={22} rx={1} className="fill-type-purple" />
-            <rect x={33} y={24} width={6} height={14} rx={1} className="fill-type-teal" />
+            <rect x={8} y={20} width={6} height={18} rx={1} className="fill-tone-1" />
+            <rect x={15} y={12} width={6} height={26} rx={1} className="fill-tone-3" />
+            <rect x={26} y={16} width={6} height={22} rx={1} className="fill-tone-1" />
+            <rect x={33} y={24} width={6} height={14} rx={1} className="fill-tone-3" />
             <rect x={5} y={38} width={38} height={1.5} className="fill-line-strong" />
           </>
         );
       case 'bar':
         return (
           <>
-            <rect x={8} y={8} width={26} height={6} rx={1} className="fill-type-purple" />
-            <rect x={8} y={17} width={18} height={6} rx={1} className="fill-type-teal" />
-            <rect x={8} y={26} width={32} height={6} rx={1} className="fill-type-purple" />
+            <rect x={8} y={8} width={26} height={6} rx={1} className="fill-tone-1" />
+            <rect x={8} y={17} width={18} height={6} rx={1} className="fill-tone-3" />
+            <rect x={8} y={26} width={32} height={6} rx={1} className="fill-tone-1" />
             <rect x={6.5} y={5} width={1.5} height={32} className="fill-line-strong" />
           </>
         );
       case 'line':
         return (
           <>
-            <polyline points="7,32 16,22 25,27 34,12 42,17" fill="none" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" className="stroke-type-purple" />
-            <polyline points="7,36 16,30 25,33 34,26 42,28" fill="none" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" className="stroke-type-teal" />
+            <polyline points="7,32 16,22 25,27 34,12 42,17" fill="none" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" className="stroke-tone-1" />
+            <polyline points="7,36 16,30 25,33 34,26 42,28" fill="none" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" className="stroke-tone-3" />
             {[[7, 32], [16, 22], [25, 27], [34, 12], [42, 17]].map(([x, y]) => (
-              <circle key={x} cx={x} cy={y} r={2.2} className="fill-type-purple" />
+              <circle key={x} cx={x} cy={y} r={2.2} className="fill-tone-1" />
             ))}
           </>
         );
       case 'area':
         return (
           <>
-            <polygon points="6,38 6,28 16,18 26,24 35,10 42,16 42,38" className="fill-type-teal" opacity={0.45} />
-            <polyline points="6,28 16,18 26,24 35,10 42,16" fill="none" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" className="stroke-type-teal" />
+            <polygon points="6,38 6,28 16,18 26,24 35,10 42,16 42,38" className="fill-tone-3" opacity={0.45} />
+            <polyline points="6,28 16,18 26,24 35,10 42,16" fill="none" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" className="stroke-tone-3" />
             <rect x={5} y={38} width={38} height={1.5} className="fill-line-strong" />
           </>
         );
       case 'pie':
         return (
           <>
-            <path d="M24 24 L24 8 A16 16 0 0 1 39.2 29 Z" className="fill-type-purple" />
-            <path d="M24 24 L39.2 29 A16 16 0 0 1 12.7 35.3 Z" className="fill-type-teal" />
-            <path d="M24 24 L12.7 35.3 A16 16 0 0 1 24 8 Z" className="fill-type-orange" />
+            <path d="M24 24 L24 8 A16 16 0 0 1 39.2 29 Z" className="fill-tone-1" />
+            <path d="M24 24 L39.2 29 A16 16 0 0 1 12.7 35.3 Z" className="fill-tone-3" />
+            <path d="M24 24 L12.7 35.3 A16 16 0 0 1 24 8 Z" className="fill-tone-3" />
           </>
         );
       case 'donut':
         return (
           <>
-            <circle cx={24} cy={24} r={12} fill="none" strokeWidth={7} strokeDasharray="30 45.4" transform="rotate(-90 24 24)" className="stroke-type-purple" />
-            <circle cx={24} cy={24} r={12} fill="none" strokeWidth={7} strokeDasharray="0 30 25 20.4" transform="rotate(-90 24 24)" className="stroke-type-teal" />
-            <circle cx={24} cy={24} r={12} fill="none" strokeWidth={7} strokeDasharray="0 55 20.4 0" transform="rotate(-90 24 24)" className="stroke-type-orange" />
+            <circle cx={24} cy={24} r={12} fill="none" strokeWidth={7} strokeDasharray="30 45.4" transform="rotate(-90 24 24)" className="stroke-tone-1" />
+            <circle cx={24} cy={24} r={12} fill="none" strokeWidth={7} strokeDasharray="0 30 25 20.4" transform="rotate(-90 24 24)" className="stroke-tone-3" />
+            <circle cx={24} cy={24} r={12} fill="none" strokeWidth={7} strokeDasharray="0 55 20.4 0" transform="rotate(-90 24 24)" className="stroke-tone-3" />
           </>
         );
       case 'progress-ring':
         return (
           <>
             <circle cx={24} cy={24} r={13} fill="none" strokeWidth={5} className="stroke-line" />
-            <circle cx={24} cy={24} r={13} fill="none" strokeWidth={5} strokeLinecap="round" strokeDasharray="57 81.7" transform="rotate(-90 24 24)" className="stroke-type-purple" />
+            <circle cx={24} cy={24} r={13} fill="none" strokeWidth={5} strokeLinecap="round" strokeDasharray="57 81.7" transform="rotate(-90 24 24)" className="stroke-tone-1" />
           </>
         );
     }
@@ -177,7 +177,7 @@ export function ChartTools({ el, children }: { el: ChartElement; children?: Reac
         active={panel === 'chart-data'}
         onClick={() => (panel === 'chart-data' ? useEditorUi.getState().setPanel(null) : openChartPanel('data'))}
       >
-        <Table2 aria-hidden className="size-5" /> แก้ไขข้อมูล
+        <Table2 aria-hidden className="size-4.5" /> แก้ไขข้อมูล
       </ToolbarButton>
       <PopoverButton label={`ชนิดชาร์ต: ${chartKindLabel(el.chart)}`} trigger={<ChartKindGlyph kind={el.chart} className="size-7" />} panelClassName="w-80">
         {(close) => (
@@ -208,7 +208,7 @@ export function ChartTools({ el, children }: { el: ChartElement; children?: Reac
                 openChartPanel('settings');
                 close();
               }}
-              className="mt-2 min-h-11 rounded-xl border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface-muted"
+              className="mt-2 min-h-tap rounded-lg border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface-muted"
             >
               ปรับสีทีละชุด
             </button>
@@ -221,7 +221,7 @@ export function ChartTools({ el, children }: { el: ChartElement; children?: Reac
         </span>
       </ToolbarButton>
       <ToolbarButton label={ring ? 'แสดงชื่อใต้เปอร์เซ็นต์' : 'แสดงคำอธิบายสี'} active={el.showLegend} onClick={() => update(el.id, (c) => ({ showLegend: !c.showLegend }))}>
-        <List aria-hidden className="size-5" />
+        <List aria-hidden className="size-4.5" />
       </ToolbarButton>
       {children}
     </>
@@ -258,7 +258,7 @@ function PaletteList({ el, onPicked }: { el: ChartElement; onPicked?: () => void
                 onPicked?.();
               }}
               className={cx(
-                'flex min-h-11 w-full items-center gap-3 rounded-xl border-2 px-3 text-left text-cv-caption text-ink',
+                'flex min-h-tap w-full items-center gap-3 rounded-lg border-2 px-3 text-left text-cv-caption text-ink',
                 selected ? 'border-primary bg-primary-soft' : 'border-transparent hover:bg-surface-muted',
               )}
             >
@@ -301,7 +301,7 @@ export function ChartDataPanel() {
             ]}
           />
           <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-3 pb-6">
-            {el.locked && <p className="mb-3 rounded-xl bg-surface-muted p-3 text-cv-caption text-ink">ชาร์ตนี้ถูกล็อกอยู่ ปลดล็อกก่อนจึงจะแก้ได้</p>}
+            {el.locked && <p className="mb-3 rounded-lg bg-surface-muted p-3 text-cv-caption text-ink">ชาร์ตนี้ถูกล็อกอยู่ ปลดล็อกก่อนจึงจะแก้ได้</p>}
             <fieldset disabled={el.locked} className="min-w-0">
               {tab === 'data' ? <DataTab el={el} /> : <SettingsTab el={el} />}
             </fieldset>
@@ -315,7 +315,7 @@ export function ChartDataPanel() {
 function Section({ title, children, className }: { title: string; children: ReactNode; className?: string }) {
   return (
     <section className={cx('mb-6', className)}>
-      <h3 className="mb-3 text-cv-body font-bold text-ink">{title}</h3>
+      <h3 className="mb-3 text-cv-body font-semibold text-ink">{title}</h3>
       {children}
     </section>
   );
@@ -372,7 +372,7 @@ function Cell({
         }}
         onKeyDown={(event) => event.key === 'Enter' && (event.target as HTMLInputElement).blur()}
         className={cx(
-          'min-h-10 w-full min-w-0 rounded-lg border border-transparent bg-surface px-2 text-cv-caption text-ink hover:border-line-strong focus:border-primary focus:outline-none',
+          'min-h-tap w-full min-w-0 rounded-lg border border-transparent bg-surface px-2 text-cv-caption text-ink hover:border-line-strong focus:border-primary focus:outline-none',
           numeric && 'text-right tabular-nums',
           className,
         )}
@@ -394,9 +394,9 @@ function DataTab({ el }: { el: ChartElement }) {
         พิมพ์ทับค่าตัวอย่างได้เลย · คัดลอกตารางจาก Excel หรือ Google ชีตแล้ววางลงช่องใดก็ได้ ระบบจะเติมตารางต่อจากช่องนั้น
       </p>
       {!axis && el.series.length > 1 && (
-        <p className="mb-3 rounded-xl bg-surface-muted p-3 text-cv-caption text-ink">{chartKindLabel(el.chart)}ใช้เฉพาะคอลัมน์แรก คอลัมน์อื่นยังเก็บไว้ให้เมื่อเปลี่ยนกลับเป็นกราฟแท่งหรือกราฟเส้น</p>
+        <p className="mb-3 rounded-lg bg-surface-muted p-3 text-cv-caption text-ink">{chartKindLabel(el.chart)}ใช้เฉพาะคอลัมน์แรก คอลัมน์อื่นยังเก็บไว้ให้เมื่อเปลี่ยนกลับเป็นกราฟแท่งหรือกราฟเส้น</p>
       )}
-      <div className="cv-scroll-x overflow-x-auto rounded-xl border border-line">
+      <div className="cv-scroll-x overflow-x-auto rounded-lg border border-line">
         <table className="w-full border-collapse">
           <thead>
             <tr className="bg-surface-muted">
@@ -478,7 +478,7 @@ function DataTab({ el }: { el: ChartElement }) {
           type="button"
           disabled={el.labels.length >= MAX_CHART_ROWS}
           onClick={() => updateData(el.id, addRow)}
-          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line-strong px-3 text-cv-caption font-semibold text-ink hover:bg-surface-muted disabled:opacity-40"
+          className="inline-flex min-h-tap items-center gap-2 rounded-lg border border-line-strong px-3 text-cv-caption font-semibold text-ink hover:bg-surface-muted disabled:opacity-40"
         >
           <Plus aria-hidden className="size-4" /> เพิ่มแถว
         </button>
@@ -487,7 +487,7 @@ function DataTab({ el }: { el: ChartElement }) {
             type="button"
             disabled={el.series.length >= MAX_CHART_SERIES}
             onClick={() => updateData(el.id, addSeries)}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line-strong px-3 text-cv-caption font-semibold text-ink hover:bg-surface-muted disabled:opacity-40"
+            className="inline-flex min-h-tap items-center gap-2 rounded-lg border border-line-strong px-3 text-cv-caption font-semibold text-ink hover:bg-surface-muted disabled:opacity-40"
           >
             <Plus aria-hidden className="size-4" /> เพิ่มชุดข้อมูล
           </button>
@@ -531,14 +531,14 @@ function PasteTable({ el }: { el: ChartElement }) {
             setText(event.target.value);
             setError(null);
           }}
-          className="w-full rounded-xl border border-line-strong bg-surface px-3 py-2 text-cv-caption text-ink focus:border-primary focus:outline-none"
+          className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-cv-caption text-ink focus:border-primary focus:outline-none"
         />
         {error && <p className="text-cv-caption text-danger">{error}</p>}
         <button
           type="button"
           onClick={apply}
           disabled={text.trim() === ''}
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-cv-caption font-semibold text-on-inverse hover:bg-primary-hover disabled:opacity-40"
+          className="inline-flex min-h-tap items-center justify-center gap-2 rounded-lg bg-primary px-4 text-cv-caption font-semibold text-on-inverse hover:bg-primary-hover disabled:opacity-40"
         >
           <ClipboardPaste aria-hidden className="size-4" /> ใช้ข้อมูลนี้แทนข้อมูลเดิม
         </button>
@@ -572,7 +572,7 @@ function ProgressData({ el }: { el: ChartElement }) {
           onFocus={() => useEditor.getState().beginGesture()}
           onBlur={() => useEditor.getState().endGesture()}
           onChange={(event) => updateData(el.id, (c) => writeCells(c, 1, 0, [[event.target.value]]))}
-          className="min-h-11 rounded-xl border border-line-strong bg-surface px-3 text-cv-body text-ink focus:border-primary focus:outline-none"
+          className="min-h-tap rounded-lg border border-line-strong bg-surface px-3 text-cv-body text-ink focus:border-primary focus:outline-none"
         />
       </div>
     </div>
@@ -660,13 +660,13 @@ function ColorChip({ label, value, onChange }: { label: string; value: string; o
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="flex min-h-11 w-full items-center gap-3 rounded-xl px-2 text-left text-cv-caption text-ink hover:bg-surface-muted"
+        className="flex min-h-tap w-full items-center gap-3 rounded-lg px-2 text-left text-cv-caption text-ink hover:bg-surface-muted"
       >
         <span aria-hidden className="size-7 shrink-0 rounded-full border border-line-strong" style={{ background: value }} />
         <span className="min-w-0 flex-1 truncate">{label}</span>
         <span className="sr-only">เปลี่ยนสี</span>
       </button>
-      <FloatingPanel open={open} menuRef={menuRef} role="dialog" label={`สีของ ${label}`} className="w-72 rounded-2xl border border-line bg-surface p-4 shadow-cv-lg">
+      <FloatingPanel open={open} menuRef={menuRef} role="dialog" label={`สีของ ${label}`} className="w-72 rounded-xl border border-line bg-surface p-4 shadow-cv-lg">
         <div className="mb-3 grid grid-cols-6 gap-2">
           {SWATCHES.map((c) => (
             <Swatch key={c} color={c} label={`ใช้สี ${c}`} selected={c === value} onClick={() => onChange(c)} />

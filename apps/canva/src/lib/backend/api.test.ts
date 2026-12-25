@@ -67,9 +67,9 @@ describe("api routing", () => {
   });
 
   it("keeps preferences in localStorage", async () => {
-    expect((await api.get<Preference>("/preferences")).theme).toBe("SYSTEM");
-    await api.patch("/preferences", { theme: "DARK", largeText: true });
+    expect((await api.get<Preference>("/preferences")).largeText).toBe(false);
+    await api.patch("/preferences", { largeText: true });
     const saved = await api.get<Preference>("/preferences");
-    expect(saved).toMatchObject({ theme: "DARK", largeText: true, highContrast: false });
+    expect(saved).toMatchObject({ largeText: true, highContrast: false });
   });
 });

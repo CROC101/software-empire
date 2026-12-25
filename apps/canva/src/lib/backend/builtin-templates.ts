@@ -1,179 +1,21 @@
-/// เทมเพลตตั้งต้น (ย้ายมาจาก seed ของหลังบ้าน csmju-canvas) — แสดงจากโค้ดฝั่งเบราว์เซอร์ ไม่อยู่ในฐานข้อมูล
+/// เทมเพลตตั้งต้น แสดงจากโค้ดฝั่งเบราว์เซอร์ ไม่อยู่ในฐานข้อมูล
 ///
-/// ข้อความในเทมเพลตเป็นตัวอย่างให้ผู้ใช้แก้ (เช่น "ชื่อ-นามสกุล") ไม่ใช่ข้อมูลของบุคคลจริง
-/// id คงที่เพื่อให้รัน seed ซ้ำได้โดยไม่สร้างซ้ำ (upsert)
+/// ข้อความเป็นตัวอย่างให้ผู้ใช้แก้ (เช่น "ชื่อ-นามสกุล") ไม่ใช่ข้อมูลของบุคคลจริง
+/// id คงที่ เพราะงานที่สร้างแล้วและรายการติดดาวอ้างถึง
 
-type Json = Record<string, unknown>;
-
-let counter = 0;
-
-function id(prefix: string) {
-  counter += 1;
-  return `${prefix}-${counter.toString(36).padStart(4, "0")}`;
-}
-
-const base = (name: string, x: number, y: number, width: number, height: number) => ({
-  id: id("el"),
-  name,
-  x,
-  y,
-  width,
-  height,
-  rotation: 0,
-  opacity: 1,
-  locked: false,
-  hidden: false,
-  groupId: null,
-});
-
-interface TextOpts {
-  weight?: 400 | 700;
-  color?: string;
-  align?: "left" | "center" | "right";
-  font?: string;
-  lineHeight?: number;
-  lines?: number;
-  italic?: boolean;
-  spacing?: number;
-}
-
-function text(
-  value: string,
-  x: number,
-  y: number,
-  width: number,
-  size: number,
-  o: TextOpts = {},
-): Json {
-  const lineHeight = o.lineHeight ?? 1.4;
-  const lines = o.lines ?? value.split("\n").length;
-
-  return {
-    ...base(value.split("\n")[0].slice(0, 30), x, y, width, Math.round(size * lineHeight * lines)),
-    type: "text",
-    text: value,
-    fontFamily: o.font ?? "Noto Sans Thai",
-    fontSize: size,
-    fontWeight: o.weight ?? 400,
-    italic: o.italic ?? false,
-    underline: false,
-    align: o.align ?? "left",
-    lineHeight,
-    letterSpacing: o.spacing ?? 0,
-    color: o.color ?? "rgb(15 23 42)",
-  };
-}
-
-function rect(
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  fill: string | null,
-  o: { radius?: number; stroke?: string; strokeWidth?: number; opacity?: number } = {},
-): Json {
-  return {
-    ...base("สี่เหลี่ยม", x, y, width, height),
-    opacity: o.opacity ?? 1,
-    type: "shape",
-    shape: "rect",
-    fill,
-    stroke: o.stroke ?? null,
-    strokeWidth: o.strokeWidth ?? 0,
-    cornerRadius: o.radius ?? 0,
-  };
-}
-
-function ellipse(
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  fill: string,
-  opacity = 1,
-): Json {
-  return {
-    ...base("วงรี", x, y, width, height),
-    opacity,
-    type: "shape",
-    shape: "ellipse",
-    fill,
-    stroke: null,
-    strokeWidth: 0,
-    cornerRadius: 0,
-  };
-}
-
-function line(x: number, y: number, width: number, color: string, strokeWidth = 3): Json {
-  return {
-    ...base("เส้นตรง", x, y, width, Math.max(8, strokeWidth * 2)),
-    type: "shape",
-    shape: "line",
-    fill: null,
-    stroke: color,
-    strokeWidth,
-    cornerRadius: 0,
-  };
-}
-
-/// ไอคอนแบบเส้น (ชุดเดียวกับ lucide ที่ใช้ใน editor) — เก็บ markup ทั้งก้อน
-const ICON_PATHS: Record<string, string> = {
-  graduation:
-    '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
-  calendar:
-    '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
-  mapPin:
-    '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
-  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
-  mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
-  phone:
-    '<path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/>',
-  code: '<path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>',
-  lightbulb:
-    '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
-  award:
-    '<path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/>',
-  rocket:
-    '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>',
-  users:
-    '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
-  check: '<path d="M20 6 9 17l-5-5"/>',
-  star: '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>',
-};
-
-function icon(
-  name: keyof typeof ICON_PATHS,
-  x: number,
-  y: number,
-  size: number,
-  color: string,
-): Json {
-  return {
-    ...base(name, x, y, size, size),
-    type: "svg",
-    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON_PATHS[name]}</svg>`,
-    color,
-  };
-}
-
-const NAVY = "rgb(0 46 92)";
-const BLUE = "rgb(0 76 153)";
-const SKY = "rgb(14 165 233)";
-const TEAL = "rgb(20 184 166)";
-const AMBER = "rgb(245 158 11)";
-const INK = "rgb(15 23 42)";
-const SLATE = "rgb(71 85 105)";
-const MIST = "rgb(241 245 251)";
-const WHITE = "rgb(255 255 255)";
-const GOLD = "rgb(180 134 40)";
-
-function page(background: string | null, elements: Json[]): Json {
-  return { id: id("page"), background, elements };
-}
-
-function doc(...pages: Json[]): Json {
-  return { version: 1, pages };
-}
+import {
+  doc,
+  ellipse,
+  icon,
+  line,
+  page,
+  photo,
+  rect,
+  shape,
+  text,
+  turn,
+  type Json,
+} from "./template-kit";
 
 export interface BuiltinTemplate {
   id: string;
@@ -186,460 +28,694 @@ export interface BuiltinTemplate {
   document: Json;
 }
 
+const INK = "rgb(22 22 20)";
+const WHITE = "rgb(255 255 255)";
+const PAPER = "rgb(244 239 229)";
+const VERMILION = "rgb(224 62 36)";
+const COBALT = "rgb(26 62 186)";
+const SUN = "rgb(255 201 40)";
+const FOREST = "rgb(24 66 52)";
+const ROSE = "rgb(244 170 176)";
+const WINE = "rgb(122 26 34)";
+
+const templateId = (n: number) => `6f1c2a10-0d1e-4c6a-9a11-${String(n).padStart(12, "0")}`;
+
+/// แถวหนึ่งของแผนงาน: ชื่องาน แท่งช่วงเวลา (เดือนเริ่มและจำนวนเดือน)
+const planRow = (row: number, name: string, start: number, months: number, color: string) => [
+  text(name, 120, 392 + row * 104, 420, 36, { font: "Anuphan" }),
+  rect(560 + start * 248, 388 + row * 104, months * 248, 60, color),
+];
+
+/// แถบขั้นตอนของอินโฟกราฟิก: เลขใหญ่ หัวข้อ คำอธิบาย
+const stepBand = (n: number, y: number, fill: string, title: string, detail: string) => [
+  rect(0, y, 800, 400, fill),
+  text(String(n), 36, y + 6, 260, 380, { font: "Bebas Neue", lineHeight: 1 }),
+  text(title, 300, y + 84, 440, 50, { weight: 700, font: "Mitr", lineHeight: 1.3 }),
+  text(detail, 300, y + 164, 430, 30, { font: "Mitr", lineHeight: 1.6, lines: 3 }),
+];
+
+/// กระดาษโน้ตบนไวท์บอร์ด
+const note = (x: number, y: number, fill: string, value: string, angle: number) => [
+  turn(rect(x, y, 380, 340, fill), angle),
+  turn(text(value, x + 36, y + 40, 308, 42, { font: "Mali", lineHeight: 1.5, lines: 4 }), angle),
+];
+
+/// บรรทัดเมนู: ชื่อ เส้นประ ราคา
+const menuRow = (y: number, name: string, price: string) => [
+  text(name, 84, y, 440, 26, { font: "Pridi", color: WINE }),
+  text(price, 590, y, 120, 26, { font: "Pridi", color: WINE, align: "right" }),
+  line(84, y + 42, 626, "rgb(122 26 34 / 0.25)", 1),
+];
+
 export const BUILTIN_TEMPLATES: BuiltinTemplate[] = [
   {
-    id: "6f1c2a10-0d1e-4c6a-9a11-000000000001",
+    id: templateId(1),
     title: "สไลด์นำเสนอโครงงาน",
-    description: "สามหน้า: หน้าปก ที่มาและวัตถุประสงค์ และขั้นตอนการพัฒนา — เหมาะกับการสอบโครงงาน",
+    description: "สามหน้า: หน้าปก ที่มาและความสำคัญ และแผนการพัฒนา เหมาะกับการสอบโครงงาน",
     designType: "presentation",
     category: "education",
     width: 1920,
     height: 1080,
     document: doc(
-      page(NAVY, [
-        ellipse(1300, -260, 900, 900, BLUE, 0.6),
-        ellipse(1540, 640, 520, 520, SKY, 0.35),
-        icon("code", 160, 200, 96, SKY),
-        text("ชื่อโครงงานของคุณ\nแบบสั้นและสื่อความหมาย", 160, 340, 1200, 92, {
+      page(PAPER, [
+        ellipse(1060, -170, 1010, 1010, VERMILION),
+        text("โครงงานปริญญาตรี", 120, 104, 700, 36, { font: "Anuphan" }),
+        text("ชื่อโครงงานของคุณ\nสองบรรทัดกำลังดี", 114, 430, 1500, 138, {
           weight: 700,
-          color: WHITE,
-          lineHeight: 1.25,
-          font: "Prompt",
+          font: "Anuphan",
+          lineHeight: 1.3,
         }),
-        line(160, 610, 220, AMBER, 8),
-        text("ผู้จัดทำ: ชื่อ-นามสกุล · รหัสนักศึกษา", 160, 660, 1200, 40, {
-          color: "rgb(203 213 225)",
+        line(120, 872, 1680, INK, 3),
+        text("ผู้จัดทำ\nชื่อ-นามสกุล", 120, 908, 500, 32, { font: "Anuphan", lineHeight: 1.5 }),
+        text("อาจารย์ที่ปรึกษา\nชื่ออาจารย์", 700, 908, 500, 32, {
+          font: "Anuphan",
+          lineHeight: 1.5,
         }),
-        text("อาจารย์ที่ปรึกษา: ชื่ออาจารย์", 160, 720, 1200, 40, { color: "rgb(203 213 225)" }),
-        text("สาขาวิชาวิทยาการคอมพิวเตอร์ · ปีการศึกษา 2569", 160, 900, 1400, 32, {
-          color: "rgb(148 163 184)",
-        }),
+        text("วันสอบ\nวัน เดือน ปี", 1280, 908, 500, 32, { font: "Anuphan", lineHeight: 1.5 }),
       ]),
-      page(WHITE, [
-        rect(0, 0, 24, 1080, BLUE),
-        text("ที่มาและความสำคัญ", 140, 110, 1200, 72, { weight: 700, color: NAVY, font: "Prompt" }),
-        text(
-          "อธิบายปัญหาที่พบ ใครได้รับผลกระทบ และเหตุใดโครงงานนี้จึงช่วยแก้ปัญหาได้ ใช้ประโยคสั้นและข้อมูลที่ตรวจสอบได้",
-          140,
-          230,
-          1600,
-          40,
-          { color: SLATE, lines: 2, lineHeight: 1.6 },
+      page(PAPER, [
+        text("ที่มาและ\nความสำคัญ", 120, 104, 620, 96, {
+          weight: 700,
+          font: "Anuphan",
+          lineHeight: 1.3,
+        }),
+        ...[
+          ["1", "ปัญหาที่พบ", "ใครได้รับผลกระทบ และเกิดขึ้นบ่อยแค่ไหน"],
+          ["2", "ทำไมต้องแก้ตอนนี้", "ใช้ข้อมูลที่ตรวจสอบได้หนึ่งหรือสองข้อ"],
+          ["3", "สิ่งที่โครงงานนี้ทำ", "สรุปวิธีแก้ในประโยคเดียว"],
+        ].flatMap(([n, title, detail], i) => [
+          line(820, 118 + i * 290, 980, INK, 3),
+          text(n, 820, 130 + i * 290, 160, 170, {
+            weight: 700,
+            font: "Anuphan",
+            color: VERMILION,
+            lineHeight: 1.2,
+          }),
+          text(title, 1000, 150 + i * 290, 800, 52, { weight: 700, font: "Anuphan" }),
+          text(detail, 1000, 234 + i * 290, 800, 36, { font: "Anuphan" }),
+        ]),
+      ]),
+      page(PAPER, [
+        text("แผนการพัฒนา", 120, 104, 1200, 96, { weight: 700, font: "Anuphan" }),
+        ...["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค."].map((month, i) =>
+          text(month, 560 + i * 248, 292, 240, 32, { font: "Anuphan" }),
         ),
-        rect(140, 420, 500, 480, MIST, { radius: 32 }),
-        rect(710, 420, 500, 480, MIST, { radius: 32 }),
-        rect(1280, 420, 500, 480, MIST, { radius: 32 }),
-        icon("lightbulb", 190, 470, 80, BLUE),
-        icon("users", 760, 470, 80, BLUE),
-        icon("rocket", 1330, 470, 80, BLUE),
-        text("วัตถุประสงค์ข้อที่ 1", 190, 590, 400, 40, { weight: 700, color: INK }),
-        text("วัตถุประสงค์ข้อที่ 2", 760, 590, 400, 40, { weight: 700, color: INK }),
-        text("วัตถุประสงค์ข้อที่ 3", 1330, 590, 400, 40, { weight: 700, color: INK }),
-        text("สิ่งที่โครงงานจะทำให้เกิดขึ้น วัดผลได้อย่างไร", 190, 660, 400, 30, {
-          color: SLATE,
-          lines: 3,
-          lineHeight: 1.5,
-        }),
-        text("สิ่งที่โครงงานจะทำให้เกิดขึ้น วัดผลได้อย่างไร", 760, 660, 400, 30, {
-          color: SLATE,
-          lines: 3,
-          lineHeight: 1.5,
-        }),
-        text("สิ่งที่โครงงานจะทำให้เกิดขึ้น วัดผลได้อย่างไร", 1330, 660, 400, 30, {
-          color: SLATE,
-          lines: 3,
-          lineHeight: 1.5,
-        }),
-      ]),
-      page(WHITE, [
-        text("ขั้นตอนการพัฒนา", 140, 110, 1200, 72, { weight: 700, color: NAVY, font: "Prompt" }),
-        line(220, 520, 1480, "rgb(203 213 225)", 6),
-        ellipse(180, 440, 160, 160, BLUE),
-        ellipse(660, 440, 160, 160, SKY),
-        ellipse(1140, 440, 160, 160, TEAL),
-        ellipse(1620, 440, 160, 160, AMBER),
-        text("1", 180, 475, 160, 64, { weight: 700, color: WHITE, align: "center" }),
-        text("2", 660, 475, 160, 64, { weight: 700, color: WHITE, align: "center" }),
-        text("3", 1140, 475, 160, 64, { weight: 700, color: WHITE, align: "center" }),
-        text("4", 1620, 475, 160, 64, { weight: 700, color: WHITE, align: "center" }),
-        text("ศึกษาและเก็บ\nความต้องการ", 110, 660, 300, 34, {
-          align: "center",
-          color: INK,
-          weight: 700,
-        }),
-        text("ออกแบบระบบ\nและฐานข้อมูล", 590, 660, 300, 34, {
-          align: "center",
-          color: INK,
-          weight: 700,
-        }),
-        text("พัฒนา\nและทดสอบ", 1070, 660, 300, 34, { align: "center", color: INK, weight: 700 }),
-        text("นำไปใช้งาน\nและประเมินผล", 1550, 660, 300, 34, {
-          align: "center",
-          color: INK,
-          weight: 700,
-        }),
+        line(120, 352, 1680, INK, 3),
+        ...planRow(0, "เก็บความต้องการ", 0, 1, INK),
+        ...planRow(1, "ออกแบบระบบ", 0.5, 1.5, VERMILION),
+        ...planRow(2, "พัฒนา", 1.5, 2, INK),
+        ...planRow(3, "ทดสอบกับผู้ใช้", 3, 1, VERMILION),
+        ...planRow(4, "เขียนเล่มและสอบ", 3.5, 1.5, INK),
+        line(120, 936, 1680, INK, 3),
       ]),
     ),
   },
   {
-    id: "6f1c2a10-0d1e-4c6a-9a11-000000000002",
+    id: templateId(2),
     title: "ปกรายงานวิชาการ",
-    description: "ปกรายงาน A4 แบบเรียบ มีช่องชื่อเรื่อง ผู้จัดทำ รายวิชา และอาจารย์ผู้สอน",
+    description: "ปกรายงานขนาด A4 ลายผ้าทอ พร้อมช่องชื่อเรื่อง ผู้จัดทำ และรายวิชา",
     designType: "report-cover",
     category: "education",
     width: 794,
     height: 1123,
     document: doc(
-      page(WHITE, [
-        rect(0, 0, 794, 300, NAVY),
-        rect(0, 300, 794, 12, AMBER),
-        icon("graduation", 357, 80, 80, WHITE),
-        text("รายงาน", 60, 190, 674, 44, {
+      page(PAPER, [
+        photo("102980", [624, 893], 0, 0, 794, 600, { zoom: 1.25 }),
+        rect(64, 452, 666, 288, PAPER),
+        text("ชื่อรายงาน\nของคุณอยู่ตรงนี้", 104, 492, 600, 64, {
           weight: 700,
-          color: WHITE,
-          align: "center",
-          font: "Sarabun",
-          spacing: 4,
-        }),
-        text("ชื่อเรื่องของรายงาน\nพิมพ์ได้สองบรรทัด", 60, 420, 674, 44, {
-          weight: 700,
-          color: INK,
-          align: "center",
-          font: "Sarabun",
+          font: "Trirong",
           lineHeight: 1.4,
         }),
-        line(297, 570, 200, BLUE, 4),
-        text("จัดทำโดย", 60, 640, 674, 24, { color: SLATE, align: "center", font: "Sarabun" }),
-        text("ชื่อ-นามสกุล  รหัสนักศึกษา", 60, 685, 674, 26, {
-          color: INK,
-          align: "center",
-          font: "Sarabun",
-          weight: 700,
+        text("ผู้จัดทำ\nชื่อ-นามสกุล\nรหัสนักศึกษา", 104, 800, 280, 21, {
+          font: "Trirong",
+          lineHeight: 1.7,
         }),
-        text("เสนอ", 60, 780, 674, 24, { color: SLATE, align: "center", font: "Sarabun" }),
-        text("ชื่ออาจารย์ผู้สอน", 60, 825, 674, 26, {
-          color: INK,
-          align: "center",
-          font: "Sarabun",
-          weight: 700,
+        text("เสนอ\nชื่ออาจารย์\nรหัสวิชา ชื่อวิชา", 420, 800, 300, 21, {
+          font: "Trirong",
+          lineHeight: 1.7,
         }),
-        text(
-          "รายงานนี้เป็นส่วนหนึ่งของรายวิชา รหัสวิชา ชื่อวิชา\nสาขาวิชาวิทยาการคอมพิวเตอร์ ภาคเรียนที่ 1 ปีการศึกษา 2569",
-          60,
-          960,
-          674,
-          20,
-          { color: SLATE, align: "center", font: "Sarabun", lineHeight: 1.6 },
-        ),
+        line(104, 1010, 586, INK, 1.5),
+        text("ภาคเรียนที่ 1 ปีการศึกษา 2570", 104, 1030, 586, 20, { font: "Trirong" }),
       ]),
     ),
   },
   {
-    id: "6f1c2a10-0d1e-4c6a-9a11-000000000003",
+    id: templateId(3),
     title: "เกียรติบัตรการแข่งขัน",
-    description: "เกียรติบัตร A4 แนวนอน กรอบทอง แก้ชื่อผู้รับ รางวัล และวันที่ได้ทันที",
+    description: "เกียรติบัตรแนวนอน ขอบคู่ ตราประทับ และช่องลงนามสองช่อง",
     designType: "certificate",
     category: "event",
     width: 1123,
     height: 794,
     document: doc(
-      page("rgb(253 251 245)", [
-        rect(30, 30, 1063, 734, null, { stroke: GOLD, strokeWidth: 6 }),
-        rect(50, 50, 1023, 694, null, { stroke: GOLD, strokeWidth: 2 }),
-        icon("award", 516, 90, 90, GOLD),
-        text("เกียรติบัตร", 100, 200, 923, 72, {
-          weight: 700,
-          color: NAVY,
+      page("rgb(251 248 240)", [
+        rect(30, 30, 1063, 734, null, { stroke: FOREST, strokeWidth: 8 }),
+        rect(48, 48, 1027, 698, null, { stroke: FOREST, strokeWidth: 1.5 }),
+        ...[
+          [36, 36],
+          [1049, 36],
+          [36, 720],
+          [1049, 720],
+        ].map(([x, y]) => shape("diamond", x, y, 38, 38, FOREST)),
+        text("เกียรติบัตร", 161, 86, 801, 82, {
+          font: "Chonburi",
+          color: FOREST,
           align: "center",
+          lineHeight: 1.5,
+        }),
+        text("มอบให้ไว้เพื่อแสดงว่า", 161, 210, 801, 25, { font: "Sarabun", align: "center" }),
+        text("ชื่อ-นามสกุล", 161, 270, 801, 74, {
+          weight: 700,
           font: "Charmonman",
-        }),
-        text("ฉบับนี้มอบให้เพื่อแสดงว่า", 100, 310, 923, 28, {
-          color: SLATE,
           align: "center",
-          font: "Sarabun",
+          lineHeight: 1.5,
+          color: "rgb(168 36 30)",
         }),
-        text("ชื่อ-นามสกุล ผู้รับเกียรติบัตร", 100, 360, 923, 52, {
-          weight: 700,
-          color: INK,
-          align: "center",
-          font: "Sarabun",
-        }),
-        line(311, 445, 500, GOLD, 2),
+        line(281, 392, 561, FOREST, 1.5),
         text(
-          "ได้รับรางวัลชนะเลิศ การแข่งขันเขียนโปรแกรม\nงานสัปดาห์วิชาการ สาขาวิชาวิทยาการคอมพิวเตอร์",
-          100,
-          470,
-          923,
-          28,
-          { color: INK, align: "center", font: "Sarabun", lineHeight: 1.6 },
+          "ได้รับรางวัลชนะเลิศ การแข่งขันชื่อรายการ\nจัดโดย ชื่อหน่วยงาน วันที่ วัน เดือน ปี",
+          161,
+          414,
+          801,
+          26,
+          { font: "Sarabun", align: "center", lineHeight: 1.6 },
         ),
-        text("ให้ไว้ ณ วันที่ ... เดือน ... พ.ศ. 2569", 100, 570, 923, 24, {
-          color: SLATE,
-          align: "center",
+        shape("triangle", 506, 618, 56, 88, "rgb(140 26 22)"),
+        shape("triangle", 561, 618, 56, 88, "rgb(140 26 22)"),
+        ellipse(496, 536, 131, 131, "rgb(190 42 34)"),
+        ellipse(508, 548, 107, 107, null, { stroke: "rgb(251 248 240)", strokeWidth: 1.5 }),
+        icon("award", 530, 570, 63, "rgb(251 248 240)"),
+        line(120, 640, 280, INK, 1),
+        line(723, 640, 280, INK, 1),
+        text("(ชื่อผู้ลงนาม)\nประธานจัดงาน", 120, 652, 280, 20, {
           font: "Sarabun",
+          align: "center",
+          lineHeight: 1.5,
         }),
-        line(160, 680, 300, SLATE, 1),
-        line(663, 680, 300, SLATE, 1),
-        text("ลงชื่อ ประธานสาขาวิชา", 160, 692, 300, 20, {
-          color: SLATE,
-          align: "center",
+        text("(ชื่อผู้ลงนาม)\nคณบดี", 723, 652, 280, 20, {
           font: "Sarabun",
-        }),
-        text("ลงชื่อ ประธานจัดงาน", 663, 692, 300, 20, {
-          color: SLATE,
           align: "center",
-          font: "Sarabun",
+          lineHeight: 1.5,
         }),
       ]),
     ),
   },
   {
-    id: "6f1c2a10-0d1e-4c6a-9a11-000000000004",
+    id: templateId(4),
     title: "โปสเตอร์ประชาสัมพันธ์กิจกรรม",
-    description: "โปสเตอร์ A3 แนวตั้ง มีหัวเรื่องใหญ่ วัน เวลา สถานที่ และช่องติดต่อ",
+    description: "โปสเตอร์ A3 รูปทรงเรขาคณิต ชื่องานตัวใหญ่ พร้อมวันที่และสถานที่",
     designType: "poster",
     category: "announcement",
     width: 1123,
     height: 1587,
     document: doc(
-      page(NAVY, [
-        ellipse(-200, -200, 900, 900, BLUE, 0.7),
-        ellipse(600, 900, 900, 900, SKY, 0.25),
-        rect(80, 120, 260, 64, AMBER, { radius: 32 }),
-        text("ขอเชิญร่วมงาน", 80, 132, 260, 28, { weight: 700, color: INK, align: "center" }),
-        text("CS DAY\n2026", 80, 240, 963, 190, {
-          weight: 700,
-          color: WHITE,
+      page(SUN, [
+        rect(0, 0, 281, 281, COBALT),
+        ellipse(0, 0, 281, 281, SUN),
+        rect(281, 0, 281, 281, VERMILION),
+        shape("triangle", 281, 0, 281, 281, PAPER),
+        rect(562, 0, 281, 281, PAPER),
+        ellipse(602, 40, 201, 201, INK),
+        rect(843, 0, 280, 281, INK),
+        shape("diamond", 843, 0, 280, 281, ROSE),
+        shape("triangle-down", 0, 281, 281, 281, INK),
+        rect(281, 281, 281, 281, ROSE),
+        ellipse(281, 281, 281, 281, VERMILION),
+        rect(562, 281, 561, 281, COBALT),
+        ellipse(702, 281, 281, 281, PAPER),
+        ellipse(772, 351, 141, 141, COBALT),
+        rect(0, 562, 562, 281, VERMILION),
+        ellipse(140, 422, 281, 281, SUN),
+        rect(0, 422, 562, 140, null),
+        rect(562, 562, 281, 281, INK),
+        shape("triangle-down", 562, 562, 281, 281, SUN),
+        rect(843, 562, 280, 281, ROSE),
+        ellipse(883, 602, 200, 201, COBALT),
+        text("CS DAY", 60, 872, 1020, 262, { font: "Anton", lineHeight: 1.1 }),
+        text("เปิดบ้านวิทยาการคอมพิวเตอร์", 64, 1172, 1000, 62, { weight: 700, font: "Kanit" }),
+        line(64, 1290, 995, INK, 5),
+        text("วัน เดือน ปี\n09.00–16.00 น.", 64, 1316, 460, 40, {
           font: "Kanit",
-          lineHeight: 1.05,
+          lineHeight: 1.5,
         }),
-        text(
-          "วันวิชาการสาขาวิทยาการคอมพิวเตอร์\nนิทรรศการโครงงาน · เวิร์กช็อป · แข่งขันเขียนโปรแกรม",
-          80,
-          680,
-          963,
-          44,
-          { color: "rgb(203 213 225)", lineHeight: 1.5 },
-        ),
-        rect(80, 900, 963, 420, WHITE, { radius: 40, opacity: 0.08 }),
-        icon("calendar", 130, 960, 64, AMBER),
-        icon("clock", 130, 1080, 64, AMBER),
-        icon("mapPin", 130, 1200, 64, AMBER),
-        text("วันที่ ... เดือน ... 2569", 230, 968, 760, 44, { weight: 700, color: WHITE }),
-        text("09:00 – 16:00 น.", 230, 1088, 760, 44, { weight: 700, color: WHITE }),
-        text("อาคาร ... ห้อง ...", 230, 1208, 760, 44, { weight: 700, color: WHITE }),
-        text("สอบถามเพิ่มเติม: สโมสรนักศึกษาสาขาวิทยาการคอมพิวเตอร์", 80, 1440, 963, 30, {
-          color: "rgb(148 163 184)",
+        text("ชื่ออาคาร ชั้น 1\nเข้าชมฟรี ลงทะเบียนหน้างาน", 562, 1316, 510, 40, {
+          font: "Kanit",
+          lineHeight: 1.5,
         }),
       ]),
     ),
   },
   {
-    id: "6f1c2a10-0d1e-4c6a-9a11-000000000005",
+    id: templateId(5),
     title: "เรซูเม่นักศึกษาฝึกงาน",
-    description: "Resume A4 แถบซ้ายสำหรับข้อมูลติดต่อและทักษะ ฝั่งขวาสำหรับการศึกษาและโครงงาน",
+    description: "เรซูเม่หน้าเดียว ข้อมูลติดต่อและทักษะทางซ้าย การศึกษาและผลงานทางขวา",
     designType: "resume",
     category: "career",
     width: 794,
     height: 1123,
     document: doc(
       page(WHITE, [
-        rect(0, 0, 260, 1123, NAVY),
-        ellipse(60, 50, 140, 140, "rgb(51 65 85)"),
-        text("รูปถ่าย", 60, 105, 140, 22, { color: "rgb(148 163 184)", align: "center" }),
-        text("ติดต่อ", 30, 240, 200, 22, { weight: 700, color: AMBER, spacing: 1 }),
-        icon("mail", 30, 290, 24, WHITE),
-        icon("phone", 30, 335, 24, WHITE),
-        icon("mapPin", 30, 380, 24, WHITE),
-        text("อีเมลของคุณ", 66, 290, 180, 16, { color: WHITE }),
-        text("เบอร์โทรศัพท์", 66, 335, 180, 16, { color: WHITE }),
-        text("จังหวัด", 66, 380, 180, 16, { color: WHITE }),
-        text("ทักษะ", 30, 460, 200, 22, { weight: 700, color: AMBER, spacing: 1 }),
-        text(
-          "• ภาษาโปรแกรม\n• เฟรมเวิร์ก\n• ฐานข้อมูล\n• เครื่องมือ\n• การทำงานเป็นทีม",
-          30,
-          505,
-          210,
-          17,
-          { color: WHITE, lineHeight: 1.9 },
-        ),
-        text("ภาษา", 30, 740, 200, 22, { weight: 700, color: AMBER, spacing: 1 }),
-        text("ไทย (ภาษาแม่)\nอังกฤษ (ระดับ)", 30, 785, 210, 17, { color: WHITE, lineHeight: 1.9 }),
-        text("ชื่อ นามสกุล", 300, 60, 460, 44, { weight: 700, color: NAVY, font: "Prompt" }),
-        text("นักศึกษาวิทยาการคอมพิวเตอร์ · หาที่ฝึกงานตำแหน่ง ...", 300, 125, 460, 18, {
-          color: SLATE,
-        }),
-        line(300, 175, 460, AMBER, 4),
-        text("เกี่ยวกับฉัน", 300, 210, 460, 22, { weight: 700, color: NAVY }),
-        text(
-          "สรุปตัวเองใน 2–3 บรรทัด: สนใจด้านใด ถนัดอะไร และอยากเรียนรู้อะไรจากการฝึกงาน",
-          300,
-          250,
-          460,
-          16,
-          { color: SLATE, lines: 3, lineHeight: 1.7 },
-        ),
-        text("การศึกษา", 300, 370, 460, 22, { weight: 700, color: NAVY }),
-        text("วิทยาศาสตรบัณฑิต สาขาวิชาวิทยาการคอมพิวเตอร์", 300, 410, 460, 17, {
+        rect(0, 0, 268, 1123, "rgb(219 228 214)"),
+        photo("122512", [750, 731], 44, 56, 180, 220, { frame: "arch" }),
+        text("ติดต่อ", 44, 320, 200, 22, { weight: 700, font: "Bai Jamjuree", color: FOREST }),
+        icon("phone", 44, 366, 18, FOREST),
+        text("08x-xxx-xxxx", 72, 362, 180, 16, { font: "Bai Jamjuree" }),
+        icon("mail", 44, 400, 18, FOREST),
+        text("name@example.com", 72, 396, 190, 16, { font: "Bai Jamjuree" }),
+        icon("mapPin", 44, 434, 18, FOREST),
+        text("จังหวัดของคุณ", 72, 430, 180, 16, { font: "Bai Jamjuree" }),
+        text("ทักษะ", 44, 504, 200, 22, { weight: 700, font: "Bai Jamjuree", color: FOREST }),
+        ...[
+          ["ออกแบบหน้าจอ", 150],
+          ["React และ TypeScript", 168],
+          ["ฐานข้อมูล", 118],
+          ["ภาษาอังกฤษ", 134],
+        ].flatMap(([name, width], i) => [
+          text(String(name), 44, 546 + i * 58, 200, 16, { font: "Bai Jamjuree" }),
+          rect(44, 576 + i * 58, 180, 6, "rgb(24 66 52 / 0.18)"),
+          rect(44, 576 + i * 58, Number(width), 6, FOREST),
+        ]),
+        text("ชื่อ\nนามสกุล", 316, 48, 440, 66, {
           weight: 700,
-          color: INK,
+          font: "Bai Jamjuree",
+          color: FOREST,
+          lineHeight: 1.3,
         }),
-        text("ชื่อมหาวิทยาลัย · ปีที่เข้าศึกษา – ปัจจุบัน · เกรดเฉลี่ย ...", 300, 440, 460, 15, {
-          color: SLATE,
-        }),
-        text("โครงงานและผลงาน", 300, 520, 460, 22, { weight: 700, color: NAVY }),
-        text("ชื่อโครงงาน", 300, 560, 460, 17, { weight: 700, color: INK }),
-        text("อธิบายสิ่งที่ทำ เทคโนโลยีที่ใช้ และผลลัพธ์ที่วัดได้", 300, 590, 460, 15, {
-          color: SLATE,
-          lines: 2,
-          lineHeight: 1.6,
-        }),
-        text("ชื่อโครงงาน", 300, 670, 460, 17, { weight: 700, color: INK }),
-        text("อธิบายสิ่งที่ทำ เทคโนโลยีที่ใช้ และผลลัพธ์ที่วัดได้", 300, 700, 460, 15, {
-          color: SLATE,
-          lines: 2,
-          lineHeight: 1.6,
-        }),
-        text("กิจกรรม", 300, 790, 460, 22, { weight: 700, color: NAVY }),
-        text(
-          "• กิจกรรมหรือการแข่งขันที่เข้าร่วม (ปี)\n• บทบาทในชมรม/สโมสร (ปี)",
-          300,
-          830,
-          460,
-          15,
-          { color: SLATE, lineHeight: 1.8 },
-        ),
+        text("นักศึกษาฝึกงาน ตำแหน่งที่สมัคร", 316, 232, 440, 21, { font: "Bai Jamjuree" }),
+        ...[
+          [
+            "การศึกษา",
+            "ปริญญาตรี วิทยาการคอมพิวเตอร์\nชื่อมหาวิทยาลัย ชั้นปีที่ 4\nเกรดเฉลี่ย 0.00",
+          ],
+          [
+            "ผลงาน",
+            "ชื่อโครงงาน บทบาทของคุณ\nสิ่งที่ทำ และผลที่วัดได้หนึ่งบรรทัด\nลิงก์ไปดูงานจริง",
+          ],
+          ["กิจกรรม", "ชื่อกิจกรรมหรือค่าย ปีที่ทำ\nหน้าที่ที่รับผิดชอบ\nสิ่งที่ได้เรียนรู้"],
+        ].flatMap(([title, body], i) => [
+          line(316, 312 + i * 254, 430, FOREST, 1.5),
+          text(title, 316, 330 + i * 254, 430, 24, {
+            weight: 700,
+            font: "Bai Jamjuree",
+            color: FOREST,
+          }),
+          text(body, 316, 376 + i * 254, 430, 18, { font: "Bai Jamjuree", lineHeight: 1.8 }),
+        ]),
       ]),
     ),
   },
   {
-    id: "6f1c2a10-0d1e-4c6a-9a11-000000000006",
+    id: templateId(6),
     title: "อินโฟกราฟิกขั้นตอน 4 ข้อ",
-    description: "อินโฟกราฟิกแนวตั้งสำหรับอธิบายขั้นตอนหรือกระบวนการ เหมาะกับสื่อการสอน",
+    description: "อินโฟกราฟิกแนวตั้ง สี่ขั้นตอนสี่สี ตัวเลขใหญ่ อ่านจบในหน้าจอเดียว",
     designType: "infographic",
     category: "education",
     width: 800,
     height: 2000,
     document: doc(
-      page(MIST, [
-        rect(0, 0, 800, 420, BLUE),
-        text("หัวข้ออินโฟกราฟิก", 60, 110, 680, 60, {
+      page(INK, [
+        text("แยกขยะให้ถูก\nใน 4 ขั้นตอน", 48, 70, 700, 88, {
           weight: 700,
-          color: WHITE,
-          align: "center",
-          font: "Prompt",
+          font: "Mitr",
+          color: PAPER,
+          lineHeight: 1.35,
         }),
-        text("คำอธิบายสั้น ๆ ว่าอินโฟกราฟิกนี้ช่วยให้ผู้อ่านเข้าใจอะไร", 60, 220, 680, 26, {
-          color: "rgb(219 234 254)",
-          align: "center",
-          lines: 2,
-          lineHeight: 1.5,
-        }),
-        ...[0, 1, 2, 3].flatMap((i) => {
-          const y = 500 + i * 340;
-          const colors = [BLUE, SKY, TEAL, AMBER];
-
-          return [
-            rect(60, y, 680, 290, WHITE, { radius: 32 }),
-            ellipse(100, y + 40, 110, 110, colors[i]),
-            text(String(i + 1), 100, y + 65, 110, 52, {
-              weight: 700,
-              color: WHITE,
-              align: "center",
-            }),
-            text(`ขั้นตอนที่ ${i + 1}`, 250, y + 50, 450, 34, { weight: 700, color: INK }),
-            text(
-              "อธิบายสิ่งที่ต้องทำในขั้นตอนนี้ด้วยประโยคสั้น ๆ และตัวอย่างที่เห็นภาพ",
-              250,
-              y + 110,
-              450,
-              22,
-              { color: SLATE, lines: 3, lineHeight: 1.6 },
-            ),
-          ];
-        }),
-        text("ที่มา: ระบุแหล่งข้อมูลที่ตรวจสอบได้", 60, 1900, 680, 20, {
-          color: SLATE,
-          align: "center",
-        }),
+        ...stepBand(
+          1,
+          400,
+          "rgb(255 143 96)",
+          "เทน้ำออก",
+          "เทน้ำและเศษอาหารออกจากแก้วหรือกล่องให้หมดก่อน",
+        ),
+        ...stepBand(
+          2,
+          800,
+          "rgb(255 211 92)",
+          "ล้างเร็ว ๆ",
+          "ล้างด้วยน้ำเปล่าหนึ่งครั้ง ผึ่งให้แห้งแล้วค่อยเก็บ",
+        ),
+        ...stepBand(
+          3,
+          1200,
+          "rgb(142 202 168)",
+          "แยกสี่ถัง",
+          "เศษอาหาร รีไซเคิล ขยะทั่วไป และขยะอันตราย",
+        ),
+        ...stepBand(
+          4,
+          1600,
+          "rgb(138 184 232)",
+          "ส่งต่อ",
+          "นัดวันเก็บหรือพาไปจุดรับ ของสะอาดขายได้ราคากว่า",
+        ),
       ]),
     ),
   },
   {
-    id: "6f1c2a10-0d1e-4c6a-9a11-000000000007",
+    id: templateId(7),
     title: "โพสต์ประกาศข่าวสาขา",
-    description: "โพสต์ 4:5 สำหรับเพจหรือกลุ่มของสาขา ใช้ประกาศข่าว กำหนดส่ง หรือรับสมัคร",
+    description: "โพสต์แนวตั้งสำหรับแจ้งข่าว กำหนดส่ง หรือเลื่อนวันสอบ",
     designType: "instagram-post",
     category: "social",
     width: 1080,
     height: 1350,
     document: doc(
-      page(WHITE, [
-        rect(0, 0, 1080, 1350, MIST),
-        rect(60, 60, 960, 1230, WHITE, { radius: 48 }),
-        rect(60, 60, 960, 360, BLUE, { radius: 48 }),
-        rect(60, 300, 960, 120, BLUE),
-        icon("star", 120, 120, 72, AMBER),
-        text("ประกาศ", 120, 220, 840, 96, { weight: 700, color: WHITE, font: "Kanit" }),
-        text("หัวข้อประกาศที่ต้องการให้เห็นชัด", 120, 480, 840, 56, {
-          weight: 700,
-          color: INK,
-          lines: 2,
-          lineHeight: 1.3,
-        }),
-        text("รายละเอียดสั้น ๆ: ใคร ทำอะไร เมื่อไร ที่ไหน และต้องเตรียมอะไร", 120, 650, 840, 36, {
-          color: SLATE,
-          lines: 3,
-          lineHeight: 1.6,
-        }),
-        icon("check", 120, 860, 48, TEAL),
-        icon("check", 120, 940, 48, TEAL),
-        icon("check", 120, 1020, 48, TEAL),
-        text("ข้อสำคัญข้อที่ 1", 190, 862, 780, 36, { color: INK }),
-        text("ข้อสำคัญข้อที่ 2", 190, 942, 780, 36, { color: INK }),
-        text("ข้อสำคัญข้อที่ 3", 190, 1022, 780, 36, { color: INK }),
-        text("สาขาวิชาวิทยาการคอมพิวเตอร์", 120, 1170, 840, 28, { color: BLUE, weight: 700 }),
+      page(COBALT, [
+        text("ประกาศ", 44, -16, 1040, 300, { font: "Chonburi", color: ROSE, lineHeight: 1.5 }),
+        turn(rect(100, 470, 880, 720, PAPER), -2.5),
+        turn(rect(420, 430, 240, 74, "rgb(255 201 40 / 0.92)"), 1.5),
+        turn(
+          text("หัวข้อข่าว\nที่ต้องรู้วันนี้", 170, 560, 760, 92, {
+            weight: 700,
+            font: "Mitr",
+            lineHeight: 1.35,
+          }),
+          -2.5,
+        ),
+        turn(
+          text("บอกว่าใครต้องทำอะไร ภายในวันไหน\nและถามต่อได้ที่ใคร", 176, 838, 740, 40, {
+            font: "Mitr",
+            lineHeight: 1.6,
+          }),
+          -2.5,
+        ),
+        turn(
+          text("วัน เดือน ปี", 184, 1030, 720, 48, { weight: 700, font: "Mitr", color: VERMILION }),
+          -2.5,
+        ),
+        text("ชื่อสาขาหรือหน่วยงาน", 100, 1246, 880, 32, { font: "Mitr", color: PAPER }),
       ]),
     ),
   },
   {
-    id: "6f1c2a10-0d1e-4c6a-9a11-000000000008",
+    id: templateId(8),
     title: "สไลด์สื่อการสอนบทเรียน",
-    description: "สไลด์บรรยายสำหรับอาจารย์: หน้าหัวข้อบท และหน้าเนื้อหาพร้อมประเด็นสำคัญ",
+    description: "สองหน้า: เปิดบท และสิ่งที่จะได้เรียน พร้อมภาพประกอบเรื่องแสงและเงา",
     designType: "presentation",
     category: "education",
     width: 1920,
     height: 1080,
     document: doc(
-      page(WHITE, [
-        rect(0, 0, 760, 1080, BLUE),
-        text("บทที่ 1", 120, 360, 560, 56, { weight: 700, color: AMBER, font: "Prompt" }),
-        text("ชื่อหัวข้อ\nบทเรียน", 120, 450, 560, 96, {
+      page(FOREST, [
+        rect(0, 800, 1920, 280, "rgb(17 50 39)"),
+        ellipse(1500, 90, 250, 250, SUN),
+        ellipse(700, 846, 620, 96, "rgb(8 28 22)"),
+        ellipse(1130, 500, 380, 380, "rgb(238 120 72)"),
+        ellipse(1296, 556, 130, 110, "rgb(255 178 128)"),
+        text("บทที่ 1", 130, 150, 600, 64, { font: "Mali", color: SUN }),
+        text("แสงและเงา", 120, 256, 1100, 190, {
           weight: 700,
-          color: WHITE,
-          font: "Prompt",
-          lineHeight: 1.2,
+          font: "Mali",
+          color: PAPER,
+          lineHeight: 1.4,
         }),
-        text("รหัสวิชา ชื่อวิชา", 880, 420, 900, 48, { weight: 700, color: INK }),
-        text("ผู้สอน: ชื่ออาจารย์\nภาคเรียนที่ 1/2569", 880, 500, 900, 36, {
-          color: SLATE,
+        text("ชื่อวิชา ชั้นเรียน ชื่อผู้สอน", 130, 930, 900, 40, { font: "Mali", color: PAPER }),
+      ]),
+      page(PAPER, [
+        rect(0, 0, 660, 1080, SUN),
+        text("วันนี้เรา\nจะเรียน\nอะไรบ้าง", 90, 110, 540, 112, {
+          weight: 700,
+          font: "Mali",
+          color: FOREST,
+          lineHeight: 1.4,
+        }),
+        ...[
+          "แสงเดินทางเป็นเส้นตรง",
+          "เงามืดและเงามัวต่างกันอย่างไร",
+          "ทดลองวัดความยาวเงาหน้าห้องเรียน",
+        ].flatMap((value, i) => [
+          ellipse(780, 176 + i * 250, 132, 132, FOREST),
+          text(String(i + 1), 780, 188 + i * 250, 132, 76, {
+            weight: 700,
+            font: "Mali",
+            color: PAPER,
+            align: "center",
+          }),
+          text(value, 960, 206 + i * 250, 860, 50, { font: "Mali", color: FOREST }),
+        ]),
+      ]),
+    ),
+  },
+  {
+    id: templateId(9),
+    title: "โปสเตอร์นิทรรศการศิลปะ",
+    description: "โปสเตอร์ A3 ภาพเขียนเต็มหน้า ชื่อนิทรรศการตัวบางใต้ภาพ",
+    designType: "poster",
+    category: "event",
+    width: 1123,
+    height: 1587,
+    document: doc(
+      page("rgb(30 26 22)", [
+        photo("136207", [747, 893], 70, 70, 983, 1080, { at: [0.5, 0.4] }),
+        text("ดอกไม้ในแก้ว", 66, 1176, 990, 124, {
+          font: "Fahkwang",
+          color: "rgb(246 226 190)",
+          lineHeight: 1.4,
+        }),
+        text("นิทรรศการภาพหุ่นนิ่ง\nชื่อหอศิลป์ ชั้น 2", 74, 1400, 520, 32, {
+          font: "Fahkwang",
+          color: PAPER,
           lineHeight: 1.6,
         }),
-        icon("graduation", 880, 700, 96, BLUE),
+        text("วันเปิดถึงวันปิด\n10.00–18.00 น.", 600, 1400, 450, 32, {
+          font: "Fahkwang",
+          color: PAPER,
+          align: "right",
+          lineHeight: 1.6,
+        }),
       ]),
-      page(WHITE, [
-        rect(0, 0, 1920, 160, MIST),
-        text("หัวข้อของสไลด์นี้", 120, 45, 1600, 60, { weight: 700, color: NAVY, font: "Prompt" }),
-        icon("check", 120, 280, 56, BLUE),
-        icon("check", 120, 440, 56, BLUE),
-        icon("check", 120, 600, 56, BLUE),
-        text("ประเด็นสำคัญข้อที่ 1 — อธิบายสั้น ๆ", 210, 282, 1500, 44, { color: INK }),
-        text("ประเด็นสำคัญข้อที่ 2 — อธิบายสั้น ๆ", 210, 442, 1500, 44, { color: INK }),
-        text("ประเด็นสำคัญข้อที่ 3 — อธิบายสั้น ๆ", 210, 602, 1500, 44, { color: INK }),
-        rect(120, 800, 1680, 160, "rgb(254 243 199)", { radius: 24 }),
-        text("ข้อควรจำ: สรุปสิ่งที่ผู้เรียนต้องจำได้จากสไลด์นี้ในประโยคเดียว", 170, 850, 1580, 40, {
-          color: "rgb(146 64 14)",
+    ),
+  },
+  {
+    id: templateId(10),
+    title: "สตอรีประกาศวันหยุดร้าน",
+    description: "สตอรีแนวตั้ง ภาพทะเลเต็มจอ ข้อความใหญ่อ่านได้ในแวบเดียว",
+    designType: "story",
+    category: "social",
+    width: 1080,
+    height: 1920,
+    document: doc(
+      page("rgb(16 92 118)", [
+        photo("106088", [1263, 762], 0, 900, 1080, 1020, { at: [0.7, 0.5] }),
+        text("ร้านปิด\n3 วัน", 76, 130, 940, 236, {
           weight: 700,
+          font: "Kanit",
+          color: WHITE,
+          lineHeight: 1.2,
+        }),
+        text("ไปดูทะเลสักหน่อย\nกลับมาเปิดวันจันทร์ 09.00 น.", 84, 712, 900, 52, {
+          font: "Kanit",
+          color: WHITE,
+          lineHeight: 1.5,
+        }),
+        rect(84, 1700, 912, 108, WHITE),
+        text("ชื่อร้านของคุณ", 84, 1718, 912, 48, {
+          weight: 700,
+          font: "Kanit",
+          align: "center",
+        }),
+      ]),
+    ),
+  },
+  {
+    id: templateId(11),
+    title: "เมนูร้านกาแฟและขนม",
+    description: "เมนูหน้าเดียว รายการพร้อมราคา ภาพหุ่นนิ่งด้านล่าง",
+    designType: "menu",
+    category: "announcement",
+    width: 794,
+    height: 1123,
+    document: doc(
+      page("rgb(250 236 212)", [
+        text("เมนูวันนี้", 78, 44, 640, 104, { font: "Chonburi", color: WINE, lineHeight: 1.5 }),
+        ...menuRow(232, "กาแฟดริปเมล็ดดอย", "85"),
+        ...menuRow(292, "ลาเต้นมโอ๊ต", "75"),
+        ...menuRow(352, "ชาไทยใส่น้ำผึ้ง", "60"),
+        ...menuRow(412, "โกโก้เย็น", "65"),
+        ...menuRow(472, "เค้กกล้วยหอม", "70"),
+        ...menuRow(532, "ทาร์ตมะม่วง", "95"),
+        ...menuRow(592, "ขนมปังเนยน้ำตาล", "55"),
+        photo("150140", [1263, 750], 0, 700, 794, 423),
+      ]),
+    ),
+  },
+  {
+    id: templateId(12),
+    title: "นามบัตรตัวหนังสือใหญ่",
+    description: "นามบัตรแนวนอน ชื่อเด่น สีเดียวตัดกับดำ พร้อมช่องทางติดต่อ",
+    designType: "business-card",
+    category: "career",
+    width: 1050,
+    height: 600,
+    document: doc(
+      page("rgb(255 119 38)", [
+        ellipse(640, 60, 780, 780, INK),
+        ellipse(820, 240, 420, 420, "rgb(255 119 38)"),
+        text("ชื่อ\nนามสกุล", 58, 36, 640, 104, { weight: 700, font: "K2D", lineHeight: 1.25 }),
+        text("ตำแหน่งงาน", 64, 316, 500, 34, { font: "K2D" }),
+        text("08x-xxx-xxxx\nname@example.com", 64, 460, 520, 28, { font: "K2D", lineHeight: 1.5 }),
+      ]),
+    ),
+  },
+  {
+    id: templateId(13),
+    title: "การ์ดเชิญงานแต่ง",
+    description: "การ์ดแนวตั้ง ภาพดอกไม้บนฉากทอง ชื่อบ่าวสาวลายมือ",
+    designType: "invitation",
+    category: "event",
+    width: 1050,
+    height: 1500,
+    document: doc(
+      page("rgb(250 245 234)", [
+        photo("153736", [900, 416], 0, 0, 1050, 760, { zoom: 1.12, at: [0.75, 0.5] }),
+        text("ขอเชิญร่วมงานมงคลสมรส", 75, 812, 900, 34, { font: "Taviraj", align: "center" }),
+        text("เจ้าสาว และ เจ้าบ่าว", 75, 896, 900, 96, {
+          weight: 700,
+          font: "Charmonman",
+          align: "center",
+          color: WINE,
+          lineHeight: 1.6,
+        }),
+        line(425, 1084, 200, WINE, 2),
+        text("วันเสาร์ที่ วัน เดือน ปี\nพิธีเช้า 07.09 น. เลี้ยงเย็น 18.00 น.", 75, 1124, 900, 34, {
+          font: "Taviraj",
+          align: "center",
+          lineHeight: 1.7,
+        }),
+        text("ชื่อสถานที่จัดงาน", 75, 1290, 900, 34, {
+          weight: 700,
+          font: "Taviraj",
+          align: "center",
+        }),
+      ]),
+    ),
+  },
+  {
+    id: templateId(14),
+    title: "โพสต์แนะนำหนังสือ",
+    description: "โพสต์สี่เหลี่ยม ภาพแมวกับผีเสื้อ ใช้แนะนำหนังสือหรือชวนคุย",
+    designType: "social-square",
+    category: "social",
+    width: 1080,
+    height: 1080,
+    document: doc(
+      page("rgb(206 226 205)", [
+        photo("152829", [572, 893], 520, 0, 560, 1080, { at: [0.5, 0.6] }),
+        text("สัปดาห์นี้\nอ่านอะไรดี", 56, 70, 480, 88, {
+          weight: 700,
+          font: "Pridi",
+          color: FOREST,
+          lineHeight: 1.35,
+        }),
+        text("ชื่อหนังสือ\nชื่อผู้เขียน", 60, 760, 430, 40, {
+          font: "Pridi",
+          color: FOREST,
+          lineHeight: 1.5,
+        }),
+        line(60, 910, 400, FOREST, 3),
+        text("เล่าให้ฟังหน่อยว่าชอบตรงไหน", 60, 936, 430, 28, { font: "Pridi", color: FOREST }),
+      ]),
+    ),
+  },
+  {
+    id: templateId(15),
+    title: "ไวท์บอร์ดระดมความคิด",
+    description: "กระดานสามช่อง ทำดีแล้ว ยังติดอยู่ ลองทำต่อ พร้อมกระดาษโน้ต",
+    designType: "whiteboard",
+    category: "education",
+    width: 3200,
+    height: 2000,
+    document: doc(
+      page("rgb(250 250 248)", [
+        ...["ทำดีแล้ว", "ยังติดอยู่", "ลองทำต่อ"].flatMap((title, i) => [
+          text(title, 140 + i * 1010, 110, 900, 104, { weight: 700, font: "Mali" }),
+          line(140 + i * 1010, 290, 900, INK, 6),
+        ]),
+        ...note(150, 380, "rgb(255 221 104)", "คุยกับผู้ใช้\nครบห้าคน", -2),
+        ...note(590, 420, "rgb(255 221 104)", "ส่งงานตรงเวลา\nทุกสัปดาห์", 2),
+        ...note(330, 830, "rgb(255 190 150)", "ทุกคนช่วยกัน\nทดสอบ", -1),
+        ...note(1170, 400, "rgb(170 214 255)", "หน้าเว็บช้า\nบนมือถือ", 1.5),
+        ...note(1600, 780, "rgb(170 214 255)", "ยังไม่มีคน\nเขียนคู่มือ", -2.5),
+        ...note(2190, 390, "rgb(176 224 180)", "ย่อรูปก่อน\nอัปโหลด", -1.5),
+        ...note(2640, 430, "rgb(176 224 180)", "แบ่งเวร\nตอบคำถาม", 2.5),
+        ...note(2400, 850, "rgb(255 190 150)", "นัดทดสอบ\nรอบสอง", 1),
+        shape("arrow", 2010, 930, 340, 60, null, { stroke: INK, strokeWidth: 8 }),
+      ]),
+    ),
+  },
+  {
+    id: templateId(16),
+    title: "ใบปลิวรับสมัครชมรม",
+    description: "ใบปลิว A4 ลายผ้าดอกป๊อปปี้เต็มหน้า ข้อความในกรอบสีครีม",
+    designType: "flyer",
+    category: "announcement",
+    width: 794,
+    height: 1123,
+    document: doc(
+      page(WINE, [
+        photo("108512", [750, 893], 0, 0, 794, 1123, { zoom: 1.08 }),
+        rect(92, 250, 610, 620, "rgb(251 243 226)"),
+        rect(108, 266, 578, 588, null, { stroke: WINE, strokeWidth: 1.5 }),
+        text("รับสมัคร\nสมาชิกชมรม", 117, 306, 560, 82, {
+          weight: 700,
+          font: "Pridi",
+          color: WINE,
+          align: "center",
+          lineHeight: 1.4,
+        }),
+        text("ไม่ต้องเก่งมาก่อน\nมาลองทำด้วยกันทุกเย็นวันพุธ", 117, 566, 560, 28, {
+          font: "Pridi",
+          color: WINE,
+          align: "center",
+          lineHeight: 1.6,
+        }),
+        line(297, 690, 200, WINE, 2),
+        text("ห้องกิจกรรม ชั้น 1\nสมัครภายใน วัน เดือน ปี", 117, 716, 560, 24, {
+          font: "Pridi",
+          color: WINE,
+          align: "center",
+          lineHeight: 1.6,
+        }),
+      ]),
+    ),
+  },
+  {
+    id: templateId(17),
+    title: "ปกนิยาย",
+    description: "ปกหนังสือแนวตั้ง ภาพเมฆฝน ชื่อเรื่องตัวใหญ่ และชื่อผู้เขียน",
+    designType: "book-cover",
+    category: "career",
+    width: 1410,
+    height: 2250,
+    document: doc(
+      page("rgb(31 41 58)", [
+        photo("115050", [1263, 762], 0, 760, 1410, 1490, { at: [0.4, 0.5] }),
+        text("ก่อนฝน\nจะตก", 104, 96, 1240, 300, {
+          font: "Srisakdi",
+          weight: 700,
+          color: "rgb(240 214 160)",
+          lineHeight: 1.1,
+        }),
+        text("ชื่อผู้เขียน", 110, 2050, 1190, 74, { font: "Taviraj", color: WHITE }),
+      ]),
+    ),
+  },
+  {
+    id: templateId(18),
+    title: "โปสต์การ์ดจากที่ไกล",
+    description: "โปสต์การ์ดแนวนอน ภาพทิวเขาเต็มใบ ข้อความลายมือมุมล่าง",
+    designType: "postcard",
+    category: "social",
+    width: 559,
+    height: 397,
+    document: doc(
+      page(WHITE, [
+        photo("171296", [900, 492], 16, 16, 527, 365),
+        text("อากาศดีมาก\nคิดถึงนะ", 36, 30, 300, 46, {
+          font: "Sriracha",
+          color: WHITE,
+          lineHeight: 1.35,
         }),
       ]),
     ),

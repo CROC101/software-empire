@@ -37,7 +37,7 @@ function AspectPreview({ width, height, many = false }: { width: number; height:
   const h = ratio >= 1 ? 64 / ratio : 64;
 
   return (
-    <span className="relative flex aspect-square w-full items-center justify-center rounded-xl bg-surface-muted">
+    <span className="relative flex aspect-square w-full items-center justify-center rounded-lg bg-surface-muted">
       {many && <span aria-hidden className="absolute rounded-md bg-primary-soft-hover" style={{ width: w * 0.9, height: h * 0.9, transform: 'translate(10px,-8px) rotate(8deg)' }} />}
       <span aria-hidden className="relative rounded-md border-2 border-primary bg-primary-soft shadow-cv-sm" style={{ width: w, height: h }} />
       {many && <span className="absolute top-2 left-2 rounded-md bg-inverse/80 px-1.5 text-cv-caption text-on-inverse">4 ขนาด</span>}
@@ -169,7 +169,7 @@ export function MagicSwitch({ onClose }: { onClose: () => void }) {
   };
 
   const Row = ({ type }: { type: DesignType }) => (
-    <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2 hover:bg-surface-muted">
+    <label className="flex min-h-tap cursor-pointer items-center gap-3 rounded-lg px-2 hover:bg-surface-muted">
       <input type="checkbox" checked={picked.has(type.key)} onChange={() => toggle([type.key])} className="size-5 accent-primary" />
       <span className="flex-1 text-cv-caption text-ink">{type.label}</span>
       <span className="text-cv-caption text-muted tabular-nums">
@@ -181,7 +181,7 @@ export function MagicSwitch({ onClose }: { onClose: () => void }) {
   const header = (title: string, back: View) => (
     <div className="mb-2 flex items-center gap-2">
       <button type="button" aria-label="ย้อนกลับ" onClick={() => setView(back)} className="inline-flex size-9 items-center justify-center rounded-lg hover:bg-surface-muted">
-        <ArrowLeft aria-hidden className="size-5" />
+        <ArrowLeft aria-hidden className="size-4.5" />
       </button>
       <h3 className="text-cv-body font-semibold text-ink">{title}</h3>
     </div>
@@ -193,23 +193,23 @@ export function MagicSwitch({ onClose }: { onClose: () => void }) {
       <div
         role="dialog"
         aria-label="ปรับขนาดและแปลงงาน"
-        className="cv-on-surface cv-pop fixed top-16 left-2 z-50 flex max-h-[min(44rem,calc(100dvh-5rem))] w-[min(30rem,calc(100vw-1rem))] flex-col rounded-2xl border border-line bg-surface shadow-cv-lg md:left-24"
+        className="cv-on-surface cv-pop fixed top-16 left-2 z-50 flex max-h-[min(44rem,calc(100dvh-5rem))] w-[min(30rem,calc(100vw-1rem))] flex-col rounded-xl border border-line bg-surface shadow-cv-lg md:left-24"
       >
         <div className="min-h-0 flex-1 overflow-y-auto p-4">
           {view.kind === 'root' && (
             <ul className="flex flex-col">
               {[
-                { icon: <Scaling aria-hidden className="size-6" />, title: 'ปรับขนาด', sub: 'ปรับขนาดดีไซน์ให้เป็นทุกรูปแบบที่คุณต้องการ', go: () => setView({ kind: 'resize' }) },
-                { icon: <FileText aria-hidden className="size-6" />, title: 'แปลงเป็น เอกสาร', sub: 'แปลงคอนเทนต์ในดีไซน์ของคุณให้เป็น เอกสาร A4', go: () => void toDocument() },
+                { icon: <Scaling aria-hidden className="size-4.5" />, title: 'ปรับขนาด', sub: 'ปรับขนาดดีไซน์ให้เป็นทุกรูปแบบที่คุณต้องการ', go: () => setView({ kind: 'resize' }) },
+                { icon: <FileText aria-hidden className="size-4.5" />, title: 'แปลงเป็น เอกสาร', sub: 'แปลงคอนเทนต์ในดีไซน์ของคุณให้เป็น เอกสาร A4', go: () => void toDocument() },
               ].map((item) => (
                 <li key={item.title}>
-                  <button type="button" disabled={busy !== null} onClick={item.go} className="flex w-full items-center gap-4 rounded-xl px-3 py-3 text-left hover:bg-surface-muted disabled:opacity-50">
+                  <button type="button" disabled={busy !== null} onClick={item.go} className="flex w-full items-center gap-4 rounded-lg px-3 py-3 text-left hover:bg-surface-muted disabled:opacity-50">
                     <span className="text-ink">{item.icon}</span>
                     <span className="flex-1">
                       <span className="block text-cv-body font-semibold text-ink">{item.title}</span>
                       <span className="block text-cv-caption text-muted">{item.sub}</span>
                     </span>
-                    <ChevronRight aria-hidden className="size-5 text-muted" />
+                    <ChevronRight aria-hidden className="size-4.5 text-muted" />
                   </button>
                 </li>
               ))}
@@ -218,14 +218,14 @@ export function MagicSwitch({ onClose }: { onClose: () => void }) {
 
           {view.kind !== 'root' && (
             <div className="relative mb-4">
-              <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted" />
+              <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4.5 -translate-y-1/2 text-muted" />
               <label htmlFor="magic-switch-search" className="sr-only">ค้นหาตัวเลือกปรับขนาด</label>
               <input
                 id="magic-switch-search"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="ค้นหาตัวเลือกปรับขนาด"
-                className="h-11 w-full rounded-xl border border-line-strong bg-surface pr-3 pl-10 text-cv-body text-ink focus:border-primary focus:outline-none"
+                className="h-11 w-full rounded-lg border border-line-strong bg-surface pr-3 pl-10 text-cv-body text-ink focus:border-primary focus:outline-none"
               />
             </div>
           )}
@@ -252,7 +252,7 @@ export function MagicSwitch({ onClose }: { onClose: () => void }) {
 
                   return (
                     <button key={r.key} type="button" aria-pressed={on} onClick={() => toggle(r.keys)} className="flex flex-col gap-1 text-left">
-                      <span className={cx('relative rounded-xl ring-2', on ? 'ring-primary' : 'ring-transparent')}>
+                      <span className={cx('relative rounded-lg ring-2', on ? 'ring-primary' : 'ring-transparent')}>
                         <AspectPreview width={first.width} height={first.height} many={r.keys.length > 1} />
                         {on && (
                           <span className="absolute top-2 right-2 flex size-6 items-center justify-center rounded-full bg-primary text-on-inverse">
@@ -270,10 +270,10 @@ export function MagicSwitch({ onClose }: { onClose: () => void }) {
               <p className="mt-5 mb-1 text-cv-caption font-semibold text-muted">ค้นหาตามหมวดหมู่</p>
               <ul>
                 <li>
-                  <button type="button" onClick={() => setView({ kind: 'custom' })} className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left hover:bg-surface-muted">
-                    <Ruler aria-hidden className="size-5 text-ink" />
+                  <button type="button" onClick={() => setView({ kind: 'custom' })} className="flex min-h-tap w-full items-center gap-3 rounded-lg px-2 text-left hover:bg-surface-muted">
+                    <Ruler aria-hidden className="size-4.5 text-ink" />
                     <span className="flex-1 text-cv-caption text-ink">กำหนดขนาดเอง{picked.has('custom') && customValid ? ` · ${customSize.width}×${customSize.height}` : ''}</span>
-                    <ChevronRight aria-hidden className="size-5 text-muted" />
+                    <ChevronRight aria-hidden className="size-4.5 text-muted" />
                   </button>
                 </li>
                 {DESIGN_GROUPS.filter((g) => g.available).map((g) => {
@@ -282,7 +282,7 @@ export function MagicSwitch({ onClose }: { onClose: () => void }) {
 
                   return (
                     <li key={g.key}>
-                      <button type="button" onClick={() => setView({ kind: 'group', group: g.key })} className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left hover:bg-surface-muted">
+                      <button type="button" onClick={() => setView({ kind: 'group', group: g.key })} className="flex min-h-tap w-full items-center gap-3 rounded-lg px-2 text-left hover:bg-surface-muted">
                         <span className={cx('flex size-6 items-center justify-center rounded-md text-on-inverse', g.tone)}>
                           <g.icon aria-hidden className="size-4" />
                         </span>
@@ -290,7 +290,7 @@ export function MagicSwitch({ onClose }: { onClose: () => void }) {
                           {g.label}
                           {count > 0 && <span className="ml-2 rounded-full bg-primary-soft px-2 text-primary">{count}</span>}
                         </span>
-                        <ChevronRight aria-hidden className="size-5 text-muted" />
+                        <ChevronRight aria-hidden className="size-4.5 text-muted" />
                       </button>
                     </li>
                   );
@@ -314,13 +314,13 @@ export function MagicSwitch({ onClose }: { onClose: () => void }) {
               <div className="flex flex-wrap items-end gap-3 px-1">
                 <label className="flex flex-col gap-1 text-cv-caption text-ink">
                   กว้าง (px)
-                  <input type="number" value={custom.w} onChange={(e) => setCustom((c) => ({ ...c, w: e.target.value }))} className="h-11 w-28 rounded-xl border border-line-strong bg-surface px-3 text-ink" />
+                  <input type="number" value={custom.w} onChange={(e) => setCustom((c) => ({ ...c, w: e.target.value }))} className="h-11 w-28 rounded-lg border border-line-strong bg-surface px-3 text-ink" />
                 </label>
                 <label className="flex flex-col gap-1 text-cv-caption text-ink">
                   สูง (px)
-                  <input type="number" value={custom.h} onChange={(e) => setCustom((c) => ({ ...c, h: e.target.value }))} className="h-11 w-28 rounded-xl border border-line-strong bg-surface px-3 text-ink" />
+                  <input type="number" value={custom.h} onChange={(e) => setCustom((c) => ({ ...c, h: e.target.value }))} className="h-11 w-28 rounded-lg border border-line-strong bg-surface px-3 text-ink" />
                 </label>
-                <label className="flex min-h-11 items-center gap-2 text-cv-caption text-ink">
+                <label className="flex min-h-tap items-center gap-2 text-cv-caption text-ink">
                   <input type="checkbox" checked={picked.has('custom')} onChange={() => toggle(['custom'])} className="size-5 accent-primary" />
                   ใช้ขนาดนี้
                 </label>
@@ -338,7 +338,7 @@ export function MagicSwitch({ onClose }: { onClose: () => void }) {
 
                   return (
                     <button key={t.key} type="button" aria-pressed={on} onClick={() => toggle([t.key])} className="flex flex-col gap-1 text-left">
-                      <span className={cx('relative rounded-xl ring-2', on ? 'ring-primary' : 'ring-transparent')}>
+                      <span className={cx('relative rounded-lg ring-2', on ? 'ring-primary' : 'ring-transparent')}>
                         <AspectPreview width={t.width} height={t.height} />
                         {on && (
                           <span className="absolute top-2 right-2 flex size-6 items-center justify-center rounded-full bg-primary text-on-inverse">
@@ -358,7 +358,7 @@ export function MagicSwitch({ onClose }: { onClose: () => void }) {
           )}
 
           {created.length > 0 && (
-            <div className="mt-4 rounded-xl bg-success-bg p-3">
+            <div className="mt-4 rounded-lg bg-success-bg p-3">
               <p className="mb-1 text-cv-caption font-semibold text-success">สร้างงานใหม่แล้ว</p>
               <ul>
                 {created.map((c) => (
@@ -379,7 +379,7 @@ export function MagicSwitch({ onClose }: { onClose: () => void }) {
               <Loader2 aria-hidden className="size-4 animate-spin" /> {busy}
             </span>
           ) : view.kind === 'root' ? (
-            <button type="button" onClick={onClose} className="ml-auto inline-flex min-h-10 items-center gap-1 rounded-lg px-3 text-cv-caption font-semibold text-ink hover:bg-surface-muted">
+            <button type="button" onClick={onClose} className="ml-auto inline-flex min-h-tap items-center gap-1 rounded-lg px-3 text-cv-caption font-semibold text-ink hover:bg-surface-muted">
               <X aria-hidden className="size-4" /> ปิด
             </button>
           ) : (
@@ -389,7 +389,7 @@ export function MagicSwitch({ onClose }: { onClose: () => void }) {
                 disabled={targets.length !== 1}
                 title={targets.length !== 1 ? 'เลือกขนาดเดียวเพื่อปรับงานนี้' : undefined}
                 onClick={resizeThis}
-                className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface-muted disabled:opacity-40"
+                className="inline-flex min-h-tap flex-1 items-center justify-center rounded-lg border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface-muted disabled:opacity-40"
               >
                 ปรับขนาดงานนี้
               </button>
@@ -397,7 +397,7 @@ export function MagicSwitch({ onClose }: { onClose: () => void }) {
                 type="button"
                 disabled={targets.length === 0}
                 onClick={() => void copyAndResize()}
-                className="cv-gradient-button inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl text-cv-caption font-semibold disabled:opacity-40"
+                className="bg-primary text-on-inverse hover:bg-primary-hover inline-flex min-h-tap flex-1 items-center justify-center gap-2 rounded-lg text-cv-caption font-semibold disabled:opacity-40"
               >
                 <CopyPlus aria-hidden className="size-4" /> คัดลอกและปรับขนาด{targets.length > 0 ? ` (${targets.length})` : ''}
               </button>

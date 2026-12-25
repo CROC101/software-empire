@@ -581,7 +581,7 @@ function SlideView({ page, interactive = false, className, fit: wanted = 'contai
       />
       {quiet && (
         <div className="cv-fade-in absolute inset-x-0 bottom-10 flex justify-center">
-          <span className="rounded-full bg-inverse/80 px-6 py-3 text-cv-h2 font-bold text-on-inverse">ชู่ว์… เงียบก่อนนะ</span>
+          <span className="rounded-full bg-inverse/80 px-6 py-3 text-cv-h2 font-semibold text-on-inverse">ชู่ว์… เงียบก่อนนะ</span>
         </div>
       )}
     </div>
@@ -704,34 +704,34 @@ function PresentControls({ total, isFull }: { total: number; isFull: boolean }) 
     <div className="flex shrink-0 items-center justify-between gap-2 bg-inverse/85 px-4 py-2 text-on-inverse backdrop-blur">
       <div className="flex items-center gap-1">
         <DarkButton label="สไลด์ก่อนหน้า (←)" disabled={slide === 0} onClick={() => p().go(slide - 1)}>
-          <ChevronLeft aria-hidden className="size-5" />
+          <ChevronLeft aria-hidden className="size-4.5" />
         </DarkButton>
         <span className="min-w-14 text-center text-cv-caption tabular-nums">
           {slide + 1} / {total}
         </span>
         <DarkButton label="สไลด์ถัดไป (→)" disabled={slide >= total - 1} onClick={() => p().go(slide + 1)}>
-          <ChevronRight aria-hidden className="size-5" />
+          <ChevronRight aria-hidden className="size-4.5" />
         </DarkButton>
         {mode === 'autoplay' && (
           <DarkButton label={playing ? 'หยุดเล่นอัตโนมัติ' : 'เล่นอัตโนมัติ'} onClick={() => p().setPlaying(!playing)}>
-            {playing ? <Pause aria-hidden className="size-5" /> : <Play aria-hidden className="size-5" />}
+            {playing ? <Pause aria-hidden className="size-4.5" /> : <Play aria-hidden className="size-4.5" />}
           </DarkButton>
         )}
       </div>
       <div className="flex items-center gap-1">
         <DarkButton label="ปากกา" active={tool === 'pen'} onClick={() => p().setTool(tool === 'pen' ? 'none' : 'pen')}>
-          <PenLine aria-hidden className="size-5" />
+          <PenLine aria-hidden className="size-4.5" />
         </DarkButton>
         <DarkButton label="ไฮไลท์" active={tool === 'highlighter'} onClick={() => p().setTool(tool === 'highlighter' ? 'none' : 'highlighter')}>
-          <Highlighter aria-hidden className="size-5" />
+          <Highlighter aria-hidden className="size-4.5" />
         </DarkButton>
         <DarkButton label="ลบหมึกในสไลด์นี้" active={tool === 'eraser'} onClick={() => p().setTool(tool === 'eraser' ? 'none' : 'eraser')}>
-          <Eraser aria-hidden className="size-5" />
+          <Eraser aria-hidden className="size-4.5" />
         </DarkButton>
         <DarkButton label="ปุ่ม Magic" buttonRef={magicAnchor} active={magicOpen} onClick={() => setMagicOpen((v) => !v)}>
-          <Sparkles aria-hidden className="size-5" />
+          <Sparkles aria-hidden className="size-4.5" />
         </DarkButton>
-        <FloatingPanel open={magicOpen} menuRef={magicMenu} label="ปุ่ม Magic" className="w-56 rounded-xl border border-line bg-surface py-1 shadow-cv-lg">
+        <FloatingPanel open={magicOpen} menuRef={magicMenu} label="ปุ่ม Magic" className="w-56 rounded-lg border border-line bg-surface py-1 shadow-cv-lg">
           {MAGIC.map((m) => (
             <button
               key={m.kind}
@@ -741,7 +741,7 @@ function PresentControls({ total, isFull }: { total: number; isFull: boolean }) 
                 p().magic(m.kind);
                 setMagicOpen(false);
               }}
-              className="flex min-h-10 w-full items-center px-3 text-left text-cv-caption text-ink hover:bg-surface-muted"
+              className="flex min-h-tap w-full items-center px-3 text-left text-cv-caption text-ink hover:bg-surface-muted"
             >
               <span className="flex-1">{m.label}</span>
               <kbd className="rounded border border-line px-1.5 text-muted">{m.key}</kbd>
@@ -749,13 +749,13 @@ function PresentControls({ total, isFull }: { total: number; isFull: boolean }) 
           ))}
         </FloatingPanel>
         <DarkButton label="ตัวเลือกเพิ่มเติม" buttonRef={moreAnchor} active={moreOpen} onClick={() => setMoreOpen((v) => !v)}>
-          <Ellipsis aria-hidden className="size-5" />
+          <Ellipsis aria-hidden className="size-4.5" />
         </DarkButton>
-        <FloatingPanel open={moreOpen} menuRef={moreMenu} label="ตัวเลือกการพรีเซนต์" className="w-64 rounded-xl border border-line bg-surface py-1 shadow-cv-lg">
-          <button type="button" role="menuitem" onClick={() => { p().start(mode === 'autoplay' ? 'fullscreen' : 'autoplay', slide); setMoreOpen(false); }} className="flex min-h-10 w-full items-center gap-2 px-3 text-left text-cv-caption text-ink hover:bg-surface-muted">
+        <FloatingPanel open={moreOpen} menuRef={moreMenu} label="ตัวเลือกการพรีเซนต์" className="w-64 rounded-lg border border-line bg-surface py-1 shadow-cv-lg">
+          <button type="button" role="menuitem" onClick={() => { p().start(mode === 'autoplay' ? 'fullscreen' : 'autoplay', slide); setMoreOpen(false); }} className="flex min-h-tap w-full items-center gap-2 px-3 text-left text-cv-caption text-ink hover:bg-surface-muted">
             <Play aria-hidden className="size-4" /> {mode === 'autoplay' ? 'เลิกเล่นอัตโนมัติ' : 'เริ่มเล่นอัตโนมัติ'}
           </button>
-          <button type="button" role="menuitem" onClick={() => { p().go(0); setMoreOpen(false); }} className="flex min-h-10 w-full items-center gap-2 px-3 text-left text-cv-caption text-ink hover:bg-surface-muted">
+          <button type="button" role="menuitem" onClick={() => { p().go(0); setMoreOpen(false); }} className="flex min-h-tap w-full items-center gap-2 px-3 text-left text-cv-caption text-ink hover:bg-surface-muted">
             <RotateCcw aria-hidden className="size-4" /> กลับไปสไลด์แรก
           </button>
           {(
@@ -774,7 +774,7 @@ function PresentControls({ total, isFull }: { total: number; isFull: boolean }) 
                 p().setFit(key);
                 setMoreOpen(false);
               }}
-              className="flex min-h-10 w-full items-center gap-2 px-3 text-left text-cv-caption text-ink hover:bg-surface-muted"
+              className="flex min-h-tap w-full items-center gap-2 px-3 text-left text-cv-caption text-ink hover:bg-surface-muted"
             >
               <Maximize aria-hidden className={cx('size-4', fit !== key && 'opacity-0')} /> {label}
             </button>
@@ -785,11 +785,11 @@ function PresentControls({ total, isFull }: { total: number; isFull: boolean }) 
             label={isFull ? 'ออกจากเต็มจอ' : 'เต็มจอ'}
             onClick={() => (document.fullscreenElement ? void document.exitFullscreen() : void document.documentElement.requestFullscreen?.())}
           >
-            {isFull ? <Minimize aria-hidden className="size-5" /> : <Maximize aria-hidden className="size-5" />}
+            {isFull ? <Minimize aria-hidden className="size-4.5" /> : <Maximize aria-hidden className="size-4.5" />}
           </DarkButton>
         )}
         <DarkButton label="จบการพรีเซนต์ (Esc)" onClick={() => p().stop()}>
-          <X aria-hidden className="size-5" />
+          <X aria-hidden className="size-4.5" />
         </DarkButton>
       </div>
     </div>
@@ -833,33 +833,33 @@ function PresenterWindow({ pages }: { pages: Page[] }) {
   return (
     <div className="cv-stage relative flex h-dvh flex-col bg-inverse text-on-inverse">
       <header className="flex shrink-0 items-center gap-4 px-5 py-3">
-        <span className="text-cv-h2 font-bold tabular-nums">{new Date(now).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}</span>
+        <span className="text-cv-h2 font-semibold tabular-nums">{new Date(now).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}</span>
         <span className="text-cv-h3 tabular-nums">{formatClock(now - startedAt)}</span>
         <DarkButton label="เริ่มนับเวลาใหม่" onClick={() => usePresent.setState({ startedAt: Date.now() })}>
-          <RotateCcw aria-hidden className="size-5" />
+          <RotateCcw aria-hidden className="size-4.5" />
         </DarkButton>
         <div className="ml-auto flex items-center gap-1">
           <DarkButton label={timer.running ? `ตัวจับเวลา ${formatClock(timer.remaining)}` : 'ตัวจับเวลา'} active={timer.running} onClick={() => (timer.running ? timer.pause() : timer.start())}>
-            <Timer aria-hidden className="size-5" />
+            <Timer aria-hidden className="size-4.5" />
           </DarkButton>
           {timer.running && <span className="text-cv-body font-semibold tabular-nums">{formatClock(timer.remaining)}</span>}
           <DarkButton label="จบการพรีเซนต์" onClick={() => usePresent.getState().stop()}>
-            <X aria-hidden className="size-5" />
+            <X aria-hidden className="size-4.5" />
           </DarkButton>
         </div>
       </header>
       <div className="grid min-h-0 flex-1 grid-cols-3 gap-4 px-5 pb-4">
         <div className="col-span-2 flex min-h-0 flex-col gap-3">
-          {page && <SlideView page={page} interactive className="min-h-0 flex-1 rounded-xl" />}
+          {page && <SlideView page={page} interactive className="min-h-0 flex-1 rounded-lg" />}
           <div className="flex items-center justify-center gap-2">
             <DarkButton label="สไลด์ก่อนหน้า" disabled={slide === 0} onClick={() => usePresent.getState().go(slide - 1)}>
-              <ChevronLeft aria-hidden className="size-5" />
+              <ChevronLeft aria-hidden className="size-4.5" />
             </DarkButton>
             <span className="text-cv-caption tabular-nums">
               {slide + 1} / {pages.length}
             </span>
             <DarkButton label="สไลด์ถัดไป" disabled={slide >= pages.length - 1} onClick={() => usePresent.getState().go(slide + 1)}>
-              <ChevronRight aria-hidden className="size-5" />
+              <ChevronRight aria-hidden className="size-4.5" />
             </DarkButton>
           </div>
           <ol className="cv-scroll-x flex shrink-0 gap-2 overflow-x-auto pb-1">
@@ -879,7 +879,7 @@ function PresenterWindow({ pages }: { pages: Page[] }) {
         </div>
         <aside className="flex min-h-0 flex-col gap-3">
           <p className="text-cv-caption font-semibold">สไลด์ถัดไป</p>
-          <div className="h-36 shrink-0 overflow-hidden rounded-xl bg-surface/10">{next ? <MiniSlide page={next} /> : <p className="p-4 text-cv-caption">จบสไลด์แล้ว</p>}</div>
+          <div className="h-36 shrink-0 overflow-hidden rounded-lg bg-surface/10">{next ? <MiniSlide page={next} /> : <p className="p-4 text-cv-caption">จบสไลด์แล้ว</p>}</div>
           <div className="flex items-center justify-between">
             <p className="text-cv-caption font-semibold">สมุดโน้ต</p>
             <div className="flex items-center gap-1">
@@ -891,17 +891,17 @@ function PresenterWindow({ pages }: { pages: Page[] }) {
               </DarkButton>
             </div>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto rounded-xl border border-surface/20 p-3 whitespace-pre-wrap" style={{ fontSize, lineHeight: 1.5 }}>
+          <div className="min-h-0 flex-1 overflow-y-auto rounded-lg border border-surface/20 p-3 whitespace-pre-wrap" style={{ fontSize, lineHeight: 1.5 }}>
             {page?.notes?.trim() || <span className="opacity-60">เพิ่มหมายเหตุไปยังดีไซน์ของคุณ</span>}
           </div>
         </aside>
       </div>
       {intro && (
         <div className="absolute inset-0 flex items-center justify-center bg-inverse/70">
-          <div role="dialog" aria-label="หน้าต่างผู้พรีเซนต์" className="max-w-md rounded-2xl bg-inverse p-6 shadow-cv-lg ring-1 ring-surface/20">
-            <h2 className="text-cv-h3 font-bold">หน้าต่างผู้พรีเซนต์</h2>
+          <div role="dialog" aria-label="หน้าต่างผู้พรีเซนต์" className="max-w-md rounded-xl bg-inverse p-6 shadow-cv-lg ring-1 ring-surface/20">
+            <h2 className="text-cv-h3 font-semibold">หน้าต่างผู้พรีเซนต์</h2>
             <p className="mt-2 text-cv-caption opacity-80">หน้าต่างนี้เห็นเฉพาะคุณ ลากหน้าต่างหลักของหน้าแก้ไขไปไว้บนจอที่ผู้ชมเห็น แล้วควบคุมสไลด์ได้จากที่นี่</p>
-            <button type="button" onClick={() => setIntro(false)} className="mt-4 min-h-11 rounded-xl bg-primary px-5 text-cv-caption font-semibold text-on-inverse">
+            <button type="button" onClick={() => setIntro(false)} className="mt-4 min-h-tap rounded-lg bg-primary px-5 text-cv-caption font-semibold text-on-inverse">
               เข้าใจแล้ว
             </button>
           </div>
@@ -969,14 +969,15 @@ export function PresentButton() {
   };
 
   return (
-    <div className="flex items-center">
+    <div className="hidden items-center rounded-lg border border-line-strong md:flex">
       <button
         type="button"
         onClick={() => begin('fullscreen')}
         title="พรีเซนต์แบบเต็มหน้าจอ (Ctrl+Alt+P)"
-        className="inline-flex min-h-11 items-center gap-2 rounded-l-xl bg-surface/15 pr-3 pl-4 text-cv-caption font-semibold hover:bg-surface/25"
+        aria-label="พรีเซนต์"
+        className="inline-flex min-h-tap items-center gap-2 rounded-l-lg px-3 text-cv-caption font-medium hover:bg-surface-muted"
       >
-        <Play aria-hidden className="size-4" /> <span className="hidden sm:inline">พรีเซนต์</span>
+        <Play aria-hidden className="size-4" strokeWidth={1.5} /> <span className="hidden lg:inline">พรีเซนต์</span>
       </button>
       <button
         ref={anchorRef}
@@ -985,11 +986,11 @@ export function PresentButton() {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex min-h-11 items-center rounded-r-xl border-l border-surface/25 bg-surface/15 px-2 hover:bg-surface/25"
+        className="inline-flex min-h-tap items-center rounded-r-lg border-l border-line px-1.5 hover:bg-surface-muted"
       >
         <ChevronRight aria-hidden className={cx('size-4 rotate-90 transition-transform', open && '-rotate-90')} />
       </button>
-      <FloatingPanel open={open} menuRef={menuRef} label="ตัวเลือกการพรีเซนต์" className="w-80 rounded-xl border border-line bg-surface py-1.5 shadow-cv-lg">
+      <FloatingPanel open={open} menuRef={menuRef} label="ตัวเลือกการพรีเซนต์" className="w-80 rounded-lg border border-line bg-surface py-1.5 shadow-cv-lg">
         {PRESENT_OPTIONS.map((o) => (
           <button key={o.mode} type="button" role="menuitem" onClick={() => begin(o.mode)} className="flex w-full flex-col px-4 py-2 text-left hover:bg-surface-muted">
             <span className="text-cv-caption font-semibold text-ink">{o.label}</span>

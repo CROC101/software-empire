@@ -92,7 +92,8 @@ export async function recordReading(
     question,
     cards,
   });
-  if (error) throw error;
+  // Supabase answers with a plain object; the page tells the reasons apart by an Error's message
+  if (error) throw new Error(error.message);
   return z.number().int().parse(data);
 }
 
@@ -109,9 +110,9 @@ export async function getReadings(): Promise<StoredReading[]> {
   return z.array(readingSchema).parse(data);
 }
 
-/** Take a reading out of the history; its coins stay spent. */
-export async function hideReading(id: string) {
-  const { error } = await (await tarot()).from("readings").update({ hidden: true }).eq("id", id);
+/** Take a reading out of the history, or put it back; its coins stay spent. */
+export async function hideReading(id: string, hidden = true) {
+  const { error } = await (await tarot()).from("readings").update({ hidden }).eq("id", id);
   if (error) throw error;
 }
 

@@ -90,22 +90,22 @@ export function FontPicker({ value, onChange, label = 'ฟอนต์' }: { val
         aria-label={`${label}: ${currentLabel}`}
         title="เลือกฟอนต์"
         onClick={() => setOpen((v) => !v)}
-        className="flex min-h-12 w-full items-center justify-between gap-2 rounded-xl border border-line-strong bg-surface-muted px-4 text-cv-body text-ink hover:bg-surface"
+        className="flex min-h-tap w-full items-center justify-between gap-2 rounded-lg border border-line-strong bg-surface-muted px-4 text-cv-body text-ink hover:bg-surface"
         style={{ fontFamily: cssFamily(value) }}
       >
         <span className="truncate">{currentLabel}</span>
-        <ChevronDown aria-hidden className="size-5 shrink-0" />
+        <ChevronDown aria-hidden className="size-4.5 shrink-0" />
       </button>
-      <FloatingPanel open={open} menuRef={menuRef} role="dialog" label="เลือกฟอนต์" className="w-96 max-w-full rounded-2xl border border-line bg-surface p-4 shadow-cv-lg">
+      <FloatingPanel open={open} menuRef={menuRef} role="dialog" label="เลือกฟอนต์" className="w-96 max-w-full rounded-xl border border-line bg-surface p-4 shadow-cv-lg">
         <div className="relative">
-          <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-ink" />
+          <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4.5 -translate-y-1/2 text-ink" />
           <label htmlFor={searchId} className="sr-only">ค้นหาฟอนต์</label>
           <input
             id={searchId}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder='ลองค้นหาว่า "ลายมือ" หรือ "Sarabun"'
-            className="min-h-11 w-full rounded-xl border border-line-strong bg-surface pr-3 pl-10 text-cv-body text-ink placeholder:text-muted focus:border-primary focus:outline-none"
+            className="min-h-tap w-full rounded-lg border border-line-strong bg-surface pr-3 pl-10 text-cv-body text-ink placeholder:text-muted focus:border-primary focus:outline-none"
           />
         </div>
         <div className="cv-scroll-x mt-3 flex gap-2 overflow-x-auto pb-1">
@@ -116,7 +116,7 @@ export function FontPicker({ value, onChange, label = 'ฟอนต์' }: { val
               aria-pressed={category === c.key}
               onClick={() => setCategory(c.key)}
               className={cx(
-                'min-h-10 shrink-0 rounded-xl border px-3 text-cv-caption font-semibold',
+                'min-h-tap shrink-0 rounded-lg border px-3 text-cv-caption font-semibold',
                 category === c.key ? 'border-primary bg-primary-soft text-primary' : 'border-line-strong text-ink hover:bg-surface-muted',
               )}
             >
@@ -161,11 +161,11 @@ function FontOptions({ query, category, value, onPick }: { query: string; catego
             <button
               type="button"
               onClick={() => onPick(font.id)}
-              className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left hover:bg-surface-muted"
+              className="flex min-h-tap w-full items-center gap-3 rounded-lg px-3 text-left hover:bg-surface-muted"
             >
               <FontName id={font.id} label={font.label} className="flex-1 truncate text-cv-body text-ink" />
               {font.mine && <span className="text-cv-caption text-muted">ของฉัน</span>}
-              {font.id === value && <Check aria-hidden className="size-5 text-ink" />}
+              {font.id === value && <Check aria-hidden className="size-4.5 text-ink" />}
             </button>
           </li>
         ))

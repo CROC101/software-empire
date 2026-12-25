@@ -38,7 +38,7 @@ function Dot({ peer, size = 'sm' }: { peer: Peer; size?: 'sm' | 'md' }) {
   return (
     <span
       aria-hidden
-      className={cx('inline-flex shrink-0 items-center justify-center rounded-full font-bold text-on-inverse ring-2 ring-surface', size === 'sm' ? 'size-8 text-cv-caption' : 'size-9 text-cv-body')}
+      className={cx('inline-flex shrink-0 items-center justify-center rounded-full font-semibold text-on-inverse ring-2 ring-surface', size === 'sm' ? 'size-8 text-cv-caption' : 'size-9 text-cv-body')}
       style={{ background: peer.color }}
     >
       {initial(peer)}
@@ -76,23 +76,23 @@ export function PresenceAvatars() {
         aria-expanded={open}
         aria-label={`ผู้ร่วมงานแบบสด: ${list.length ? `${list.length} คนกำลังเปิดงานนี้` : 'ยังไม่มีใคร'} · ${statusText}`}
         title={`ผู้ร่วมงานแบบสด · ${statusText}`}
-        className="relative inline-flex min-h-10 items-center rounded-full px-1 hover:bg-surface/20"
+        className="relative inline-flex min-h-tap items-center rounded-full px-1 hover:bg-surface-muted"
       >
         {shown.length ? (
           <span className="flex -space-x-2">
             {shown.map((p) => (
               <Dot key={p.peerId} peer={p} />
             ))}
-            {list.length > shown.length && <span className="inline-flex size-8 items-center justify-center rounded-full bg-surface text-cv-caption font-bold text-ink ring-2 ring-surface">+{list.length - shown.length}</span>}
+            {list.length > shown.length && <span className="inline-flex size-8 items-center justify-center rounded-full bg-surface text-cv-caption font-semibold text-ink ring-2 ring-surface">+{list.length - shown.length}</span>}
           </span>
         ) : (
-          <UsersRound aria-hidden className="size-5" />
+          <UsersRound aria-hidden className="size-4.5" />
         )}
         <span aria-hidden className={cx('absolute right-0.5 bottom-1 size-2.5 rounded-full ring-2 ring-surface', enabled && status === 'live' ? 'bg-success' : enabled && status === 'connecting' ? 'bg-warning' : 'bg-muted')} />
       </button>
-      <FloatingPanel open={open} menuRef={menuRef} role="dialog" label="ผู้ร่วมงานแบบสด" className="w-80 rounded-2xl border border-line bg-surface p-4 text-ink shadow-cv-lg">
+      <FloatingPanel open={open} menuRef={menuRef} role="dialog" label="ผู้ร่วมงานแบบสด" className="w-80 rounded-xl border border-line bg-surface p-4 text-ink shadow-cv-lg">
         <div className="mb-3 flex items-center justify-between gap-2">
-          <h2 className="text-cv-body font-bold">ผู้ร่วมงานแบบสด</h2>
+          <h2 className="text-cv-body font-semibold">ผู้ร่วมงานแบบสด</h2>
           <span className="text-cv-caption text-muted">{statusText}</span>
         </div>
         {enabled && status === 'live' && (
@@ -119,9 +119,9 @@ export function PresenceAvatars() {
         <FormField label="ชื่อเล่นที่ผู้อื่นเห็น" hint="เก็บในเครื่องนี้เท่านั้น · ไม่ใส่ = ใช้ป้ายแบบไม่ระบุตัวตน">
           {(f) => <input {...f} value={nickname} maxLength={30} onChange={(e) => usePresence.getState().setNickname(e.target.value)} placeholder="เช่น พีท" className={inputClass} />}
         </FormField>
-        <label className="mt-3 flex min-h-10 items-center justify-between gap-3 text-cv-caption">
+        <label className="mt-3 flex min-h-tap items-center justify-between gap-3 text-cv-caption">
           แสดงและแชร์เคอร์เซอร์แบบสด
-          <input type="checkbox" role="switch" checked={enabled} onChange={(e) => usePresence.getState().setEnabled(e.target.checked)} className="size-5 accent-primary" />
+          <input type="checkbox" role="switch" checked={enabled} onChange={(e) => usePresence.getState().setEnabled(e.target.checked)} className="size-5 accent-accent" />
         </label>
       </FloatingPanel>
     </>

@@ -1,7 +1,8 @@
 // Re-shoots every real screen in public/previews at 2x, so the hub shows the systems as they are now.
-// Public apps are shot from the live site; community and canva need a session, so they are shot from
-// localhost signed in with the local seed account (supabase/seed.sql): pnpm db:reset, hub on :3000,
-// community :3001, canva :3006. Needs Chrome. A base can be swapped with SHOT_<APP>=<url>.
+// Public apps are shot from the live site; community, canva, versus and hardware need a session, so they
+// are shot from localhost signed in with the local seed account (supabase/seed.sql): pnpm db:reset, hub on
+// :3000, community :3001, canva :3006, versus :3011, hardware :3013. CrocNotes (:3012) opens on its studio.
+// Needs Chrome. A base can be swapped with SHOT_<APP>=<url>.
 //   pnpm --filter @empire/hub shots              every screen
 //   pnpm --filter @empire/hub shots tarot m-     only files starting with "tarot" or "m-"
 import { spawn } from "node:child_process";
@@ -30,11 +31,17 @@ const BASE = {
   design: process.env.SHOT_DESIGN ?? live("design"),
   commerce: process.env.SHOT_COMMERCE ?? live("commerce"),
   stream: process.env.SHOT_STREAM ?? live("stream"),
+  versus: process.env.SHOT_VERSUS ?? "http://localhost:3011",
+  hardware: process.env.SHOT_HARDWARE ?? "http://localhost:3013",
+  crocnotes: process.env.SHOT_CROCNOTES ?? "http://localhost:3012",
 };
 const LOGIN = process.env.SHOT_LOGIN ?? "http://localhost:3000/login";
 
 const DESKTOP = { width: 1440, height: 900, deviceScaleFactor: 2, mobile: false };
 const PHONE = { width: 390, height: 844, deviceScaleFactor: 2, mobile: true };
+// the screen of the laptop on the first page (laptop-stage.tsx)
+const LAPTOP = { width: 1600, height: 1000, deviceScaleFactor: 1, mobile: false };
+const OPEN_STUDIO = `[...document.querySelectorAll("button, a")].find((e) => e.textContent.trim() === "สตูดิโอ")?.click()`;
 // every file under /previews the hub uses (sections.tsx: DESKTOP_SHOTS, SHOTS, TUNNEL, LAPTOP)
 const ALL = [
   ["hub.webp", "hub", "/", DESKTOP],
@@ -52,11 +59,24 @@ const ALL = [
   ["m-tarot.webp", "tarot", "/", PHONE],
   ["m-design.webp", "design", "/", PHONE],
   ["m-stream.webp", "stream", "/", PHONE],
+  ["home-community.webp", "community", "/feed", LAPTOP],
+  ["home-canva.webp", "canva", "/", LAPTOP],
+  ["home-toolboxes.webp", "toolboxes", "/", LAPTOP],
+  ["home-tarot.webp", "tarot", "/", LAPTOP],
+  ["home-design.webp", "design", "/", LAPTOP],
+  ["home-commerce.webp", "commerce", "/", LAPTOP],
+  ["home-stream.webp", "stream", "/", LAPTOP],
+  ["home-versus.webp", "versus", "/", LAPTOP],
+  ["home-hardware.webp", "hardware", "/", LAPTOP],
+  ["home-crocnotes.webp", "crocnotes", "/", LAPTOP, OPEN_STUDIO],
+  ["home-crocbyte.webp", "hub", "/crocbyte", LAPTOP],
 ];
 const only = process.argv.slice(2);
 const SHOTS = only.length ? ALL.filter(([f]) => only.some((o) => f.startsWith(o))) : ALL;
 // a screen behind a session needs the seed sign-in first (localhost only, never a live account)
-const needsLogin = SHOTS.some(([, app]) => app === "community" || app === "canva");
+const needsLogin = SHOTS.some(([, app]) =>
+  ["community", "canva", "versus", "hardware"].includes(app),
+);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const profile = mkdtempSync(join(tmpdir(), "shots-"));
@@ -146,15 +166,21 @@ try {
     if ((await run("location.pathname")).startsWith("/login")) throw new Error("sign-in failed");
   }
 
-  for (const [file, app, path, metrics] of SHOTS) {
+  for (const [file, app, path, metrics, press] of SHOTS) {
     const url = BASE[app] + path;
     await call("Emulation.setDeviceMetricsOverride", metrics);
     await lightCookies(url); // canva writes the account's theme back into the shared cookie
     await open(url);
     await sleep(6500); // data, images and entrance animations settle
+    if (press) {
+      await run(press);
+      await sleep(2500);
+    }
     const { data } = await call("Page.captureScreenshot", { format: "webp", quality: 86 });
     writeFileSync(join(OUT, file), Buffer.from(data, "base64"));
-    console.log(`${file}  ${url}  ${String(metrics.width * 2)}x${String(metrics.height * 2)}`);
+    console.log(
+      `${file}  ${url}  ${String(metrics.width * metrics.deviceScaleFactor)}x${String(metrics.height * metrics.deviceScaleFactor)}`,
+    );
   }
   ws.close();
 } finally {
