@@ -28,8 +28,7 @@ function canvasToBlob(
 ): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob(
-      (blob) =>
-        blob ? resolve(blob) : reject(new Error("สร้างไฟล์ไม่สำเร็จ ลองลดขนาดลง")),
+      (blob) => (blob ? resolve(blob) : reject(new Error("สร้างไฟล์ไม่สำเร็จ ลองลดขนาดลง"))),
       format === "png" ? "image/png" : "image/jpeg",
       quality,
     );

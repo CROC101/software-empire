@@ -39,8 +39,7 @@ const enc = encodeURIComponent;
 /// หัวข้อกลุ่มแหล่งหาไอเดีย
 export const INSPIRATION_GROUP_LABEL = "หาไอเดีย ตรวจสิทธิ์ก่อนใช้";
 
-export const INSPIRATION_WARNING =
-  "ภาพส่วนใหญ่มีเจ้าของ จะใช้ในงานได้ต้องขออนุญาตเจ้าของก่อน";
+export const INSPIRATION_WARNING = "ภาพส่วนใหญ่มีเจ้าของ จะใช้ในงานได้ต้องขออนุญาตเจ้าของก่อน";
 
 export const IMAGE_SOURCES: ImageSourceSite[] = [
   // Pinterest ขึ้นก่อน (PL ใช้บ่อยที่สุด) แต่ยังอยู่ในกลุ่ม "หาไอเดีย — ตรวจสิทธิ์ก่อนใช้" พร้อมคำเตือนสิทธิ์
@@ -85,8 +84,7 @@ export const IMAGE_SOURCES: ImageSourceSite[] = [
     name: "Pixabay",
     group: "free",
     description: "ภาพถ่าย ภาพประกอบ และเวกเตอร์",
-    licence:
-      "ใส่เครดิตด้วยจะดีมาก ระวังภาพที่เห็นโลโก้หรือหน้าคนชัด",
+    licence: "ใส่เครดิตด้วยจะดีมาก ระวังภาพที่เห็นโลโก้หรือหน้าคนชัด",
     home: "https://pixabay.com/",
     search: (q) => `https://pixabay.com/images/search/${enc(q)}/`,
   },
@@ -95,8 +93,7 @@ export const IMAGE_SOURCES: ImageSourceSite[] = [
     name: "Openverse",
     group: "free",
     description: "ค้นภาพสัญญาอนุญาต Creative Commons จากหลายคลังในที่เดียว",
-    licence:
-      "แต่ละภาพมีสัญญา CC ของตัวเอง ต้องทำตาม เช่น ใส่ชื่อผู้สร้าง หรือห้ามใช้เชิงพาณิชย์",
+    licence: "แต่ละภาพมีสัญญา CC ของตัวเอง ต้องทำตาม เช่น ใส่ชื่อผู้สร้าง หรือห้ามใช้เชิงพาณิชย์",
     home: "https://openverse.org/",
     search: (q) => `https://openverse.org/search/image?q=${enc(q)}`,
   },
@@ -105,8 +102,7 @@ export const IMAGE_SOURCES: ImageSourceSite[] = [
     name: "Wikimedia Commons",
     group: "free",
     description: "ภาพสถานที่ บุคคลสำคัญ ประวัติศาสตร์ วิทยาศาสตร์",
-    licence:
-      "แต่ละภาพมีสัญญาของตัวเอง (CC หรือสาธารณสมบัติ) อ่านหน้าภาพแล้วใส่เครดิตตามที่กำหนด",
+    licence: "แต่ละภาพมีสัญญาของตัวเอง (CC หรือสาธารณสมบัติ) อ่านหน้าภาพแล้วใส่เครดิตตามที่กำหนด",
     home: "https://commons.wikimedia.org/",
     search: (q) =>
       `https://commons.wikimedia.org/w/index.php?search=${enc(q)}&title=Special:MediaSearch&type=image`,
