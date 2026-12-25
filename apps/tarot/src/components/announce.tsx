@@ -1,5 +1,6 @@
 import { TAROT_HOME } from "@empire/core/cms-pages";
-import { Megaphone, MessageCircle } from "lucide-react";
+import { Button } from "@empire/ui";
+import { ChevronDown, Megaphone, MessageCircle } from "lucide-react";
 import { useCmsContent } from "@/lib/cms";
 import { env } from "@/lib/env";
 
@@ -11,11 +12,18 @@ export function Announcement() {
   const body = cms.text("announce.body").trim();
   if (!shown || (!title && !body)) return null;
   return (
-    <aside aria-label="ประกาศ" className="tt-panel flex gap-3 p-4">
-      <Megaphone className="mt-0.5 size-5 shrink-0 text-[var(--em-gold-300)]" aria-hidden />
+    <aside
+      aria-label="ประกาศ"
+      className="flex max-w-3xl gap-4 border-l-2 border-foreground py-1 pl-5"
+    >
+      <Megaphone className="mt-1 size-[18px] shrink-0" strokeWidth={1.5} aria-hidden />
       <div>
-        {title && <p className="font-semibold text-[var(--em-ink-0)]">{title}</p>}
-        {body && <p className="whitespace-pre-line text-sm text-[var(--em-ink-200)]">{body}</p>}
+        {title && <p className="text-lg font-semibold">{title}</p>}
+        {body && (
+          <p className="leading-relaxed text-pretty whitespace-pre-line text-muted-foreground">
+            {body}
+          </p>
+        )}
       </div>
     </aside>
   );
@@ -36,50 +44,50 @@ export function Help() {
   return (
     <>
       {visible("faq") && faq.length > 0 && (
-        <section aria-labelledby="faq-title" className="tt-panel p-4">
-          <h2 id="faq-title" className="mb-2 font-bold text-[var(--em-ink-0)]">
+        <section aria-labelledby="faq-title">
+          <h2 id="faq-title" className="text-xl font-semibold">
             คำถามที่พบบ่อย
           </h2>
-          <div className="divide-y divide-[color-mix(in_oklab,var(--em-ink-0)_10%,transparent)]">
+          <div className="mt-3 divide-y border-y">
             {faq.map(({ q, a }) => (
-              <details key={q} className="group py-1">
-                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold">
+              <details key={q} className="group">
+                <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between gap-4 rounded-md py-3 font-medium [&::-webkit-details-marker]:hidden">
                   {q}
-                  <span
+                  <ChevronDown
+                    className="size-[18px] shrink-0 transition-transform group-open:rotate-180"
+                    strokeWidth={1.5}
                     aria-hidden
-                    className="text-[var(--em-ink-400)] transition-transform group-open:rotate-45"
-                  >
-                    +
-                  </span>
+                  />
                 </summary>
-                <p className="whitespace-pre-line pb-3 text-sm text-[var(--em-ink-200)]">{a}</p>
+                <p className="max-w-prose pb-5 leading-relaxed text-pretty whitespace-pre-line text-muted-foreground">
+                  {a}
+                </p>
               </details>
             ))}
           </div>
         </section>
       )}
       {visible("contact") && (
-        <section aria-labelledby="contact-title" className="tt-panel space-y-3 p-4">
-          <h2 id="contact-title" className="font-bold text-[var(--em-ink-0)]">
+        <section aria-labelledby="contact-title">
+          <h2 id="contact-title" className="text-xl font-semibold">
             ติดต่อเรา
           </h2>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="mt-4 flex flex-wrap gap-3">
             {line !== "@" && (
-              <a
-                href={`https://line.me/R/ti/p/${encodeURIComponent(line)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex min-h-11 items-center justify-center gap-2 rounded-md bg-[var(--em-success)] font-bold text-[var(--em-ink-0)]"
-              >
-                <MessageCircle className="size-4" aria-hidden /> LINE {line}
-              </a>
+              <Button asChild variant="outline" className="h-11">
+                <a
+                  href={`https://line.me/R/ti/p/${encodeURIComponent(line)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <MessageCircle className="size-[18px]" strokeWidth={1.5} aria-hidden />
+                  LINE {line}
+                </a>
+              </Button>
             )}
-            <a
-              href={new URL("/#contact", env.hubUrl).href}
-              className="flex min-h-11 items-center justify-center rounded-md border border-[color-mix(in_oklab,var(--em-ink-0)_25%,transparent)] font-semibold"
-            >
-              ติดต่อ crocwork studio
-            </a>
+            <Button asChild variant="outline" className="h-11">
+              <a href={new URL("/#contact", env.hubUrl).href}>ติดต่อ crocwork studio</a>
+            </Button>
           </div>
         </section>
       )}

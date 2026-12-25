@@ -116,9 +116,12 @@ export function FlipCard({
   const sumY = useTransform([turn, tiltY], ([t = 0, y = 0]: number[]) => t + y);
   const turnY = useMotionTemplate`perspective(${perspective}px) scale(${lift}) rotateX(${tiltX}deg) rotateY(${sumY}deg)`;
   const turnX = useMotionTemplate`perspective(${perspective}px) scale(${lift}) rotateY(${tiltY}deg) rotateX(${sumX}deg)`;
-  const facing = useTransform(turn, (t) => Math.abs(Math.cos((t * Math.PI) / 180)));
-  const spread = useTransform(facing, (f) => 0.08 + 0.92 * f);
-  const shade = useTransform(facing, (f) => 0.1 + 0.9 * f * f);
+  // a band of light crosses the surface while the card turns, and is gone when it stands still
+  const band = useTransform(
+    turn,
+    (t) => `${((-Math.cos((t * Math.PI) / 90) - 1) * 90 + 60).toFixed(1)}%`,
+  );
+  const bandLight = useTransform(turn, (t) => Math.abs(Math.sin((t * Math.PI) / 180)));
   const gxPct = useMotionTemplate`${gx}%`;
   const gyPct = useMotionTemplate`${gy}%`;
 
@@ -251,11 +254,11 @@ export function FlipCard({
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (disabled || (e.key !== "Enter" && e.key !== " ")) return;
     e.preventDefault();
-    if (!e.repeat) flip(true);
+    if (!e.repeat) flip(false);
   };
   // keyboard and assistive tech "clicks" carry no pointer: detail is 0
   const onClick = (e: MouseEvent<HTMLDivElement>) => {
-    if (!disabled && e.detail === 0) flip(true);
+    if (!disabled && e.detail === 0) flip(false);
   };
 
   const rotorStyle = {
@@ -295,21 +298,30 @@ export function FlipCard({
       onDragStart={(e) => e.preventDefault()}
       style={{ "--fc-radius": `${String(radius)}px` } as CSSProperties}
     >
-      <motion.span
-        className="flip-card__shadow"
-        aria-hidden="true"
-        style={
-          axis === "x" ? { scaleY: spread, opacity: shade } : { scaleX: spread, opacity: shade }
-        }
-      />
       <motion.div className="flip-card__rotor" style={reduce ? undefined : rotorStyle}>
+        <span className="flip-card__edge" aria-hidden="true" />
+        <span className="flip-card__edge flip-card__edge--far" aria-hidden="true" />
         <div className="flip-card__face flip-card__face--front" aria-hidden={shown} inert={shown}>
           {front}
           {glare && <span className="flip-card__glare" aria-hidden="true" />}
+          {!reduce && (
+            <motion.span
+              className="flip-card__band"
+              aria-hidden="true"
+              style={{ x: band, opacity: bandLight }}
+            />
+          )}
         </div>
         <div className="flip-card__face flip-card__face--back" aria-hidden={!shown} inert={!shown}>
           {back}
           {glare && <span className="flip-card__glare" aria-hidden="true" />}
+          {!reduce && (
+            <motion.span
+              className="flip-card__band"
+              aria-hidden="true"
+              style={{ x: band, opacity: bandLight }}
+            />
+          )}
         </div>
       </motion.div>
     </div>

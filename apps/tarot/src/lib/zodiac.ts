@@ -3,7 +3,6 @@ import type { Element } from "./deck";
 export type Sign = {
   id: string;
   th: string;
-  symbol: string;
   /** first day of the sign in the Thai (sidereal) reckoning: [month 1–12, day] */
   from: [number, number];
   element: Element;
@@ -18,7 +17,6 @@ export const SIGNS: readonly Sign[] = [
   {
     id: "aries",
     th: "เมษ",
-    symbol: "♈",
     from: [4, 14],
     element: "fire",
     trait: "กล้า ตรงไปตรงมา เริ่มก่อนใคร",
@@ -26,7 +24,6 @@ export const SIGNS: readonly Sign[] = [
   {
     id: "taurus",
     th: "พฤษภ",
-    symbol: "♉",
     from: [5, 15],
     element: "earth",
     trait: "มั่นคง อดทน รักความสบาย",
@@ -34,7 +31,6 @@ export const SIGNS: readonly Sign[] = [
   {
     id: "gemini",
     th: "เมถุน",
-    symbol: "♊",
     from: [6, 15],
     element: "air",
     trait: "ช่างคุย หัวไว อยากรู้ทุกเรื่อง",
@@ -42,7 +38,6 @@ export const SIGNS: readonly Sign[] = [
   {
     id: "cancer",
     th: "กรกฎ",
-    symbol: "♋",
     from: [7, 17],
     element: "water",
     trait: "อ่อนโยน รักบ้าน ดูแลคนรอบตัว",
@@ -50,7 +45,6 @@ export const SIGNS: readonly Sign[] = [
   {
     id: "leo",
     th: "สิงห์",
-    symbol: "♌",
     from: [8, 17],
     element: "fire",
     trait: "มั่นใจ ใจกว้าง ชอบเป็นผู้นำ",
@@ -58,7 +52,6 @@ export const SIGNS: readonly Sign[] = [
   {
     id: "virgo",
     th: "กันย์",
-    symbol: "♍",
     from: [9, 17],
     element: "earth",
     trait: "ละเอียด ช่างสังเกต ทำอะไรเป็นระบบ",
@@ -66,7 +59,6 @@ export const SIGNS: readonly Sign[] = [
   {
     id: "libra",
     th: "ตุลย์",
-    symbol: "♎",
     from: [10, 17],
     element: "air",
     trait: "รักความยุติธรรม เข้ากับคนง่าย",
@@ -74,7 +66,6 @@ export const SIGNS: readonly Sign[] = [
   {
     id: "scorpio",
     th: "พิจิก",
-    symbol: "♏",
     from: [11, 16],
     element: "water",
     trait: "ลึก มุ่งมั่น อ่านคนเก่ง",
@@ -82,7 +73,6 @@ export const SIGNS: readonly Sign[] = [
   {
     id: "sagittarius",
     th: "ธนู",
-    symbol: "♐",
     from: [12, 16],
     element: "fire",
     trait: "รักอิสระ มองโลกบวก ชอบเดินทาง",
@@ -90,7 +80,6 @@ export const SIGNS: readonly Sign[] = [
   {
     id: "capricorn",
     th: "มังกร",
-    symbol: "♑",
     from: [1, 14],
     element: "earth",
     trait: "จริงจัง มีเป้าหมาย ไปช้าแต่ถึง",
@@ -98,7 +87,6 @@ export const SIGNS: readonly Sign[] = [
   {
     id: "aquarius",
     th: "กุมภ์",
-    symbol: "♒",
     from: [2, 13],
     element: "air",
     trait: "คิดต่าง เป็นตัวของตัวเอง",
@@ -106,7 +94,6 @@ export const SIGNS: readonly Sign[] = [
   {
     id: "pisces",
     th: "มีน",
-    symbol: "♓",
     from: [3, 14],
     element: "water",
     trait: "ฝันเก่ง เห็นใจคน มีจินตนาการ",
@@ -124,6 +111,32 @@ export function signOf(birthDate: string): Sign {
     if (start <= md && (!best || start > best.from[0] * 100 + best.from[1])) best = s;
   }
   return best ?? (SIGNS[8] as Sign);
+}
+
+const dayOfYear = (month: number, day: number) =>
+  (Date.UTC(2001, month - 1, day) - Date.UTC(2001, 0, 1)) / 864e5;
+
+/** A sign's first day, counted from 1 January, and how many days it has. */
+export function spanOf(sign: Sign) {
+  const next = SIGNS[(SIGNS.indexOf(sign) + 1) % 12] ?? sign;
+  const first = dayOfYear(...sign.from);
+  return { first, days: (dayOfYear(...next.from) - first + 365) % 365 };
+}
+
+const short = new Intl.DateTimeFormat("th-TH", { day: "numeric", month: "short", timeZone: "UTC" });
+/** "16 ธ.ค. ถึง 13 ม.ค." */
+export function datesOf(sign: Sign): string {
+  const { first, days } = spanOf(sign);
+  const on = (n: number) => short.format(Date.UTC(2001, 0, 1 + n));
+  return `${on(first)} ถึง ${on(first + days - 1)}`;
+}
+
+/** Where the sun stands on a day (YYYY-MM-DD): degrees from the start of เมษ, 30 to a sign. */
+export function degreeOf(date: string): number {
+  const [, month = 1, day = 1] = date.split("-").map(Number);
+  const sign = signOf(date);
+  const { first, days } = spanOf(sign);
+  return 30 * (SIGNS.indexOf(sign) + ((dayOfYear(month, day) - first + 365) % 365) / days);
 }
 
 /** How a card's element sits with the sign's: the same, helping, or pulling the other way. */

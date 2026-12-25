@@ -1,15 +1,15 @@
-import { cn } from "@empire/ui";
-import { ChevronLeft, ChevronRight, Coins } from "lucide-react";
-import { motion } from "motion/react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Button, cn } from "@empire/ui";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { getCheckins } from "@/lib/api";
+import { moonAt } from "@/lib/moon";
 import { bangkokDay } from "@/lib/reading";
+import { Coin } from "./coin";
+import { MoonMark } from "./moon-mark";
 
 /*
- * Check-in calendar, after the 21st.dev GlassCalendar: a month name that slides in, a strip of
- * days you scroll sideways (or the whole month as a grid), and the chosen day's coins below.
- * Tokens instead of the original's pink/orange, no backdrop blur (the hub's scroll lesson),
- * Intl for Thai dates instead of date-fns, motion/react instead of framer-motion.
+ * The month as a tide table: one line of days, each under the moon it really has, with a coin on
+ * the days you came. A narrow screen slides it sideways; "รายเดือน" folds it into weeks.
  */
 
 const WEEK = ["อา", "จ", "อ", "พ", "พฤ", "ศ", "ส"];
@@ -25,6 +25,9 @@ const longDay = new Intl.DateTimeFormat("th-TH", {
 const iso = (y: number, m: number, d: number) =>
   `${String(y)}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 const utc = (day: string) => new Date(`${day}T00:00:00Z`);
+/** The moon over Thailand that evening, 20:00. Today it is the one that is up in the sky now. */
+const moonOf = (day: string) =>
+  moonAt(day === bangkokDay() ? undefined : new Date(`${day}T20:00:00+07:00`).getTime());
 
 export function CheckInCalendar({ refresh }: { refresh: number }) {
   const today = bangkokDay();
@@ -33,6 +36,9 @@ export function CheckInCalendar({ refresh }: { refresh: number }) {
   const [mode, setMode] = useState<"strip" | "month">("strip");
   const [selected, setSelected] = useState(today);
   const [paid, setPaid] = useState<Map<string, number>>(new Map());
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const strip = useRef<HTMLDivElement>(null);
   const todayRef = useRef<HTMLButtonElement>(null);
 
   const total = new Date(Date.UTC(view.y, view.m + 1, 0)).getUTCDate();
@@ -47,20 +53,24 @@ export function CheckInCalendar({ refresh }: { refresh: number }) {
     let active = true;
     getCheckins(iso(view.y, view.m, 1), iso(view.y, view.m, total))
       .then((rows) => {
-        if (active) setPaid(new Map(rows.map((r) => [r.day, r.coins])));
+        if (!active) return;
+        setPaid(new Map(rows.map((r) => [r.day, r.coins])));
+        setFailed(false);
       })
       .catch((error: unknown) => {
         console.error("โหลดปฏิทินไม่สำเร็จ", error);
+        if (active) setFailed(true);
       });
     return () => {
       active = false;
     };
-  }, [view, total, refresh]);
+  }, [view, total, refresh, attempt]);
 
-  // the strip opens with today in view, not at the 1st
-  useEffect(() => {
-    if (mode === "strip" && isThisMonth)
-      todayRef.current?.scrollIntoView({ inline: "center", block: "nearest" });
+  // the strip opens with today in view. Only the strip moves, never the page
+  useLayoutEffect(() => {
+    const [box, day] = [strip.current, todayRef.current];
+    if (mode === "strip" && isThisMonth && box && day)
+      box.scrollLeft = day.offsetLeft - (box.clientWidth - day.offsetWidth) / 2;
   }, [mode, isThisMonth]);
 
   const step = (by: number) => {
@@ -76,26 +86,33 @@ export function CheckInCalendar({ refresh }: { refresh: number }) {
         key={day}
         ref={day === today ? todayRef : undefined}
         type="button"
-        onClick={() => setSelected(day)}
+        onClick={() => {
+          setSelected(day);
+        }}
         aria-pressed={chosen}
         aria-label={`${longDay.format(utc(day))}${coins ? ` เช็กอินแล้ว ${String(coins)} เหรียญ` : ""}`}
         className={cn(
-          "relative flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold transition-colors",
-          chosen
-            ? "bg-gradient-to-br from-[var(--em-sky-400)] to-[var(--em-blue-600)] text-[var(--em-ink-0)] shadow-lg"
-            : coins
-              ? "bg-[color-mix(in_oklab,var(--em-blue-500)_35%,transparent)] text-[var(--em-ink-0)]"
-              : "text-[var(--em-ink-200)] hover:bg-[color-mix(in_oklab,var(--em-ink-0)_14%,transparent)]",
-          day > today && "opacity-40",
+          "flex w-full flex-col items-center gap-1.5 rounded-md py-2.5 transition-colors",
+          chosen ? "bg-foreground text-background" : "hover:bg-foreground/6",
+          !chosen && day > today && "text-muted-foreground",
         )}
       >
-        {i + 1}
-        {day === today && !chosen && (
-          <span
-            aria-hidden
-            className="absolute bottom-1 size-1 rounded-full bg-[var(--em-gold-300)]"
-          />
+        {mode === "strip" && (
+          <span className={cn("text-xs", !chosen && "text-muted-foreground")}>
+            {WEEK[utc(day).getUTCDay()]}
+          </span>
         )}
+        <MoonMark phase={moonOf(day).phase} />
+        <span className={cn("text-[15px] tabular-nums", day === today && "font-semibold")}>
+          {i + 1}
+        </span>
+        <span className="grid h-3.5 place-items-center">
+          {coins ? (
+            <Coin className={coins > 10 ? "size-4" : "size-3"} />
+          ) : (
+            day === today && <span className="size-1 rounded-full bg-current" />
+          )}
+        </span>
       </button>
     );
   };
@@ -103,12 +120,43 @@ export function CheckInCalendar({ refresh }: { refresh: number }) {
   const chosenCoins = paid.get(selected);
 
   return (
-    <div className="rounded-2xl border border-[color-mix(in_oklab,var(--em-ink-0)_10%,transparent)] bg-[color-mix(in_oklab,var(--em-ink-975)_55%,transparent)] p-4">
-      <div className="flex items-center justify-between">
+    <div className="mt-8">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <p className="flex items-baseline gap-2" aria-live="polite">
+          <span className="text-xl font-semibold">
+            {monthName.format(new Date(Date.UTC(view.y, view.m, 1)))}
+          </span>
+          <span className="text-sm text-muted-foreground">
+            {yearName.format(new Date(Date.UTC(view.y, view.m, 1)))}
+          </span>
+        </p>
+        <div className="ml-auto flex items-center gap-1 lg:ml-0">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => {
+              step(-1);
+            }}
+            aria-label="เดือนก่อน"
+          >
+            <ChevronLeft className="size-[18px]" strokeWidth={1.5} aria-hidden />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => {
+              step(1);
+            }}
+            disabled={isThisMonth}
+            aria-label="เดือนถัดไป"
+          >
+            <ChevronRight className="size-[18px]" strokeWidth={1.5} aria-hidden />
+          </Button>
+        </div>
         <div
           role="tablist"
           aria-label="มุมมอง"
-          className="flex gap-1 rounded-lg bg-[color-mix(in_oklab,var(--em-ink-975)_60%,transparent)] p-1"
+          className="flex gap-5 text-sm max-sm:w-full lg:ml-auto"
         >
           {(
             [
@@ -121,89 +169,81 @@ export function CheckInCalendar({ refresh }: { refresh: number }) {
               type="button"
               role="tab"
               aria-selected={mode === id}
-              onClick={() => setMode(id)}
-              className="min-h-8 rounded-md px-4 text-xs font-bold text-[var(--em-ink-300)] aria-selected:bg-[var(--em-ink-0)] aria-selected:text-[var(--em-ink-975)]"
+              onClick={() => {
+                setMode(id);
+              }}
+              className="relative min-h-10 text-muted-foreground aria-selected:font-medium aria-selected:text-foreground"
             >
               {label}
+              {mode === id && (
+                <span aria-hidden className="tt-stitch absolute inset-x-0 bottom-1.5" />
+              )}
             </button>
           ))}
         </div>
-        <div className="flex items-center">
-          <button
-            type="button"
-            onClick={() => step(-1)}
-            aria-label="เดือนก่อน"
-            className="grid size-10 place-items-center rounded-full text-[var(--em-ink-200)] hover:bg-[color-mix(in_oklab,var(--em-ink-0)_10%,transparent)]"
-          >
-            <ChevronLeft className="size-5" aria-hidden />
-          </button>
-          <button
-            type="button"
-            onClick={() => step(1)}
-            disabled={isThisMonth}
-            aria-label="เดือนถัดไป"
-            className="grid size-10 place-items-center rounded-full text-[var(--em-ink-200)] hover:bg-[color-mix(in_oklab,var(--em-ink-0)_10%,transparent)] disabled:opacity-30"
-          >
-            <ChevronRight className="size-5" aria-hidden />
-          </button>
-        </div>
-      </div>
-
-      <div className="my-4 flex items-baseline gap-2" aria-live="polite">
-        <motion.p
-          key={`${String(view.y)}-${String(view.m)}`}
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          className="text-3xl font-black text-[var(--em-ink-0)]"
-        >
-          {monthName.format(new Date(Date.UTC(view.y, view.m, 1)))}
-        </motion.p>
-        <span className="text-sm text-[var(--em-ink-300)]">
-          {yearName.format(new Date(Date.UTC(view.y, view.m, 1)))}
-        </span>
       </div>
 
       {mode === "strip" ? (
-        <div className="tt-no-scrollbar -mx-4 overflow-x-auto px-4">
-          <div className="flex gap-3 pb-1">
-            {days.map((day, i) => (
-              <div key={day} className="flex shrink-0 flex-col items-center gap-1.5">
-                <span className="text-xs font-bold text-[var(--em-ink-400)]">
-                  {WEEK[utc(day).getUTCDay()]}
-                </span>
-                {dayButton(day, i)}
-              </div>
-            ))}
+        <div
+          ref={strip}
+          className="tt-no-scrollbar relative -mx-4 mt-2 overflow-x-auto overscroll-x-contain px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0"
+        >
+          <div
+            className="grid [--day:2.75rem] lg:[--day:1.9rem]"
+            style={{ gridTemplateColumns: `repeat(${String(total)}, minmax(var(--day), 1fr))` }}
+          >
+            {days.map(dayButton)}
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-7 justify-items-center gap-y-1.5">
+        <div className="mt-2 grid max-w-[34rem] grid-cols-7">
           {WEEK.map((w) => (
-            <span key={w} className="text-xs font-bold text-[var(--em-ink-400)]">
+            <span key={w} className="py-1 text-center text-xs text-muted-foreground">
               {w}
             </span>
           ))}
           {Array.from({ length: lead }, (_, i) => (
             <span key={`lead-${String(i)}`} aria-hidden />
           ))}
-          {days.map((day, i) => dayButton(day, i))}
+          {days.map(dayButton)}
         </div>
       )}
 
-      <div className="mt-4 h-px bg-[color-mix(in_oklab,var(--em-ink-0)_14%,transparent)]" />
-      <p className="mt-3 flex items-center justify-between gap-3 text-sm">
-        <span className="text-[var(--em-ink-200)]">{longDay.format(utc(selected))}</span>
-        {chosenCoins ? (
-          <span className="flex items-center gap-1 font-bold text-[var(--em-gold-300)]">
-            <Coins className="size-4" aria-hidden /> +{chosenCoins}
+      <div aria-hidden className="tt-stitch mt-3" />
+      {failed ? (
+        <p role="alert" className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+          โหลดวันที่เช็กอินไม่สำเร็จ
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setAttempt((n) => n + 1);
+            }}
+          >
+            ลองใหม่
+          </Button>
+        </p>
+      ) : (
+        <p className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-sm">
+          <span>
+            {longDay.format(utc(selected))}{" "}
+            <span className="text-muted-foreground">{moonOf(selected).name}</span>
           </span>
-        ) : (
-          <span className="text-[var(--em-ink-400)]">
-            {selected > today ? "ยังไม่ถึง" : "ไม่ได้เช็กอิน"}
-          </span>
-        )}
-      </p>
+          {chosenCoins ? (
+            <span className="flex items-center gap-1.5 font-semibold tabular-nums">
+              <Coin className="size-4" /> +{chosenCoins}
+            </span>
+          ) : (
+            <span className="text-muted-foreground">
+              {selected > today
+                ? "ยังไม่ถึง"
+                : selected === today
+                  ? "ยังไม่ได้เช็กอิน"
+                  : "ไม่ได้เช็กอิน"}
+            </span>
+          )}
+        </p>
+      )}
     </div>
   );
 }

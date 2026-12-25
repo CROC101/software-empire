@@ -65,7 +65,7 @@ describe("spreads", () => {
   it("answers yes upright, not now reversed, and unsure for cards about waiting", () => {
     const sun = { card: cardAt(19), reversed: false };
     expect(yesNo(sun).answer).toBe("ใช่");
-    expect(yesNo({ ...sun, reversed: true }).answer).toBe("ไม่ ตอนนี้");
+    expect(yesNo({ ...sun, reversed: true }).answer).toBe("ตอนนี้ยังไม่ใช่");
     expect(yesNo({ card: cardAt(12), reversed: false }).answer).toBe("ยังไม่ชัด");
   });
 });

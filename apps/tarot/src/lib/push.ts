@@ -26,7 +26,9 @@ const keys = z.object({
 
 /** Ask permission, subscribe this browser, and keep it in tarot.push_subscriptions. */
 export async function enablePush(): Promise<PushState> {
-  if ((await Notification.requestPermission()) !== "granted") return "denied";
+  const answer = await Notification.requestPermission();
+  // a question that was only closed ("default") may be asked again
+  if (answer !== "granted") return answer === "denied" ? "denied" : "off";
   const reg = await registration();
   const sub = await reg.pushManager.subscribe({
     userVisibleOnly: true,

@@ -1,7 +1,8 @@
-import { createBrowserRouter, Link } from "react-router";
+import { createBrowserRouter } from "react-router";
 import { HistoryPage } from "@/components/history-page";
 import { HomePage } from "@/components/home-page";
-import { MePage } from "@/components/pages";
+import { MePage } from "@/components/me-page";
+import { NotFound } from "@/components/not-found";
 import { ReadPage } from "@/components/read-page";
 import { ZodiacPage } from "@/components/zodiac-page";
 import { Shell } from "@/components/shell";
@@ -60,13 +61,10 @@ export const router = createBrowserRouter([
       {
         path: "*",
         element: (
-          <div className="mx-auto max-w-md px-4 py-16 text-center">
+          <>
             {title("ไม่พบหน้า")}
-            <h1 className="text-2xl font-black text-[var(--em-ink-0)]">ไม่พบหน้านี้</h1>
-            <Link to="/" className="mt-4 inline-block text-[var(--em-blue-300)] underline">
-              กลับไปที่ไพ่ประจำวัน
-            </Link>
-          </div>
+            <NotFound />
+          </>
         ),
       },
     ],
