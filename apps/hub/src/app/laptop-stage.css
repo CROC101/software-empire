@@ -75,9 +75,9 @@
 /* ── the room ── */
 .lap-plate {
   position: relative;
-  /* small screens: the picture is wider than the page, so the laptop alone fills the width */
-  width: 161.3cqw;
-  margin-left: -60.5cqw;
+  /* small screens: a little of the empty left side is cut, the laptop stays whole */
+  width: 124cqw;
+  margin-left: -24cqw;
   aspect-ratio: 16 / 9;
   container-type: inline-size;
   mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 86%, transparent);
@@ -380,14 +380,6 @@ html[data-theme="dark"] .lap-day {
 }
 .lap-facts a:hover {
   text-decoration-color: currentcolor;
-}
-
-/* a phone shows the top left of the page larger: the whole page would be too small to read */
-@media (max-width: 47.99rem) {
-  .lap-screen img {
-    width: 165%;
-    max-width: none;
-  }
 }
 
 @media (min-width: 64rem) {

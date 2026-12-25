@@ -41,6 +41,7 @@ const DESKTOP = { width: 1440, height: 900, deviceScaleFactor: 2, mobile: false 
 const PHONE = { width: 390, height: 844, deviceScaleFactor: 2, mobile: true };
 // the screen of the laptop on the first page (laptop-stage.tsx)
 const LAPTOP = { width: 1600, height: 1000, deviceScaleFactor: 1, mobile: false };
+const OPEN_STUDIO = `[...document.querySelectorAll("button, a")].find((e) => e.textContent.trim() === "สตูดิโอ")?.click()`;
 // every file under /previews the hub uses (sections.tsx: DESKTOP_SHOTS, SHOTS, TUNNEL, LAPTOP)
 const ALL = [
   ["hub.webp", "hub", "/", DESKTOP],
@@ -67,7 +68,7 @@ const ALL = [
   ["home-stream.webp", "stream", "/", LAPTOP],
   ["home-versus.webp", "versus", "/", LAPTOP],
   ["home-hardware.webp", "hardware", "/", LAPTOP],
-  ["home-crocnotes.webp", "crocnotes", "/", LAPTOP, "สตูดิโอ"],
+  ["home-crocnotes.webp", "crocnotes", "/", LAPTOP, OPEN_STUDIO],
   ["home-crocbyte.webp", "hub", "/crocbyte", LAPTOP],
 ];
 const only = process.argv.slice(2);
@@ -172,9 +173,7 @@ try {
     await open(url);
     await sleep(6500); // data, images and entrance animations settle
     if (press) {
-      await run(
-        `[...document.querySelectorAll("button, a")].find((e) => e.textContent.trim() === ${JSON.stringify(press)})?.click()`,
-      );
+      await run(press);
       await sleep(2500);
     }
     const { data } = await call("Page.captureScreenshot", { format: "webp", quality: 86 });

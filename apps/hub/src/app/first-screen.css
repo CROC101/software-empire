@@ -146,6 +146,8 @@ html:is([data-sun="day"], [data-sun="dawn"]):not(.em-intro) .room-picture .em-ro
 /* narrower than the picture: show all of its width, stand it on the ground and paint the wall on upwards */
 @media (max-aspect-ratio: 3/2) {
   .room {
+    /* only as high as the whole desk needs: filling a phone would zoom into the picture */
+    --room-h: min(max(calc(100svh - 4rem), 32rem), calc(17rem + 166vw * 9 / 16));
     --room-w: max(100vw, calc((var(--room-h) - 17rem) * 16 / 9));
     --room-x: 0.96;
     --room-y: 1;
