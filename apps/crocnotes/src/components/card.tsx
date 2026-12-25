@@ -169,7 +169,8 @@ export default function CardTab({
           {video && (
             <video
               ref={film}
-              src={video}
+              // a blob address passes through unchanged; anything else could not carry markup
+              src={encodeURI(video)}
               muted
               loop
               playsInline

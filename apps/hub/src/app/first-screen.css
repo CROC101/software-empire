@@ -78,7 +78,7 @@
 
 /* It does not snow in the room: the season sky starts where the picture ends and comes up with the page. */
 @supports (animation-timeline: scroll()) {
-  html:has(.room) .em-ambience {
+  html:has(.room) :is(.em-ambience, .dr-root--overlay) {
     animation: room-sky linear both;
     animation-timeline: scroll(root);
     animation-range: 0 max(100svh, 36rem);
