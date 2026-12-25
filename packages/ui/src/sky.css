@@ -1,0 +1,348 @@
+/*
+ * The living sky: backdrop by time of day (sky-backdrop.tsx), festival motifs and garland
+ * (festive.tsx), and the two seasons of the temperate zones. Falling particles share the
+ * .em-ambience frame and keyframes of styles.css.
+ */
+.em-sky {
+  --sky-top: oklch(0.93 0.045 235);
+  --sky-mid: oklch(0.97 0.02 225);
+  --sky-low: transparent;
+  --sky-cloud: white;
+  --sky-orb: oklch(0.93 0.13 92);
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+  opacity: 0.75;
+  background: linear-gradient(to bottom, var(--sky-top), var(--sky-mid) 42%, var(--sky-low) 88%);
+  animation: em-sky-in 900ms ease-out;
+}
+.em-sky[data-rich] {
+  opacity: 1;
+}
+.em-sky[data-phase="dawn"] {
+  --sky-top: oklch(0.92 0.045 265);
+  --sky-mid: oklch(0.945 0.05 45);
+  --sky-low: oklch(0.97 0.035 85 / 0.6);
+  --sky-orb: oklch(0.88 0.13 65);
+}
+.em-sky[data-phase="dusk"] {
+  --sky-top: oklch(0.91 0.05 300);
+  --sky-mid: oklch(0.935 0.065 40);
+  --sky-low: oklch(0.96 0.06 75 / 0.6);
+  --sky-orb: oklch(0.82 0.16 48);
+}
+.dark .em-sky {
+  --sky-top: oklch(0.2 0.045 268);
+  --sky-mid: oklch(0.165 0.03 265);
+  --sky-cloud: oklch(0.4 0.03 265);
+}
+.dark .em-sky[data-phase="dawn"] {
+  --sky-top: oklch(0.24 0.06 268);
+  --sky-mid: oklch(0.27 0.06 320);
+  --sky-low: oklch(0.34 0.08 45 / 0.6);
+}
+.dark .em-sky[data-phase="dusk"] {
+  --sky-top: oklch(0.23 0.07 285);
+  --sky-mid: oklch(0.28 0.08 345);
+  --sky-low: oklch(0.36 0.1 40 / 0.6);
+}
+/* the season colours the air near the ground */
+.em-sky[data-season="rain"] {
+  --sky-top: oklch(0.9 0.02 245);
+}
+.dark .em-sky[data-season="rain"] {
+  --sky-top: oklch(0.19 0.025 250);
+}
+.em-sky[data-season="bloom"]::after,
+.em-sky[data-season="leaves"]::after,
+.em-sky[data-season="summer"]::after,
+.em-sky[data-season="snow"]::after {
+  content: "";
+  position: absolute;
+  inset: 55% 0 0;
+  background: linear-gradient(to top, var(--sky-air), transparent);
+  opacity: 0.5;
+}
+.em-sky[data-season="bloom"] {
+  --sky-air: oklch(0.9 0.1 95 / 0.5);
+}
+.em-sky[data-season="leaves"] {
+  --sky-air: oklch(0.82 0.1 60 / 0.45);
+}
+.em-sky[data-season="summer"] {
+  --sky-air: oklch(0.88 0.09 145 / 0.45);
+}
+.em-sky[data-season="snow"] {
+  --sky-air: oklch(0.92 0.03 230 / 0.7);
+}
+.dark .em-sky::after {
+  opacity: 0.16;
+}
+.em-sky > * {
+  position: absolute;
+}
+.em-sky-sun,
+.em-sky-moon {
+  left: var(--sx);
+  top: var(--sy);
+  translate: -50% -50%;
+}
+.em-sky-sun {
+  width: 7rem;
+  height: 7rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--sky-orb) 0 38%, transparent 70%);
+  opacity: 0.8;
+}
+.em-sky[data-rich] .em-sky-sun {
+  width: 15rem;
+  height: 15rem;
+}
+.em-sky-moon {
+  width: 3rem;
+  height: 3rem;
+  overflow: visible;
+  fill: oklch(0.95 0.03 95);
+}
+.em-sky[data-rich] .em-sky-moon {
+  width: 5.5rem;
+  height: 5.5rem;
+}
+.em-sky-moon-dark {
+  fill: oklch(0.32 0.02 265);
+}
+.em-sky-stars {
+  --star: oklch(0.96 0.02 250);
+  inset: 0;
+  opacity: 0.55;
+  background-image:
+    radial-gradient(1px 1px at 22px 34px, var(--star), transparent),
+    radial-gradient(1px 1px at 128px 92px, var(--star), transparent),
+    radial-gradient(1.4px 1.4px at 204px 26px, var(--star), transparent),
+    radial-gradient(1px 1px at 266px 148px, var(--star), transparent),
+    radial-gradient(1px 1px at 76px 188px, var(--star), transparent),
+    radial-gradient(1.4px 1.4px at 168px 226px, var(--star), transparent);
+  background-size: 300px 260px;
+  mask-image: linear-gradient(to bottom, black, transparent 80%);
+  animation: em-twinkle 7s ease-in-out infinite alternate;
+}
+.em-sky-stars[data-near] {
+  background-size: 470px 410px;
+  background-position: 90px 60px;
+  animation-duration: 4.5s;
+  animation-direction: alternate-reverse;
+}
+.em-sky-cloud {
+  --puff: radial-gradient(closest-side, var(--sky-cloud) 30%, transparent);
+  top: var(--cy);
+  left: 0;
+  width: 26rem;
+  height: 8rem;
+  scale: var(--cs);
+  opacity: 0.7;
+  background:
+    var(--puff) 0 60% / 46% 62% no-repeat,
+    var(--puff) 38% 0 / 50% 92% no-repeat,
+    var(--puff) 82% 55% / 44% 70% no-repeat,
+    var(--puff) 100% 90% / 34% 46% no-repeat;
+  animation: em-drift-x var(--ct) linear infinite;
+}
+.dark .em-sky-cloud {
+  opacity: 0.22;
+}
+
+/* festival motifs: the falling frame comes from .em-ambience > span */
+[class*="em-festive--"] > span > i,
+[class*="em-festive--"] > span svg {
+  display: block;
+  width: 1.75rem;
+  height: 1.75rem;
+}
+[class*="em-festive--"] > span {
+  opacity: 0.85;
+}
+[class*="em-festive--"] > span > i {
+  scale: var(--s);
+  animation: em-turn calc(var(--t) * 0.35) ease-in-out var(--d) infinite alternate;
+}
+.em-ambience.em-festive--rise > span {
+  top: auto;
+  bottom: -8%;
+  animation-name: em-rise;
+  animation-duration: calc(var(--t) * 1.8);
+}
+.em-ambience.em-festive--drift > span {
+  top: var(--y);
+  left: 0;
+  animation-name: em-drift-x;
+  animation-duration: calc(var(--t) * 2.4);
+}
+/* standing motifs keep to the two margins, so they never sit on the text */
+.em-ambience.em-festive--float > span {
+  top: var(--y);
+  left: auto;
+  right: 2%;
+  animation: em-bob calc(var(--t) * 0.6) ease-in-out var(--d) infinite alternate;
+}
+.em-ambience.em-festive--float > span:nth-of-type(odd) {
+  right: auto;
+  left: 2%;
+}
+
+/* a phone gets half of the falling things: on a narrow column they would cover the text */
+@media (max-width: 40rem) {
+  .em-ambience:not(.em-ambience--local) > span:nth-of-type(2n) {
+    display: none;
+  }
+}
+.em-garland {
+  position: absolute;
+  top: var(--em-garland-top, 0);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  height: 4.5rem;
+  /* the last motif hangs half over the edge of a narrow screen */
+  overflow-x: clip;
+  pointer-events: none;
+}
+.em-garland-string {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 1.5rem;
+  stroke: var(--foreground);
+  stroke-width: 1px;
+  opacity: 0.4;
+}
+.em-garland > span {
+  position: absolute;
+  top: calc(0.1rem + var(--drop) * 0.95rem);
+  margin-left: -0.9rem;
+  transform-origin: 50% 0;
+  animation: em-swing 3.6s ease-in-out var(--d) infinite alternate;
+}
+.em-garland > span svg {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+@media (width < 48rem) {
+  .em-garland > span:nth-of-type(even) {
+    display: none;
+  }
+}
+
+/* picker thumbnails (paused until picked or hovered, see styles.css) */
+@media (prefers-reduced-motion: no-preference) {
+  .em-amb-thumb[data-bits="motif"] .em-amb-bit {
+    animation-name: em-turn;
+    animation-direction: alternate;
+  }
+}
+
+/* temperate seasons */
+.em-ambience.em-ambience--summer > span {
+  top: auto;
+  bottom: -8%;
+  animation-name: em-rise;
+  animation-duration: calc(var(--t) * 2.2);
+}
+.em-ambience.em-ambience--summer > span > i {
+  display: block;
+  width: 7px;
+  height: 7px;
+  scale: var(--s);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    oklch(0.75 0.02 100) 18%,
+    oklch(0.85 0.02 100 / 0.5) 22% 100%
+  );
+  animation: em-turn 4s ease-in-out var(--d) infinite alternate;
+}
+.dark .em-ambience.em-ambience--summer > span > i {
+  background: radial-gradient(
+    circle,
+    oklch(0.93 0.17 115) 25%,
+    oklch(0.85 0.17 125 / 0.35) 40%,
+    transparent 70%
+  );
+  animation: em-twinkle 1.6s ease-in-out var(--d) infinite alternate;
+  scale: 1.8;
+}
+.em-ambience.em-ambience--leaves > span > i {
+  display: block;
+  width: 16px;
+  height: 14px;
+  scale: var(--s);
+  border-radius: 0 80% 20% 80%;
+  background: linear-gradient(135deg, oklch(0.72 0.17 60), oklch(0.55 0.17 35));
+  animation: em-tumble 5s linear var(--d) infinite;
+}
+.em-ambience.em-ambience--leaves > span:nth-of-type(3n) > i {
+  background: linear-gradient(135deg, oklch(0.84 0.15 88), oklch(0.68 0.16 65));
+}
+
+@keyframes em-sky-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes em-twinkle {
+  from {
+    opacity: 0.2;
+  }
+}
+@keyframes em-drift-x {
+  from {
+    transform: translate3d(-30rem, 0, 0);
+  }
+  to {
+    transform: translate3d(calc(100vw + 4rem), 0, 0);
+  }
+}
+@keyframes em-turn {
+  from {
+    transform: rotate(-16deg);
+  }
+  to {
+    transform: rotate(16deg);
+  }
+}
+@keyframes em-swing {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+@keyframes em-bob {
+  from {
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    transform: translate3d(0, -14px, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .em-sky,
+  .em-sky *,
+  .em-garland * {
+    animation: none;
+  }
+}
+@media print {
+  .em-sky,
+  .em-garland {
+    display: none;
+  }
+}
+
+html.em-intro .em-sky,
+html.em-intro .em-garland {
+  display: none;
+}

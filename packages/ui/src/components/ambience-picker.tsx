@@ -6,9 +6,14 @@ import {
   GalleryHorizontalEnd,
   LayoutGrid,
   List,
+  LocateFixed,
+  Moon,
   PartyPopper,
   Sparkle,
   Star,
+  Sun,
+  Sunrise,
+  Sunset,
   X,
 } from "lucide-react";
 import {
@@ -17,8 +22,12 @@ import {
   subscribeTheme,
   type Ambience as AmbienceChoice,
 } from "@empire/core/theme";
+import { FESTIVAL_NAMES, FESTIVALS, nextFestival, type Festival } from "@empire/core/festivals";
+import { currentPlace, savePlace } from "@empire/core/place";
+import { skyPhase, sunTimes } from "@empire/core/sky";
 import { cn } from "../lib/cn";
 import { ICON, setAmbiencePreview } from "./ambience";
+import { FESTIVE, Motif } from "./festive";
 
 /**
  * "เลือกพื้นหลัง" sheet: pick the shared sky for every app. Tapping a card previews it on the
@@ -32,20 +41,37 @@ type Option = {
   body: string;
   /** thumbnail sky */
   sky: string;
-  /** dots drawn on the thumbnail (stars, drops, flakes, petals) */
-  bits: "stars" | "drops" | "flakes" | "petals" | "bats" | "lanterns" | "confetti" | "none";
+  /** dots drawn on the thumbnail (stars, drops, flakes, petals), or the festival's own motif */
+  bits:
+    "stars" | "drops" | "flakes" | "petals" | "bats" | "lanterns" | "confetti" | "motif" | "none";
 };
+
+const festivalOption = (id: Festival): Option => ({
+  id,
+  title: FESTIVAL_NAMES[id].th,
+  body: FESTIVAL_NAMES[id].en,
+  sky: `linear-gradient(180deg, oklch(0.24 0.05 275), color-mix(in oklch, ${FESTIVE[id].inks[0]} 40%, oklch(0.3 0.06 280)))`,
+  bits: "motif",
+});
+/** These five keep their hand-made thumbnails below. */
+const CLASSIC: readonly Festival[] = [
+  "halloween",
+  "loykrathong",
+  "christmas",
+  "newyear",
+  "songkran",
+];
 
 const SECTIONS: { title: string; note: string; icon: typeof Star; options: Option[] }[] = [
   {
-    title: "ตามฤดูกาล",
-    note: "ท้องฟ้าเปลี่ยนเองตามฤดูของไทย",
+    title: "ตามเวลาจริง",
+    note: "ฟ้า ฤดู และเทศกาล ตามที่ที่คุณอยู่",
     icon: Sparkle,
     options: [
       {
         id: "auto",
-        title: "ตามฤดูกาลจริง",
-        body: "เทศกาลตามวันที่ นอกนั้นหน้าร้อนดอกคูน หน้าฝนฝนตก หน้าหนาวละอองหนาว กลางคืนเป็นอวกาศ",
+        title: "ตามเวลาจริง",
+        body: "กลางวันฟ้าสว่าง ค่ำแล้วมีดาวกับดวงจันทร์ เทศกาลมาเองตามวันที่",
         sky: "linear-gradient(180deg, oklch(0.32 0.1 285), oklch(0.62 0.12 300) 60%, oklch(0.85 0.08 330))",
         bits: "stars",
       },
@@ -84,11 +110,25 @@ const SECTIONS: { title: string; note: string; icon: typeof Star; options: Optio
         sky: "linear-gradient(180deg, oklch(0.42 0.1 300), oklch(0.75 0.12 60) 70%, oklch(0.9 0.1 85))",
         bits: "petals",
       },
+      {
+        id: "summer",
+        title: "หน้าร้อน",
+        body: "ปุยดอกไม้ลอยตอนกลางวัน หิ่งห้อยตอนกลางคืน",
+        sky: "linear-gradient(180deg, oklch(0.66 0.11 230), oklch(0.84 0.1 150) 70%, oklch(0.92 0.09 115))",
+        bits: "flakes",
+      },
+      {
+        id: "leaves",
+        title: "ใบไม้ร่วง",
+        body: "ใบไม้แดงและเหลืองปลิวลงมา",
+        sky: "linear-gradient(180deg, oklch(0.5 0.09 40), oklch(0.72 0.13 60) 65%, oklch(0.88 0.08 80))",
+        bits: "petals",
+      },
     ],
   },
   {
     title: "เทศกาล",
-    note: "ไทยและสากล มาสคอตแต่งตัวตามเทศกาลด้วย · ตามฤดูกาลจะเปลี่ยนให้เองตามวันที่",
+    note: `ไทยและสากล ${String(FESTIVALS.length)} เทศกาล`,
     icon: PartyPopper,
     options: [
       {
@@ -126,6 +166,7 @@ const SECTIONS: { title: string; note: string; icon: typeof Star; options: Optio
         sky: "linear-gradient(180deg, oklch(0.5 0.13 235), oklch(0.75 0.1 220) 65%, oklch(0.93 0.04 210))",
         bits: "drops",
       },
+      ...FESTIVALS.filter((id) => !CLASSIC.includes(id)).map(festivalOption),
     ],
   },
   {
@@ -175,7 +216,22 @@ function Thumb({
     >
       {/* soft cloud bank along the bottom */}
       <div className="absolute inset-x-[-10%] bottom-[-18%] h-1/2 rounded-[50%] bg-[oklch(0.95_0.03_300/0.55)] blur-md" />
+      {option.bits === "motif" &&
+        [10, 38, 66].map((left, i) => (
+          <span
+            key={left}
+            className="em-amb-bit absolute w-[26%]"
+            style={{
+              left: `${String(left)}%`,
+              top: `${String([34, 12, 40][i])}%`,
+              animationDelay: `${String(-i * 0.9)}s`,
+            }}
+          >
+            <Motif festival={option.id as Festival} className="block w-full" />
+          </span>
+        ))}
       {option.bits !== "none" &&
+        option.bits !== "motif" &&
         Array.from({ length: 7 }, (_, i) => (
           <span
             key={i}
@@ -199,7 +255,7 @@ function Thumb({
             }}
           />
         ))}
-      <Icon className="absolute left-2 top-2 size-3.5 text-white/85" />
+      {option.bits !== "motif" && <Icon className="absolute left-2 top-2 size-3.5 text-white/85" />}
     </div>
   );
 }
@@ -280,6 +336,75 @@ function Card({
         </span>
       )}
     </button>
+  );
+}
+
+const PHASE = {
+  dawn: { name: "รุ่งเช้า", Icon: Sunrise },
+  day: { name: "กลางวัน", Icon: Sun },
+  dusk: { name: "พลบค่ำ", Icon: Sunset },
+  night: { name: "กลางคืน", Icon: Moon },
+};
+const clock = (at: number) =>
+  new Date(at).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
+
+/** What the automatic sky sees now, and the one thing it may ask for: the real position. */
+function Here({ cookieDomain }: { cookieDomain?: string }) {
+  const [now] = useState(() => new Date());
+  const [place, setPlace] = useState(currentPlace);
+  const [note, setNote] = useState("");
+  const { name, Icon } = PHASE[skyPhase(now.getTime(), place.lat, place.lon)];
+  const { rise, set } = sunTimes(now.getTime(), place.lat, place.lon);
+  const next = nextFestival(now, place.country);
+
+  const locate = () => {
+    setNote("กำลังหาตำแหน่ง");
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        // whole degrees are enough for the sun; the country stays the time zone's
+        const here = {
+          ...place,
+          lat: Math.round(coords.latitude),
+          lon: Math.round(coords.longitude),
+        };
+        savePlace(here, cookieDomain);
+        setPlace(here);
+        setNote("ใช้ตำแหน่งจริงแล้ว จำไว้แบบหยาบราว 100 กม.");
+      },
+      () => {
+        setNote("หาตำแหน่งไม่ได้ ใช้เขตเวลาของเครื่องแทน");
+      },
+      { timeout: 10_000, maximumAge: 3_600_000 },
+    );
+  };
+
+  return (
+    <div className="mb-4 flex items-center gap-3 rounded-xl bg-[oklch(0.93_0.03_290)] p-3 text-xs">
+      <Icon aria-hidden className="size-6 shrink-0 text-[var(--em-blue-600)]" />
+      <div className="min-w-0 flex-1 leading-relaxed">
+        <p className="text-sm font-black">ตอนนี้{name}</p>
+        <p className="opacity-75">
+          พระอาทิตย์ขึ้น {clock(rise)} ตก {clock(set)}
+        </p>
+        {next && (
+          <p className="opacity-75">
+            {FESTIVAL_NAMES[next.id].th}{" "}
+            {next.days === 0 ? "วันนี้" : `อีก ${String(next.days)} วัน`}
+          </p>
+        )}
+        <p aria-live="polite" className="font-bold">
+          {note}
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={locate}
+        className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg bg-[oklch(0.99_0.005_290)] px-3 font-bold transition-transform active:scale-[0.97]"
+      >
+        <LocateFixed aria-hidden className="size-4" />
+        ใช้ตำแหน่งจริง
+      </button>
+    </div>
   );
 }
 
@@ -373,6 +498,7 @@ export function AmbiencePicker({
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-3">
+          <Here cookieDomain={cookieDomain} />
           {SECTIONS.map(({ title, note, icon: Icon, options }) => (
             <section key={title} className="pb-4">
               <h3 className="flex items-baseline gap-2 pb-2">

@@ -6,16 +6,16 @@ import {
   type ThemeChoice,
 } from "@empire/core/theme";
 import { env } from "@/lib/env";
-import { Monitor, Moon, Sun } from "lucide-react";
+import { Monitor, Moon, Sun, SunMoon } from "lucide-react";
 
-/// สลับธีม สว่าง / มืด / ตามระบบ
+/// สลับธีม ตามเวลา / สว่าง / มืด / ตามระบบ
 ///
 /// **ก่อนหน้านี้โหมดมืดไม่เคยทำงานเลย** — `globals.css` นิยามสีครบทั้งสองชุด
 /// และ `subsystem.yaml` ประกาศว่า `theme: light+dark` แต่ไม่มีโค้ดไหนใส่คลาส
 /// `.dark` ให้เลย สีชุดมืดจึงเป็นโค้ดที่ไม่มีวันถูกใช้
 ///
-/// ค่าเริ่มต้นคือ **สว่าง** ให้หน้าตาตรงกับ Core Hub (PL ตัดสิน 8 ต.ค. 2569)
-/// ผู้ใช้ที่อยากได้มืดหรือตามเครื่องเลือกเองได้ และระบบจำไว้
+/// ค่าเริ่มต้นคือ **ตามเวลา** กลางวันสว่าง หลังตะวันตกมืด ตามที่อยู่ของผู้ใช้
+/// เหมือนทุกแอปใน hub (PL ตัดสิน 25 ธ.ค. 2569) เลือกเองได้ และระบบจำไว้
 
 export type { ThemeChoice };
 
@@ -27,13 +27,14 @@ const OPTIONS: ReadonlyArray<{
   label: string;
   Icon: typeof Sun;
 }> = [
+  { value: "sun", label: "ตามเวลา", Icon: SunMoon },
   { value: "light", label: "สว่าง", Icon: Sun },
   { value: "system", label: "ตามระบบ", Icon: Monitor },
   { value: "dark", label: "มืด", Icon: Moon },
 ];
 
 /// ฝั่งเซิร์ฟเวอร์ไม่มี document.cookie — ใช้ค่าเริ่มต้นเดียวกับเบราว์เซอร์
-const serverChoice = (): ThemeChoice => "light";
+const serverChoice = (): ThemeChoice => "sun";
 
 /// ธีมปัจจุบันสำหรับที่อื่นที่ไม่ใช่ปุ่มสามตัว — เช่นสวิตช์ "โหมดมืด" ในเมนู ≡
 /// แบบ Instagram · `dark` คือผลจริงบนหน้าจอ (รวมกรณี "ตามระบบ" ที่ OS เป็นมืด)

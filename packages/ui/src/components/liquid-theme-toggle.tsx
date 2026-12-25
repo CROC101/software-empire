@@ -2,9 +2,9 @@
 
 import { useRef, useSyncExternalStore } from "react";
 import {
+  choiceFor,
   currentChoice,
-  osDark,
-  resolve,
+  resolvedNow,
   setThemeChoice,
   subscribeTheme,
   type ResolvedTheme,
@@ -12,7 +12,7 @@ import {
 import { LiquidToggle, NimbusToggleIcons } from "./liquid-toggle";
 import { revealPage, type ThemeEffect } from "./sun-moon-theme-toggle";
 
-const resolvedNow = (): ResolvedTheme => resolve(currentChoice(), osDark());
+const currentTheme = (): ResolvedTheme => resolvedNow(currentChoice());
 // the drop has nearly crossed the track by now (90ms lag, then the spring)
 const DROP_LEAD_MS = 280;
 
@@ -38,7 +38,7 @@ export function LiquidThemeToggle({
   className?: string;
 }) {
   // the server passes the cookie's theme as `initial`; with none ("system") it starts light
-  const theme = useSyncExternalStore(subscribeTheme, resolvedNow, () => initial ?? null);
+  const theme = useSyncExternalStore(subscribeTheme, currentTheme, () => initial ?? null);
   const box = useRef<HTMLSpanElement>(null);
   const lead = useRef<number | undefined>(undefined);
   const dark = theme === "dark";
@@ -56,7 +56,7 @@ export function LiquidThemeToggle({
           if (on === dark) return;
           const from = box.current;
           const swap = () => {
-            setThemeChoice(on ? "dark" : "light", cookieDomain);
+            setThemeChoice(choiceFor(on ? "dark" : "light"), cookieDomain);
             // this tab wrote the cookie; nudge the store (cookieStore may not report our own write)
             window.dispatchEvent(new Event("focus"));
           };

@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+} from "react";
 import { createPortal } from "react-dom";
 import {
   CloudRain,
@@ -13,14 +20,17 @@ import {
   Snowflake,
   Sparkles,
   TreePine,
+  Sun,
+  Leaf,
   X,
+  type LucideIcon,
 } from "lucide-react";
+import { FESTIVAL_NAMES, FESTIVALS, festivalFor, type Festival } from "@empire/core/festivals";
+import { currentPlace, rememberPlace } from "@empire/core/place";
 import {
   currentAmbience,
-  osDark,
   currentChoice,
-  resolve,
-  festivalFor,
+  resolvedNow,
   seasonFor,
   subscribeTheme,
   type Ambience as AmbienceChoice,
@@ -28,31 +38,45 @@ import {
 } from "@empire/core/theme";
 import { cn } from "../lib/cn";
 import { useTokenColors } from "../lib/token-colors";
-import { AmbiencePicker } from "./ambience-picker";
 import { useLiveWeather } from "./live-sky";
 import { DataRain } from "./data-rain";
 import { MurmurationWordmark } from "./murmuration-wordmark";
 
+// drawn only when a sky is on or the picker is opened, so an app's first load does not carry them
+const SkyBackdrop = lazy(() => import("./sky-backdrop").then((m) => ({ default: m.SkyBackdrop })));
+const Festive = lazy(() => import("./festive").then((m) => ({ default: m.Festive })));
+const Garland = lazy(() => import("./festive").then((m) => ({ default: m.Garland })));
+const AmbiencePicker = lazy(() =>
+  import("./ambience-picker").then((m) => ({ default: m.AmbiencePicker })),
+);
+
 /**
- * Portfolio-wide ambience: meteors at night, rain / frost / golden-shower petals by Thai season.
+ * Portfolio-wide ambience: the real sky behind the page (sky-backdrop.tsx), and over it the season
+ * or the festival of the visitor's own country (festive.tsx).
  * The choice is the shared `em-ambience` cookie, so every app shows the same sky.
  *
  * Cost: a fixed, pointer-events-none layer of ≤40 elements animating transform + opacity only
  * (compositor), `contain: strict` so it never triggers layout. Hidden tabs pause CSS animations
- * on their own; reduced motion renders nothing.
+ * on their own; reduced motion keeps the still sky and drops every particle.
  */
 
-const COUNT: Record<Season, number> = {
+/** Seasons and festivals drawn by CSS alone; every other festival is a motif of festive.tsx. */
+const COUNT = {
   space: 5,
   rain: 40,
   snow: 34,
   bloom: 18,
+  summer: 22,
+  leaves: 22,
   halloween: 12,
   loykrathong: 16,
   christmas: 34,
   newyear: 30,
   songkran: 28,
-};
+} satisfies Partial<Record<Season, number>>;
+type Drawn = keyof typeof COUNT;
+const isDrawn = (season: Season): season is Drawn => season in COUNT;
+const isFestival = (season: AmbienceChoice): season is Festival => season in FESTIVAL_NAMES;
 
 // deterministic scatter: same markup on server and client
 const at = (i: number, a: number, b: number) => (((i * a) % b) + b) % b;
@@ -84,7 +108,7 @@ export function useAmbience(): {
   const choice = previewing ?? saved;
   const dark = useSyncExternalStore(
     subscribeTheme,
-    () => resolve(currentChoice(), osDark()) === "dark",
+    () => resolvedNow(currentChoice()) === "dark",
     () => false,
   );
   // date read after mount so the server render never guesses a different season
@@ -97,8 +121,11 @@ export function useAmbience(): {
   if (choice === "off" || date === null) return { choice, season: null, dark };
   if (choice !== "auto") return { choice, season: choice, dark };
   // a festival wins over the weather, real rain over the calendar, day or night
+  const { lat, country } = currentPlace();
+  // the live weather is Chiang Mai's, so it only speaks for Thailand
+  const raining = country === "TH" && weather?.rain;
   const season =
-    festivalFor(date[0], date[1], date[2]) ?? (weather?.rain ? "rain" : seasonFor(date[0], dark));
+    festivalFor(date[0], date[1], date[2], country) ?? (raining ? "rain" : seasonFor(date[0], lat));
   return { choice, season, dark };
 }
 
@@ -116,10 +143,10 @@ const BATS_LIGHT = ["--em-ink-950", "--em-ink-800", "--em-gold-500"] as const;
  */
 export function Ambience({ rich = false }: { rich?: boolean }) {
   const { season, dark } = useAmbience();
-  const [reduced, setReduced] = useState(true);
+  const [reduced, setReduced] = useState<boolean | null>(null);
   useEffect(() => {
-    // no matchMedia (test DOMs, very old embedded browsers): stay off, as if motion were reduced
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+    // no matchMedia (test DOMs, very old embedded browsers): no sky at all
+
     if (typeof window.matchMedia !== "function") return;
     const q = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReduced(q.matches);
@@ -127,10 +154,18 @@ export function Ambience({ rich = false }: { rich?: boolean }) {
     q.addEventListener("change", on);
     return () => q.removeEventListener("change", on);
   }, []);
-  if (!season || reduced) return null;
+  if (!season || reduced === null) return null;
   // on <body>: a header with backdrop-filter is the containing block of its fixed children, so a
   // sky rendered from inside it (HubSwitcher) would be trapped in the header
-  return createPortal(<Sky season={season} dark={dark} rich={rich} />, document.body);
+  return createPortal(
+    <Suspense fallback={null}>
+      <SkyBackdrop season={season} dark={dark} rich={rich} />
+      {rich && isFestival(season) && <Garland festival={season} rich />}
+      {!reduced && <Sky season={season} dark={dark} rich={rich} />}
+      {!reduced && rich && dark && season !== "space" && <Meteors count={4} />}
+    </Suspense>,
+    document.body,
+  );
 }
 
 function Sky({ season, dark, rich }: { season: Season; dark: boolean; rich: boolean }) {
@@ -169,10 +204,11 @@ function Sky({ season, dark, rich }: { season: Season; dark: boolean; rich: bool
       </div>
     ) : null;
   }
+  if (!isDrawn(season)) return <Festive festival={season} />;
   return <Particles season={season} count={COUNT[season]} />;
 }
 
-function Particles({ season, count }: { season: keyof typeof COUNT; count: number }) {
+function Particles({ season, count }: { season: Drawn; count: number }) {
   return (
     <div aria-hidden className={cn("em-ambience", `em-ambience--${season}`)}>
       {Array.from({ length: count }, (_, i) => (
@@ -224,32 +260,32 @@ export function Meteors({ count = 4 }: { count?: number }) {
   );
 }
 
-export const LABEL: Record<AmbienceChoice, string> = {
-  auto: "ตามฤดูกาล",
-  space: "อวกาศ · ดาวตก",
+export const LABEL = {
+  ...Object.fromEntries(FESTIVALS.map((id) => [id, FESTIVAL_NAMES[id].th])),
+  auto: "ตามเวลาจริง",
+  space: "อวกาศและดาวตก",
   rain: "ฝน",
   snow: "หนาว",
   bloom: "ดอกคูน",
-  halloween: "ฮาโลวีน",
-  loykrathong: "ลอยกระทง",
-  christmas: "คริสต์มาส",
-  newyear: "ปีใหม่",
-  songkran: "สงกรานต์",
+  summer: "หน้าร้อน",
+  leaves: "ใบไม้ร่วง",
   off: "ปิด",
-};
+} as Record<AmbienceChoice, string>;
 export const ICON = {
+  ...Object.fromEntries(FESTIVALS.map((id) => [id, PartyPopper])),
   auto: Sparkles,
   space: Orbit,
   rain: CloudRain,
   snow: Snowflake,
   bloom: Flower2,
+  summer: Sun,
+  leaves: Leaf,
   halloween: Ghost,
   loykrathong: Flame,
   christmas: TreePine,
-  newyear: PartyPopper,
   songkran: Droplets,
   off: X,
-};
+} as Record<AmbienceChoice, LucideIcon>;
 
 /** Round button showing the current sky; opens the picker sheet. */
 export function AmbienceButton({
@@ -262,6 +298,7 @@ export function AmbienceButton({
   const saved = useSyncExternalStore(subscribeTheme, currentAmbience, () => "auto" as const);
   const [open, setOpen] = useState(false);
   const Icon = ICON[saved];
+  useEffect(() => void rememberPlace(cookieDomain), [cookieDomain]);
   return (
     <>
       <button
@@ -277,7 +314,11 @@ export function AmbienceButton({
       >
         <Icon aria-hidden className="size-[18px]" />
       </button>
-      {open && <AmbiencePicker cookieDomain={cookieDomain} onClose={() => setOpen(false)} />}
+      {open && (
+        <Suspense fallback={null}>
+          <AmbiencePicker cookieDomain={cookieDomain} onClose={() => setOpen(false)} />
+        </Suspense>
+      )}
     </>
   );
 }

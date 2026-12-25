@@ -7,7 +7,7 @@
   Strict-Transport-Security: max-age=63072000; includeSubDomains
   Cross-Origin-Opener-Policy: same-origin
   X-Frame-Options: DENY
-  Permissions-Policy: camera=(self), microphone=(self), geolocation=()
+  Permissions-Policy: camera=(self), microphone=(self), geolocation=(self)
 
 # hashed build files never change: cache them for a year
 /assets/*

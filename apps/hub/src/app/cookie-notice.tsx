@@ -7,6 +7,11 @@ const YEAR_S = 60 * 60 * 24 * 365;
 // what this site really stores: nothing else is set, no ads, no trackers
 const COOKIES = [
   ["em-theme", "ธีมสว่างหรือมืดที่เลือก", "1 ปี"],
+  [
+    "em-place",
+    "ตำแหน่งคร่าว ๆ (ละเอียดราว 100 กม.) ให้ท้องฟ้าและธีมตรงกับเวลาที่ที่คุณอยู่",
+    "1 ปี",
+  ],
   ["em-ambience", "บรรยากาศหรือฤดูกาลที่เลือก", "1 ปี"],
   ["sb-…", "การล็อกอิน (เมื่อล็อกอินเท่านั้น)", "ตามรอบล็อกอิน"],
   [CONSENT, "จำว่าอ่านข้อความนี้แล้ว", "1 ปี"],
@@ -74,8 +79,7 @@ export function CookieNotice({ cookieDomain }: { cookieDomain?: string }) {
         <span />
         <span />
       </span>
-      <p className="relative font-mono text-xs uppercase tracking-[0.2em] cw-blue">cookies</p>
-      <p className="relative mt-2 font-black leading-snug">ใช้คุกกี้เท่าที่จำเป็น</p>
+      <p className="relative font-semibold leading-snug">ใช้คุกกี้เท่าที่จำเป็น</p>
       <p className="relative mt-1.5 text-sm text-muted-foreground">
         จำธีม บรรยากาศ และการล็อกอินของคุณเท่านั้น ไม่มีโฆษณา ไม่มีตัวติดตาม ไม่ส่งข้อมูลให้ใคร
         {/* Turnstile (login/turnstile.tsx) reads browser signals on the login forms */}

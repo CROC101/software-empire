@@ -13,6 +13,7 @@ const PEN = [
 ] as const;
 
 const THEMES = [
+  { value: "sun", label: tr("ตามเวลา", "Day and night") },
   { value: "light", label: tr("สว่าง", "Light") },
   { value: "dark", label: tr("มืด", "Dark") },
   { value: "system", label: tr("ตามเครื่อง", "System") },

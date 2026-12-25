@@ -37,6 +37,34 @@ export function moonPhase(at: number): number {
 /** Share of the moon's face that is lit, 0 to 1. */
 export const moonLight = (phase: number) => (1 - Math.cos(2 * Math.PI * phase)) / 2;
 
+/** Degrees the sun stands above the horizon (below it at night), anywhere on Earth. */
+export function sunHeight(at: number, lat: number, lon: number): number {
+  const n = at / DAY - 10957.5; // days since J2000
+  const g = (357.528 + 0.9856003 * n) * RAD;
+  const l = (280.46 + 0.9856474 * n + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * RAD;
+  const tilt = 23.439 * RAD;
+  const dec = Math.asin(Math.sin(tilt) * Math.sin(l));
+  const hour =
+    (280.46062 + 360.98564737 * n + lon) * RAD -
+    Math.atan2(Math.cos(tilt) * Math.sin(l), Math.cos(l));
+  return (
+    Math.asin(
+      Math.sin(lat * RAD) * Math.sin(dec) + Math.cos(lat * RAD) * Math.cos(dec) * Math.cos(hour),
+    ) / RAD
+  );
+}
+
+/** The sun's upper edge touches the horizon here: sunrise and sunset. */
+export const HORIZON = -0.833;
+
+export type SkyPhase = "night" | "dawn" | "day" | "dusk";
+export function skyPhase(at: number, lat: number, lon: number): SkyPhase {
+  const height = sunHeight(at, lat, lon);
+  if (height > 6) return "day";
+  if (height < -9) return "night";
+  return sunHeight(at + 60_000, lat, lon) > height ? "dawn" : "dusk";
+}
+
 /** Sunrise and sunset (epoch ms) of the local day around `at`. */
 export function sunTimes(
   at: number,
@@ -108,4 +136,35 @@ export function skyFacts(at: number) {
     /** within 50 minutes of sunrise or sunset */
     golden: Math.min(Math.abs(at - today.rise), Math.abs(at - today.set)) < 50 * 60_000,
   };
+}
+
+/** How far `at` is between two moments, 0 to 1. */
+const between = (at: number, from: number, to: number) =>
+  to > from ? Math.min(1, Math.max(0, (at - from) / (to - from))) : 0.5;
+
+/** Where the sun or the moon stands: east on the left, west on the right, `lift` 0 to 1. */
+export function skyNow(at: number, lat: number, lon: number) {
+  const height = sunHeight(at, lat, lon);
+  const up = height > HORIZON;
+  const today = sunTimes(at, lat, lon);
+  // the night runs from the last sunset to the next sunrise, whichever side of midnight it is
+  const evening = at > today.set ? today.set : sunTimes(at - DAY, lat, lon).set;
+  const morning = at > today.set ? sunTimes(at + DAY, lat, lon).rise : today.rise;
+  const across = up ? between(at, today.rise, today.set) : between(at, evening, morning);
+  return {
+    phase: skyPhase(at, lat, lon),
+    up,
+    across,
+    lift: up ? Math.max(0, height) / 90 : Math.sin(across * Math.PI) * 0.75,
+  };
+}
+
+/** The lit part of a moon of radius 10: waxing on the right, waning on the left. */
+export function moonPath(phase: number): string {
+  const waxing = phase < 0.5;
+  const bulge = Math.cos(2 * Math.PI * phase);
+  const rx = (Math.abs(bulge) * 10).toFixed(2);
+  const limb = waxing ? 1 : 0;
+  const inner = bulge > 0 ? 1 - limb : limb;
+  return `M0-10A10 10 0 0 ${String(limb)} 0 10A${rx} 10 0 0 ${String(inner)} 0-10Z`;
 }

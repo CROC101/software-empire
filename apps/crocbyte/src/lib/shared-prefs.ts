@@ -1,8 +1,8 @@
 import {
+  choiceFor,
   currentAmbience,
   currentChoice,
-  osDark,
-  resolve,
+  resolvedNow,
   setAmbience,
   setThemeChoice,
 } from "@empire/core/theme";
@@ -15,10 +15,10 @@ import {
 
 const domain = process.env.NEXT_PUBLIC_COOKIE_DOMAIN;
 
-export const getSharedTheme = (): "dark" | "light" => resolve(currentChoice(), osDark());
+export const getSharedTheme = (): "dark" | "light" => resolvedNow(currentChoice());
 
 export const setSharedTheme = (theme: string) =>
-  setThemeChoice(theme === "light" ? "light" : "dark", domain);
+  setThemeChoice(choiceFor(theme === "light" ? "light" : "dark"), domain);
 
 export const getSharedScene = (): "underwater" | "snow" =>
   currentAmbience() === "snow" ? "snow" : "underwater";
