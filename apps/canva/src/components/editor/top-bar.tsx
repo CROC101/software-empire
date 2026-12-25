@@ -2,38 +2,44 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Accessibility, BarChart3, BookOpen, Check, ChevronLeft, ChevronRight, CloudAlert, CloudCheck, Copy, Download, Eye,
-  FilePlus, FolderInput, Grid3x3, HelpCircle, History, Keyboard, LayoutTemplate, Lightbulb, Link as LinkIcon, LoaderCircle,
-  Lock, MessageCircle, MessageSquareText, Pencil, Play, Printer, Redo2, Replace, Ruler, Save, Scaling, Settings, Star,
-  Trash2, Undo2, Upload, Globe, Flag,
+  FilePlus, FolderInput, Grid3x3, HelpCircle, History, Keyboard, LayoutTemplate, Lightbulb, Link as LinkIcon,
+  LoaderCircle, Menu as MenuIcon, MessageCircle, MessageSquareText, NotebookPen, Pencil, Play, Printer, Redo2, Replace,
+  Ruler, Save, Scaling, Settings, Star, Timer, Trash2, Undo2, Upload, Flag, Camera, FileText, Film, Image as ImageIcon,
+  Presentation, Repeat, Send, Spline, type LucideIcon,
 } from 'lucide-react';
 import { Link } from '@/lib/router';
 import { useRouter } from '@/lib/router';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { FloatingPanel, useAnchoredMenu } from '@/components/base/floating';
-import { cx, errorMessage, useToast } from '@/components/base/primitives';
-import { Avatar } from '@/components/shell/avatar';
+import { Button, cx, errorMessage, IconButton, inputClass, Toggle, useToast } from '@/components/base/primitives';
+import { copyDesignLink } from '@/components/designs/design-actions';
+import { LogoMark } from '@/components/desk/tools';
 import { ReportDialog } from '@/components/reports/report-dialog';
-import { FeedbackDialog } from '@/components/shell/account-popover';
+import { FEEDBACK_HREF } from '@/components/shell/account';
+import { OPEN_HELP_EVENT } from '@/components/shell/help-assistant';
 import { useOpenCreate } from '@/components/shell/create-dialog';
 import { api } from '@/lib/backend/api';
 import { useMe } from '@/lib/backend/session';
 import { useCreateDesign } from '@/lib/create-design';
 import { designTypeLabel } from '@/lib/design-types';
-import { downloadDesign, parsePageRange, type DownloadFormat } from '@/lib/editor/export';
+import { downloadDesign, pageFile, parsePageRange, type DownloadFormat } from '@/lib/editor/export';
 import { pageSeconds, videoMimeType } from '@/lib/editor/motion-export';
 import { renderPageToCanvas } from '@/lib/editor/render';
 import { canEditDoc, useEditor } from '@/lib/editor/store';
 import { pageSizeOf } from '@/lib/editor/types';
 import { useEditorUi } from '@/lib/editor/ui-store';
+import { useIsMobile } from '@/lib/use-media';
 import { PresenceAvatars } from './presence-ui';
 import type { Design } from '@/lib/types';
-import { PageThumb } from './page-strip';
+import { Segments } from './controls';
+import { fitSheet, PageThumb } from './page-strip';
 import { PresentButton, presentFromCurrent } from './presenter';
+import { useTimer } from './timer';
 import type { SaveStatus } from './use-autosave';
 
-/// แถบบนของหน้าแก้ไขแบบ Canva: ไฟล์ · ปรับขนาด · โหมด | ย้อนกลับ ทำซ้ำ บันทึก ··· ชื่องาน · การวิเคราะห์ · ความคิดเห็น · พรีเซนต์ · แชร์
-export function TopBar({ status, onRetry, onPublish }: { status: SaveStatus; onRetry: () => void; onPublish: () => void }) {
-  const me = useMe();
+/// แถบบน: ชื่องาน สถานะบันทึก | ไฟล์ ปรับขนาด โหมด | ย้อนกลับ ทำซ้ำ ··· วิเคราะห์ ความคิดเห็น พรีเซนต์ แชร์
+/// มือถือเหลือชื่อ บันทึก ย้อนกลับ ทำซ้ำ แชร์ ที่เหลือย้ายเข้าเมนูไฟล์ตรงมุมขวา
+export function TopBar({ status, onRetry, onPublish, railed }: { status: SaveStatus; onRetry: () => void; onPublish: () => void; railed: boolean }) {
   const access = useEditor((s) => s.access);
   const title = useEditor((s) => s.title);
   const editable = useEditor((s) => canEditDoc(s));
@@ -43,47 +49,47 @@ export function TopBar({ status, onRetry, onPublish }: { status: SaveStatus; onR
   const ui = useEditorUi.getState;
 
   return (
-    <header className="cv-brandbar flex min-h-14 items-center gap-1 px-2 text-on-inverse">
-      <Link href="/" aria-label="กลับหน้าแรก" title="กลับหน้าแรก" className="inline-flex size-11 items-center justify-center rounded-xl hover:bg-surface/15">
-        <ChevronLeft aria-hidden className="size-5" />
+    <header className="flex h-(--ed-top) shrink-0 items-center gap-0.5 border-b border-line bg-surface px-2 text-ink">
+      {/* จอใหญ่ตราอยู่บนแถบลิ้นชักแล้ว */}
+      <Link href="/" aria-label="กลับหน้าแรก" title="กลับหน้าแรก" className={cx('inline-flex size-tap shrink-0 items-center justify-center rounded-lg hover:bg-surface-muted', railed && 'md:hidden')}>
+        <LogoMark className="size-6" />
       </Link>
+      {access === 'OWNER' ? <TitleField /> : <span className="min-w-0 flex-1 truncate px-2 text-cv-caption font-semibold md:flex-none">{title}</span>}
+      {editable ? (
+        <SaveIndicator status={status} onRetry={onRetry} />
+      ) : (
+        <span className="inline-flex shrink-0 items-center gap-1.5 px-2 text-cv-caption text-muted">
+          <Eye aria-hidden className="size-4" strokeWidth={1.5} /> {access === 'COMMENT' ? 'แสดงความคิดเห็นได้' : access === 'VIEW' ? 'ดูอย่างเดียว' : 'โหมดดู'}
+        </span>
+      )}
+      <BarSeparator />
       <FileMenu onPublish={onPublish} />
       {(access === 'OWNER' || access === 'EDIT') && (
-        <BarText label="ปรับขนาดดีไซน์" onClick={() => ui().set({ overlay: 'resize' })} icon={<Scaling aria-hidden className="size-4" />}>
-          ปรับขนาด
+        <BarText label="ปรับขนาดดีไซน์" onClick={() => ui().set({ overlay: 'resize' })} icon={<Scaling aria-hidden className="size-4" strokeWidth={1.5} />} className="hidden md:inline-flex">
+          <span className="hidden lg:inline">ปรับขนาด</span>
         </BarText>
       )}
       <ModeMenu />
-      <span aria-hidden className="mx-1 hidden h-6 w-px bg-surface/30 md:block" />
       {editable && (
         <>
+          <BarSeparator />
           <BarIcon label="ย้อนกลับ (Ctrl+Z)" disabled={!canUndo} onClick={() => useEditor.getState().undo()}>
-            <Undo2 aria-hidden className="size-5" />
+            <Undo2 aria-hidden className="size-4.5" strokeWidth={1.5} />
           </BarIcon>
           <BarIcon label="ทำซ้ำ (Ctrl+Shift+Z)" disabled={!canRedo} onClick={() => useEditor.getState().redo()}>
-            <Redo2 aria-hidden className="size-5" />
+            <Redo2 aria-hidden className="size-4.5" strokeWidth={1.5} />
           </BarIcon>
-          <SaveIndicator status={status} onRetry={onRetry} />
         </>
       )}
-      {!editable && (
-        <span className="hidden min-h-9 items-center gap-1 rounded-full bg-surface/20 px-3 text-cv-caption font-semibold sm:inline-flex">
-          <Eye aria-hidden className="size-4" /> {access === 'COMMENT' ? 'แสดงความคิดเห็นได้' : access === 'VIEW' ? 'ดูอย่างเดียว' : 'โหมดดู'}
-        </span>
-      )}
-      <div className="ml-auto flex min-w-0 items-center gap-1.5">
-        {access === 'OWNER' ? <TitleField /> : <span className="hidden max-w-56 truncate px-2 text-cv-caption font-semibold md:inline">{title}</span>}
-        <span className="hidden lg:inline-flex" title={`${me.email.split('@')[0]} (คุณ)`}>
-          <Avatar email={me.email} size="sm" />
-        </span>
+      <div className="flex shrink-0 items-center gap-1 md:ml-auto">
+        <PresenceAvatars />
         {access === 'OWNER' && (
-          <BarIcon label="การวิเคราะห์" onClick={() => ui().set({ overlay: 'analytics' })}>
-            <BarChart3 aria-hidden className="size-5" />
+          <BarIcon label="การวิเคราะห์" className="hidden md:inline-flex" onClick={() => ui().set({ overlay: 'analytics' })}>
+            <BarChart3 aria-hidden className="size-4.5" strokeWidth={1.5} />
           </BarIcon>
         )}
-        <PresenceAvatars />
-        <BarIcon label="ความคิดเห็น" active={commentsOpen} onClick={() => ui().set({ commentsOpen: !commentsOpen })}>
-          <MessageCircle aria-hidden className="size-5" />
+        <BarIcon label="ความคิดเห็น" className="hidden md:inline-flex" active={commentsOpen} onClick={() => ui().set({ commentsOpen: !commentsOpen })}>
+          <MessageCircle aria-hidden className="size-4.5" strokeWidth={1.5} />
         </BarIcon>
         <PresentButton />
         <ShareMenu />
@@ -92,7 +98,25 @@ export function TopBar({ status, onRetry, onPublish }: { status: SaveStatus; onR
   );
 }
 
-export function BarIcon({ label, disabled, onClick, children, active }: { label: string; disabled?: boolean; onClick: () => void; children: ReactNode; active?: boolean }) {
+function BarSeparator() {
+  return <span aria-hidden className="mx-1.5 hidden h-5 w-px shrink-0 bg-line-strong md:block" />;
+}
+
+export function BarIcon({
+  label,
+  disabled,
+  onClick,
+  children,
+  active,
+  className = 'inline-flex',
+}: {
+  label: string;
+  disabled?: boolean;
+  onClick: () => void;
+  children: ReactNode;
+  active?: boolean;
+  className?: string;
+}) {
   return (
     <button
       type="button"
@@ -101,25 +125,42 @@ export function BarIcon({ label, disabled, onClick, children, active }: { label:
       aria-pressed={active}
       disabled={disabled}
       onClick={onClick}
-      className={cx('inline-flex size-11 shrink-0 items-center justify-center rounded-xl disabled:opacity-40', active ? 'bg-surface/30' : 'hover:bg-surface/15')}
+      className={cx('size-tap shrink-0 items-center justify-center rounded-lg transition-[background-color,transform] active:translate-y-px disabled:opacity-35', active ? 'bg-primary-soft' : 'enabled:hover:bg-surface-muted', className)}
     >
       {children}
     </button>
   );
 }
 
-function BarText({ label, onClick, icon, children, buttonRef, expanded }: { label: string; onClick: () => void; icon?: ReactNode; children: ReactNode; buttonRef?: React.Ref<HTMLButtonElement>; expanded?: boolean }) {
+function BarText({
+  label,
+  onClick,
+  icon,
+  children,
+  buttonRef,
+  expanded,
+  className = 'inline-flex',
+}: {
+  label: string;
+  onClick: () => void;
+  icon?: ReactNode;
+  children: ReactNode;
+  buttonRef?: React.Ref<HTMLButtonElement>;
+  expanded?: boolean;
+  className?: string;
+}) {
   return (
     <button
       ref={buttonRef}
       type="button"
+      aria-label={label}
       title={label}
       aria-expanded={expanded}
       onClick={onClick}
-      className={cx('inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl px-3 text-cv-caption font-semibold', expanded ? 'bg-surface/25' : 'hover:bg-surface/15')}
+      className={cx('min-h-tap shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-cv-caption font-medium transition-[background-color,transform] active:translate-y-px', expanded ? 'bg-primary-soft' : 'hover:bg-surface-muted', className)}
     >
       {icon}
-      <span className="hidden md:inline">{children}</span>
+      {children}
     </button>
   );
 }
@@ -175,7 +216,7 @@ function TitleField() {
             ref.current?.blur();
           }
         }}
-        className="hidden min-h-11 w-40 min-w-0 rounded-xl border border-transparent bg-transparent px-2 text-right text-cv-caption font-semibold text-on-inverse hover:border-surface/40 focus:border-surface focus:bg-surface/10 focus:text-left focus:outline-none md:block lg:w-64"
+        className="min-h-tap min-w-0 flex-1 truncate rounded-lg border border-transparent bg-transparent px-2 text-cv-body font-semibold text-ink hover:border-line-strong focus:border-ink focus:outline-none md:field-sizing-content md:max-w-56 md:min-w-20 md:flex-initial md:text-cv-caption lg:max-w-80"
       />
     </>
   );
@@ -184,16 +225,16 @@ function TitleField() {
 function SaveIndicator({ status, onRetry }: { status: SaveStatus; onRetry: () => void }) {
   if (status === 'error') {
     return (
-      <button type="button" onClick={onRetry} className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-danger px-3 text-cv-caption text-on-inverse hover:opacity-90">
-        <CloudAlert aria-hidden className="size-5" /> บันทึกไม่สำเร็จ · ลองอีกครั้ง
+      <button type="button" onClick={onRetry} className="inline-flex min-h-tap shrink-0 items-center gap-1.5 rounded-lg bg-danger-bg px-2.5 text-cv-caption font-medium text-danger hover:underline">
+        <CloudAlert aria-hidden className="size-4" strokeWidth={1.5} /> <span className="hidden sm:inline">บันทึกไม่สำเร็จ</span> ลองอีกครั้ง
       </button>
     );
   }
 
   return (
-    <span role="status" title={status === 'saved' ? 'บันทึกการเปลี่ยนแปลงทั้งหมดแล้ว' : 'กำลังบันทึก'} className="inline-flex size-11 items-center justify-center">
-      {status === 'saved' ? <CloudCheck aria-hidden className="size-5" /> : <LoaderCircle aria-hidden className="size-4 animate-spin" />}
-      <span className="sr-only">{status === 'saved' ? 'บันทึกแล้ว' : 'กำลังบันทึก…'}</span>
+    <span role="status" title={status === 'saved' ? 'บันทึกการเปลี่ยนแปลงทั้งหมดแล้ว' : 'กำลังบันทึก'} className="inline-flex shrink-0 items-center gap-1.5 px-1.5 text-cv-caption text-muted">
+      {status === 'saved' ? <CloudCheck aria-hidden className="size-4" strokeWidth={1.5} /> : <LoaderCircle aria-hidden className="size-4 animate-spin" strokeWidth={1.5} />}
+      <span className="sr-only lg:not-sr-only">{status === 'saved' ? 'บันทึกแล้ว' : 'กำลังบันทึก'}</span>
     </span>
   );
 }
@@ -214,7 +255,7 @@ interface FileItem {
 function FileMenu({ onPublish }: { onPublish: () => void }) {
   const { open, setOpen, anchorRef, menuRef } = useAnchoredMenu('start');
   const [flyout, setFlyout] = useState<number | null>(null);
-  const [feedback, setFeedback] = useState<'SUGGESTION' | 'REPORT' | null>(null);
+  const [reporting, setReporting] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
   const me = useMe();
   const toast = useToast();
@@ -229,6 +270,9 @@ function FileMenu({ onPublish }: { onPublish: () => void }) {
   const baseWidth = useEditor((s) => s.baseWidth);
   const baseHeight = useEditor((s) => s.baseHeight);
   const ui = useEditorUi();
+  const mobile = useIsMobile();
+  const modes = useModes();
+  const timer = useTimer();
   const owner = access === 'OWNER';
   const canEdit = access === 'OWNER' || access === 'EDIT';
   const design = useQuery({
@@ -256,6 +300,27 @@ function FileMenu({ onPublish }: { onPublish: () => void }) {
   };
 
   const items: (FileItem | 'divider')[] = [
+    // มือถือ: ของที่จอใหญ่วางไว้บนแถบบนและแถบล่าง
+    ...(mobile
+      ? [
+          { label: 'พรีเซนต์', icon: <Play aria-hidden className="size-4" />, onSelect: () => presentFromCurrent() },
+          { label: 'ความคิดเห็น', icon: <MessageCircle aria-hidden className="size-4" />, onSelect: () => ui.set({ commentsOpen: !ui.commentsOpen }) },
+          ...(canEdit
+            ? [
+                { label: 'ปรับขนาด', icon: <Scaling aria-hidden className="size-4" />, onSelect: () => ui.set({ overlay: 'resize' as const }) },
+                { label: 'สมุดโน้ต', icon: <NotebookPen aria-hidden className="size-4" />, onSelect: () => ui.togglePanel('notes') },
+              ]
+            : []),
+          { label: 'ตัวจับเวลา', icon: <Timer aria-hidden className="size-4" />, onSelect: () => timer.toggle() },
+          {
+            label: 'โหมด',
+            icon: <modes.current.icon aria-hidden className="size-4" />,
+            hint: modes.current.label,
+            submenu: modes.options.map((m) => ({ label: m.label, icon: <span />, checked: m === modes.current, onSelect: () => modes.pick(m.key) })),
+          },
+          'divider' as const,
+        ]
+      : []),
     { label: 'สร้างดีไซน์ใหม่', icon: <FilePlus aria-hidden className="size-4" />, onSelect: () => openCreate() },
     ...(canEdit ? [{ label: 'อัปโหลดไฟล์', icon: <Upload aria-hidden className="size-4" />, onSelect: () => ui.setPanel('uploads') }] : []),
     {
@@ -308,7 +373,7 @@ function FileMenu({ onPublish }: { onPublish: () => void }) {
           {
             label: design.data?.starred ? 'เลิกติดดาว' : 'ติดดาว',
             icon: <Star aria-hidden className={cx('size-4', design.data?.starred && 'fill-current')} />,
-            onSelect: () => void patchDesign({ starred: !design.data?.starred }, design.data?.starred ? 'เลิกติดดาวแล้ว' : 'ติดดาวแล้ว — ดูได้ที่โปรเจกต์ → ติดดาวแล้ว'),
+            onSelect: () => void patchDesign({ starred: !design.data?.starred }, design.data?.starred ? 'เลิกติดดาวแล้ว' : 'ติดดาวแล้ว ดูได้ในแผงติดดาว'),
           },
           { label: 'ย้ายโฟลเดอร์', icon: <FolderInput aria-hidden className="size-4" />, onSelect: () => ui.set({ overlay: 'move' }) },
         ]
@@ -328,9 +393,11 @@ function FileMenu({ onPublish }: { onPublish: () => void }) {
             icon: <Trash2 aria-hidden className="size-4" />,
             danger: true,
             onSelect: () => {
-              if (!window.confirm(`ย้าย "${title}" ไปถังขยะ? กู้คืนได้ภายใน 30 วัน`)) return;
               void api.patch(`/designs/${designId}`, { trashed: true }).then(
-                () => router.push('/trash'),
+                () => {
+                  router.push('/trash');
+                  toast('ย้ายไปถังขยะแล้ว กดกู้คืนได้จากหน้านี้');
+                },
                 (error: unknown) => toast(errorMessage(error), 'error'),
               );
             },
@@ -368,31 +435,27 @@ function FileMenu({ onPublish }: { onPublish: () => void }) {
       label: 'ความช่วยเหลือ',
       icon: <HelpCircle aria-hidden className="size-4" />,
       submenu: [
-        { label: 'คู่มือการใช้งาน', icon: <BookOpen aria-hidden className="size-4" />, onSelect: () => window.open('/help', '_blank') },
+        { label: 'คู่มือการใช้งาน', icon: <BookOpen aria-hidden className="size-4" />, onSelect: () => window.dispatchEvent(new Event(OPEN_HELP_EVENT)) },
         { label: 'เครื่องมือทั้งหมด', icon: <Grid3x3 aria-hidden className="size-4" />, shortcut: '/', onSelect: () => useEditorUi.getState().set({ overlay: 'tools-hub' }) },
         { label: 'คีย์ลัด', icon: <Keyboard aria-hidden className="size-4" />, shortcut: 'Ctrl+/', onSelect: () => useEditorUi.getState().set({ overlay: 'shortcuts' }) },
-        { label: 'แนะนำการปรับปรุง', icon: <Lightbulb aria-hidden className="size-4" />, onSelect: () => setFeedback('SUGGESTION') },
+        { label: 'แนะนำการปรับปรุง', icon: <Lightbulb aria-hidden className="size-4" />, onSelect: () => window.location.assign(FEEDBACK_HREF) },
         // รายงานได้เฉพาะงานที่คนอื่นแชร์มา (งานของตัวเองไม่ต้องรายงาน)
-        ...(!owner && designId ? [{ label: 'รายงานดีไซน์', icon: <Flag aria-hidden className="size-4" />, onSelect: () => setFeedback('REPORT') }] : []),
+        ...(!owner && designId ? [{ label: 'รายงานดีไซน์', icon: <Flag aria-hidden className="size-4" />, onSelect: () => setReporting(true) }] : []),
       ],
     },
   ];
 
   return (
     <>
-      <BarText label="ไฟล์" buttonRef={anchorRef} expanded={open} onClick={() => setOpen((v) => !v)}>
-        ไฟล์
+      <BarText label="เมนูไฟล์" buttonRef={anchorRef} expanded={open} onClick={() => setOpen((v) => !v)} className="order-last inline-flex md:order-none">
+        <MenuIcon aria-hidden className="size-4.5 md:hidden" strokeWidth={1.5} />
+        <span className="sr-only md:not-sr-only">ไฟล์</span>
       </BarText>
-      <FloatingPanel open={open} menuRef={menuRef} label="เมนูไฟล์" className="w-80 rounded-2xl border border-line bg-surface py-2 text-ink shadow-cv-lg">
-        <div className="px-4 pt-1 pb-3">
-          <p className="flex items-center gap-2 truncate text-cv-body font-bold">
-            {title} {owner && <Pencil aria-hidden className="size-4 shrink-0 text-muted" />}
-          </p>
-          <p className="text-cv-caption text-muted">
-            {designTypeLabel(designType).replace(/\s*\(.*\)$/, '')} • {access === 'OWNER' ? `โดย ${me.email.split('@')[0]}` : 'งานที่แชร์กับคุณ'}
-          </p>
-          <p className="text-cv-caption text-muted tabular-nums">
-            {baseWidth} px × {baseHeight} px
+      <FloatingPanel open={open} menuRef={menuRef} label="เมนูไฟล์" className="w-80 rounded-xl border border-line bg-surface py-2 text-ink shadow-cv-lg">
+        <div className="border-b border-line px-4 pt-1 pb-3">
+          <p className="line-clamp-2 text-cv-caption font-semibold">{title}</p>
+          <p className="mt-0.5 text-cv-caption text-muted tabular-nums">
+            {designTypeLabel(designType).replace(/\s*\(.*\)$/, '')} {baseWidth} × {baseHeight} px{!owner && ' งานที่แชร์กับคุณ'}
           </p>
         </div>
         <div className="max-h-popover overflow-y-auto">
@@ -407,7 +470,7 @@ function FileMenu({ onPublish }: { onPublish: () => void }) {
                   aria-haspopup={item.submenu ? 'menu' : undefined}
                   aria-expanded={item.submenu ? flyout === index : undefined}
                   onClick={item.submenu ? () => setFlyout(flyout === index ? null : index) : run(item.onSelect ?? (() => undefined))}
-                  className={cx('flex min-h-10 w-full items-center gap-3 px-4 text-left text-cv-caption hover:bg-surface-muted', item.danger && 'text-danger')}
+                  className={cx('flex min-h-tap w-full items-center gap-3 px-4 text-left text-cv-caption hover:bg-surface-muted', item.danger && 'text-danger')}
                 >
                   {item.icon}
                   <span className="flex-1">{item.label}</span>
@@ -416,7 +479,7 @@ function FileMenu({ onPublish }: { onPublish: () => void }) {
                   {item.submenu && <ChevronRight aria-hidden className="size-4" />}
                 </button>
                 {item.submenu && flyout === index && (
-                  <div role="menu" aria-label={item.label} className="mt-0.5 mb-1 ml-8 rounded-xl border border-line bg-surface py-1 shadow-cv-md">
+                  <div role="menu" aria-label={item.label} className="mt-0.5 mb-1 ml-8 rounded-lg border border-line bg-surface py-1 shadow-cv-md">
                     {item.submenu.map((sub) => (
                       <button
                         key={sub.label}
@@ -424,7 +487,7 @@ function FileMenu({ onPublish }: { onPublish: () => void }) {
                         role={sub.checked === undefined ? 'menuitem' : 'menuitemcheckbox'}
                         aria-checked={sub.checked}
                         onClick={run(sub.onSelect ?? (() => undefined))}
-                        className="flex min-h-10 w-full items-center gap-3 px-3 text-left text-cv-caption text-ink hover:bg-surface-muted"
+                        className="flex min-h-tap w-full items-center gap-3 px-3 text-left text-cv-caption text-ink hover:bg-surface-muted"
                       >
                         <span className="flex-1">{sub.label}</span>
                         {sub.shortcut && <span className="text-muted">{sub.shortcut}</span>}
@@ -438,8 +501,7 @@ function FileMenu({ onPublish }: { onPublish: () => void }) {
           )}
         </div>
       </FloatingPanel>
-      {feedback === 'SUGGESTION' && <FeedbackDialog kind="SUGGESTION" onClose={() => setFeedback(null)} />}
-      {feedback === 'REPORT' && designId && <ReportDialog target={{ kind: 'DESIGN', id: designId, label: title }} onClose={() => setFeedback(null)} />}
+      {reporting && designId && <ReportDialog target={{ kind: 'DESIGN', id: designId, label: title }} onClose={() => setReporting(false)} />}
     </>
   );
 }
@@ -488,20 +550,32 @@ const MODES = [
   { key: 'view', label: 'ดู', hint: 'อ่านอย่างเดียว', icon: Eye },
 ] as const;
 
-function ModeMenu() {
-  const { open, setOpen, anchorRef, menuRef } = useAnchoredMenu('start');
+function useModes() {
   const viewMode = useEditor((s) => s.viewMode);
   const access = useEditor((s) => s.access);
   const canEdit = access === 'OWNER' || access === 'EDIT';
-  const current = MODES.find((m) => m.key === (canEdit ? viewMode : access === 'COMMENT' ? (viewMode === 'view' ? 'view' : 'comment') : 'view'))!;
-  const options = MODES.filter((m) => (m.key === 'edit' ? canEdit : m.key === 'comment' ? access !== 'VIEW' : true));
+  const key = canEdit ? viewMode : access === 'COMMENT' && viewMode !== 'view' ? 'comment' : 'view';
+
+  return {
+    current: MODES.find((m) => m.key === key)!,
+    options: MODES.filter((m) => (m.key === 'edit' ? canEdit : m.key === 'comment' ? access !== 'VIEW' : true)),
+    pick(next: (typeof MODES)[number]['key']) {
+      useEditor.getState().setViewMode(next);
+      if (next === 'comment') useEditorUi.getState().set({ commentsOpen: true });
+    },
+  };
+}
+
+function ModeMenu() {
+  const { open, setOpen, anchorRef, menuRef } = useAnchoredMenu('start');
+  const { current, options, pick } = useModes();
 
   return (
     <>
-      <BarText label="โหมด" buttonRef={anchorRef} expanded={open} onClick={() => setOpen((v) => !v)} icon={<current.icon aria-hidden className="size-4" />}>
-        {current.label}
+      <BarText label={`โหมด: ${current.label}`} buttonRef={anchorRef} expanded={open} onClick={() => setOpen((v) => !v)} icon={<current.icon aria-hidden className="size-4" strokeWidth={1.5} />} className="hidden md:inline-flex">
+        <span className="hidden lg:inline">{current.label}</span>
       </BarText>
-      <FloatingPanel open={open} menuRef={menuRef} label="เลือกโหมด" className="w-64 rounded-xl border border-line bg-surface py-1 shadow-cv-lg">
+      <FloatingPanel open={open} menuRef={menuRef} label="เลือกโหมด" className="w-64 rounded-lg border border-line bg-surface py-1 shadow-cv-lg">
         {options.map((m) => (
           <button
             key={m.key}
@@ -509,18 +583,17 @@ function ModeMenu() {
             role="menuitemradio"
             aria-checked={current.key === m.key}
             onClick={() => {
-              useEditor.getState().setViewMode(m.key);
-              if (m.key === 'comment') useEditorUi.getState().set({ commentsOpen: true });
+              pick(m.key);
               setOpen(false);
             }}
             className="flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-surface-muted"
           >
-            <m.icon aria-hidden className="size-5 text-ink" />
+            <m.icon aria-hidden className="size-4.5 text-ink" strokeWidth={1.5} />
             <span className="flex-1">
-              <span className="block text-cv-caption font-semibold text-ink">{m.label}</span>
+              <span className="block text-cv-caption font-medium text-ink">{m.label}</span>
               <span className="block text-cv-caption text-muted">{m.hint}</span>
             </span>
-            {current.key === m.key && <Check aria-hidden className="size-5 text-ink" />}
+            {current.key === m.key && <Check aria-hidden className="size-4.5 text-ink" strokeWidth={1.5} />}
           </button>
         ))}
       </FloatingPanel>
@@ -551,11 +624,11 @@ function ShareMenu() {
           setView('main');
           setOpen((v) => !v);
         }}
-        className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-surface px-4 text-cv-caption font-semibold text-ink hover:bg-surface-muted"
+        className="inline-flex min-h-tap shrink-0 items-center gap-2 rounded-lg bg-primary px-3.5 text-cv-caption font-medium text-on-inverse transition-[background-color,transform] hover:bg-primary-hover active:translate-y-px"
       >
-        {access === 'OWNER' ? 'แชร์' : <><Download aria-hidden className="size-4" /> <span className="hidden sm:inline">ดาวน์โหลด</span></>}
+        {access === 'OWNER' ? 'ส่งออก' : <><Download aria-hidden className="size-4" /> <span className="hidden sm:inline">ดาวน์โหลด</span></>}
       </button>
-      <FloatingPanel open={open} menuRef={menuRef} role="dialog" label={view === 'download' ? 'ดาวน์โหลด' : 'แชร์ดีไซน์'} className="w-96 max-w-full rounded-2xl border border-line bg-surface shadow-cv-lg">
+      <FloatingPanel open={open} menuRef={menuRef} role="dialog" label={view === 'download' ? 'ดาวน์โหลด' : 'ส่งออก'} className="w-96 max-w-full rounded-xl border border-line bg-surface shadow-cv-lg">
         {view === 'download' || access !== 'OWNER' ? (
           <DownloadPanel onBack={access === 'OWNER' ? () => setView('main') : undefined} onDone={() => setOpen(false)} />
         ) : (
@@ -582,159 +655,104 @@ function useWindowEvent(name: string, handler: () => void) {
   }, [name]);
 }
 
-const LINK_ROLES = [
-  { key: 'EDIT', label: 'แก้ไขได้' },
-  { key: 'COMMENT', label: 'แสดงความคิดเห็นได้' },
-  { key: 'VIEW', label: 'ดูได้' },
-] as const;
+/// เมนูแชร์ของเครื่องรับไฟล์รูปได้หรือไม่ (มือถือ และเบราว์เซอร์บนคอมบางตัว)
+const canSendFile = () => typeof navigator.canShare === 'function' && navigator.canShare({ files: [new File([], 'a.png', { type: 'image/png' })] });
 
+/// งานอยู่ในบัญชีของเจ้าของคนเดียว ส่งต่อได้ด้วยไฟล์ รูป และการนำเสนอ
 function ShareMain({ onDownload, onClose }: { onDownload: () => void; onClose: () => void }) {
-  const me = useMe();
-  const [settings, setSettings] = useState(false);
   const toast = useToast();
+  const title = useEditor((s) => s.title);
   const designId = useEditor((s) => s.designId);
-  const linkAccess = useEditor((s) => s.linkAccess);
-  const queryClient = useQueryClient();
-  const stats = useQuery({ queryKey: ['design-stats', designId], queryFn: () => api.get<{ uniqueViewers: number }>(`/designs/${designId}/stats`) });
-  const save = useMutation({
-    mutationFn: (value: typeof linkAccess) => api.patch(`/designs/${designId}`, { linkAccess: value }),
-    onMutate: (value) => {
-      const previous = useEditor.getState().linkAccess;
+  const page = useEditor((s) => s.doc.pages[s.pageIndex]);
+  const count = useEditor((s) => s.doc.pages.length);
+  const width = useEditor((s) => s.width);
+  const height = useEditor((s) => s.height);
+  const [sending, setSending] = useState(false);
 
-      useEditor.setState({ linkAccess: value });
+  const send = async () => {
+    setSending(true);
 
-      return previous;
-    },
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['designs'] }),
-    onError: (error, _value, previous) => {
-      if (previous) useEditor.setState({ linkAccess: previous });
-      toast(errorMessage(error), 'error');
-    },
-  });
-  const link = typeof window === 'undefined' ? '' : `${window.location.origin}/design/${designId}`;
-  const copy = () =>
-    void navigator.clipboard.writeText(link).then(
-      () => toast(linkAccess === 'NONE' ? 'คัดลอกลิงก์แล้ว — ตอนนี้เปิดได้เฉพาะคุณ เปลี่ยนเป็น "ทุกคนที่มีลิงก์" เพื่อแชร์' : 'คัดลอกลิงก์แล้ว'),
-      () => toast('คัดลอกไม่สำเร็จ', 'error'),
-    );
+    try {
+      await navigator.share({ files: [await pageFile(page, { width, height }, title)] });
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) toast('ส่งรูปไม่สำเร็จ ลองดาวน์โหลดแล้วส่งเอง', 'error');
+    } finally {
+      setSending(false);
+    }
+  };
 
   return (
-    <div className="flex flex-col gap-4 p-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-cv-body font-bold text-ink">แชร์ดีไซน์</h2>
-        <div className="flex items-center">
-          <button type="button" onClick={() => useEditorUi.getState().set({ overlay: 'analytics' })} className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2 text-cv-caption text-ink hover:bg-surface-muted">
-            <BarChart3 aria-hidden className="size-4" /> ผู้เข้าชม {stats.data?.uniqueViewers ?? 0} คน
-          </button>
-          <button
-            type="button"
-            aria-expanded={settings}
-            aria-label="การตั้งค่าการแชร์"
-            title="การตั้งค่าการแชร์"
-            onClick={() => setSettings((v) => !v)}
-            className="inline-flex size-9 items-center justify-center rounded-lg text-ink hover:bg-surface-muted"
-          >
-            <Settings aria-hidden className="size-4" />
-          </button>
+    <>
+      <div className="flex items-center gap-6 p-6">
+        <span className="cv-paper block shrink-0" style={fitSheet({ width, height }, { width: 128, height: 88 })}>
+          <PageThumb page={page} className="size-full" />
+          <span aria-hidden className="cv-crop [--gap:4px] [--mark:7px]" />
+        </span>
+        <div className="min-w-0">
+          <h2 className="line-clamp-2 text-cv-body font-semibold text-ink">{title || 'ดีไซน์ไม่มีชื่อ'}</h2>
+          <p className="mt-1 text-cv-caption text-muted tabular-nums">
+            {width} × {height} px
+          </p>
+          <p className="text-cv-caption text-muted tabular-nums">{count} หน้า</p>
         </div>
       </div>
-      {settings && (
-        <div className="rounded-xl border border-line p-3">
-          <p className="text-cv-caption font-bold text-ink">ลบสิทธิ์เข้าถึงสำหรับทุกคน</p>
-          <p className="mt-1 text-cv-caption text-muted">ทุกคนที่เคยเปิดผ่านลิงก์จะเข้าไม่ได้อีก และดีไซน์กลับเป็นของคุณคนเดียว</p>
-          <button
-            type="button"
-            disabled={linkAccess === 'NONE' || save.isPending}
-            onClick={() =>
-              save.mutate('NONE', {
-                onSuccess: () => {
-                  toast('ลบสิทธิ์เข้าถึงของทุกคนแล้ว');
-                  setSettings(false);
-                },
-              })
-            }
-            className="mt-2 min-h-10 rounded-lg border border-line-strong px-3 text-cv-caption font-semibold text-ink hover:bg-surface-muted disabled:opacity-50"
-          >
-            {linkAccess === 'NONE' ? 'ตอนนี้มีแค่คุณที่เข้าถึงได้' : 'ลบสิทธิ์เข้าถึง'}
-          </button>
-        </div>
-      )}
-      <div>
-        <p className="mb-2 text-cv-caption font-semibold text-ink">คนที่มีสิทธิ์เข้าถึง</p>
-        <div className="flex items-center gap-2">
-          <Avatar email={me.email} size="sm" />
-          <span className="text-cv-caption text-ink">{me.email.split('@')[0]} (คุณ) · เจ้าของ</span>
-        </div>
-        <p className="mt-2 text-cv-caption text-muted">เพิ่มคนทีละคนยังทำไม่ได้ เพราะระบบกลางยังไม่เปิดให้ค้นรายชื่อ — แชร์ด้วยลิงก์แทน ผู้รับต้องเข้าสู่ระบบ Software Empire</p>
+      <div className="px-4 pb-3">
+        <Button className="w-full" onClick={onDownload}>
+          <Download aria-hidden className="size-4.5" strokeWidth={1.5} /> ดาวน์โหลดเป็นไฟล์
+        </Button>
       </div>
-      <div>
-        <p className="mb-2 text-cv-caption font-semibold text-ink">ระดับการเข้าถึง</p>
-        <div className="flex gap-2">
-          <label className="sr-only" htmlFor="share-scope">ใครเปิดได้</label>
-          <div className="relative min-w-0 flex-1">
-            {linkAccess === 'NONE' ? (
-              <Lock aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink" />
-            ) : (
-              <Globe aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink" />
-            )}
-            <select
-              id="share-scope"
-              value={linkAccess === 'NONE' ? 'private' : 'link'}
-              onChange={(e) => save.mutate(e.target.value === 'private' ? 'NONE' : 'VIEW')}
-              className="min-h-11 w-full appearance-none rounded-xl border border-line-strong bg-surface pr-3 pl-9 text-cv-caption text-ink"
-            >
-              <option value="private">คุณเท่านั้นที่เข้าถึงได้</option>
-              <option value="link">ทุกคนที่มีลิงก์</option>
-            </select>
-          </div>
-          {linkAccess !== 'NONE' && (
-            <>
-              <label className="sr-only" htmlFor="share-role">สิทธิ์ของผู้มีลิงก์</label>
-              <select
-                id="share-role"
-                value={linkAccess}
-                onChange={(e) => save.mutate(e.target.value as typeof linkAccess)}
-                className="min-h-11 rounded-xl border border-line-strong bg-surface px-2 text-cv-caption text-ink"
-              >
-                {LINK_ROLES.map((r) => (
-                  <option key={r.key} value={r.key}>
-                    {r.label}
-                  </option>
-                ))}
-              </select>
-            </>
-          )}
-        </div>
+      <div className="border-t border-line py-1.5">
+        {canSendFile() && <SendRow icon={sending ? LoaderCircle : Send} spin={sending} label="ส่งรูปหน้านี้ไปแอปอื่น" onClick={() => void send()} />}
+        <SendRow
+          icon={Play}
+          label="พรีเซนต์"
+          onClick={() => {
+            onClose();
+            presentFromCurrent();
+          }}
+        />
+        <SendRow
+          icon={LinkIcon}
+          label="คัดลอกลิงก์"
+          note="เปิดได้เฉพาะบัญชีของคุณ"
+          onClick={() =>
+            void copyDesignLink(designId).then(
+              () => toast('คัดลอกลิงก์แล้ว'),
+              () => toast('คัดลอกไม่สำเร็จ', 'error'),
+            )
+          }
+        />
+        <SendRow
+          icon={History}
+          label="ประวัติเวอร์ชัน"
+          onClick={() => {
+            onClose();
+            useEditorUi.getState().set({ overlay: 'versions' });
+          }}
+        />
       </div>
-      <button type="button" onClick={copy} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary text-cv-body font-semibold text-on-inverse hover:bg-primary-hover">
-        <LinkIcon aria-hidden className="size-5" /> คัดลอกลิงก์
-      </button>
-      <div className="grid grid-cols-3 gap-2 border-t border-line pt-4">
-        <QuickAction icon={<Download aria-hidden className="size-5" />} label="ดาวน์โหลด" tone="bg-surface-muted text-ink" onClick={onDownload} />
-        <QuickAction icon={<Play aria-hidden className="size-5" />} label="พรีเซนต์" tone="bg-type-orange text-on-inverse" onClick={() => { onClose(); presentFromCurrent(); }} />
-        <QuickAction icon={<History aria-hidden className="size-5" />} label="ประวัติเวอร์ชัน" tone="bg-type-blue text-on-inverse" onClick={() => { onClose(); useEditorUi.getState().set({ overlay: 'versions' }); }} />
-      </div>
-    </div>
+    </>
   );
 }
 
-function QuickAction({ icon, label, tone, onClick }: { icon: ReactNode; label: string; tone: string; onClick: () => void }) {
+function SendRow({ icon: Icon, spin, label, note, onClick }: { icon: LucideIcon; spin?: boolean; label: string; note?: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="flex flex-col items-center gap-1.5 rounded-xl p-2 text-cv-caption text-ink hover:bg-surface-muted">
-      <span className={cx('inline-flex size-11 items-center justify-center rounded-full', tone)}>{icon}</span>
-      {label}
+    <button type="button" disabled={spin} onClick={onClick} className="flex min-h-tap w-full items-center gap-3 px-4 text-left text-cv-caption text-ink hover:bg-surface-muted">
+      <Icon aria-hidden className={cx('size-4.5', spin && 'animate-spin')} strokeWidth={1.5} />
+      <span className="flex-1">{label}</span>
+      {note && <span className="text-cv-micro text-muted">{note}</span>}
     </button>
   );
 }
 
-const FORMATS: { key: DownloadFormat; label: string; hint: string }[] = [
-  { key: 'png', label: 'PNG', hint: 'ภาพคุณภาพสูง (แนะนำ)' },
-  { key: 'jpeg', label: 'JPG', hint: 'ไฟล์ภาพเล็ก เหมาะส่งต่อ' },
-  { key: 'pdf', label: 'PDF มาตรฐาน', hint: 'ไฟล์เอกสาร หลายหน้า' },
-  { key: 'svg', label: 'SVG', hint: 'เวกเตอร์ แก้ต่อได้ในโปรแกรมอื่น' },
-  { key: 'video', label: 'วิดีโอ', hint: 'วิดีโอคุณภาพสูง เล่นแอนิเมชัน' },
-  { key: 'gif', label: 'GIF', hint: 'คลิปสั้น ไม่มีเสียง' },
-  { key: 'pptx', label: 'PPTX', hint: 'เอกสาร Microsoft PowerPoint' },
+const FORMATS: { key: DownloadFormat; label: string; hint: string; icon: LucideIcon }[] = [
+  { key: 'png', label: 'PNG', hint: 'รูปคมชัด ทำพื้นหลังโปร่งใสได้', icon: ImageIcon },
+  { key: 'jpeg', label: 'JPG', hint: 'รูปไฟล์เล็ก เหมาะส่งต่อ', icon: Camera },
+  { key: 'pdf', label: 'PDF', hint: 'เอกสารหลายหน้า ส่งครูหรือส่งพิมพ์', icon: FileText },
+  { key: 'svg', label: 'SVG', hint: 'ลายเส้น แก้ต่อในโปรแกรมอื่นได้', icon: Spline },
+  { key: 'video', label: 'วิดีโอ', hint: 'เล่นแอนิเมชันครบทุกหน้า', icon: Film },
+  { key: 'gif', label: 'GIF', hint: 'ภาพเคลื่อนไหวสั้น ไม่มีเสียง', icon: Repeat },
+  { key: 'pptx', label: 'PPTX', hint: 'เปิดใน PowerPoint, Keynote และ Google Slides', icon: Presentation },
 ];
 
 const VIDEO_HEIGHTS = [480, 720, 1080] as const;
@@ -805,171 +823,146 @@ export function DownloadPanel({ onBack, onDone }: { onBack?: () => void; onDone:
     }
   };
 
+  const picked = FORMATS.find((f) => f.key === format) ?? FORMATS[0];
+  const images = format === 'png' || format === 'jpeg';
+  const zipped = chosen.length > 1 && (images || format === 'svg' || (format === 'pdf' && separate));
+  const ready = chosen.length > 0 && (format !== 'video' || videoType !== null);
+
   return (
     <div className="flex max-h-popover flex-col">
       <div className="flex items-center gap-1 px-3 pt-3">
         {onBack && (
-          <button type="button" onClick={onBack} aria-label="กลับไปที่แชร์" className="inline-flex size-9 items-center justify-center rounded-lg text-ink hover:bg-surface-muted">
-            <ChevronLeft aria-hidden className="size-5" />
-          </button>
+          <IconButton label="ย้อนกลับ" onClick={onBack}>
+            <ChevronLeft aria-hidden className="size-4.5" strokeWidth={1.5} />
+          </IconButton>
         )}
-        <h2 className="pl-1 text-cv-body font-bold text-ink">ดาวน์โหลด</h2>
+        <h2 className="pl-1 text-cv-body font-semibold text-ink">ดาวน์โหลด</h2>
       </div>
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-3">
-        <label className="flex flex-col gap-1 text-cv-caption font-semibold text-ink">
-          ประเภทไฟล์
-          <select value={format} onChange={(e) => setFormat(e.target.value as DownloadFormat)} className="min-h-11 rounded-xl border border-line-strong bg-surface px-3 font-normal text-ink">
-            {FORMATS.map((f) => (
-              <option key={f.key} value={f.key}>
-                {f.label} — {f.hint}
-              </option>
+      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 pt-2 pb-4">
+        <div>
+          <div role="radiogroup" aria-label="ประเภทไฟล์" className="grid grid-cols-4 gap-1">
+            {FORMATS.map(({ key, label, icon: Icon }) => (
+              <label
+                key={key}
+                className="relative flex h-16 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg text-cv-micro text-body transition-colors not-has-checked:hover:bg-surface-muted not-has-checked:hover:text-ink has-checked:bg-primary has-checked:text-on-inverse has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus"
+              >
+                <input type="radio" name="file-format" checked={format === key} onChange={() => setFormat(key)} className="sr-only" />
+                <Icon aria-hidden className="size-4.5" strokeWidth={1.5} />
+                {label}
+              </label>
             ))}
-          </select>
-        </label>
-        {(format === 'png' || format === 'jpeg') && (
-          <label className="flex flex-col gap-1 text-cv-caption font-semibold text-ink">
-            ขนาด × {scale}
-            <input type="range" min={0.5} max={3} step={0.25} value={scale} onChange={(e) => setScale(Number(e.target.value))} className="accent-primary" />
-            <span className="font-normal text-muted tabular-nums">
-              {Math.round(baseWidth * scale)} × {Math.round(baseHeight * scale)} px
-            </span>
-          </label>
+          </div>
+          <p className="mt-2 text-cv-caption text-muted">{picked.hint}</p>
+        </div>
+        {images && (
+          <SizeRule label="ขนาด" min={0.5} max={3} step={0.25} value={scale} onChange={setScale} read={`${Math.round(baseWidth * scale)} × ${Math.round(baseHeight * scale)} px`} />
         )}
-        {format === 'jpeg' && (
-          <label className="flex flex-col gap-1 text-cv-caption font-semibold text-ink">
-            คุณภาพ {quality}
-            <input type="range" min={30} max={100} value={quality} onChange={(e) => setQuality(Number(e.target.value))} className="accent-primary" />
-          </label>
-        )}
-        {format === 'png' && <ToggleRow label="พื้นหลังโปร่งใส" checked={transparent} onChange={setTransparent} />}
+        {format === 'jpeg' && <SizeRule label="คุณภาพ" min={30} max={100} step={1} value={quality} onChange={setQuality} read={`${quality}%`} />}
+        {format === 'png' && <Toggle label="พื้นหลังโปร่งใส" checked={transparent} onChange={setTransparent} />}
         {format === 'gif' && (
-          <label className="flex flex-col gap-1 text-cv-caption font-semibold text-ink">
-            ขนาด × {gifScale}
-            <input type="range" min={0.25} max={1} step={0.05} value={gifScale} onChange={(e) => setGifScale(Number(e.target.value))} className="accent-primary" />
-            <span className="font-normal text-muted tabular-nums">
-              {Math.round(baseWidth * gifScale)} × {Math.round(baseHeight * gifScale)} px · ยาว {seconds.toFixed(1)} วินาที · ไฟล์ใหญ่ขึ้นตามขนาด
-            </span>
-          </label>
+          <SizeRule label="ขนาด" min={0.25} max={1} step={0.05} value={gifScale} onChange={setGifScale} read={`${Math.round(baseWidth * gifScale)} × ${Math.round(baseHeight * gifScale)} px, ${seconds.toFixed(1)} วินาที`} />
         )}
         {format === 'video' && (
-          <>
-            <div>
-              <p className="mb-2 text-cv-caption font-semibold text-ink">คุณภาพ</p>
-              <div role="radiogroup" aria-label="คุณภาพวิดีโอ" className="grid grid-cols-3 rounded-xl bg-surface-muted p-1">
-                {VIDEO_HEIGHTS.map((h) => (
-                  <button key={h} type="button" role="radio" aria-checked={videoHeight === h} onClick={() => setVideoHeight(h)} className={cx('min-h-10 rounded-lg text-cv-caption', videoHeight === h ? 'bg-surface font-semibold text-ink shadow-cv-sm' : 'text-body')}>
-                    {h}p
-                  </button>
-                ))}
-              </div>
-            </div>
+          <div className="flex flex-col gap-2">
+            <Segments label="คุณภาพวิดีโอ" value={videoHeight} onChange={setVideoHeight} options={VIDEO_HEIGHTS.map((h) => [h, `${h}p`] as const)} />
             <p className="text-cv-caption text-muted">
               {videoType
-                ? `ไฟล์ ${videoType.ext.toUpperCase()} ยาว ${seconds.toFixed(1)} วินาที (ตั้งเวลาแต่ละหน้าที่ปุ่ม ⏱) · ระบบเล่นงานจริงแล้วอัด จึงใช้เวลาเท่าความยาววิดีโอ`
+                ? `ไฟล์ ${videoType.ext.toUpperCase()} ยาว ${seconds.toFixed(1)} วินาที ระบบเล่นงานจริงแล้วอัด จึงใช้เวลาเท่าความยาววิดีโอ`
                 : 'เบราว์เซอร์นี้อัดวิดีโอไม่ได้ ลองใช้ Chrome หรือ Edge รุ่นล่าสุด'}
             </p>
-          </>
+          </div>
         )}
         {format === 'pptx' && (
-          <>
-            <ToggleRow label="ใส่สมุดโน้ตเป็นโน้ตผู้บรรยาย" checked={withNotes} onChange={setWithNotes} />
-            <p className="text-cv-caption text-muted">แต่ละหน้าเป็นภาพเต็มสไลด์ เปิดได้ใน PowerPoint, Keynote และ Google Slides แต่แก้ข้อความทีละตัวไม่ได้</p>
-          </>
+          <div>
+            <Toggle label="ใส่สมุดโน้ตเป็นโน้ตผู้บรรยาย" checked={withNotes} onChange={setWithNotes} />
+            <p className="text-cv-caption text-muted">แต่ละหน้าเป็นรูปเต็มสไลด์ แก้ข้อความใน PowerPoint ไม่ได้</p>
+          </div>
         )}
         {format === 'pdf' && (
-          <>
-            <div role="radiogroup" aria-label="ค่าที่ตั้งไว้ล่วงหน้า" className="grid grid-cols-2 rounded-xl bg-surface-muted p-1">
-              {(
-                [
-                  [false, 'ดิจิทัล'],
-                  [true, 'งานพิมพ์'],
-                ] as const
-              ).map(([value, label]) => (
-                <button key={label} type="button" role="radio" aria-checked={print === value} onClick={() => setPrint(value)} className={cx('min-h-10 rounded-lg text-cv-caption', print === value ? 'bg-surface font-semibold text-ink shadow-cv-sm' : 'text-body')}>
-                  {label}
-                </button>
-              ))}
+          <div>
+            <Segments
+              label="ความละเอียด"
+              value={print}
+              onChange={setPrint}
+              options={[
+                [false, 'ดูบนจอ'],
+                [true, 'งานพิมพ์'],
+              ]}
+            />
+            <div className="mt-2">
+              <Toggle label="แยกไฟล์ทีละหน้า" checked={separate} onChange={setSeparate} />
+              <Toggle label="ต่อท้ายด้วยสมุดโน้ต" checked={withNotes} onChange={setWithNotes} />
             </div>
-            <ToggleRow label="ดาวน์โหลดหน้าเป็นไฟล์แยก" checked={separate} onChange={setSeparate} />
-            <ToggleRow label="รวมสมุดโน้ต (ต่อท้ายแต่ละหน้า)" checked={withNotes} onChange={setWithNotes} />
-            <p className="text-cv-caption text-muted">ข้อความใน PDF เป็นภาพความละเอียดสูง ต้องการไฟล์เวกเตอร์ให้เลือก SVG</p>
-          </>
-        )}
-        <div>
-          <p className="mb-2 text-cv-caption font-semibold text-ink">เลือกหน้า</p>
-          <div role="radiogroup" aria-label="เลือกหน้า" className="grid grid-cols-3 rounded-xl bg-surface-muted p-1">
-            {(
-              [
-                ['all', `ทั้งหมด (${visible.length})`],
-                ['current', `หน้านี้ (${pageIndex + 1})`],
-                ['custom', 'กำหนดเอง'],
-              ] as const
-            ).map(([key, label]) => (
-              <button key={key} type="button" role="radio" aria-checked={which === key} onClick={() => setWhich(key)} className={cx('min-h-10 rounded-lg px-1 text-cv-caption', which === key ? 'bg-surface font-semibold text-ink shadow-cv-sm' : 'text-body')}>
-                {label}
-              </button>
-            ))}
           </div>
-          {which === 'custom' && (
-            <>
-              <label className="mt-2 flex items-center gap-2 text-cv-caption text-ink">
-                <span className="sr-only">ช่วงหน้า</span>
-                <input value={range} onChange={(e) => setRange(e.target.value)} placeholder="เช่น 1-3, 5" className="min-h-10 flex-1 rounded-lg border border-line-strong bg-surface px-2 text-cv-caption text-ink focus:border-primary focus:outline-none" />
-                <button type="button" onClick={() => setRange('')} className="min-h-10 px-2 text-cv-caption font-semibold text-primary">
-                  ล้างทั้งหมด
-                </button>
-              </label>
-              <ul className="mt-2 grid grid-cols-3 gap-2">
-                {pages.map((page, index) => (
-                  <li key={page.id}>
-                    <button
-                      type="button"
-                      aria-pressed={chosen.includes(index)}
-                      aria-label={`หน้า ${index + 1}`}
-                      onClick={() => toggle(index)}
-                      className={cx('relative block w-full overflow-hidden rounded-lg border-2 bg-surface-muted', chosen.includes(index) ? 'border-primary' : 'border-transparent')}
-                    >
-                      <PageThumb page={page} className="w-full" />
-                      <span className="absolute bottom-0.5 left-1 rounded bg-surface/85 px-1 text-cv-caption text-ink">{index + 1}</span>
-                      {chosen.includes(index) && (
-                        <Check aria-hidden className="absolute top-1 right-1 size-5 rounded-full bg-primary p-0.5 text-on-inverse" />
-                      )}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-          {pages.some((p) => p.hidden) && which === 'all' && <p className="mt-2 text-cv-caption text-muted">หน้าที่ซ่อนไว้ไม่รวมในไฟล์</p>}
-        </div>
-      </div>
-      <div className="border-t border-line p-3">
-        {progress !== null && (
-          <div className="mb-3">
-            <div role="progressbar" aria-label="ความคืบหน้า" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} className="h-2 overflow-hidden rounded-full bg-surface-muted">
-              <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${Math.round(progress * 100)}%` }} />
-            </div>
-            {format === 'video' && (
-              <button type="button" onClick={() => abortRef.current?.abort()} className="mt-2 min-h-10 w-full rounded-lg text-cv-caption font-semibold text-ink hover:bg-surface-muted">
-                ยกเลิก
-              </button>
+        )}
+        {pages.length > 1 && (
+          <div>
+            <Segments
+              label="เลือกหน้า"
+              value={which}
+              onChange={setWhich}
+              options={[
+                ['all', `ทั้งหมด ${visible.length} หน้า`],
+                ['current', `หน้า ${pageIndex + 1}`],
+                ['custom', 'เลือกเอง'],
+              ]}
+            />
+            {which === 'custom' && (
+              <>
+                <div className="mt-3 flex items-center gap-2">
+                  <input aria-label="ช่วงหน้า" value={range} onChange={(e) => setRange(e.target.value)} placeholder="เช่น 1-3, 5" className={cx(inputClass, 'min-w-0 flex-1 tabular-nums')} />
+                  <Button variant="ghost" onClick={() => setRange('')}>
+                    ล้าง
+                  </Button>
+                </div>
+                <ul className="mt-4 flex flex-wrap items-end gap-x-4 gap-y-3 pl-1">
+                  {pages.map((page, index) => (
+                    <li key={page.id}>
+                      <button type="button" aria-pressed={chosen.includes(index)} aria-label={`หน้า ${index + 1}`} onClick={() => toggle(index)} className="group flex flex-col items-center gap-2 text-cv-micro text-muted aria-pressed:text-ink">
+                        <span className="cv-paper block opacity-55 transition-opacity group-hover:opacity-100 group-aria-pressed:opacity-100" style={fitSheet(pageSizeOf(page, { width: baseWidth, height: baseHeight }), { width: 88, height: 72 })}>
+                          <PageThumb page={page} className="size-full" />
+                          {chosen.includes(index) && <span aria-hidden className="cv-crop [--gap:3px] [--mark:5px]" />}
+                        </span>
+                        {index + 1}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </>
             )}
+            {which === 'all' && visible.length < pages.length && <p className="mt-2 text-cv-caption text-muted">หน้าที่ซ่อนไว้ไม่รวมในไฟล์</p>}
           </div>
         )}
-        <button type="button" disabled={busy || chosen.length === 0 || (format === 'video' && !videoType)} onClick={() => void run()} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-cv-body font-semibold text-on-inverse hover:bg-primary-hover disabled:opacity-50">
-          {busy ? <LoaderCircle aria-hidden className="size-5 animate-spin" /> : <Download aria-hidden className="size-5" />}
-          {busy ? (progress !== null ? `กำลังสร้างไฟล์… ${Math.round(progress * 100)}%` : 'กำลังเตรียมไฟล์…') : 'ดาวน์โหลด'}
-        </button>
+      </div>
+      <div className="border-t border-line p-4">
+        {progress !== null && (
+          <span role="progressbar" aria-label="ความคืบหน้า" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} className="cv-gauge mb-3" style={{ '--value': progress } as CSSProperties} />
+        )}
+        <div className="flex gap-2">
+          <Button className="flex-1" loading={busy} disabled={!ready} onClick={() => void run()}>
+            {busy ? (progress !== null ? `กำลังสร้างไฟล์ ${Math.round(progress * 100)}%` : 'กำลังเตรียมไฟล์') : `ดาวน์โหลด ${picked.label}`}
+          </Button>
+          {busy && format === 'video' && (
+            <Button variant="secondary" onClick={() => abortRef.current?.abort()}>
+              ยกเลิก
+            </Button>
+          )}
+        </div>
+        {zipped && <p className="mt-2 text-center text-cv-micro text-muted">{chosen.length} ไฟล์ รวมมาใน ZIP เดียว</p>}
+        {chosen.length === 0 && <p className="mt-2 text-center text-cv-micro text-muted">เลือกอย่างน้อยหนึ่งหน้า</p>}
       </div>
     </div>
   );
 }
 
-function ToggleRow({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+function SizeRule({ label, value, read, onChange, ...range }: { label: string; value: number; read: string; onChange: (value: number) => void; min: number; max: number; step: number }) {
   return (
-    <label className="flex min-h-10 items-center justify-between gap-3 text-cv-caption text-ink">
-      {label}
-      <input type="checkbox" role="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} className="size-5 accent-primary" />
+    <label className="flex flex-col gap-1 text-cv-caption text-ink">
+      <span className="flex justify-between gap-3">
+        {label}
+        <span className="text-muted tabular-nums">{read}</span>
+      </span>
+      <input type="range" {...range} value={value} aria-valuetext={read} onChange={(event) => onChange(Number(event.target.value))} />
     </label>
   );
 }

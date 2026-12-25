@@ -36,7 +36,7 @@ function Section({ title, children, action }: { title: string; children: ReactNo
   return (
     <section className="mb-6">
       <div className="mb-3 flex items-center justify-between">
-        <h3 className="text-cv-body font-bold text-ink">{title}</h3>
+        <h3 className="text-cv-body font-semibold text-ink">{title}</h3>
         {action}
       </div>
       {children}
@@ -77,7 +77,7 @@ function BigButton({ label, icon, onClick, disabled }: { label: string; icon: Re
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-left text-cv-caption text-ink hover:bg-surface-muted disabled:opacity-40"
+      className="flex min-h-tap items-center gap-2 rounded-lg px-3 text-left text-cv-caption text-ink hover:bg-surface-muted disabled:opacity-40"
     >
       {icon}
       {label}
@@ -99,27 +99,27 @@ function Arrange({ selected }: { selected: CanvasElement[] }) {
     <>
       <Section title="จัดวาง">
         <div className="grid grid-cols-2 gap-1">
-          <BigButton label="ไปข้างหน้า" icon={<ChevronUp aria-hidden className="size-5" />} onClick={() => state().reorderSelected('forward')} />
-          <BigButton label="ไปด้านหลัง" icon={<ChevronDown aria-hidden className="size-5" />} onClick={() => state().reorderSelected('backward')} />
-          <BigButton label="ไปหน้าสุด" icon={<ChevronsUp aria-hidden className="size-5" />} onClick={() => state().reorderSelected('front')} />
-          <BigButton label="ไปหลังสุด" icon={<ChevronsDown aria-hidden className="size-5" />} onClick={() => state().reorderSelected('back')} />
+          <BigButton label="ไปข้างหน้า" icon={<ChevronUp aria-hidden className="size-4.5" />} onClick={() => state().reorderSelected('forward')} />
+          <BigButton label="ไปด้านหลัง" icon={<ChevronDown aria-hidden className="size-4.5" />} onClick={() => state().reorderSelected('backward')} />
+          <BigButton label="ไปหน้าสุด" icon={<ChevronsUp aria-hidden className="size-4.5" />} onClick={() => state().reorderSelected('front')} />
+          <BigButton label="ไปหลังสุด" icon={<ChevronsDown aria-hidden className="size-4.5" />} onClick={() => state().reorderSelected('back')} />
         </div>
       </Section>
       <Section title={selected.length > 1 ? 'จัดตำแหน่งเทียบกัน' : 'จัดตำแหน่งเทียบหน้า'}>
         <div className="grid grid-cols-2 gap-1">
-          <BigButton disabled={allLocked} label="บน" icon={<AlignStartHorizontal aria-hidden className="size-5" />} onClick={() => state().alignSelected('top')} />
-          <BigButton disabled={allLocked} label="ซ้าย" icon={<AlignStartVertical aria-hidden className="size-5" />} onClick={() => state().alignSelected('left')} />
-          <BigButton disabled={allLocked} label="กลาง" icon={<AlignCenterHorizontal aria-hidden className="size-5" />} onClick={() => state().alignSelected('middle')} />
-          <BigButton disabled={allLocked} label="ตรงกลาง" icon={<AlignCenterVertical aria-hidden className="size-5" />} onClick={() => state().alignSelected('center')} />
-          <BigButton disabled={allLocked} label="ล่าง" icon={<AlignEndHorizontal aria-hidden className="size-5" />} onClick={() => state().alignSelected('bottom')} />
-          <BigButton disabled={allLocked} label="ขวา" icon={<AlignEndVertical aria-hidden className="size-5" />} onClick={() => state().alignSelected('right')} />
+          <BigButton disabled={allLocked} label="บน" icon={<AlignStartHorizontal aria-hidden className="size-4.5" />} onClick={() => state().alignSelected('top')} />
+          <BigButton disabled={allLocked} label="ซ้าย" icon={<AlignStartVertical aria-hidden className="size-4.5" />} onClick={() => state().alignSelected('left')} />
+          <BigButton disabled={allLocked} label="กลาง" icon={<AlignCenterHorizontal aria-hidden className="size-4.5" />} onClick={() => state().alignSelected('middle')} />
+          <BigButton disabled={allLocked} label="ตรงกลาง" icon={<AlignCenterVertical aria-hidden className="size-4.5" />} onClick={() => state().alignSelected('center')} />
+          <BigButton disabled={allLocked} label="ล่าง" icon={<AlignEndHorizontal aria-hidden className="size-4.5" />} onClick={() => state().alignSelected('bottom')} />
+          <BigButton disabled={allLocked} label="ขวา" icon={<AlignEndVertical aria-hidden className="size-4.5" />} onClick={() => state().alignSelected('right')} />
         </div>
       </Section>
       {selected.length >= 3 && (
         <Section title="ระยะห่าง">
           <div className="grid grid-cols-2 gap-1">
-            <BigButton label="กระจายแนวนอน" icon={<AlignHorizontalDistributeCenter aria-hidden className="size-5" />} onClick={() => state().distributeSelected('horizontal')} />
-            <BigButton label="กระจายแนวตั้ง" icon={<AlignVerticalDistributeCenter aria-hidden className="size-5" />} onClick={() => state().distributeSelected('vertical')} />
+            <BigButton label="กระจายแนวนอน" icon={<AlignHorizontalDistributeCenter aria-hidden className="size-4.5" />} onClick={() => state().distributeSelected('horizontal')} />
+            <BigButton label="กระจายแนวตั้ง" icon={<AlignVerticalDistributeCenter aria-hidden className="size-4.5" />} onClick={() => state().distributeSelected('vertical')} />
           </div>
         </Section>
       )}
@@ -147,7 +147,7 @@ function Advanced({ el }: { el: CanvasElement }) {
           }
         />
         <NumberBox label="สูง" value={el.height} disabled={textLike} onChange={(height) => patch(ids, keepRatio ? { height, width: height * ratio } : { height })} />
-        <label className="col-span-2 flex min-h-11 items-center gap-2 text-cv-caption text-ink">
+        <label className="col-span-2 flex min-h-tap items-center gap-2 text-cv-caption text-ink">
           <input type="checkbox" checked={keepRatio} disabled={textLike} onChange={(e) => setKeepRatio(e.target.checked)} className="size-5 accent-primary" />
           ล็อกสัดส่วน
         </label>
@@ -178,7 +178,7 @@ function NumberBox({ label, value, onChange, disabled, min = -100000, max = 1000
           setDraft(null);
         }}
         onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
-        className="min-h-11 rounded-xl border border-line-strong bg-surface px-3 text-cv-body text-ink tabular-nums focus:border-primary focus:outline-none disabled:opacity-50"
+        className="min-h-tap rounded-lg border border-line-strong bg-surface px-3 text-cv-body text-ink tabular-nums focus:border-primary focus:outline-none disabled:opacity-50"
       />
     </label>
   );
@@ -212,7 +212,7 @@ export function LayersList() {
 
   return (
     <div className="flex flex-col gap-3">
-      <div role="radiogroup" aria-label="ขอบเขตเลเยอร์" className="grid grid-cols-2 rounded-xl bg-surface-muted p-1">
+      <div role="radiogroup" aria-label="ขอบเขตเลเยอร์" className="grid grid-cols-2 rounded-lg bg-surface-muted p-1">
         {(
           [
             ['all', 'ทั้งหมด'],
@@ -226,7 +226,7 @@ export function LayersList() {
             aria-checked={scope === key}
             disabled={key === 'overlap' && selection.length === 0}
             onClick={() => setScope(key)}
-            className={cx('min-h-10 rounded-lg text-cv-caption font-medium disabled:opacity-40', scope === key ? 'bg-surface text-ink shadow-cv-sm' : 'text-body')}
+            className={cx('min-h-tap rounded-lg text-cv-caption font-medium disabled:opacity-40', scope === key ? 'bg-surface text-ink shadow-cv-sm' : 'text-body')}
           >
             {label}
           </button>
@@ -248,14 +248,14 @@ export function LayersList() {
                 if (dragging && dragging !== el.id) state().moveLayer(dragging, index);
                 setDragging(null);
               }}
-              className={cx('flex items-center gap-1 rounded-xl border-2 bg-surface-muted pr-1', active ? 'border-primary' : 'border-transparent')}
+              className={cx('flex items-center gap-1 rounded-lg border-2 bg-surface-muted pr-1', active ? 'border-primary' : 'border-transparent')}
             >
               <GripVertical aria-hidden className="ml-1 size-4 shrink-0 cursor-grab text-muted" />
               <button
                 type="button"
                 onClick={(event) => state().select(event.shiftKey ? [...selection, el.id] : [el.id])}
                 aria-pressed={active}
-                className={cx('flex min-h-12 min-w-0 flex-1 items-center gap-2 truncate text-left text-cv-caption', el.hidden ? 'text-muted line-through' : 'text-ink')}
+                className={cx('flex min-h-tap min-w-0 flex-1 items-center gap-2 truncate text-left text-cv-caption', el.hidden ? 'text-muted line-through' : 'text-ink')}
               >
                 {TYPE_ICON[el.type]}
                 <span className="truncate">{layerLabel(el)}</span>
@@ -281,7 +281,7 @@ export function LayersList() {
           );
         })}
         {scope === 'all' && (
-          <li className="flex min-h-12 items-center gap-2 rounded-xl bg-surface-muted px-3 text-cv-caption text-ink">
+          <li className="flex min-h-tap items-center gap-2 rounded-lg bg-surface-muted px-3 text-cv-caption text-ink">
             <span aria-hidden className={cx('size-6 rounded border border-line-strong', !background && 'cv-checker')} style={background ? { background } : undefined} />
             พื้นหลัง
             <button type="button" onClick={() => useEditorUi.getState().openColor('background')} className="ml-auto min-h-9 rounded-lg px-2 font-medium text-primary hover:bg-surface">
@@ -392,14 +392,14 @@ function TextEffects({ els }: { els: TextElement[] }) {
               selected={(effect?.kind ?? null) === item.kind}
               onClick={() => patch(ids, { effect: item.kind ? { kind: item.kind, ...EFFECT_DEFAULTS[item.kind] } : null })}
             >
-              <span className="text-cv-h2 font-bold text-ink" style={item.preview}>
+              <span className="text-cv-h2 font-semibold text-ink" style={item.preview}>
                 Ag
               </span>
             </PresetTile>
           ))}
         </div>
         {effect && (
-          <div className="mt-4 flex flex-col gap-4 rounded-2xl border border-line p-4">
+          <div className="mt-4 flex flex-col gap-4 rounded-xl border border-line p-4">
             {EFFECT_FIELDS[effect.kind].map((field) => (
               <RangeField
                 key={field.key}
@@ -411,7 +411,7 @@ function TextEffects({ els }: { els: TextElement[] }) {
               />
             ))}
             {COLORED_EFFECTS.has(effect.kind) && (
-              <button type="button" onClick={() => useEditorUi.getState().openColor('effect')} className="flex min-h-11 items-center gap-3 rounded-xl border border-line-strong px-3 text-cv-caption text-ink hover:bg-surface-muted">
+              <button type="button" onClick={() => useEditorUi.getState().openColor('effect')} className="flex min-h-tap items-center gap-3 rounded-lg border border-line-strong px-3 text-cv-caption text-ink hover:bg-surface-muted">
                 <span aria-hidden className="size-6 rounded-full border border-line-strong" style={{ background: effect.color }} />
                 สีของเอฟเฟกต์
               </button>
@@ -422,12 +422,12 @@ function TextEffects({ els }: { els: TextElement[] }) {
       <Section title="รูปทรง">
         <div className="grid grid-cols-3 gap-3">
           <PresetTile label="ไม่มี" selected={!el.curve} onClick={() => patch(ids, { curve: 0 })}>
-            <span className="text-cv-h3 font-bold text-ink">abcd</span>
+            <span className="text-cv-h3 font-semibold text-ink">abcd</span>
           </PresetTile>
           <PresetTile label="เส้นโค้ง" selected={Boolean(el.curve)} onClick={() => patch(ids, { curve: el.curve || 50 })}>
             <svg aria-hidden viewBox="0 0 60 40" className="w-14">
               <path id="curve-preview" d="M6 32 Q30 2 54 32" fill="none" />
-              <text className="fill-ink text-cv-caption font-bold">
+              <text className="fill-ink text-cv-caption font-semibold">
                 <textPath href="#curve-preview" startOffset="50%" textAnchor="middle">
                   abcd
                 </textPath>
@@ -477,7 +477,7 @@ export function ShadowControls({ els }: { els: CanvasElement[] }) {
           <PresetTile key={preset.key} label={preset.label} selected={preset.key === 'none' ? !shadow : false} onClick={() => patch(ids, (e) => ({ shadow: preset.make(Math.max(e.width, e.height)) }))}>
             <span
               aria-hidden
-              className="block size-10 rounded-lg bg-pastel-lilac"
+              className="block size-10 rounded-lg bg-surface-muted"
               style={(() => {
                 const s = preset.make(100);
 
@@ -488,7 +488,7 @@ export function ShadowControls({ els }: { els: CanvasElement[] }) {
         ))}
       </div>
       {shadow && (
-        <div className="mt-4 flex flex-col gap-4 rounded-2xl border border-line p-4">
+        <div className="mt-4 flex flex-col gap-4 rounded-xl border border-line p-4">
           <RangeField label="ระยะ" value={Math.round((distance / maxDistance) * 100)} min={0} max={100} onChange={(v) => setPolar((v / 100) * maxDistance, direction)} />
           <RangeField label="ทิศทาง" value={direction} min={-180} max={180} onChange={(v) => setPolar(distance, v)} />
           <RangeField label="เบลอ" value={Math.round((shadow.blur / Math.max(10, size * 0.3)) * 100)} min={0} max={100} onChange={(v) => patch(ids, { shadow: { ...shadow, blur: (v / 100) * Math.max(10, size * 0.3) } })} />
@@ -499,7 +499,7 @@ export function ShadowControls({ els }: { els: CanvasElement[] }) {
             max={100}
             onChange={(v) => patch(ids, { shadow: { ...shadow, color: shadow.color.replace(/\s*\/\s*[\d.]+\)$/, ')').replace(/\)$/, ` / ${v / 100})`) } })}
           />
-          <button type="button" onClick={() => useEditorUi.getState().openColor('shadow')} className="flex min-h-11 items-center gap-3 rounded-xl border border-line-strong px-3 text-cv-caption text-ink hover:bg-surface-muted">
+          <button type="button" onClick={() => useEditorUi.getState().openColor('shadow')} className="flex min-h-tap items-center gap-3 rounded-lg border border-line-strong px-3 text-cv-caption text-ink hover:bg-surface-muted">
             <span aria-hidden className="size-6 rounded-full border border-line-strong" style={{ background: shadow.color }} />
             สีเงา
           </button>
@@ -681,21 +681,21 @@ export function ColorPanel({ target: forced, embedded = false }: { target?: Colo
       {!embedded && <PanelHeader title={forced === 'background' ? 'แบ็กกราวด์' : TARGET_TITLE[target]} onClose={close} />}
       <div className="shrink-0 px-4 pb-2">
         <div className="relative">
-          <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-ink" />
+          <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4.5 -translate-y-1/2 text-ink" />
           <label htmlFor="color-search" className="sr-only">ค้นหาสี</label>
           <input
             id="color-search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={`ลองค้นหาว่า "สีน้ำเงิน" หรือรหัสสี ${HEX_EXAMPLE}`}
-            className="min-h-12 w-full rounded-xl border border-line-strong bg-surface pr-3 pl-10 text-cv-body text-ink placeholder:text-muted focus:border-primary focus:outline-none"
+            className="min-h-tap w-full rounded-lg border border-line-strong bg-surface pr-3 pl-10 text-cv-body text-ink placeholder:text-muted focus:border-primary focus:outline-none"
           />
         </div>
       </div>
       <Scroll>
         {target !== 'background' && selected.length === 0 && <p className="mb-4 text-cv-caption text-muted">เลือกชิ้นงานบนผืนผ้าใบก่อน แล้วเลือกสีที่นี่</p>}
         {changed && occurrences > 0 && (
-          <div className="mb-5 flex flex-wrap items-center gap-2 rounded-2xl bg-primary-soft p-3 text-cv-caption text-ink">
+          <div className="mb-5 flex flex-wrap items-center gap-2 rounded-xl bg-primary-soft p-3 text-cv-caption text-ink">
             <span aria-hidden className="size-5 rounded-full border border-line-strong" style={{ background: changed.from }} />→
             <span aria-hidden className="size-5 rounded-full border border-line-strong" style={{ background: changed.to }} />
             <span className="flex-1">ยังมีสีเดิมอีก {occurrences} จุด</span>
@@ -742,7 +742,7 @@ export function ColorPanel({ target: forced, embedded = false }: { target?: Colo
                     onClick={() => void pickScreenColor().then((c) => c && choose(c))}
                     className="inline-flex size-10 items-center justify-center rounded-full border border-line-strong text-ink hover:bg-primary-soft"
                   >
-                    <Pipette aria-hidden className="size-5" />
+                    <Pipette aria-hidden className="size-4.5" />
                   </button>
                 )}
                 {usedColors.map((c) => (
@@ -750,7 +750,7 @@ export function ColorPanel({ target: forced, embedded = false }: { target?: Colo
                 ))}
               </div>
               {custom && (
-                <div className="mt-4 rounded-2xl border border-line p-3">
+                <div className="mt-4 rounded-xl border border-line p-3">
                   <ColorPicker value={value && !isGradient(value) ? value : 'rgb(0 0 0)'} onChange={choose} />
                 </div>
               )}
@@ -812,8 +812,8 @@ function GradientEditor({ value, onChange }: { value: string; onChange: (paint: 
   const stops = [parsed.stops[0], parsed.stops[parsed.stops.length - 1]];
 
   return (
-    <div className="mb-4 flex flex-col gap-3 rounded-2xl border border-line p-3">
-      <span aria-hidden className="h-10 rounded-xl border border-line" style={{ background: value }} />
+    <div className="mb-4 flex flex-col gap-3 rounded-xl border border-line p-3">
+      <span aria-hidden className="h-10 rounded-lg border border-line" style={{ background: value }} />
       <div className="flex items-center gap-2">
         {stops.map((stop, i) => (
           <button
@@ -826,7 +826,7 @@ function GradientEditor({ value, onChange }: { value: string; onChange: (paint: 
             style={{ background: stop.color }}
           />
         ))}
-        <div role="radiogroup" aria-label="ชนิดกราเดียนต์" className="ml-auto flex rounded-xl bg-surface-muted p-1">
+        <div role="radiogroup" aria-label="ชนิดกราเดียนต์" className="ml-auto flex rounded-lg bg-surface-muted p-1">
           {(
             [
               ['linear', 'เส้นตรง'],

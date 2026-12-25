@@ -156,6 +156,9 @@ function pageCountOf(document: Record<string, unknown>): number {
   return Array.isArray(document.pages) ? document.pages.length : 1;
 }
 
+/// ภาพหน้าแรกของเทมเพลตตั้งต้น วาดไว้ล่วงหน้าด้วย render.ts ของตัวแก้ไข (แก้เทมเพลตแล้วต้องวาดใหม่)
+export const templatePreview = (id: string) => `/library/templates/${id}.webp`;
+
 function toTemplateSummary(t: BuiltinTemplate, starred: ReadonlySet<string>): TemplateSummary {
   return {
     id: t.id,
@@ -165,7 +168,7 @@ function toTemplateSummary(t: BuiltinTemplate, starred: ReadonlySet<string>): Te
     category: t.category,
     width: t.width,
     height: t.height,
-    thumbnail: null,
+    thumbnail: templatePreview(t.id),
     usageCount: 0,
     isBuiltIn: true,
     isMine: false,
@@ -203,7 +206,6 @@ const DEFAULT_PREFERENCES: Preference = {
   largeText: false,
   notifyTemplateUsed: false,
   notifyTrash: false,
-  theme: "SYSTEM",
   updatedAt: BUILTIN_CREATED_AT,
 };
 
@@ -643,7 +645,6 @@ const ROUTES: Route[] = [
   ["GET", /^\/assets$/, listAssets],
   ["PATCH", /^\/assets\/([^/]+)$/, updateAsset],
   ["DELETE", /^\/assets\/([^/]+)$/, deleteAsset],
-  ["GET", /^\/asset-folders$/, ok([])],
   ["GET", /^\/templates$/, listTemplates],
   ["GET", /^\/templates\/([^/]+)$/, getTemplate],
   [

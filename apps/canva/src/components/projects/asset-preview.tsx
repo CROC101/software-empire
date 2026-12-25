@@ -13,7 +13,7 @@ export function AssetPreview({ asset, className, alt = '', iconClassName = 'size
 
   if (asset.mimeType.startsWith('audio/')) {
     return (
-      <span role={alt ? 'img' : undefined} aria-label={alt || undefined} aria-hidden={alt ? undefined : true} className="flex size-full items-center justify-center bg-linear-to-br from-type-red to-type-pink text-on-inverse">
+      <span role={alt ? 'img' : undefined} aria-label={alt || undefined} aria-hidden={alt ? undefined : true} className="flex size-full items-center justify-center bg-linear-to-br from-tone-2 to-tone-3 text-on-inverse">
         <Music aria-hidden className={iconClassName} />
       </span>
     );
@@ -21,7 +21,7 @@ export function AssetPreview({ asset, className, alt = '', iconClassName = 'size
 
   if (asset.mimeType.startsWith('font/')) {
     return (
-      <span role={alt ? 'img' : undefined} aria-label={alt || undefined} aria-hidden={alt ? undefined : true} className="flex size-full items-center justify-center bg-linear-to-br from-type-indigo to-type-purple text-on-inverse">
+      <span role={alt ? 'img' : undefined} aria-label={alt || undefined} aria-hidden={alt ? undefined : true} className="flex size-full items-center justify-center bg-linear-to-br from-tone-2 to-tone-1 text-on-inverse">
         <Type aria-hidden className={iconClassName} />
       </span>
     );

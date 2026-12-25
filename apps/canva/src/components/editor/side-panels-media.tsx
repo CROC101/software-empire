@@ -145,7 +145,7 @@ export function FontPanel() {
         disabled={ids.length === 0}
         onClick={() => void applyFont(font.id)}
         aria-pressed={font.id === current}
-        className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left hover:bg-surface-muted disabled:opacity-50"
+        className="flex min-h-tap w-full items-center gap-3 rounded-lg px-3 text-left hover:bg-surface-muted disabled:opacity-50"
       >
         <FontName id={font.id} label={font.label} className="flex-1 truncate text-cv-body text-ink" />
         {font.uploaded ? (
@@ -153,7 +153,7 @@ export function FontPanel() {
         ) : (
           (font.script ?? 'th') === 'en' && <span className="text-cv-caption text-muted">อังกฤษ</span>
         )}
-        {font.id === current && <Check aria-hidden className="size-5 text-ink" />}
+        {font.id === current && <Check aria-hidden className="size-4.5 text-ink" />}
       </button>
     </li>
   );
@@ -174,14 +174,14 @@ export function FontPanel() {
         <>
           <div className="shrink-0 px-4 pt-3">
             <div className="relative">
-              <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-ink" />
+              <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4.5 -translate-y-1/2 text-ink" />
               <label htmlFor="font-panel-search" className="sr-only">ค้นหาฟอนต์</label>
               <input
                 id="font-panel-search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder='ลองค้นหาว่า "ลายมือ" หรือ "Sarabun"'
-                className="min-h-12 w-full rounded-xl border border-line-strong bg-surface pr-3 pl-10 text-cv-body text-ink placeholder:text-muted focus:border-primary focus:outline-none"
+                className="min-h-tap w-full rounded-lg border border-line-strong bg-surface pr-3 pl-10 text-cv-body text-ink placeholder:text-muted focus:border-primary focus:outline-none"
               />
             </div>
             <div className="cv-scroll-x mt-3 flex gap-2 overflow-x-auto pb-1">
@@ -190,7 +190,7 @@ export function FontPanel() {
                 aria-pressed={popular}
                 onClick={() => setPopular((v) => !v)}
                 className={cx(
-                  'min-h-10 shrink-0 rounded-xl border px-3 text-cv-caption font-semibold',
+                  'min-h-tap shrink-0 rounded-lg border px-3 text-cv-caption font-semibold',
                   popular ? 'border-primary bg-primary-soft text-primary' : 'border-line-strong text-ink hover:bg-surface-muted',
                 )}
               >
@@ -208,7 +208,7 @@ export function FontPanel() {
                   aria-pressed={script === key}
                   onClick={() => setScript(script === key ? 'all' : key)}
                   className={cx(
-                    'min-h-10 shrink-0 rounded-xl border px-3 text-cv-caption font-semibold',
+                    'min-h-tap shrink-0 rounded-lg border px-3 text-cv-caption font-semibold',
                     script === key ? 'border-primary bg-primary-soft text-primary' : 'border-line-strong text-ink hover:bg-surface-muted',
                   )}
                 >
@@ -223,7 +223,7 @@ export function FontPanel() {
                   aria-pressed={style === c.key}
                   onClick={() => setStyle(c.key)}
                   className={cx(
-                    'min-h-10 shrink-0 rounded-xl border px-3 text-cv-caption font-semibold',
+                    'min-h-tap shrink-0 rounded-lg border px-3 text-cv-caption font-semibold',
                     style === c.key ? 'border-primary bg-primary-soft text-primary' : 'border-line-strong text-ink hover:bg-surface-muted',
                   )}
                 >
@@ -237,11 +237,11 @@ export function FontPanel() {
             {!term && !popular && style === 'all' && script === 'all' && <MyFontsSection current={current} canApply={ids.length > 0} onApply={(id) => void applyFont(id)} />}
             {!term && !popular && style === 'all' && script === 'all' && inDoc.length > 0 && (
               <>
-                <h3 className="px-2 pt-2 pb-1 text-cv-caption font-bold text-ink">ฟอนต์ในเอกสาร</h3>
+                <h3 className="px-2 pt-2 pb-1 text-cv-caption font-semibold text-ink">ฟอนต์ในเอกสาร</h3>
                 <ul>{inDoc.map(fontRow)}</ul>
               </>
             )}
-            <h3 className="px-2 pt-3 pb-1 text-cv-caption font-bold text-ink">{popular ? 'ฟอนต์ยอดนิยม' : 'ฟอนต์ทั้งหมด'} <span className="font-normal text-muted">· {fonts.length} แบบ</span></h3>
+            <h3 className="px-2 pt-3 pb-1 text-cv-caption font-semibold text-ink">{popular ? 'ฟอนต์ยอดนิยม' : 'ฟอนต์ทั้งหมด'} <span className="font-normal text-muted">· {fonts.length} แบบ</span></h3>
             {fonts.length === 0 ? <p className="px-2 text-cv-caption text-muted">ไม่พบฟอนต์ที่ค้นหา</p> : <ul>{fonts.map(fontRow)}</ul>}
             <p className="px-2 pt-4 text-cv-caption text-muted">ฟอนต์ในคลังทั้งหมดเป็นสัญญาอนุญาต OFL หรือ Apache 2.0 เก็บในระบบของคณะ ใช้ได้ฟรีทั้งงานส่วนตัวและงานเผยแพร่ · ฟอนต์ที่อัปโหลดเองเป็นความรับผิดชอบของผู้อัปโหลด</p>
           </div>
@@ -256,7 +256,7 @@ export function FontPanel() {
                   type="button"
                   disabled={ids.length === 0}
                   onClick={() => patch(ids, { fontSize: Math.max(10, Math.round(Math.min(width, height) * role.scale)), fontWeight: role.weight })}
-                  className="w-full rounded-2xl border border-line-strong px-4 py-3 text-left text-ink hover:bg-surface-muted disabled:opacity-50"
+                  className="w-full rounded-xl border border-line-strong px-4 py-3 text-left text-ink hover:bg-surface-muted disabled:opacity-50"
                   style={{ fontFamily: cssFamily(current ?? 'Noto Sans Thai'), fontWeight: role.weight, fontSize: `${Math.round(role.scale * 360)}px`, lineHeight: 1.3 }}
                 >
                   {role.label}
@@ -264,7 +264,7 @@ export function FontPanel() {
               </li>
             ))}
           </ul>
-          <h3 className="mt-6 mb-3 text-cv-body font-bold text-ink">ชุดฟอนต์</h3>
+          <h3 className="mt-6 mb-3 text-cv-body font-semibold text-ink">ชุดฟอนต์</h3>
           <ul className="grid grid-cols-2 gap-2">
             {FONT_SETS.map((set) => {
               const line = set.lines[0];
@@ -279,7 +279,7 @@ export function FontPanel() {
                         patch(ids, { fontFamily: line.font, fontWeight: line.weight, color: line.color, italic: Boolean(line.italic) });
                       });
                     }}
-                    className="flex aspect-video w-full items-center justify-center overflow-hidden rounded-2xl bg-surface-muted p-2 hover:bg-primary-soft disabled:opacity-50"
+                    className="flex aspect-video w-full items-center justify-center overflow-hidden rounded-xl bg-surface-muted p-2 hover:bg-primary-soft disabled:opacity-50"
                   >
                     <span style={{ fontFamily: cssFamily(line.font), fontWeight: line.weight, color: line.color, fontSize: '22px', lineHeight: 1.1 }} className="truncate">
                       {set.label}
@@ -410,7 +410,7 @@ function SelectiveColor({ el, colors, apply }: { el: ImageLike; colors: string[]
 
   return (
     <section className="mb-6 flex flex-col gap-3">
-      <h3 className="text-cv-body font-bold text-ink">แก้ไขสี</h3>
+      <h3 className="text-cv-body font-semibold text-ink">แก้ไขสี</h3>
       <div className="flex flex-wrap gap-2">
         {colors.map((color) => {
           const edited = edits.some((e) => e.color === color && (e.hue || e.saturation || e.lightness));
@@ -432,7 +432,7 @@ function SelectiveColor({ el, colors, apply }: { el: ImageLike; colors: string[]
         })}
       </div>
       {current ? (
-        <div className="flex flex-col gap-4 rounded-xl bg-surface-muted p-3">
+        <div className="flex flex-col gap-4 rounded-lg bg-surface-muted p-3">
           <RangeField label="สี" value={current.hue} min={-100} max={100} trackClassName="cv-track-hue" onChange={(v) => set('hue', v)} />
           <RangeField label="ความอิ่มตัวของสี" value={current.saturation} min={-100} max={100} trackClassName="cv-track-sat" onChange={(v) => set('saturation', v)} />
           <RangeField label="ความสว่าง" value={current.lightness} min={-100} max={100} onChange={(v) => set('lightness', v)} />
@@ -485,7 +485,7 @@ export function ImageEditPanel() {
           {ADJUST_GROUPS.map((group) => (
             <Fragment key={group.title}>
               <section className="mb-6 flex flex-col gap-4">
-                <h3 className="text-cv-body font-bold text-ink">{group.title}</h3>
+                <h3 className="text-cv-body font-semibold text-ink">{group.title}</h3>
                 {group.fields.map((field) => (
                   <RangeField
                     key={field.key}
@@ -503,7 +503,7 @@ export function ImageEditPanel() {
           ))}
         </div>
         <div className="shrink-0 border-t border-line p-3">
-          <button type="button" onClick={() => apply({ adjust: null, colorEdits: null })} className="min-h-11 w-full rounded-xl border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface-muted">
+          <button type="button" onClick={() => apply({ adjust: null, colorEdits: null })} className="min-h-tap w-full rounded-lg border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface-muted">
             รีเซ็ตการปรับค่า
           </button>
         </div>
@@ -537,7 +537,7 @@ export function ImageEditPanel() {
           <div className="mb-5 grid grid-cols-3 gap-3">{filterThumb(null)}</div>
           {FILTER_GROUPS.map((group) => (
             <section key={group.key} className="mb-5">
-              <h3 className="mb-3 text-cv-body font-bold text-ink">{group.label}</h3>
+              <h3 className="mb-3 text-cv-body font-semibold text-ink">{group.label}</h3>
               <div className="grid grid-cols-3 gap-3">{FILTER_PRESETS.filter((f) => f.group === group.key).map(filterThumb)}</div>
             </section>
           ))}
@@ -563,19 +563,19 @@ export function ImageEditPanel() {
               key={key}
               type="button"
               onClick={() => setView(key)}
-              className="flex min-h-14 w-full items-center gap-3 rounded-2xl border border-line-strong px-4 text-left text-cv-body text-ink hover:bg-surface-muted"
+              className="flex min-h-14 w-full items-center gap-3 rounded-xl border border-line-strong px-4 text-left text-cv-body text-ink hover:bg-surface-muted"
             >
-              <Icon aria-hidden className="size-5" />
+              <Icon aria-hidden className="size-4.5" />
               <span className="flex-1 font-semibold">{label}</span>
               <span className="text-cv-caption text-muted">{hint}</span>
-              <ChevronRight aria-hidden className="size-5" />
+              <ChevronRight aria-hidden className="size-4.5" />
             </button>
           ))}
         </div>
         <StyleStrip image={el} apply={apply} owner={ownerSize} onSeeAll={() => setView('styles')} />
         <section className="mb-6">
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-cv-body font-bold text-ink">ฟิลเตอร์</h3>
+            <h3 className="text-cv-body font-semibold text-ink">ฟิลเตอร์</h3>
             <button type="button" onClick={() => setView('filters')} className="min-h-9 px-2 text-cv-caption font-semibold text-ink hover:underline">
               ดูทั้งหมด
             </button>
@@ -589,12 +589,12 @@ export function ImageEditPanel() {
         </section>
         {standalone && <LayerStyleControls el={standalone} apply={apply} />}
         <section className="mb-6">
-          <h3 className="mb-3 text-cv-body font-bold text-ink">เงา</h3>
+          <h3 className="mb-3 text-cv-body font-semibold text-ink">เงา</h3>
           <ShadowControls els={[target.owner]} />
         </section>
         {colors.length > 0 && (
           <section>
-            <h3 className="mb-1 text-cv-body font-bold text-ink">สีในรูป</h3>
+            <h3 className="mb-1 text-cv-body font-semibold text-ink">สีในรูป</h3>
             <p className="mb-3 text-cv-caption text-muted">กดสีเพื่อใช้เป็นพื้นหลังหน้า</p>
             <div className="flex flex-wrap gap-2">
               {colors.map((c) => (
@@ -617,7 +617,7 @@ export function ImageEditPanel() {
           type="button"
           disabled={!canReset(el)}
           onClick={() => apply(resetAllValues(standalone !== null))}
-          className="min-h-11 w-full rounded-xl border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface-muted disabled:opacity-50"
+          className="min-h-tap w-full rounded-lg border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface-muted disabled:opacity-50"
         >
           รีเซ็ตทั้งหมด
         </button>
@@ -721,7 +721,7 @@ export function CropPanel() {
     <div className="flex min-h-0 flex-1 flex-col">
       <PanelHeader title="ครอปภาพ" onClose={close} />
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-2 pb-6">
-        <h3 className="mb-3 text-cv-body font-bold text-ink">อัตราส่วนภาพ</h3>
+        <h3 className="mb-3 text-cv-body font-semibold text-ink">อัตราส่วนภาพ</h3>
         <div className="mb-6 grid grid-cols-4 gap-2">
           {RATIOS.map((r) => (
             <button
@@ -735,7 +735,7 @@ export function CropPanel() {
                 if (r.key !== 'free') applyRatio(r.key, 1, { x: 0.5, y: 0.5 });
               }}
               className={cx(
-                'flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border-2 text-cv-caption text-ink',
+                'flex min-h-16 flex-col items-center justify-center gap-1 rounded-lg border-2 text-cv-caption text-ink',
                 mode === r.key ? 'border-primary bg-primary-soft' : 'border-line hover:border-line-strong',
               )}
             >
@@ -802,11 +802,11 @@ export function CropPanel() {
             if (initial) patch([el.id], initial);
             close();
           }}
-          className="min-h-11 rounded-xl border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface-muted"
+          className="min-h-tap rounded-lg border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface-muted"
         >
           ยกเลิก
         </button>
-        <button type="button" onClick={close} className="min-h-11 rounded-xl bg-primary text-cv-caption font-semibold text-on-inverse hover:bg-primary-hover">
+        <button type="button" onClick={close} className="min-h-tap rounded-lg bg-primary text-cv-caption font-semibold text-on-inverse hover:bg-primary-hover">
           เสร็จแล้ว
         </button>
       </div>
@@ -889,9 +889,9 @@ export function ReplacePanel() {
           type="button"
           disabled={(!el && !holder) || upload.isPending}
           onClick={() => input.current?.click()}
-          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-cv-body font-semibold text-on-inverse hover:bg-primary-hover disabled:opacity-50"
+          className="inline-flex min-h-tap w-full items-center justify-center gap-2 rounded-lg bg-primary text-cv-body font-semibold text-on-inverse hover:bg-primary-hover disabled:opacity-50"
         >
-          <Upload aria-hidden className="size-5" /> {upload.isPending ? 'กำลังอัปโหลด…' : 'อัปโหลดรูปใหม่'}
+          <Upload aria-hidden className="size-4.5" /> {upload.isPending ? 'กำลังอัปโหลด…' : 'อัปโหลดรูปใหม่'}
         </button>
         <p className="mt-2 text-cv-caption text-muted">หรือกดรูปที่เคยอัปโหลดไว้ · ตำแหน่ง ความกว้าง และเอฟเฟกต์ของรูปเดิมยังอยู่</p>
       </div>
@@ -908,7 +908,7 @@ export function ReplacePanel() {
           <ul className="columns-2 gap-2">
             {assets.data!.items.map((asset) => (
               <li key={asset.id} className="mb-2 break-inside-avoid">
-                <button type="button" onClick={() => replace(asset)} aria-label={`ใช้ ${asset.fileName} แทน`} className="cv-checker block w-full overflow-hidden rounded-xl border border-line hover:shadow-cv-md">
+                <button type="button" onClick={() => replace(asset)} aria-label={`ใช้ ${asset.fileName} แทน`} className="cv-checker block w-full overflow-hidden rounded-lg border border-line hover:shadow-cv-md">
                   
                   <img src={asset.contentUrl} alt="" className="block w-full" loading="lazy" />
                 </button>

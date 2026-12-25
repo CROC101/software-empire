@@ -38,6 +38,53 @@ describe("editor store: หน้า", () => {
     expect([s().width, s().height]).toEqual([1920, 1080]);
   });
 
+  it("เลิกทำแล้วไปหน้าที่เปลี่ยน และชิ้นที่ยังอยู่ยังถูกเลือก", () => {
+    const s = useEditor.getState;
+
+    s().addElements([createShape({ width: 1920, height: 1080 }, "rect")]);
+
+    const id = s().selection[0];
+
+    s().updateElements([id], () => ({ x: 5 }));
+    s().undo();
+    expect(s().selection).toEqual([id]);
+
+    s().redo();
+    s().addPage();
+    s().setPageIndex(0);
+    s().addPage();
+    s().setPageIndex(2);
+    s().updatePage(0, { name: "ปก" });
+    s().undo();
+    expect(s().pageIndex).toBe(0);
+
+    // ลบหน้าก่อนหน้าแล้วเลิกทำ เห็นหน้าที่กลับมา
+    s().setPageIndex(2);
+    s().deletePages([1]);
+    expect(s().pageIndex).toBe(1);
+    s().undo();
+    expect([s().pageIndex, s().doc.pages.length]).toEqual([1, 3]);
+  });
+
+  it("เปลี่ยนขนาดงานแล้วเลิกทำได้ ทั้งแบบย่อขยายชิ้นงานและไม่", () => {
+    const s = useEditor.getState;
+
+    s().addElements([createShape({ width: 1920, height: 1080 }, "rect")]);
+
+    const { x } = s().doc.pages[0].elements[0];
+
+    s().resizeDesign(960, 540, true);
+    s().resize(800, 800);
+    expect([s().width, s().baseHeight]).toEqual([800, 800]);
+    s().undo();
+    expect([s().width, s().baseHeight]).toEqual([960, 540]);
+    s().undo();
+    expect([s().width, s().baseHeight, s().doc.pages[0].elements[0].x]).toEqual([1920, 1080, x]);
+    s().redo();
+    s().redo();
+    expect([s().width, s().baseHeight]).toEqual([800, 800]);
+  });
+
   it("คัดลอก/วางหน้า ได้หน้าใหม่ id ใหม่ · ลบหลายหน้าเหลืออย่างน้อยหนึ่งหน้า", () => {
     const s = useEditor.getState;
 

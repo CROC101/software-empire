@@ -162,6 +162,9 @@ export interface EditorState extends EditorMeta {
 
 let gestureSnapshot: DesignDocument | null = null;
 
+/// ขนาดของงานอยู่นอก doc จำคู่กับ doc ก่อนและหลังเปลี่ยนขนาดไว้ เลิกทำแล้วขนาดกลับมาด้วย
+const baseSizes = new WeakMap<DesignDocument, { width: number; height: number }>();
+
 /// แก้เนื้องานได้หรือไม่: ต้องเป็นเจ้าของหรือลิงก์แก้ไขได้ และอยู่ในโหมด "การแก้ไข"
 export function canEditDoc(state: Pick<EditorState, "access" | "viewMode">): boolean {
   return (state.access === "OWNER" || state.access === "EDIT") && state.viewMode === "edit";
@@ -211,6 +214,31 @@ export const useEditor = create<EditorState>((set, get) => {
     const page = doc.pages[Math.min(pageIndex, doc.pages.length - 1)];
 
     return pageSizeOf(page, { width: state.baseWidth, height: state.baseHeight });
+  }
+
+  /// เลิกทำ/ทำซ้ำ: อยู่หน้าเดิมถ้าหน้านั้นเปลี่ยน ไม่อย่างนั้นไปหน้าที่เปลี่ยน ให้เห็นว่าอะไรกลับมา · ชิ้นที่ยังอยู่ยังถูกเลือก
+  function travelTo(state: EditorState, doc: DesignDocument) {
+    const before = new Set(state.doc.pages);
+    const same = doc.pages.findIndex((p) => p.id === state.doc.pages[state.pageIndex].id);
+    const stay = same < 0 ? Math.min(state.pageIndex, doc.pages.length - 1) : same;
+    const changed = doc.pages.findIndex((p) => !before.has(p));
+    const pageIndex = changed < 0 || !before.has(doc.pages[stay]) ? stay : changed;
+    const selected = new Set(state.selection);
+    const size = { width: state.baseWidth, height: state.baseHeight };
+    const base = baseSizes.get(doc) ?? size;
+
+    baseSizes.set(state.doc, size);
+
+    return {
+      doc,
+      pageIndex,
+      baseWidth: base.width,
+      baseHeight: base.height,
+      ...pageSizeOf(doc.pages[pageIndex], base),
+      selection: doc.pages[pageIndex].elements.map((el) => el.id).filter((id) => selected.has(id)),
+      editingTextId: null,
+      revision: state.revision + 1,
+    };
   }
 
   function commit(next: DesignDocument, extra: Partial<EditorState> = {}) {
@@ -293,38 +321,26 @@ export const useEditor = create<EditorState>((set, get) => {
     },
 
     resize(width, height) {
-      // ขนาดอยู่นอก doc จึงไม่อยู่ในประวัติ undo — แค่ทำให้ตัวบันทึกอัตโนมัติรู้ว่าต้องบันทึก
-      const state = get();
-      const page = state.doc.pages[state.pageIndex];
-
-      set({
-        baseWidth: width,
-        baseHeight: height,
-        ...pageSizeOf(page, { width, height }),
-        revision: state.revision + 1,
-      });
+      get().resizeDesign(width, height, false);
     },
 
     resizeDesign(width, height, scaleContent) {
-      const state = get();
+      const { doc, baseWidth, baseHeight } = get();
+      const from = { width: baseWidth, height: baseHeight };
+      const pages = !scaleContent
+        ? doc.pages
+        : doc.pages.map((page) =>
+            page.width || page.height
+              ? page
+              : {
+                  ...fitTemplate({ version: 1, pages: [page] }, from, { width, height }).pages[0],
+                  id: page.id,
+                },
+          );
 
-      if (scaleContent) {
-        const from = { width: state.baseWidth, height: state.baseHeight };
-        const pages = state.doc.pages.map((page) =>
-          page.width || page.height
-            ? page
-            : {
-                ...fitTemplate({ version: 1, pages: [page] }, from, { width, height }).pages[0],
-                id: page.id,
-              },
-        );
-
-        set({ baseWidth: width, baseHeight: height });
-        commit({ ...state.doc, pages }, { selection: [] });
-        return;
-      }
-
-      get().resize(width, height);
+      baseSizes.set(doc, from);
+      set({ baseWidth: width, baseHeight: height });
+      commit({ ...doc, pages }, scaleContent ? { selection: [] } : {});
     },
 
     resizePage(index, size) {
@@ -820,16 +836,7 @@ export const useEditor = create<EditorState>((set, get) => {
     },
 
     deletePage(index) {
-      const state = get();
-
-      if (state.doc.pages.length <= 1) return;
-
-      const pages = state.doc.pages.filter((_, i) => i !== index);
-
-      commit(
-        { ...state.doc, pages },
-        { pageIndex: Math.min(state.pageIndex, pages.length - 1), selection: [] },
-      );
+      get().deletePages([index]);
     },
 
     movePage(from, to) {
@@ -873,9 +880,12 @@ export const useEditor = create<EditorState>((set, get) => {
 
       if (pages.length === 0 || drop.size === 0) return;
 
+      // ลบหน้าที่อยู่ก่อนหน้า หน้าที่เปิดค้างไว้ต้องยังเป็นหน้าเดิม
+      const kept = state.doc.pages.slice(0, state.pageIndex).filter((_, i) => !drop.has(i)).length;
+
       commit(
         { ...state.doc, pages },
-        { pageIndex: Math.min(state.pageIndex, pages.length - 1), selection: [] },
+        { pageIndex: Math.min(kept, pages.length - 1), selection: [] },
       );
     },
 
@@ -911,14 +921,9 @@ export const useEditor = create<EditorState>((set, get) => {
       if (!previous) return;
 
       set({
-        doc: previous,
+        ...travelTo(state, previous),
         past: state.past.slice(0, -1),
         future: [state.doc, ...state.future].slice(0, HISTORY_LIMIT),
-        pageIndex: Math.min(state.pageIndex, previous.pages.length - 1),
-        ...sized(previous, Math.min(state.pageIndex, previous.pages.length - 1)),
-        selection: [],
-        editingTextId: null,
-        revision: state.revision + 1,
       });
     },
 
@@ -929,14 +934,9 @@ export const useEditor = create<EditorState>((set, get) => {
       if (!next) return;
 
       set({
-        doc: next,
+        ...travelTo(state, next),
         past: [...state.past, state.doc].slice(-HISTORY_LIMIT),
         future: state.future.slice(1),
-        pageIndex: Math.min(state.pageIndex, next.pages.length - 1),
-        ...sized(next, Math.min(state.pageIndex, next.pages.length - 1)),
-        selection: [],
-        editingTextId: null,
-        revision: state.revision + 1,
       });
     },
   };

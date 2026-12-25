@@ -29,7 +29,7 @@ function canvasToBlob(
   return new Promise((resolve, reject) => {
     canvas.toBlob(
       (blob) =>
-        blob ? resolve(blob) : reject(new Error("สร้างไฟล์ไม่สำเร็จ — ลองลดขนาดการส่งออก")),
+        blob ? resolve(blob) : reject(new Error("สร้างไฟล์ไม่สำเร็จ ลองลดขนาดลง")),
       format === "png" ? "image/png" : "image/jpeg",
       quality,
     );
@@ -93,6 +93,21 @@ export async function thumbnailOf(
   });
 
   return canvas.toDataURL("image/jpeg", 0.72);
+}
+
+/// หน้าเดียวเป็นไฟล์รูป ส่งต่อผ่านเมนูแชร์ของเครื่อง
+export async function pageFile(
+  page: Page,
+  size: { width: number; height: number },
+  title: string,
+): Promise<File> {
+  const canvas = await renderPageToCanvas(page, size, 1, {
+    background: page.background ? undefined : "rgb(255 255 255)",
+  });
+
+  return new File([await canvasToBlob(canvas, "png", 1)], `${safeFileName(title)}.png`, {
+    type: "image/png",
+  });
 }
 
 /// ดาวน์โหลดเฉพาะชิ้นงานที่เลือก (เมนูคลิกขวา) เป็น PNG พื้นโปร่งใส ขนาด 2 เท่า

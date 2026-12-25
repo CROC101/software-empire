@@ -1,11 +1,12 @@
 import { CircleHelp } from 'lucide-react';
 import { HubLauncher, SiteGuide, type GuideStep } from '@empire/ui';
-import { GUIDE_EVENT } from '@empire/core/guide';
 import { CORE_HUB_WEB_URL } from '@/lib/backend/core-hub';
 import { useRouter } from '@/lib/router';
+import { IconButton } from '../base/primitives';
+import { OPEN_HELP_EVENT } from './help-assistant';
 
 const SECTIONS = [
-  { href: '/', label: 'หน้าแรก', keywords: 'home ล่าสุด recent' },
+  { href: '/', label: 'หน้าหลัก', keywords: 'home ล่าสุด recent' },
   { href: '/projects', label: 'โปรเจกต์', keywords: 'projects ดีไซน์ของคุณ folder' },
   { href: '/templates', label: 'เทมเพลต', keywords: 'templates แม่แบบ' },
   { href: '/trash', label: 'ถังขยะ', keywords: 'trash ลบ กู้คืน' },
@@ -13,8 +14,8 @@ const SECTIONS = [
 
 const STEPS: GuideStep[] = [
   {
-    title: 'ออกแบบกราฟิกในเบราว์เซอร์',
-    body: 'โพสต์ สไลด์ โปสเตอร์ เก็บไว้ในบัญชีของคุณ ผมจะพาดูทีละจุด กดข้ามได้ตลอด',
+    title: 'โต๊ะทำงานของคุณ',
+    body: 'สไลด์ โปสเตอร์ การ์ด และเอกสาร เก็บไว้ในบัญชีของคุณ ผมจะพาดูทีละจุด กดข้ามได้ตลอด',
   },
   {
     target: ['button[aria-label="สร้าง"]'],
@@ -24,7 +25,7 @@ const STEPS: GuideStep[] = [
   {
     target: ['a[aria-label="โปรเจกต์"]', 'nav[aria-label="เมนูหลัก (มือถือ)"]'],
     title: 'งานทั้งหมดของคุณ',
-    body: 'ดีไซน์ โฟลเดอร์ และถังขยะอยู่ที่นี่ ลบแล้วยังกู้คืนได้จากถังขยะ',
+    body: 'ดีไซน์ โฟลเดอร์ และรูปที่อัปโหลดอยู่ที่นี่ ลบแล้วยังกู้คืนได้จากถังขยะ',
   },
   {
     target: ['.lgn-launch'],
@@ -38,49 +39,22 @@ const STEPS: GuideStep[] = [
   },
   {
     target: ['[data-guide="help"]'],
-    title: 'ดูซ้ำได้ตลอด',
-    body: 'ลืมตรงไหนกดปุ่มนี้ ผมจะพาดูใหม่ตั้งแต่ต้น',
+    title: 'ถามวิธีใช้ได้ตรงนี้',
+    body: 'พิมพ์ถามหรือเปิดคู่มืออ่านทีละเรื่อง ถ้าอยากให้ผมพาชมอีกรอบก็กดจากในนั้น',
   },
 ];
 
-/// แถบซ้าย: ทางลัด Ctrl K + ปุ่มดูวิธีใช้ (หน้าตาเหมือนปุ่มอื่นในแถบ) · ตัวพาชมอยู่ใน AppShell
-export function RailHubKit() {
+/// ทางลัด Ctrl K กับปุ่มวิธีใช้ในแถบบน · ตัวพาชมอยู่ใน AppShell
+export function HubTools() {
   const router = useRouter();
+
   return (
     <>
-      <div className="cv-rail-item">
-        <HubLauncher hubUrl={CORE_HUB_WEB_URL} current="canva" sections={SECTIONS} navigate={router.push} />
-      </div>
-      <button
-        type="button"
-        data-guide="help"
-        aria-label="วิธีใช้เว็บนี้"
-        onClick={() => dispatchEvent(new Event(GUIDE_EVENT))}
-        className="cv-rail-item"
-      >
-        <CircleHelp aria-hidden className="cv-wiggle size-6 shrink-0" strokeWidth={1.9} />
-        <span className="cv-rail-label">วิธีใช้เว็บนี้</span>
-      </button>
-    </>
-  );
-}
-
-/// มือถือไม่มีแถบซ้าย: ทางลัดกับปุ่มวิธีใช้อยู่มุมขวาบนของหัวหน้าแรก
-export function MobileHubKit() {
-  const router = useRouter();
-  return (
-    <div className="absolute top-3 right-3 flex items-center gap-1">
       <HubLauncher hubUrl={CORE_HUB_WEB_URL} current="canva" sections={SECTIONS} navigate={router.push} />
-      <button
-        type="button"
-        data-guide="help"
-        aria-label="วิธีใช้เว็บนี้"
-        onClick={() => dispatchEvent(new Event(GUIDE_EVENT))}
-        className="inline-flex size-10 items-center justify-center rounded-xl text-ink"
-      >
-        <CircleHelp aria-hidden className="size-6" strokeWidth={1.9} />
-      </button>
-    </div>
+      <IconButton label="วิธีใช้" data-guide="help" onClick={() => window.dispatchEvent(new Event(OPEN_HELP_EVENT))} className="size-9 rounded-full">
+        <CircleHelp aria-hidden className="size-4.5" strokeWidth={1.5} />
+      </IconButton>
+    </>
   );
 }
 

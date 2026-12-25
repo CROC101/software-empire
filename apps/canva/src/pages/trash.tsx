@@ -19,7 +19,7 @@ export default function TrashPage() {
 
   return (
     <div className="px-4 py-8 md:px-10">
-      <h1 className="text-cv-h1 font-bold text-ink">ถังขยะ</h1>
+      <h1 className="text-cv-h1 font-semibold text-ink">ถังขยะ</h1>
       <div role="tablist" aria-label="ชนิดของที่ลบ" className="mt-6 flex gap-6">
         {(
           [
@@ -34,7 +34,7 @@ export default function TrashPage() {
             aria-selected={tab === key}
             onClick={() => setTab(key)}
             className={cx(
-              'min-h-11 border-b-2 px-1 text-cv-caption',
+              'min-h-tap border-b-2 px-1 text-cv-caption',
               tab === key ? 'border-primary font-semibold text-ink' : 'border-transparent text-body hover:text-ink',
             )}
           >
@@ -85,7 +85,7 @@ function TrashedDesigns() {
     <>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
         {query.data!.items.map((design) => (
-          <li key={design.id} className="rounded-2xl p-2">
+          <li key={design.id} className="rounded-xl p-2">
             <Thumbnail src={design.thumbnail} width={design.width} height={design.height} designType={design.designType} alt={`ภาพย่อของ ${design.title}`} />
             <p className="mt-2 truncate text-cv-caption font-semibold text-ink">{design.title}</p>
             <p className="text-cv-caption text-muted">ลบถาวรใน {daysLeft(design.trashedAt!)} วัน</p>
@@ -174,8 +174,8 @@ function TrashedImages() {
       <p className="mb-3 text-cv-caption text-muted">รูปในถังขยะยังนับรวมในพื้นที่ จนกว่าจะลบถาวร · งานที่ใช้รูปนั้นอยู่จะแสดงรูปไม่ได้หลังลบถาวร</p>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
         {query.data!.items.map((asset) => (
-          <li key={asset.id} className="rounded-2xl p-2">
-            <span className="cv-checker flex aspect-square items-center justify-center overflow-hidden rounded-xl">
+          <li key={asset.id} className="rounded-xl p-2">
+            <span className="cv-checker flex aspect-square items-center justify-center overflow-hidden rounded-lg">
               <AssetPreview asset={asset} alt={asset.fileName} className="max-h-full max-w-full object-contain" />
             </span>
             <p className="mt-1 truncate text-cv-caption text-ink">{asset.fileName}</p>
@@ -207,7 +207,7 @@ function TrashedImages() {
 function TrashEmpty({ what }: { what: string }) {
   return (
     <div className="flex flex-col items-center gap-3 py-20 text-center">
-      <span className="cv-gradient-button flex size-28 items-center justify-center rounded-full shadow-cv-lg">
+      <span className="bg-primary text-on-inverse hover:bg-primary-hover flex size-28 items-center justify-center rounded-full shadow-cv-lg">
         <Trash2 aria-hidden className="size-14" strokeWidth={1.75} />
       </span>
       <p className="mt-3 text-cv-h3 font-semibold text-ink">{what}ใดๆ ก็ตามที่คุณลบลงถังขยะจะอยู่ที่นี่</p>

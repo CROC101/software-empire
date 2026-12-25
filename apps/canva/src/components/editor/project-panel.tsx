@@ -1,234 +1,117 @@
-
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Check, ChevronDown, Folder as FolderIcon, Folders, LayoutGrid, Plus, Search, Star, UsersRound } from 'lucide-react';
-import { useId, useState, type ReactNode } from 'react';
-import { FloatingPanel, useAnchoredMenu } from '@/components/base/floating';
-import { Avatar } from '@/components/shell/avatar';
-import { useMe } from '@/lib/backend/session';
-import { Button, Dialog, ErrorState, Spinner, cx, errorMessage, inputClass, useToast } from '@/components/base/primitives';
-import { Thumbnail } from '@/components/designs/cards';
+import { Folder as FolderIcon, Plus, Star } from 'lucide-react';
+import { useDeferredValue, useId, useState, type ReactNode } from 'react';
+import { Button, Dialog, ErrorState, Spinner, errorMessage, inputClass, useToast } from '@/components/base/primitives';
 import { api, qs } from '@/lib/backend/api';
 import { designTypeLabel } from '@/lib/design-types';
+import { notifyUndo } from '@/lib/editor/action-toast';
 import { createImage } from '@/lib/editor/factory';
 import { fitTemplate } from '@/lib/editor/fit-template';
+import { applyTemplate } from '@/lib/editor/page-actions';
 import { useEditor } from '@/lib/editor/store';
 import { normalizeDocument } from '@/lib/editor/types';
-import type { Asset, Design, DesignSummary, Folder, Template, TemplateSummary } from '@/lib/types';
+import type { Asset, Design, DesignSummary, Folder, TemplateSummary } from '@/lib/types';
+import { UnderlineTabs } from './controls';
+import { BackHeader, PanelFrame, PanelSearch, SectionHeading, SheetGrid } from './panel-parts';
 
-/// แผง "โปรเจกต์" ในหน้าแก้ไข (ภาพบรีฟชุด "พรีเซนเทชั่น โปรเจกต์")
+/// แผง "โปรเจกต์" ในหน้าแก้ไข
 ///
-/// แท็บ ทั้งหมด · ดีไซน์ · โฟลเดอร์ · รูปภาพ — กดดีไซน์ = ต่อหน้าของงานนั้นท้ายงานนี้ · กดรูป = ใส่รูปลงหน้า
+/// กดดีไซน์ = ต่อหน้าของงานนั้นท้ายงานนี้ · กดรูป = ใส่รูปลงหน้า
 
 type Tab = 'all' | 'designs' | 'folders' | 'images';
-type Scope = 'all' | 'mine' | 'shared';
 type View = { kind: 'tabs' } | { kind: 'folder'; folder: Folder } | { kind: 'starred' };
+
+const TABS: { key: Tab; label: string }[] = [
+  { key: 'all', label: 'ทั้งหมด' },
+  { key: 'designs', label: 'ดีไซน์' },
+  { key: 'folders', label: 'โฟลเดอร์' },
+  { key: 'images', label: 'รูปภาพ' },
+];
+
+const typeNote = (design: DesignSummary) => designTypeLabel(design.designType).replace(/\s*\(.*\)$/, '');
 
 export function ProjectsPanel({ initialView }: { initialView?: 'starred' }) {
   const [tab, setTab] = useState<Tab>('all');
-  const [view, setView] = useState<View>(initialView === 'starred' ? { kind: 'starred' } : { kind: 'tabs' });
+  const [view, setView] = useState<View>({ kind: 'tabs' });
   const [q, setQ] = useState('');
   const [creating, setCreating] = useState(false);
-  const [scope, setScope] = useState<Scope>('mine');
   const searchId = useId();
-  const term = q.trim();
-  // งานที่แชร์มามีแต่ดีไซน์ (โฟลเดอร์และรูปเป็นของเราเท่านั้น)
-  const sharedOnly = scope === 'shared';
+  const term = useDeferredValue(q.trim());
+  const back = () => setView({ kind: 'tabs' });
 
-  if (view.kind === 'starred') return <StarredView onBack={() => setView({ kind: 'tabs' })} />;
-
-  if (view.kind === 'folder') {
+  // ลิ้นชัก "ติดดาวแล้ว" มีหัวของตัวเองจากกรอบแผง
+  if (initialView === 'starred') {
     return (
-      <div className="flex min-h-0 flex-1 flex-col">
-        <BackHeader title={view.folder.name} onBack={() => setView({ kind: 'tabs' })} />
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
-          <DesignGrid folderId={view.folder.id} q="" scope="mine" emptyText="โฟลเดอร์นี้ยังไม่มีดีไซน์" />
-        </div>
-      </div>
+      <PanelFrame>
+        <Starred />
+      </PanelFrame>
     );
   }
 
-  const tabs: { key: Tab; label: string }[] = [
-    { key: 'all', label: 'ทั้งหมด' },
-    { key: 'designs', label: 'ดีไซน์' },
-    { key: 'folders', label: 'โฟลเดอร์' },
-    { key: 'images', label: 'รูปภาพ' },
-  ];
+  if (view.kind !== 'tabs') {
+    return (
+      <PanelFrame header={<BackHeader title={view.kind === 'folder' ? view.folder.name : 'ติดดาวแล้ว'} onBack={back} />}>
+        {view.kind === 'folder' ? <DesignGrid folderId={view.folder.id} q="" emptyText="โฟลเดอร์นี้ยังไม่มีดีไซน์" /> : <Starred />}
+      </PanelFrame>
+    );
+  }
+
+  const emptyDesigns = term ? 'ไม่พบดีไซน์ที่ค้นหา' : 'ยังไม่มีดีไซน์อื่น';
+  const folders = (
+    <FolderList q={term} onOpen={(folder) => setView({ kind: 'folder', folder })} onStarred={() => setView({ kind: 'starred' })} onCreate={() => setCreating(true)} />
+  );
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="shrink-0 px-4 pt-4">
-        <div className="relative">
-          <Search aria-hidden className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink" />
-          <label htmlFor={searchId} className="sr-only">ค้นหาคอนเทนต์ของคุณ</label>
-          <input
-            id={searchId}
-            type="search"
-            value={q}
-            onChange={(event) => setQ(event.target.value)}
-            placeholder="ค้นหาคอนเทนต์ของคุณ"
-            className="min-h-14 w-full rounded-2xl border border-line-strong bg-surface pr-4 pl-12 text-cv-body text-ink placeholder:text-muted focus:border-primary focus:outline-none"
-          />
-        </div>
-        <ScopeMenu
-          value={scope}
-          onChange={(next) => {
-            setScope(next);
-            if (next === 'shared') setTab('all');
-          }}
-        />
-        <div role="tablist" aria-label="ชนิดคอนเทนต์" className="mt-3 flex">
-          {(sharedOnly ? tabs.filter((t) => t.key === 'all' || t.key === 'designs') : tabs).map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              role="tab"
-              aria-selected={tab === t.key}
-              onClick={() => setTab(t.key)}
-              className={cx(
-                'min-h-12 flex-1 border-b-4 text-cv-body transition-colors',
-                tab === t.key ? 'border-primary font-semibold text-ink' : 'border-transparent text-body hover:text-ink',
-              )}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
+      <div className="shrink-0 px-4 pt-3 pb-1">
+        <PanelSearch id={searchId} label="ค้นหาคอนเทนต์ของคุณ" value={q} onChange={setQ} />
       </div>
-
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-4">
+      <UnderlineTabs label="ชนิดคอนเทนต์" value={tab} onChange={setTab} tabs={TABS} />
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-3 pb-6">
         {tab === 'all' && (
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-7">
             <section>
-              <SectionHeading title="ดีไซน์" onSeeAll={() => setTab('designs')} />
-              <DesignGrid q={term} scope={scope} limit={sharedOnly ? 30 : 4} emptyText={emptyDesigns(scope, term)} />
-            </section>
-            {!sharedOnly && (
-            <>
-            <section>
-              <SectionHeading title="โฟลเดอร์" />
-              <FolderList q={term} onOpen={(folder) => setView({ kind: 'folder', folder })} onStarred={() => setView({ kind: 'starred' })} onCreate={() => setCreating(true)} />
+              <SectionHeading onSeeAll={() => setTab('designs')}>ดีไซน์</SectionHeading>
+              <DesignGrid q={term} limit={4} emptyText={emptyDesigns} />
             </section>
             <section>
-              <SectionHeading title="รูปภาพ" onSeeAll={() => setTab('images')} />
+              <SectionHeading>โฟลเดอร์</SectionHeading>
+              {folders}
+            </section>
+            <section>
+              <SectionHeading onSeeAll={() => setTab('images')}>รูปภาพ</SectionHeading>
               <ImageGrid q={term} limit={6} />
             </section>
-            </>
-            )}
           </div>
         )}
-        {tab === 'designs' && <DesignGrid q={term} scope={scope} emptyText={emptyDesigns(scope, term)} />}
-        {tab === 'folders' && (
-          <FolderList q={term} onOpen={(folder) => setView({ kind: 'folder', folder })} onStarred={() => setView({ kind: 'starred' })} onCreate={() => setCreating(true)} />
-        )}
+        {tab === 'designs' && <DesignGrid q={term} emptyText={emptyDesigns} />}
+        {tab === 'folders' && folders}
         {tab === 'images' && <ImageGrid q={term} />}
       </div>
 
-      {creating && <CreateFolderDialog endpoint="/folders" queryKey="folders" onClose={() => setCreating(false)} />}
+      {creating && <CreateFolderDialog onClose={() => setCreating(false)} />}
     </div>
   );
 }
 
-function emptyDesigns(scope: Scope, term: string): string {
-  if (term) return 'ไม่พบดีไซน์ที่ค้นหา';
-  if (scope === 'shared') return 'ยังไม่มีงานที่แชร์กับคุณ — งานที่เพื่อนส่งลิงก์มาและคุณเปิดดูแล้วจะแสดงที่นี่';
-
-  return 'ยังไม่มีดีไซน์อื่น';
-}
-
-/// "โปรเจกต์ของคุณ ⌄" (ภาพบรีฟ "พรีเซนเทชั่น โปรเจกต์ 1"): ทั้งหมด · ของคุณ · แชร์กับคุณ
-function ScopeMenu({ value, onChange }: { value: Scope; onChange: (scope: Scope) => void }) {
-  const me = useMe();
-  const { open, setOpen, anchorRef, menuRef } = useAnchoredMenu('start');
-  const options: { key: Scope; label: string; icon: ReactNode }[] = [
-    { key: 'all', label: 'โปรเจกต์ทั้งหมด', icon: <Folders aria-hidden className="size-6 text-ink" /> },
-    { key: 'mine', label: 'โปรเจกต์ของคุณ', icon: <Avatar email={me.email} size="sm" /> },
-    { key: 'shared', label: 'แชร์กับคุณ', icon: <UsersRound aria-hidden className="size-6 text-ink" /> },
-  ];
-  const current = options.find((o) => o.key === value)!;
-
-  return (
-    <>
-      <button
-        ref={anchorRef}
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-        className={cx(
-          'mt-3 flex min-h-12 w-full items-center gap-3 rounded-xl border bg-surface px-4 text-left text-cv-body text-ink',
-          open ? 'border-primary' : 'border-line-strong hover:bg-surface-muted',
-        )}
-      >
-        {current.icon}
-        <span className="flex-1">{current.label}</span>
-        <ChevronDown aria-hidden className={cx('size-5 transition-transform', open && 'rotate-180')} />
-      </button>
-      <FloatingPanel open={open} menuRef={menuRef} label="เลือกขอบเขตโปรเจกต์" className="w-88 rounded-2xl border border-line bg-surface py-2 shadow-cv-lg">
-        {options.map((option) => (
-          <button
-            key={option.key}
-            type="button"
-            role="menuitemradio"
-            aria-checked={value === option.key}
-            onClick={() => {
-              onChange(option.key);
-              setOpen(false);
-            }}
-            className={cx('flex min-h-12 w-full items-center gap-3 px-4 text-left text-cv-body text-ink', value === option.key ? 'bg-surface-muted' : 'hover:bg-surface-muted')}
-          >
-            {option.icon}
-            <span className="flex-1">{option.label}</span>
-            {value === option.key && <Check aria-hidden className="size-5" />}
-          </button>
-        ))}
-      </FloatingPanel>
-    </>
-  );
-}
-
-function BackHeader({ title, onBack }: { title: string; onBack: () => void }) {
-  return (
-    <div className="flex shrink-0 items-center gap-2 px-3 pt-3 pb-2">
-      <button type="button" onClick={onBack} aria-label="ย้อนกลับ" className="inline-flex size-11 items-center justify-center rounded-xl text-ink hover:bg-surface-muted">
-        <ArrowLeft aria-hidden className="size-5" />
-      </button>
-      <h2 className="min-w-0 flex-1 truncate text-cv-body font-bold text-ink">{title}</h2>
-    </div>
-  );
-}
-
-function SectionHeading({ title, onSeeAll }: { title: string; onSeeAll?: () => void }) {
-  return (
-    <div className="mb-3 flex items-center justify-between">
-      <h3 className="text-cv-body font-bold text-ink">{title}</h3>
-      {onSeeAll && (
-        <button type="button" onClick={onSeeAll} className="min-h-11 px-2 text-cv-caption font-semibold text-ink hover:underline">
-          ดูทั้งหมด
-        </button>
-      )}
-    </div>
-  );
-}
-
-/// ดีไซน์ของฉัน (ไม่รวมงานที่เปิดอยู่) — กดแล้วต่อหน้าของงานนั้นท้ายงานนี้
-function DesignGrid({ q, folderId, scope, limit = 30, emptyText }: { q: string; folderId?: string; scope: Scope; limit?: number; emptyText: string }) {
+/// ดีไซน์ของฉัน ไม่รวมงานที่เปิดอยู่ กดแล้วต่อหน้าของงานนั้นท้ายงานนี้
+function DesignGrid({ q, folderId, limit = 30, emptyText }: { q: string; folderId?: string; limit?: number; emptyText: string }) {
   const designId = useEditor((s) => s.designId);
   const toast = useToast();
   const designs = useQuery({
-    queryKey: ['designs', 'editor-projects', scope, q, folderId ?? '', limit],
-    queryFn: () => api.list<DesignSummary>(`/designs${qs({ q: q || undefined, folderId, scope, sort: 'updated', limit: limit + 1 })}`),
+    queryKey: ['designs', 'editor-projects', q, folderId ?? '', limit],
+    queryFn: () => api.list<DesignSummary>(`/designs${qs({ q: q || undefined, folderId, scope: 'mine', sort: 'updated', limit: limit + 1 })}`),
+    placeholderData: (previous) => previous,
   });
 
   const insert = async (design: DesignSummary) => {
-    if (!window.confirm(`ต่อหน้าทั้งหมดของ “${design.title}” ท้ายงานนี้? (ย้อนกลับได้ด้วย Ctrl+Z)`)) return;
-
     try {
       const full = await api.get<Design>(`/designs/${design.id}`);
       const state = useEditor.getState();
       const doc = fitTemplate(normalizeDocument(full.document), { width: full.width, height: full.height }, { width: state.width, height: state.height });
 
       state.appendPages(doc.pages);
-      toast(`เพิ่ม ${doc.pages.length} หน้าจาก “${design.title}” แล้ว`);
+      notifyUndo(`เพิ่ม ${doc.pages.length} หน้าจาก “${design.title}” แล้ว`);
     } catch (error) {
       toast(errorMessage(error), 'error');
     }
@@ -241,24 +124,18 @@ function DesignGrid({ q, folderId, scope, limit = 30, emptyText }: { q: string; 
 
   if (items.length === 0) return <p className="py-2 text-cv-caption text-muted">{emptyText}</p>;
 
+  return <SheetGrid items={items} label={(d) => `ต่อหน้าของ ${d.title} ท้ายงานนี้`} note={typeNote} onPick={(d) => void insert(d)} />;
+}
+
+function Row({ icon, label, note, onClick }: { icon: ReactNode; label: string; note?: string; onClick: () => void }) {
   return (
-    <ul className="grid grid-cols-2 gap-3">
-      {items.map((design) => (
-        <li key={design.id}>
-          <button type="button" onClick={() => void insert(design)} className="group block w-full text-left" aria-label={`ต่อหน้าของ ${design.title} ท้ายงานนี้`}>
-            <span className="flex aspect-4/3 items-center justify-center overflow-hidden rounded-2xl bg-surface-muted p-2 transition-shadow group-hover:shadow-cv-md">
-              {design.thumbnail ? (
-                <Thumbnail src={design.thumbnail} width={design.width} height={design.height} designType={design.designType} alt="" />
-              ) : (
-                <LayoutGrid aria-hidden className="size-7 text-ink" />
-              )}
-            </span>
-            <span className="mt-2 block truncate text-cv-body font-bold text-ink">{design.title}</span>
-            <span className="block truncate text-cv-caption text-muted">{designTypeLabel(design.designType).replace(/\s*\(.*\)$/, '')}</span>
-          </button>
-        </li>
-      ))}
-    </ul>
+    <li>
+      <button type="button" onClick={onClick} className="flex min-h-10 w-full items-center gap-3 rounded-lg px-2 text-left text-cv-caption text-ink hover:bg-surface-muted">
+        {icon}
+        <span className="min-w-0 flex-1 truncate">{label}</span>
+        {note && <span className="shrink-0 text-cv-micro text-muted tabular-nums">{note}</span>}
+      </button>
+    </li>
   );
 }
 
@@ -268,23 +145,8 @@ function FolderList({ q, onOpen, onStarred, onCreate }: { q: string; onOpen: (fo
   const items = (folders.data?.items ?? []).filter((f) => !term || f.name.toLowerCase().includes(term));
 
   return (
-    <ul className="flex flex-col gap-2">
-      <li>
-        <button type="button" onClick={onCreate} className="flex min-h-18 w-full items-center gap-4 rounded-2xl px-2 text-left hover:bg-surface-muted">
-          <span className="inline-flex size-16 items-center justify-center rounded-2xl border border-dashed border-line-strong text-ink">
-            <Plus aria-hidden className="size-6" />
-          </span>
-          <span className="text-cv-body font-bold text-ink">สร้างโฟลเดอร์</span>
-        </button>
-      </li>
-      <li>
-        <button type="button" onClick={onStarred} className="flex min-h-18 w-full items-center gap-4 rounded-2xl px-2 text-left hover:bg-surface-muted">
-          <span className="inline-flex size-16 items-center justify-center rounded-2xl bg-pastel-lilac text-ink">
-            <Star aria-hidden className="size-6" />
-          </span>
-          <span className="text-cv-body font-bold text-ink">ติดดาวแล้ว</span>
-        </button>
-      </li>
+    <ul className="-mx-2 flex flex-col">
+      <Row icon={<Star aria-hidden className="size-4.5" strokeWidth={1.5} />} label="ติดดาวแล้ว" onClick={onStarred} />
       {folders.isLoading && <li><Spinner /></li>}
       {folders.isError && (
         <li>
@@ -292,23 +154,20 @@ function FolderList({ q, onOpen, onStarred, onCreate }: { q: string; onOpen: (fo
         </li>
       )}
       {items.map((folder) => (
-        <li key={folder.id}>
-          <button type="button" onClick={() => onOpen(folder)} className="flex min-h-18 w-full items-center gap-4 rounded-2xl px-2 text-left hover:bg-surface-muted">
-            <span className="inline-flex size-16 items-center justify-center rounded-2xl bg-pastel-sky text-ink">
-              <FolderIcon aria-hidden className="size-6" />
-            </span>
-            <span className="min-w-0">
-              <span className="block truncate text-cv-body font-bold text-ink">{folder.name}</span>
-              <span className="block text-cv-caption text-muted">{folder.designCount} ดีไซน์</span>
-            </span>
-          </button>
-        </li>
+        <Row
+          key={folder.id}
+          icon={<FolderIcon aria-hidden className="size-4.5" strokeWidth={1.5} />}
+          label={folder.name}
+          note={`${folder.designCount} ดีไซน์`}
+          onClick={() => onOpen(folder)}
+        />
       ))}
+      <Row icon={<Plus aria-hidden className="size-4.5" strokeWidth={1.5} />} label="สร้างโฟลเดอร์" onClick={onCreate} />
     </ul>
   );
 }
 
-/// รูปที่อัปโหลดไว้ — กดแล้วใส่ลงหน้าปัจจุบัน
+/// รูปที่อัปโหลดไว้ กดแล้วใส่ลงหน้าปัจจุบัน
 export function ImageGrid({ q, limit = 60 }: { q: string; limit?: number }) {
   const width = useEditor((s) => s.width);
   const height = useEditor((s) => s.height);
@@ -344,9 +203,8 @@ export function ImageGrid({ q, limit = 60 }: { q: string; limit?: number }) {
             type="button"
             onClick={() => insert(asset)}
             aria-label={`ใส่รูป ${asset.fileName}`}
-            className="cv-checker block w-full overflow-hidden rounded-xl border border-line hover:shadow-cv-md"
+            className="cv-checker block w-full overflow-hidden rounded-lg border border-line hover:shadow-cv-md"
           >
-            
             <img src={asset.contentUrl} alt="" className="block w-full" loading="lazy" />
           </button>
         </li>
@@ -355,84 +213,60 @@ export function ImageGrid({ q, limit = 60 }: { q: string; limit?: number }) {
   );
 }
 
-/// "ติดดาวแล้ว" — เทมเพลตที่ผู้ใช้ติดดาวไว้ (ข้อมูลจริงจาก /templates?starred=true)
-function StarredView({ onBack }: { onBack: () => void }) {
+/// งานและเทมเพลตที่ติดดาวไว้ · กดงาน = เปิดงานนั้น กดเทมเพลต = วางแทนงานนี้
+function Starred() {
   const toast = useToast();
-  const starred = useQuery({
+  const templates = useQuery({
     queryKey: ['templates', 'starred-editor'],
     queryFn: () => api.list<TemplateSummary>(`/templates${qs({ starred: true, limit: 60 })}`),
   });
-  const starredDesigns = useQuery({
+  const designs = useQuery({
     queryKey: ['designs', 'starred-editor'],
     queryFn: () => api.list<DesignSummary>(`/designs${qs({ starred: true, limit: 60 })}`),
   });
 
-  const apply = async (template: TemplateSummary) => {
-    if (!window.confirm(`ใช้เทมเพลต “${template.title}” แทนงานทั้งหมดในหน้านี้? (ย้อนกลับได้ด้วย Ctrl+Z)`)) return;
+  if (templates.isLoading || designs.isLoading) return <Spinner />;
+  if (templates.isError) return <ErrorState message={errorMessage(templates.error)} onRetry={() => void templates.refetch()} />;
 
-    try {
-      const full = await api.get<Template>(`/templates/${template.id}`);
-      const state = useEditor.getState();
+  const starredDesigns = designs.data?.items ?? [];
+  const starredTemplates = templates.data!.items;
 
-      state.replaceDocument(fitTemplate(normalizeDocument(full.document), { width: full.width, height: full.height }, { width: state.width, height: state.height }));
-      toast(`ใช้เทมเพลต “${template.title}” แล้ว`);
-    } catch (error) {
-      toast(errorMessage(error), 'error');
-    }
-  };
+  if (starredDesigns.length + starredTemplates.length === 0) {
+    return (
+      <div className="flex flex-col items-center px-4 pt-10 text-center">
+        <Star aria-hidden className="size-6 text-muted" strokeWidth={1.25} />
+        <p className="mt-3 text-cv-caption text-body">ยังไม่ได้ติดดาวอะไรไว้ กดดาวที่งานหรือเทมเพลตในหน้าหลัก แล้วหยิบมาใช้ต่อได้จากตรงนี้</p>
+      </div>
+    );
+  }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <BackHeader title="ติดดาวแล้ว" onBack={onBack} />
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
-        {(starredDesigns.data?.items.length ?? 0) > 0 && (
-          <section className="mb-5">
-            <h3 className="mb-2 text-cv-body font-bold text-ink">ดีไซน์ที่ติดดาว</h3>
-            <ul className="grid grid-cols-2 gap-3">
-              {starredDesigns.data!.items.map((d) => (
-                <li key={d.id}>
-                  <a href={`/design/${d.id}`} className="group block">
-                    <Thumbnail src={d.thumbnail} width={d.width} height={d.height} designType={d.designType} alt="" />
-                    <span className="mt-1 block truncate text-cv-caption font-semibold text-ink">{d.title}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-        <h3 className="mb-2 text-cv-body font-bold text-ink">เทมเพลตที่ติดดาว</h3>
-        {starred.isLoading ? (
-          <Spinner />
-        ) : starred.isError ? (
-          <ErrorState message={errorMessage(starred.error)} onRetry={() => void starred.refetch()} />
-        ) : starred.data!.items.length === 0 ? (
-          <p className="px-6 pt-4 text-center text-cv-body text-body">โฟลเดอร์นี้ยังว่าง เทมเพลตที่คุณติดดาวจะแสดงที่นี่</p>
-        ) : (
-          <ul className="grid grid-cols-2 gap-3">
-            {starred.data!.items.map((template) => (
-              <li key={template.id}>
-                <button type="button" onClick={() => void apply(template)} aria-label={`ใช้เทมเพลต ${template.title}`} className="block w-full overflow-hidden rounded-xl hover:shadow-cv-md">
-                  <Thumbnail src={template.thumbnail} width={template.width} height={template.height} designType={template.designType} alt="" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+    <div className="flex flex-col gap-7">
+      {starredDesigns.length > 0 && (
+        <section>
+          <SectionHeading>ดีไซน์ที่ติดดาว</SectionHeading>
+          <SheetGrid items={starredDesigns} label={(d) => `เปิด ${d.title}`} note={typeNote} href={(d) => `/design/${d.id}`} />
+        </section>
+      )}
+      {starredTemplates.length > 0 && (
+        <section>
+          <SectionHeading>เทมเพลตที่ติดดาว</SectionHeading>
+          <SheetGrid items={starredTemplates} label={(t) => `ใช้เทมเพลต ${t.title}`} onPick={(t) => void applyTemplate(t.id).catch((error: unknown) => toast(errorMessage(error), 'error'))} />
+        </section>
+      )}
     </div>
   );
 }
 
-/// สร้างโฟลเดอร์ — ใช้ทั้งโฟลเดอร์ดีไซน์ (/folders) และโฟลเดอร์รูป (/asset-folders)
-export function CreateFolderDialog({ endpoint, queryKey, onClose }: { endpoint: '/folders' | '/asset-folders'; queryKey: string; onClose: () => void }) {
+function CreateFolderDialog({ onClose }: { onClose: () => void }) {
   const [name, setName] = useState('โฟลเดอร์ที่ไม่มีชื่อ');
   const nameId = useId();
   const toast = useToast();
   const queryClient = useQueryClient();
   const create = useMutation({
-    mutationFn: () => api.post<Folder>(endpoint, { name: name.trim().slice(0, 80) }),
+    mutationFn: () => api.post<Folder>('/folders', { name: name.trim().slice(0, 80) }),
     onSuccess: (folder) => {
-      void queryClient.invalidateQueries({ queryKey: [queryKey] });
+      void queryClient.invalidateQueries({ queryKey: ['folders'] });
       toast(`สร้างโฟลเดอร์ “${folder.name}” แล้ว`);
       onClose();
     },
@@ -448,7 +282,7 @@ export function CreateFolderDialog({ endpoint, queryKey, onClose }: { endpoint: 
           if (name.trim()) create.mutate();
         }}
       >
-        <h2 className="text-cv-h3 font-bold text-ink">สร้างโฟลเดอร์</h2>
+        <h2 className="text-cv-h3 font-semibold text-ink">สร้างโฟลเดอร์</h2>
         <div className="flex flex-col gap-2">
           <label htmlFor={nameId} className="text-cv-body font-semibold text-ink">
             ชื่อ

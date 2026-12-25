@@ -122,15 +122,15 @@ function VersionHistoryInner() {
     <div role="dialog" aria-modal="true" aria-label="ประวัติเวอร์ชัน" className="cv-fade-in fixed inset-0 z-50 flex bg-stage">
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex shrink-0 items-center gap-2 px-4 py-3">
-          <button type="button" onClick={close} className="inline-flex min-h-10 items-center gap-2 rounded-xl px-3 text-cv-caption font-semibold text-ink hover:bg-surface">
-            <X aria-hidden className="size-5" /> ปิดประวัติเวอร์ชัน
+          <button type="button" onClick={close} className="inline-flex min-h-tap items-center gap-2 rounded-lg px-3 text-cv-caption font-semibold text-ink hover:bg-surface">
+            <X aria-hidden className="size-4.5" /> ปิดประวัติเวอร์ชัน
           </button>
           <div className="ml-auto flex items-center gap-2">
             <button
               type="button"
               disabled={selected === 'current' || !version.data || busy}
               onClick={() => void duplicate()}
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-line-strong bg-surface px-4 text-cv-caption font-semibold text-ink hover:bg-surface-muted disabled:opacity-40"
+              className="inline-flex min-h-tap items-center gap-2 rounded-lg border border-line-strong bg-surface px-4 text-cv-caption font-semibold text-ink hover:bg-surface-muted disabled:opacity-40"
             >
               <Copy aria-hidden className="size-4" /> ทำสำเนา
             </button>
@@ -138,7 +138,7 @@ function VersionHistoryInner() {
               type="button"
               disabled={selected === 'current' || !version.data || busy}
               onClick={() => void restore()}
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-primary px-4 text-cv-caption font-semibold text-on-inverse hover:bg-primary-hover disabled:opacity-40"
+              className="inline-flex min-h-tap items-center gap-2 rounded-lg bg-primary px-4 text-cv-caption font-semibold text-on-inverse hover:bg-primary-hover disabled:opacity-40"
             >
               <RotateCcw aria-hidden className="size-4" /> กู้คืน
             </button>
@@ -157,7 +157,7 @@ function VersionHistoryInner() {
         </div>
       </div>
       <aside className="flex w-80 shrink-0 flex-col border-l border-line bg-surface">
-        <h2 className="px-4 pt-4 pb-2 text-cv-body font-bold text-ink">ประวัติเวอร์ชัน</h2>
+        <h2 className="px-4 pt-4 pb-2 text-cv-body font-semibold text-ink">ประวัติเวอร์ชัน</h2>
         <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-4">
           <VersionRow active={selected === 'current'} title="เวอร์ชันปัจจุบัน" detail="งานที่เปิดอยู่" onClick={() => setSelected('current')} />
           {list.isLoading ? (
@@ -179,10 +179,10 @@ function VersionHistoryInner() {
 
 function VersionRow({ active, title, detail, onClick }: { active: boolean; title: string; detail: string; onClick: () => void }) {
   return (
-    <button type="button" aria-pressed={active} onClick={onClick} className={cx('flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left', active ? 'bg-primary-soft' : 'hover:bg-surface-muted')}>
+    <button type="button" aria-pressed={active} onClick={onClick} className={cx('flex w-full items-start gap-3 rounded-lg px-3 py-2.5 text-left', active ? 'bg-primary-soft' : 'hover:bg-surface-muted')}>
       <span aria-hidden className={cx('mt-1.5 size-2.5 shrink-0 rounded-full border-2', active ? 'border-primary bg-primary' : 'border-line-strong')} />
       <span>
-        <span className={cx('block text-cv-caption', active ? 'font-bold text-primary' : 'font-semibold text-ink')}>{title}</span>
+        <span className={cx('block text-cv-caption', active ? 'font-semibold text-primary' : 'font-semibold text-ink')}>{title}</span>
         <span className="block text-cv-caption text-muted">{detail}</span>
       </span>
     </button>

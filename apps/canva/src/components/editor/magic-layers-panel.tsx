@@ -231,7 +231,7 @@ function MagicLayersBody({ el }: { el: ImageElement }) {
         {image && !error && (
           <SmartCutoutView layers image={image} previewMax={360} softness={softness} onSoftness={setSoftness} handleRef={handle} onStatus={setObjects} />
         )}
-        <p className="mt-4 rounded-xl bg-surface-muted px-3 py-2 text-cv-caption text-muted">
+        <p className="mt-4 rounded-lg bg-surface-muted px-3 py-2 text-cv-caption text-muted">
           ระบบอ่านตัวอักษรในรูปไม่ได้ (ไม่ใช้ AI/OCR) — กล่องข้อความที่ได้จะใช้สีและขนาดตามของเดิม แล้วพิมพ์ข้อความใหม่ลงไป
         </p>
       </div>
@@ -240,9 +240,9 @@ function MagicLayersBody({ el }: { el: ImageElement }) {
           type="button"
           disabled={busy !== null || !editable || el.locked || Boolean(error) || objects === null}
           onClick={() => void apply()}
-          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-cv-body font-semibold text-on-inverse hover:bg-primary-hover disabled:opacity-50"
+          className="inline-flex min-h-tap w-full items-center justify-center gap-2 rounded-lg bg-primary text-cv-body font-semibold text-on-inverse hover:bg-primary-hover disabled:opacity-50"
         >
-          <Layers aria-hidden className="size-5" /> {busy ?? 'แยกเป็นเลเยอร์'}
+          <Layers aria-hidden className="size-4.5" /> {busy ?? 'แยกเป็นเลเยอร์'}
         </button>
       </div>
     </div>

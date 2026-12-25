@@ -37,10 +37,10 @@ export interface ImageSourceSite {
 const enc = encodeURIComponent;
 
 /// หัวข้อกลุ่มแหล่งหาไอเดีย
-export const INSPIRATION_GROUP_LABEL = "หาไอเดีย — ตรวจสิทธิ์ก่อนใช้";
+export const INSPIRATION_GROUP_LABEL = "หาไอเดีย ตรวจสิทธิ์ก่อนใช้";
 
 export const INSPIRATION_WARNING =
-  "ภาพส่วนใหญ่มีเจ้าของ ใช้ในงานได้เมื่อได้รับอนุญาตจากเจ้าของเท่านั้น — เหมาะใช้หาไอเดีย";
+  "ภาพส่วนใหญ่มีเจ้าของ จะใช้ในงานได้ต้องขออนุญาตเจ้าของก่อน";
 
 export const IMAGE_SOURCES: ImageSourceSite[] = [
   // Pinterest ขึ้นก่อน (PL ใช้บ่อยที่สุด) แต่ยังอยู่ในกลุ่ม "หาไอเดีย — ตรวจสิทธิ์ก่อนใช้" พร้อมคำเตือนสิทธิ์
@@ -67,7 +67,7 @@ export const IMAGE_SOURCES: ImageSourceSite[] = [
     name: "Unsplash",
     group: "free",
     description: "ภาพถ่ายความละเอียดสูง วิว คน อาหาร พื้นหลัง",
-    licence: "ใช้ฟรีตามสัญญาอนุญาตของ Unsplash · ใส่เครดิตช่างภาพจะดีมาก · ห้ามนำภาพไปขายต่อตรง ๆ",
+    licence: "ใส่เครดิตช่างภาพด้วยจะดีมาก ห้ามนำภาพไปขายต่อตรง ๆ",
     home: "https://unsplash.com/",
     search: (q) => `https://unsplash.com/s/photos/${enc(q)}`,
   },
@@ -76,7 +76,7 @@ export const IMAGE_SOURCES: ImageSourceSite[] = [
     name: "Pexels",
     group: "free",
     description: "ภาพถ่ายและวิดีโอสต็อกหลากหลาย",
-    licence: "ใช้ฟรีตามสัญญาอนุญาตของ Pexels · ใส่เครดิตจะดีมาก · ห้ามขายภาพโดยไม่ดัดแปลง",
+    licence: "ใส่เครดิตด้วยจะดีมาก ห้ามขายภาพที่ไม่ได้ดัดแปลง",
     home: "https://www.pexels.com/",
     search: (q) => `https://www.pexels.com/search/${enc(q)}/`,
   },
@@ -86,7 +86,7 @@ export const IMAGE_SOURCES: ImageSourceSite[] = [
     group: "free",
     description: "ภาพถ่าย ภาพประกอบ และเวกเตอร์",
     licence:
-      "ใช้ฟรีตามสัญญาอนุญาตของ Pixabay · ใส่เครดิตจะดีมาก · ระวังภาพที่มีโลโก้หรือบุคคลที่จำได้",
+      "ใส่เครดิตด้วยจะดีมาก ระวังภาพที่เห็นโลโก้หรือหน้าคนชัด",
     home: "https://pixabay.com/",
     search: (q) => `https://pixabay.com/images/search/${enc(q)}/`,
   },
@@ -96,7 +96,7 @@ export const IMAGE_SOURCES: ImageSourceSite[] = [
     group: "free",
     description: "ค้นภาพสัญญาอนุญาต Creative Commons จากหลายคลังในที่เดียว",
     licence:
-      "แต่ละภาพมีสัญญาอนุญาต CC ของตัวเอง — ต้องทำตาม เช่น ใส่ชื่อผู้สร้าง หรือห้ามใช้เชิงพาณิชย์",
+      "แต่ละภาพมีสัญญา CC ของตัวเอง ต้องทำตาม เช่น ใส่ชื่อผู้สร้าง หรือห้ามใช้เชิงพาณิชย์",
     home: "https://openverse.org/",
     search: (q) => `https://openverse.org/search/image?q=${enc(q)}`,
   },
@@ -106,7 +106,7 @@ export const IMAGE_SOURCES: ImageSourceSite[] = [
     group: "free",
     description: "ภาพสถานที่ บุคคลสำคัญ ประวัติศาสตร์ วิทยาศาสตร์",
     licence:
-      "แต่ละภาพมีสัญญาอนุญาตของตัวเอง (CC หรือสาธารณสมบัติ) — อ่านหน้าภาพแล้วใส่เครดิตตามที่กำหนด",
+      "แต่ละภาพมีสัญญาของตัวเอง (CC หรือสาธารณสมบัติ) อ่านหน้าภาพแล้วใส่เครดิตตามที่กำหนด",
     home: "https://commons.wikimedia.org/",
     search: (q) =>
       `https://commons.wikimedia.org/w/index.php?search=${enc(q)}&title=Special:MediaSearch&type=image`,
@@ -117,7 +117,7 @@ export const IMAGE_SOURCES: ImageSourceSite[] = [
     group: "free",
     description: "ภาพอวกาศ ดาวเคราะห์ จรวด จากคลังของ NASA",
     licence:
-      "ส่วนใหญ่เป็นสาธารณสมบัติ · ห้ามใช้โลโก้ NASA ให้ดูเหมือนได้รับการรับรอง · บางภาพเป็นของผู้อื่น ตรวจในหน้าภาพ",
+      "ส่วนใหญ่เป็นสาธารณสมบัติ ห้ามใช้โลโก้ NASA ให้ดูเหมือนได้รับการรับรอง บางภาพเป็นของผู้อื่น ตรวจในหน้าภาพ",
     home: "https://images.nasa.gov/",
     search: (q) => `https://images.nasa.gov/search?q=${enc(q)}&media=image`,
   },
@@ -134,19 +134,6 @@ export const SITE_LABELS: Record<SourceSite, string> = {
   google: "Google",
   other: "อื่น ๆ",
 };
-
-/// ลำดับกลุ่มในหมวด "ภาพที่นำเข้า"
-export const IMPORTED_GROUPS: SourceSite[] = [
-  "pinterest",
-  "google",
-  "unsplash",
-  "pexels",
-  "pixabay",
-  "openverse",
-  "wikimedia",
-  "nasa",
-  "other",
-];
 
 /// แหล่งที่ภาพส่วนใหญ่มีเจ้าของ — แสดงป้าย "ตรวจสิทธิ์ก่อนใช้"
 export function needsPermission(site: string | null | undefined): boolean {

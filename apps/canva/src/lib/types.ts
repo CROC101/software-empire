@@ -74,14 +74,6 @@ export interface Asset {
   createdAt: string;
 }
 
-export interface AssetFolder {
-  id: string;
-  name: string;
-  assetCount: number;
-  createdAt: string;
-  updatedAt: string;
-}
-
 export interface Folder {
   id: string;
   name: string;
@@ -112,7 +104,6 @@ export interface Preference {
   largeText: boolean;
   notifyTemplateUsed: boolean;
   notifyTrash: boolean;
-  theme: "LIGHT" | "DARK" | "SYSTEM";
   updatedAt: string;
 }
 

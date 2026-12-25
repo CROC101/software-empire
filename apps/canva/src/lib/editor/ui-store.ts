@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type { PagesLayout } from "./page-layout";
+import type { RulerUnit } from "./ruler";
 
 /// สถานะหน้าจอของหน้าแก้ไขที่ไม่ใช่เนื้องาน (แผงที่เปิด เมนูคลิกขวา ตัวอย่างแอนิเมชัน)
 ///
@@ -20,7 +21,7 @@ export type ContextPanel =
   | "bg-remove"
   | "magic-layers";
 export type UtilityPanel =
-  "signature" | "layers" | "pages" | "notes" | "brand" | "styles" | "qr" | "generators";
+  "signature" | "layers" | "notes" | "brand" | "styles" | "qr" | "generators";
 
 /// จำลองการมองเห็นสีของผู้ที่ตาบอดสี (กรองเฉพาะภาพบนจอ ไม่เปลี่ยนงาน)
 export type VisionSim = "protanopia" | "deuteranopia" | "tritanopia" | "achromatopsia";
@@ -56,6 +57,9 @@ interface EditorUi {
   /// ภาพย่อหน้าที่ชิ้นงานกำลังถูกลากมาทับ (ปล่อยแล้วย้ายชิ้นงานไปหน้านั้น) — แถบภาพย่อใช้เน้นกรอบ
   pageDropTarget: number | null;
   rulers: boolean;
+  rulerUnit: RulerUnit;
+  /// กำลังลาก ปรับขนาด หรือหมุนชิ้นงานอยู่ — ซ่อนแถบลอย แสดงตัวเลขแทน
+  handling: boolean;
   /// ล็อกลงกริด: ขนาดช่อง (px ของหน้า) · null = ปิด — ลากชิ้นงานแล้วดูดลงเส้นกริด และแสดงตารางบนหน้า
   gridSnap: number | null;
   /// เล่น GIF เคลื่อนไหวบนผืนผ้าใบ (ปิด = แสดงเฟรมแรก) · เริ่มต้นปิดเมื่อระบบตั้งให้ลดการเคลื่อนไหว
@@ -118,6 +122,8 @@ interface EditorUi {
         | "visionSim"
         | "animateTab"
         | "gridSnap"
+        | "rulerUnit"
+        | "handling"
       >
     >,
   ): void;
@@ -139,7 +145,13 @@ export const useEditorUi = create<EditorUi>((set, get) => ({
     typeof window === "undefined" ||
     typeof window.matchMedia !== "function" ||
     !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-  rulers: false,
+  // จอใหญ่มีไม้บรรทัดตั้งแต่แรก มือถือเปิดเองเมื่อต้องใช้
+  rulers:
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(min-width: 768px)").matches,
+  rulerUnit: "px",
+  handling: false,
   gridSnap: null,
   guideLines: [],
   margins: false,

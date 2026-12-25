@@ -116,7 +116,7 @@ function UploadButton({ label, pending, onClick }: { label: string; pending: boo
       type="button"
       disabled={pending}
       onClick={onClick}
-      className="group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-cv-body font-semibold text-on-inverse hover:bg-primary-hover disabled:opacity-60"
+      className="group inline-flex min-h-tap w-full items-center justify-center gap-2 rounded-lg bg-primary text-cv-body font-semibold text-on-inverse hover:bg-primary-hover disabled:opacity-60"
     >
       <UploadIcon className="size-5" animate={pending || undefined} /> {pending ? 'กำลังอัปโหลด…' : label}
     </button>
@@ -150,7 +150,7 @@ function AssetMenu({ asset }: { asset: Asset }) {
   return (
     <Menu
       label={`ตัวเลือกของ ${asset.fileName}`}
-      trigger={<Ellipsis aria-hidden className="size-5" />}
+      trigger={<Ellipsis aria-hidden className="size-4.5" />}
       triggerClassName="bg-surface/90 shadow-none hover:bg-surface-muted"
       items={[{ label: 'ย้ายไปถังขยะ', icon: <Trash2 aria-hidden className="size-4" />, danger: true, onSelect: () => trash.mutate(asset) }]}
     />
@@ -223,7 +223,7 @@ function VideoTile({ asset, disabled, onInsert }: { asset: Asset; disabled: bool
         video.pause();
         video.currentTime = 0.1;
       }}
-      className="relative block aspect-video w-full overflow-hidden rounded-xl bg-inverse text-on-inverse hover:shadow-cv-md disabled:cursor-default"
+      className="relative block aspect-video w-full overflow-hidden rounded-lg bg-inverse text-on-inverse hover:shadow-cv-md disabled:cursor-default"
     >
       {broken ? (
         <span className="flex size-full items-center justify-center px-2 text-center text-cv-caption">เบราว์เซอร์นี้เปิดคลิปนี้ไม่ได้</span>
@@ -328,7 +328,6 @@ export function AudioLibrary({ q = '', showUpload = true }: { q?: string; showUp
           <EmptyState
             title="ยังไม่มีไฟล์เสียง"
             description="อัปโหลดเพลงหรือเสียงบรรยายที่คุณมีสิทธิ์ใช้ แล้วกดเพื่อเพิ่มลงหน้านี้"
-            icon={<Music aria-hidden className="size-8" />}
             action={readOnly ? undefined : uploadButton}
           />
         )
@@ -347,16 +346,16 @@ function AudioRow({ asset, disabled, onAdd }: { asset: Asset; disabled: boolean;
   const [duration, setDuration] = useState<number | null>(null);
 
   return (
-    <li className="group flex items-center gap-1 rounded-xl pr-1 hover:bg-surface-muted">
+    <li className="group flex items-center gap-1 rounded-lg pr-1 hover:bg-surface-muted">
       <PreviewButton src={asset.contentUrl} name={asset.fileName} />
       <button
         type="button"
         disabled={disabled}
         onClick={onAdd}
         aria-label={`เพิ่มเสียง ${asset.fileName} ลงหน้านี้`}
-        className="flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-lg px-1 text-left disabled:cursor-default"
+        className="flex min-h-tap min-w-0 flex-1 items-center gap-3 rounded-lg px-1 text-left disabled:cursor-default"
       >
-        <span aria-hidden className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-type-red to-type-pink text-on-inverse">
+        <span aria-hidden className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-tone-2 to-tone-3 text-on-inverse">
           <Music className="size-5" />
         </span>
         <span className="min-w-0">
@@ -395,18 +394,18 @@ export function AudioTrackBar() {
     <div className="shrink-0 bg-stage px-3 pb-2">
       <ul aria-label={`เสียงประกอบของหน้า ${pageIndex + 1}`} className="flex flex-col gap-1">
         {tracks.map((track) => (
-          <li key={track.id} className="flex min-h-11 items-center gap-1 rounded-lg border border-type-purple/40 bg-type-purple/15 pr-1">
+          <li key={track.id} className="flex min-h-tap items-center gap-1 rounded-lg border border-tone-1/40 bg-tone-1/15 pr-1">
             <PreviewButton src={track.src} name={track.name} volume={track.volume} />
             <Waveform />
             <span className="min-w-0 flex-1 truncate text-cv-caption font-semibold text-ink">{track.name || 'เสียงประกอบ'}</span>
             <span className="text-cv-caption text-body tabular-nums">{formatDuration(track.duration)}</span>
             {!readOnly && (
               <>
-                <PopoverButton label={`ความดังของ ${track.name}`} trigger={<Volume2 aria-hidden className="size-5" />} panelClassName="w-72 p-4">
+                <PopoverButton label={`ความดังของ ${track.name}`} trigger={<Volume2 aria-hidden className="size-4.5" />} panelClassName="w-72 p-4">
                   <RangeField label="ความดัง" value={Math.round(track.volume * 100)} min={0} max={100} suffix="%" onChange={(v) => update(track.id, { volume: v / 100 })} />
                 </PopoverButton>
                 <ToolbarButton label={track.loop ? 'เลิกเล่นวน' : 'เล่นวนจนกว่าจะเปลี่ยนหน้า'} active={track.loop} onClick={() => update(track.id, { loop: !track.loop })}>
-                  <Repeat aria-hidden className="size-5" />
+                  <Repeat aria-hidden className="size-4.5" />
                 </ToolbarButton>
                 <IconButton label={`ลบเสียง ${track.name} ออกจากหน้านี้`} onClick={() => remove(track.id)}>
                   <Trash2 aria-hidden className="size-4" />
@@ -423,7 +422,7 @@ export function AudioTrackBar() {
 /// ลายคลื่นเสียงประดับ (คงที่ ไม่ได้อ่านจากไฟล์)
 function Waveform(): ReactNode {
   return (
-    <svg aria-hidden viewBox="0 0 40 16" className="hidden h-4 w-10 shrink-0 text-type-purple sm:block">
+    <svg aria-hidden viewBox="0 0 40 16" className="hidden h-4 w-10 shrink-0 text-tone-1 sm:block">
       {[3, 7, 11, 5, 13, 9, 4, 12, 6, 10].map((h, i) => (
         <rect key={i} x={i * 4} y={(16 - h) / 2} width={2} height={h} rx={1} fill="currentColor" />
       ))}

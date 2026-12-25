@@ -179,7 +179,7 @@ export function TimerWidget() {
           <Minus aria-hidden className="size-4" />
         </button>
       </div>
-      <FloatingPanel open={musicOpen} menuRef={musicMenu} label="เลือกเพลงประกอบ" className="w-48 rounded-xl border border-line bg-surface py-1 shadow-cv-lg">
+      <FloatingPanel open={musicOpen} menuRef={musicMenu} label="เลือกเพลงประกอบ" className="w-48 rounded-lg border border-line bg-surface py-1 shadow-cv-lg">
         {TRACKS.map((t) => (
           <button
             key={t.key}
@@ -190,13 +190,13 @@ export function TimerWidget() {
               s.setTrack(t.key);
               setMusicOpen(false);
             }}
-            className={cx('flex min-h-10 w-full items-center px-3 text-left text-cv-caption hover:bg-surface-muted', s.track === t.key ? 'font-semibold text-primary' : 'text-ink')}
+            className={cx('flex min-h-tap w-full items-center px-3 text-left text-cv-caption hover:bg-surface-muted', s.track === t.key ? 'font-semibold text-primary' : 'text-ink')}
           >
             {t.label}
           </button>
         ))}
       </FloatingPanel>
-      <FloatingPanel open={volumeOpen} menuRef={volumeMenu} role="dialog" label="ระดับเสียง" className="rounded-xl border border-line bg-surface px-3 py-2 shadow-cv-lg">
+      <FloatingPanel open={volumeOpen} menuRef={volumeMenu} role="dialog" label="ระดับเสียง" className="rounded-lg border border-line bg-surface px-3 py-2 shadow-cv-lg">
         <label className="flex items-center gap-2 text-cv-caption text-ink">
           <span className="sr-only">ระดับเสียง</span>
           <input type="range" min={0} max={1} step={0.05} value={s.volume} onChange={(e) => s.setVolume(Number(e.target.value))} className="w-32 accent-primary" />
@@ -228,7 +228,7 @@ export function TimerWidget() {
               <Plus aria-hidden className="size-3" />
             </button>
           </div>
-          <p role="timer" aria-live="off" className={cx('text-cv-h1 font-bold tabular-nums', s.running && !s.finished && 'text-primary')}>
+          <p role="timer" aria-live="off" className={cx('text-cv-h1 font-semibold tabular-nums', s.running && !s.finished && 'text-primary')}>
             {formatClock(s.remaining)}
           </p>
           <div className="flex items-center gap-2">

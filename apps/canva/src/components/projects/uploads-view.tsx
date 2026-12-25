@@ -111,7 +111,7 @@ export function UploadsView({ focusAssetId }: { focusAssetId: string | null }) {
         <span aria-current="page" className="text-ink">อัปโหลด</span>
       </nav>
       <div className="mt-2 flex items-center justify-between gap-3">
-        <h1 className="text-cv-h1 font-bold text-ink">อัปโหลด</h1>
+        <h1 className="text-cv-h1 font-semibold text-ink">อัปโหลด</h1>
         <input
           ref={input}
           type="file"
@@ -128,7 +128,7 @@ export function UploadsView({ focusAssetId }: { focusAssetId: string | null }) {
           type="button"
           onClick={() => input.current?.click()}
           disabled={upload.isPending}
-          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line-strong px-4 text-cv-caption font-semibold text-ink hover:bg-surface-muted disabled:opacity-60"
+          className="inline-flex min-h-tap items-center gap-2 rounded-lg border border-line-strong px-4 text-cv-caption font-semibold text-ink hover:bg-surface-muted disabled:opacity-60"
         >
           <Plus aria-hidden className="size-4" /> {upload.isPending ? 'กำลังอัปโหลด…' : 'เพิ่มใหม่'}
         </button>
@@ -136,7 +136,7 @@ export function UploadsView({ focusAssetId }: { focusAssetId: string | null }) {
 
       <div className="mt-5 flex flex-wrap items-center gap-2">
         <div className="relative w-full max-w-sm">
-          <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted" />
+          <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4.5 -translate-y-1/2 text-muted" />
           <label htmlFor="uploads-q" className="sr-only">ค้นหาไฟล์</label>
           <input id="uploads-q" type="search" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder="ค้นหาไฟล์" className={cx(inputClass, 'pl-10')} />
         </div>
@@ -144,7 +144,7 @@ export function UploadsView({ focusAssetId }: { focusAssetId: string | null }) {
         <div className="ml-auto flex items-center gap-2">
           <Dropdown label="เรียงตาม" value={sort} options={SORT_OPTIONS} onChange={(v) => { setSort(v); setPage(1); }} showValue />
           <IconButton label={layout === 'grid' ? 'แสดงเป็นรายการ' : 'แสดงเป็นตาราง'} onClick={() => setLayout(layout === 'grid' ? 'list' : 'grid')} className="border border-line-strong">
-            {layout === 'grid' ? <List aria-hidden className="size-5" /> : <LayoutGrid aria-hidden className="size-5" />}
+            {layout === 'grid' ? <List aria-hidden className="size-4.5" /> : <LayoutGrid aria-hidden className="size-4.5" />}
           </IconButton>
         </div>
       </div>
@@ -158,14 +158,13 @@ export function UploadsView({ focusAssetId }: { focusAssetId: string | null }) {
           <EmptyState
             title={q || mimeType ? 'ไม่พบไฟล์ที่ตรงกับการค้นหา' : 'ยังไม่มีไฟล์อัปโหลด'}
             description="รูป วิดีโอ และเสียงที่อัปโหลดในหน้าแก้ไขหรือจากปุ่ม “เพิ่มใหม่” จะเก็บไว้ที่นี่ ใช้ซ้ำได้ทุกงาน"
-            icon={<ImageIcon aria-hidden className="size-8" />}
           />
         ) : layout === 'grid' ? (
           <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-7">
             {assets.data!.items.map((asset) => (
               <li key={asset.id} className="group relative">
                 <button type="button" onClick={() => setDetails(asset)} className="block w-full text-left" aria-label={`ดูรายละเอียดของ ${asset.fileName}`}>
-                  <span className="flex aspect-4/3 items-center justify-center overflow-hidden rounded-xl bg-surface-muted p-3 transition-colors group-hover:bg-primary-soft">
+                  <span className="flex aspect-4/3 items-center justify-center overflow-hidden rounded-lg bg-surface-muted p-3 transition-colors group-hover:bg-primary-soft">
                     <AssetPreview asset={asset} className="max-h-full max-w-full rounded object-contain shadow-cv-sm" />
                   </span>
                   <span className="mt-2 block truncate text-cv-caption font-semibold text-ink">{asset.fileName}</span>
@@ -261,7 +260,7 @@ function Dropdown({
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         className={cx(
-          'inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 text-cv-caption font-medium',
+          'inline-flex min-h-tap items-center gap-2 rounded-lg border px-3 text-cv-caption font-medium',
           highlight || open ? 'border-primary bg-primary-soft text-primary' : 'border-line-strong text-ink hover:bg-surface-muted',
         )}
       >
@@ -269,7 +268,7 @@ function Dropdown({
         <ChevronDown aria-hidden className="size-4" />
       </button>
       {open && (
-        <div className="cv-pop absolute top-full left-0 z-40 mt-1 w-64 rounded-xl border border-line bg-surface py-1 shadow-cv-lg">
+        <div className="cv-pop absolute top-full left-0 z-40 mt-1 w-64 rounded-lg border border-line bg-surface py-1 shadow-cv-lg">
           <p className="px-4 py-2 text-cv-caption font-semibold text-muted">{label}</p>
           <ul role="listbox" aria-label={label}>
             {options.map((option) => (
@@ -280,10 +279,10 @@ function Dropdown({
                     onChange(option.value);
                     setOpen(false);
                   }}
-                  className={cx('flex min-h-11 w-full items-center gap-3 px-4 text-left text-cv-caption text-ink hover:bg-surface-muted', option.value === value && 'bg-surface-muted')}
+                  className={cx('flex min-h-tap w-full items-center gap-3 px-4 text-left text-cv-caption text-ink hover:bg-surface-muted', option.value === value && 'bg-surface-muted')}
                 >
                   <span className="flex-1">{option.label}</span>
-                  {option.value === value && <Check aria-hidden className="size-5" />}
+                  {option.value === value && <Check aria-hidden className="size-4.5" />}
                 </button>
               </li>
             ))}
@@ -333,7 +332,7 @@ function AssetMenu({ asset, onDetails }: { asset: Asset; onDetails: () => void }
     setOpen(false);
     fn();
   };
-  const item = 'flex min-h-11 w-full items-center gap-3 px-4 text-left text-cv-caption text-ink hover:bg-surface-muted';
+  const item = 'flex min-h-tap w-full items-center gap-3 px-4 text-left text-cv-caption text-ink hover:bg-surface-muted';
 
   return (
     <div className="relative">
@@ -347,9 +346,9 @@ function AssetMenu({ asset, onDetails }: { asset: Asset; onDetails: () => void }
         onClick={() => setOpen((v) => !v)}
         className={cx('inline-flex size-9 items-center justify-center rounded-lg text-on-inverse shadow-cv-sm', open ? 'bg-primary' : 'bg-primary/90 hover:bg-primary')}
       >
-        <Ellipsis aria-hidden className="size-5" />
+        <Ellipsis aria-hidden className="size-4.5" />
       </button>
-      <FloatingPanel open={open} menuRef={menuRef} label={`ตัวเลือกของ ${asset.fileName}`} className="w-72 rounded-2xl border border-line bg-surface py-1 shadow-cv-lg">
+      <FloatingPanel open={open} menuRef={menuRef} label={`ตัวเลือกของ ${asset.fileName}`} className="w-72 rounded-xl border border-line bg-surface py-1 shadow-cv-lg">
           <div className="border-b border-line px-4 py-3">
             <div className="flex items-center gap-2">
               <p className="truncate text-cv-body font-semibold text-ink">{asset.fileName}</p>
@@ -361,12 +360,12 @@ function AssetMenu({ asset, onDetails }: { asset: Asset; onDetails: () => void }
           </div>
           <div className="py-1">
             <button type="button" role="menuitem" className={item} onClick={run(onDetails)}>
-              <Info aria-hidden className="size-5" /> รายละเอียด
+              <Info aria-hidden className="size-4.5" /> รายละเอียด
             </button>
           </div>
           <div className="border-t border-line py-1">
             <button type="button" role="menuitem" className={item} onClick={run(() => downloadAsset(asset))}>
-              <Download aria-hidden className="size-5" /> ดาวน์โหลด
+              <Download aria-hidden className="size-4.5" /> ดาวน์โหลด
             </button>
             {asset.mimeType.startsWith('image/') && (
             <button
@@ -379,13 +378,13 @@ function AssetMenu({ asset, onDetails }: { asset: Asset; onDetails: () => void }
                   .catch((error: unknown) => toast(errorMessage(error), 'error')),
               )}
             >
-              <SquarePen aria-hidden className="size-5" /> แก้ไขรูปภาพ
+              <SquarePen aria-hidden className="size-4.5" /> แก้ไขรูปภาพ
             </button>
             )}
           </div>
           <div className="border-t border-line py-1">
             <button type="button" role="menuitem" className={item} onClick={run(() => update.mutate({ trashed: true }))}>
-              <Trash2 aria-hidden className="size-5" /> ย้ายไปที่ถังขยะ
+              <Trash2 aria-hidden className="size-4.5" /> ย้ายไปที่ถังขยะ
             </button>
           </div>
       </FloatingPanel>
@@ -421,15 +420,15 @@ function AssetDetails({ asset, onClose }: { asset: Asset; onClose: () => void })
   ];
 
   return (
-    <aside ref={ref} tabIndex={-1} aria-label={`รายละเอียดของ ${asset.fileName}`} className="cv-slide-in fixed top-2 right-2 bottom-2 z-40 flex w-96 max-w-full flex-col rounded-3xl border border-line bg-surface shadow-cv-lg outline-none">
+    <aside ref={ref} tabIndex={-1} aria-label={`รายละเอียดของ ${asset.fileName}`} className="cv-slide-in fixed top-2 right-2 bottom-2 z-40 flex w-96 max-w-full flex-col rounded-xl border border-line bg-surface shadow-cv-lg outline-none">
       <div className="flex items-center justify-between gap-2 px-5 py-4">
-        <h2 className="truncate text-cv-h3 font-bold text-ink">{asset.fileName}</h2>
+        <h2 className="truncate text-cv-h3 font-semibold text-ink">{asset.fileName}</h2>
         <IconButton label="ปิดรายละเอียด" onClick={onClose}>
-          <X aria-hidden className="size-5" />
+          <X aria-hidden className="size-4.5" />
         </IconButton>
       </div>
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 pb-5">
-        <span className="cv-checker flex aspect-4/3 items-center justify-center overflow-hidden rounded-2xl">
+        <span className="cv-checker flex aspect-4/3 items-center justify-center overflow-hidden rounded-xl">
           {asset.mimeType.startsWith('video/') ? (
             <video src={asset.contentUrl} controls preload="metadata" aria-label={asset.fileName} className="max-h-full max-w-full bg-inverse object-contain" />
           ) : asset.mimeType.startsWith('audio/') ? (
@@ -438,7 +437,7 @@ function AssetDetails({ asset, onClose }: { asset: Asset; onClose: () => void })
             <AssetPreview asset={asset} alt={asset.fileName} className="max-h-full max-w-full object-contain" />
           )}
         </span>
-        <dl className="grid grid-cols-2 gap-y-2 rounded-2xl border border-line p-4 text-cv-caption">
+        <dl className="grid grid-cols-2 gap-y-2 rounded-xl border border-line p-4 text-cv-caption">
           {rows.map(([label, value]) => (
             <div key={label} className="contents">
               <dt className="font-medium text-ink">{label}</dt>
@@ -447,7 +446,7 @@ function AssetDetails({ asset, onClose }: { asset: Asset; onClose: () => void })
           ))}
         </dl>
         <div className="flex gap-2">
-          <button type="button" onClick={() => downloadAsset(asset)} className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface-muted">
+          <button type="button" onClick={() => downloadAsset(asset)} className="inline-flex min-h-tap flex-1 items-center justify-center gap-2 rounded-lg border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface-muted">
             <Download aria-hidden className="size-4" /> ดาวน์โหลด
           </button>
           {asset.mimeType.startsWith('image/') && (
@@ -458,7 +457,7 @@ function AssetDetails({ asset, onClose }: { asset: Asset; onClose: () => void })
                 .then((input) => create.mutate(input, { onError: (error) => toast(errorMessage(error), 'error') }))
                 .catch((error: unknown) => toast(errorMessage(error), 'error'))
             }
-            className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-primary text-cv-caption font-semibold text-on-inverse hover:bg-primary-hover"
+            className="inline-flex min-h-tap flex-1 items-center justify-center gap-2 rounded-lg bg-primary text-cv-caption font-semibold text-on-inverse hover:bg-primary-hover"
           >
             <SquarePen aria-hidden className="size-4" /> แก้ไขรูปภาพ
           </button>

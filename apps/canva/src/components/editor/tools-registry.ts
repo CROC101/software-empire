@@ -19,6 +19,7 @@ import { createChart, createFrame, createGrid, createShape, createSticky, create
 import { calendarGrid, harmonyGradient, thaiMonthTitle } from '@/lib/editor/generators';
 import { dominantColors } from '@/lib/editor/image-filters';
 import { getImage, renderPageToCanvas } from '@/lib/editor/render';
+import { removePages } from '@/lib/editor/page-actions';
 import { canEditDoc, currentPage, useEditor, type EditorState } from '@/lib/editor/store';
 import { newId, type CanvasElement, type ImageElement, type TextElement } from '@/lib/editor/types';
 import { useEditorUi, type AnimateTab, type PanelKey, type VisionSim } from '@/lib/editor/ui-store';
@@ -275,7 +276,7 @@ export const TOOLS: ToolDef[] = [
   // ── หน้า ──
   { id: 'add-page', label: 'เพิ่มหน้า', group: 'หน้า', icon: Plus, keys: 'Mod+Enter', edits: true, run: () => ed().addPage() },
   { id: 'duplicate-page', label: 'ทำสำเนาหน้านี้', group: 'หน้า', icon: Copy, edits: true, run: (c) => ed().duplicatePage(c.state.pageIndex) },
-  { id: 'delete-page', label: 'ลบหน้านี้', group: 'หน้า', icon: Trash2, keys: 'Mod+Backspace', edits: true, blocked: (c) => (c.state.doc.pages.length > 1 ? null : 'ต้องมีอย่างน้อย 1 หน้า'), run: (c) => { if (window.confirm(`ลบหน้า ${c.state.pageIndex + 1}? (Ctrl+Z ย้อนได้)`)) ed().deletePage(c.state.pageIndex); } },
+  { id: 'delete-page', label: 'ลบหน้านี้', group: 'หน้า', icon: Trash2, keys: 'Mod+Backspace', edits: true, blocked: (c) => (c.state.doc.pages.length > 1 ? null : 'ต้องมีอย่างน้อย 1 หน้า'), run: (c) => removePages([c.state.pageIndex]) },
   { id: 'hide-page', label: 'ซ่อน / แสดงหน้านี้ตอนพรีเซนต์', group: 'หน้า', icon: EyeOff, edits: true, run: (c) => { const hidden = !currentPage(c.state).hidden; ed().updatePage(c.state.pageIndex, { hidden }); notifyAction(hidden ? 'ซ่อนหน้านี้แล้ว' : 'แสดงหน้านี้แล้ว'); } },
   { id: 'lock-page', label: 'ล็อก / ปลดล็อกหน้านี้', group: 'หน้า', icon: Lock, edits: true, run: (c) => { const locked = !currentPage(c.state).locked; ed().updatePage(c.state.pageIndex, { locked }); notifyAction(locked ? 'ล็อกหน้านี้แล้ว' : 'ปลดล็อกหน้านี้แล้ว'); } },
   { id: 'resize', label: 'ปรับขนาดงาน', group: 'หน้า', icon: Scaling, keywords: 'resize magic', edits: true, run: () => ui().set({ overlay: 'resize' }) },

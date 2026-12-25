@@ -90,7 +90,7 @@ function ToolsHubDialog() {
     <Dialog open onClose={close} title={`เครื่องมือทั้งหมด (${TOOLS.length})`} size="lg">
       <div className="flex flex-col gap-3">
         <div className="relative">
-          <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted" />
+          <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4.5 -translate-y-1/2 text-muted" />
           <label htmlFor="tools-search" className="sr-only">ค้นหาเครื่องมือ</label>
           <input
             id="tools-search"
@@ -117,7 +117,7 @@ function ToolsHubDialog() {
               }
             }}
             placeholder='พิมพ์ชื่อเครื่องมือ เช่น "QR" "จัดกึ่งกลาง" "ตาบอดสี"'
-            className="min-h-11 w-full rounded-xl border border-line-strong bg-surface pr-3 pl-10 text-cv-body text-ink placeholder:text-muted focus:border-primary focus:outline-none"
+            className="min-h-tap w-full rounded-lg border border-line-strong bg-surface pr-3 pl-10 text-cv-body text-ink placeholder:text-muted focus:border-primary focus:outline-none"
           />
         </div>
         <div ref={list} id="tools-list" role="listbox" aria-label="เครื่องมือ" className="max-h-120 overflow-y-auto pr-1">
@@ -125,7 +125,7 @@ function ToolsHubDialog() {
           {sections.map((section, si) =>
             section.tools.length === 0 ? null : (
               <section key={section.title} className="mb-3">
-                <h3 className="sticky top-0 z-10 bg-surface py-1 text-cv-caption font-bold text-muted">{section.title}</h3>
+                <h3 className="sticky top-0 z-10 bg-surface py-1 text-cv-caption font-semibold text-muted">{section.title}</h3>
                 {section.tools.map((tool, ti) => {
                   const i = offsets[si] + ti;
                   const reason = blockedReason(tool, ctx);
@@ -142,12 +142,12 @@ function ToolsHubDialog() {
                       onMouseMove={() => i !== active && setActive(i)}
                       onClick={() => run(tool)}
                       className={cx(
-                        'flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2 text-cv-body',
+                        'flex min-h-tap cursor-pointer items-center gap-3 rounded-lg px-2 text-cv-body',
                         i === active ? 'bg-primary-soft' : 'hover:bg-surface-muted',
                         reason ? 'text-muted' : 'text-ink',
                       )}
                     >
-                      <Icon aria-hidden className="size-5 shrink-0" />
+                      <Icon aria-hidden className="size-4.5 shrink-0" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate">{tool.label}</span>
                         {reason && <span className="block truncate text-cv-caption">{reason}</span>}

@@ -42,25 +42,25 @@ export function ToolsPalette({ onClose, onSignature }: { onClose: () => void; on
           title="ปิดแผงเครื่องมือ"
           className="inline-flex size-10 items-center justify-center rounded-full bg-surface text-ink shadow-cv-md hover:bg-surface-muted"
         >
-          <X aria-hidden className="size-5" />
+          <X aria-hidden className="size-4.5" />
         </button>
-        <div role="toolbar" aria-orientation="vertical" aria-label="เครื่องมือ" className="flex flex-col gap-1 rounded-2xl bg-surface p-2 shadow-cv-lg">
+        <div role="toolbar" aria-orientation="vertical" aria-label="เครื่องมือ" className="flex flex-col gap-1 rounded-xl bg-surface p-2 shadow-cv-lg">
           <ToolButton label="เลือก" active={tool.mode === 'select' && sub === null} onClick={() => pick(null)}>
-            <MousePointer2 aria-hidden className="size-6 text-ink" />
+            <MousePointer2 aria-hidden className="size-4.5 text-ink" />
           </ToolButton>
           <ToolButton label="วาด" active={sub === 'draw'} onClick={() => pick('draw')}>
-            <PenLine aria-hidden className="size-6 text-type-red" />
+            <PenLine aria-hidden className="size-4.5 text-tone-2" />
           </ToolButton>
           <ToolButton label="รูปทรง" active={sub === 'shapes'} onClick={() => pick('shapes')}>
-            <Shapes aria-hidden className="size-6 fill-ink text-ink" />
+            <Shapes aria-hidden className="size-4.5 fill-ink text-ink" />
           </ToolButton>
           <ToolButton label="เส้น" active={sub === 'lines'} onClick={() => pick('lines')}>
-            <svg aria-hidden viewBox="0 0 24 24" className="size-6 text-type-blue">
+            <svg aria-hidden viewBox="0 0 24 24" className="size-6 text-tone-2">
               <path d="M5 19 19 5" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" />
             </svg>
           </ToolButton>
           <ToolButton label="โน้ตแปะ" active={sub === 'sticky'} onClick={() => pick('sticky')}>
-            <StickyNote aria-hidden className="size-6 fill-type-orange text-type-orange" />
+            <StickyNote aria-hidden className="size-4.5 fill-tone-3 text-tone-3" />
           </ToolButton>
           <ToolButton
             label="ข้อความ"
@@ -69,7 +69,7 @@ export function ToolsPalette({ onClose, onSignature }: { onClose: () => void; on
               state().addElements([createText(page, 'body', { text: 'ข้อความในย่อหน้าของคุณ' })]);
             }}
           >
-            <Type aria-hidden className="size-6 text-type-purple" strokeWidth={2.6} />
+            <Type aria-hidden className="size-4.5 text-tone-1" strokeWidth={2.6} />
           </ToolButton>
           <ToolButton
             label="ลายเซ็น"
@@ -78,10 +78,10 @@ export function ToolsPalette({ onClose, onSignature }: { onClose: () => void; on
               onSignature();
             }}
           >
-            <Signature aria-hidden className="size-6 text-ink" />
+            <Signature aria-hidden className="size-4.5 text-ink" />
           </ToolButton>
           <ToolButton label="แหล่งภาพ (หน้าต่างลอย)" active={sourcesOpen} onClick={() => useSourcesWindow.getState().toggle()}>
-            <Images aria-hidden className="size-6 text-type-teal" />
+            <Images aria-hidden className="size-4.5 text-tone-3" />
           </ToolButton>
           <ToolButton
             label="เครื่องมือทั้งหมด (กด /)"
@@ -90,13 +90,13 @@ export function ToolsPalette({ onClose, onSignature }: { onClose: () => void; on
               useEditorUi.getState().set({ overlay: 'tools-hub' });
             }}
           >
-            <LayoutGrid aria-hidden className="size-6 text-type-blue" />
+            <LayoutGrid aria-hidden className="size-4.5 text-tone-2" />
           </ToolButton>
         </div>
       </div>
 
       {sub && (
-        <div key={sub} className="cv-slide-in pointer-events-auto mt-24 rounded-2xl bg-surface py-2 shadow-cv-lg">
+        <div key={sub} className="cv-slide-in pointer-events-auto mt-24 rounded-xl bg-surface py-2 shadow-cv-lg">
           {sub === 'draw' && <DrawOptions />}
           {sub === 'shapes' && (
             <ul aria-label="รูปทรง" className="flex max-h-popover flex-col gap-1 overflow-y-auto px-2">
@@ -153,7 +153,7 @@ function ToolButton({ label, active, onClick, children }: { label: string; activ
       aria-pressed={active}
       onClick={onClick}
       className={cx(
-        'group relative inline-flex size-12 items-center justify-center rounded-xl transition-colors',
+        'group relative inline-flex size-12 items-center justify-center rounded-lg transition-colors',
         active ? 'bg-primary-soft' : 'hover:bg-surface-muted',
       )}
     >
@@ -272,8 +272,8 @@ function Nib({ brush, color }: { brush: DrawBrush; color: string | null }) {
   if (brush === 'eraser') {
     return (
       <svg aria-hidden viewBox="0 0 72 24" className="h-6 w-18">
-        <rect x={0} y={4} width={58} height={16} rx={2} className="fill-type-pink" />
-        <rect x={48} y={4} width={10} height={16} rx={2} className="fill-type-red" />
+        <rect x={0} y={4} width={58} height={16} rx={2} className="fill-tone-3" />
+        <rect x={48} y={4} width={10} height={16} rx={2} className="fill-tone-2" />
       </svg>
     );
   }
@@ -312,17 +312,17 @@ function BrushColorButton({ brush }: { brush: BrushKind }) {
           setCustom(false);
           setOpen((v) => !v);
         }}
-        className={cx('inline-flex size-12 items-center justify-center rounded-xl', open ? 'bg-surface-muted' : 'hover:bg-surface-muted')}
+        className={cx('inline-flex size-12 items-center justify-center rounded-lg', open ? 'bg-surface-muted' : 'hover:bg-surface-muted')}
       >
         <span className="size-8 rounded-full border border-line-strong" style={{ background: color }} />
       </button>
-      <FloatingPanel open={open} menuRef={menuRef} role="dialog" label={palette.title} className="rounded-2xl border border-line bg-surface p-5 shadow-cv-lg">
+      <FloatingPanel open={open} menuRef={menuRef} role="dialog" label={palette.title} className="rounded-xl border border-line bg-surface p-5 shadow-cv-lg">
         {custom ? (
           <ColorPicker value={color} onChange={setColor} />
         ) : (
           <div className="flex w-80 flex-col gap-4">
             <section>
-              <h3 className="mb-3 flex items-center gap-2 text-cv-body font-bold text-ink">
+              <h3 className="mb-3 flex items-center gap-2 text-cv-body font-semibold text-ink">
                 <PaletteIcon /> {palette.title}
               </h3>
               <div className="flex flex-wrap gap-2">
@@ -332,7 +332,7 @@ function BrushColorButton({ brush }: { brush: BrushKind }) {
               </div>
             </section>
             <section>
-              <h3 className="mb-3 flex items-center gap-2 text-cv-body font-bold text-ink">
+              <h3 className="mb-3 flex items-center gap-2 text-cv-body font-semibold text-ink">
                 <PaletteIcon /> สีในดีไซน์นี้
               </h3>
               <div className="flex flex-wrap gap-2">
@@ -345,7 +345,7 @@ function BrushColorButton({ brush }: { brush: BrushKind }) {
                     onClick={() => void pickScreenColor().then((picked) => picked && setColor(picked))}
                     className="inline-flex size-10 items-center justify-center rounded-full border border-line-strong text-ink hover:bg-primary-soft"
                   >
-                    <Pipette aria-hidden className="size-5" />
+                    <Pipette aria-hidden className="size-4.5" />
                   </button>
                 )}
                 {used.map((swatch) => (
@@ -392,11 +392,11 @@ function WeightButton({ brush }: { brush: DrawBrush }) {
         title="น้ำหนักเส้น"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className={cx('inline-flex size-12 items-center justify-center rounded-xl text-ink', open ? 'bg-surface-muted' : 'hover:bg-surface-muted')}
+        className={cx('inline-flex size-12 items-center justify-center rounded-lg text-ink', open ? 'bg-surface-muted' : 'hover:bg-surface-muted')}
       >
         <Equal aria-hidden className="size-7" strokeWidth={3} />
       </button>
-      <FloatingPanel open={open} menuRef={menuRef} role="dialog" label="น้ำหนักเส้น" className="w-88 rounded-2xl border border-line bg-surface p-5 shadow-cv-lg">
+      <FloatingPanel open={open} menuRef={menuRef} role="dialog" label="น้ำหนักเส้น" className="w-88 rounded-xl border border-line bg-surface p-5 shadow-cv-lg">
         <label htmlFor={rangeId} className="text-cv-body font-medium text-ink">
           น้ำหนัก
         </label>
@@ -418,7 +418,7 @@ function WeightButton({ brush }: { brush: DrawBrush }) {
             max={100}
             value={weight}
             onChange={(event) => setWeight(Number(event.target.value))}
-            className="min-h-11 w-16 rounded-xl border border-line-strong bg-surface text-center text-cv-body text-ink tabular-nums focus:border-primary focus:outline-none"
+            className="min-h-tap w-16 rounded-lg border border-line-strong bg-surface text-center text-cv-body text-ink tabular-nums focus:border-primary focus:outline-none"
           />
         </div>
       </FloatingPanel>

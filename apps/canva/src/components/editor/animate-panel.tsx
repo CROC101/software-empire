@@ -131,7 +131,7 @@ function PlayButton({ disabled, onClick }: { disabled: boolean; onClick: () => v
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface-muted disabled:opacity-40"
+      className="inline-flex min-h-tap w-full items-center justify-center gap-2 rounded-lg border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface-muted disabled:opacity-40"
     >
       <Play aria-hidden className="size-4" /> เล่นตัวอย่าง
     </button>
@@ -170,7 +170,7 @@ function Tile({ label, selected, onClick, children }: { label: string; selected:
       aria-pressed={selected}
       onClick={onClick}
       className={cx(
-        'group flex flex-col items-center gap-1.5 rounded-xl p-2 text-cv-caption text-ink hover:bg-surface-muted',
+        'group flex flex-col items-center gap-1.5 rounded-lg p-2 text-cv-caption text-ink hover:bg-surface-muted',
         selected && 'bg-primary-soft ring-2 ring-primary',
       )}
     >
@@ -317,7 +317,7 @@ function PathTab({ selected, onPlay }: { selected: CanvasElement[]; onPlay: (ids
             <button
               type="button"
               onClick={useDrawn}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-cv-caption font-semibold text-on-inverse hover:bg-primary-hover"
+              className="inline-flex min-h-tap items-center justify-center gap-2 rounded-lg bg-primary px-4 text-cv-caption font-semibold text-on-inverse hover:bg-primary-hover"
             >
               <Route aria-hidden className="size-4" /> ใช้เส้นที่วาดเป็นเส้นทาง
             </button>
@@ -334,7 +334,7 @@ function PathTab({ selected, onPlay }: { selected: CanvasElement[]; onPlay: (ids
                 step={0.1}
                 onChange={(v) => patch(ids, (el) => (el.motionPath ? { motionPath: { ...el.motionPath, duration: Math.round(v * 1000) } } : {}))}
               />
-              <label className="flex min-h-10 items-center justify-between gap-3 text-cv-caption text-ink">
+              <label className="flex min-h-tap items-center justify-between gap-3 text-cv-caption text-ink">
                 เดินไป-กลับวนตลอด
                 <input
                   type="checkbox"
@@ -348,7 +348,7 @@ function PathTab({ selected, onPlay }: { selected: CanvasElement[]; onPlay: (ids
               <button
                 type="button"
                 onClick={() => patch(ids, { motionPath: null })}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl text-cv-caption font-semibold text-danger hover:bg-danger-bg"
+                className="inline-flex min-h-tap items-center justify-center gap-2 rounded-lg text-cv-caption font-semibold text-danger hover:bg-danger-bg"
               >
                 <Trash2 aria-hidden className="size-4" /> ลบเส้นทาง
               </button>
@@ -421,7 +421,7 @@ function TransitionTab() {
       <button
         type="button"
         onClick={applyAll}
-        className="inline-flex min-h-11 items-center justify-center rounded-xl border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface-muted"
+        className="inline-flex min-h-tap items-center justify-center rounded-lg border border-line-strong text-cv-caption font-semibold text-ink hover:bg-surface-muted"
       >
         {current ? 'ใช้กับทุกหน้า' : 'เอาออกจากทุกหน้า'}
       </button>

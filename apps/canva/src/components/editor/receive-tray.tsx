@@ -109,7 +109,7 @@ export function openReceiveTray(site: KnownSite | null, onBlocked: (message: str
     return;
   }
 
-  const blocked = 'เบราว์เซอร์บล็อกหน้าต่างถาดรับภาพ — อนุญาตป๊อปอัปสำหรับ Empire Canvas แล้วลองอีกครั้ง';
+  const blocked = 'เบราว์เซอร์บล็อกถาดรับภาพ อนุญาตป๊อปอัปแล้วลองอีกครั้ง';
   const dpip = (window as Window & { documentPictureInPicture?: DocumentPictureInPicture }).documentPictureInPicture;
 
   if (dpip) {
@@ -126,7 +126,7 @@ export function openReceiveTray(site: KnownSite | null, onBlocked: (message: str
 }
 
 /// ลิงก์ "เปิดแหล่งภาพในแท็บใหม่ + ถาดรับภาพ" · เป็นลิงก์จริง (เบราว์เซอร์ไม่บล็อกการเปิดแท็บ) และเปิดถาดในคลิกเดียวกัน
-export function TrayLink({ source, q, className, children }: { source: ImageSourceSite; q: string; className?: string; children: ReactNode }) {
+export function TrayLink({ source, q, label, className, children }: { source: ImageSourceSite; q: string; label: string; className?: string; children: ReactNode }) {
   const toast = useToast();
 
   return (
@@ -135,6 +135,8 @@ export function TrayLink({ source, q, className, children }: { source: ImageSour
       target="_blank"
       rel="noopener noreferrer"
       onClick={() => openReceiveTray(source.key, (message) => toast(message, 'error'))}
+      aria-label={label}
+      title={label}
       className={className}
     >
       {children}
@@ -145,8 +147,8 @@ export function TrayLink({ source, q, className, children }: { source: ImageSour
 /// บรรทัดอธิบายวิธีใช้ถาดรับภาพ (หนึ่งบรรทัดตามที่ PL ขอ)
 export function trayHint(): string {
   return hasPictureInPicture()
-    ? 'ถาดรับภาพจะลอยเหนือทุกหน้าต่าง: เปิดเว็บในแท็บใหม่แล้วลากภาพหรือกด Ctrl+V ในถาด ภาพเข้างานนี้ทันที'
-    : 'ถาดรับภาพเปิดเป็นหน้าต่างเล็กข้างจอ (เบราว์เซอร์นี้ลอยเหนือทุกหน้าต่างไม่ได้ — Chrome/Edge ทำได้): ลากภาพหรือกด Ctrl+V ในถาด ภาพเข้างานนี้ทันที';
+    ? 'ถาดรับภาพลอยอยู่เหนือทุกหน้าต่าง ลากภาพหรือกด Ctrl+V ในถาด ภาพจะเข้างานนี้ทันที'
+    : 'ถาดรับภาพเป็นหน้าต่างเล็ก ลากภาพหรือกด Ctrl+V ในถาด ภาพจะเข้างานนี้ทันที ถ้าใช้ Chrome หรือ Edge ถาดจะลอยเหนือทุกหน้าต่าง';
 }
 
 export function closeReceiveTray() {
@@ -247,7 +249,7 @@ function TrayContent({ win }: { win: Window }) {
     <div className="flex min-h-dvh flex-col gap-3 bg-surface p-3 text-body">
       <header className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h1 className="text-cv-body font-bold text-ink">ถาดรับภาพ</h1>
+          <h1 className="text-cv-body font-semibold text-ink">ถาดรับภาพ</h1>
           <p className="truncate text-cv-caption text-muted">
             ใส่ลงหน้า {pageNumber} ของ “{title || 'งานไม่มีชื่อ'}”
           </p>
@@ -257,18 +259,18 @@ function TrayContent({ win }: { win: Window }) {
           onClick={closeReceiveTray}
           aria-label="ปิดถาดรับภาพ"
           title="ปิดถาดรับภาพ"
-          className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl text-ink hover:bg-surface-muted"
+          className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-ink hover:bg-surface-muted"
         >
-          <X aria-hidden className="size-5" />
+          <X aria-hidden className="size-4.5" />
         </button>
       </header>
 
       <p className="text-cv-caption text-body">
-        {pip ? 'ถาดนี้ลอยอยู่เหนือทุกหน้าต่าง' : 'วางหน้าต่างนี้ไว้ข้างเว็บที่เปิดอยู่'} — คัดลอกหรือลากภาพจากเว็บมาวางในถาด ภาพจะเข้าไปในงานที่เปิดอยู่ทันที
+        {pip ? 'ถาดนี้ลอยอยู่เหนือทุกหน้าต่าง' : 'วางหน้าต่างนี้ไว้ข้างเว็บที่เปิดอยู่'} ลากหรือคัดลอกภาพมาวางในถาด ภาพจะเข้าไปในงานที่เปิดอยู่ทันที
       </p>
 
       {!editable ? (
-        <p role="alert" className="rounded-xl bg-warning-bg px-3 py-2 text-cv-caption text-warning">งานนี้เปิดแบบดูหรือแสดงความคิดเห็นได้อย่างเดียว ใส่ภาพไม่ได้</p>
+        <p role="alert" className="rounded-lg bg-warning-bg px-3 py-2 text-cv-caption text-warning">งานนี้เปิดแบบดูหรือแสดงความคิดเห็นได้อย่างเดียว ใส่ภาพไม่ได้</p>
       ) : (
         <ReceiveDropZone interactive={false} over={over} busy={busy} result={result} onClipboard={() => void run(fromClipboard)} />
       )}
@@ -285,7 +287,7 @@ function TrayContent({ win }: { win: Window }) {
             href={sourceUrl(source, '')}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line-strong px-3 text-cv-caption font-semibold text-ink hover:bg-surface-muted"
+            className="inline-flex min-h-tap items-center justify-center gap-2 rounded-lg border border-line-strong px-3 text-cv-caption font-semibold text-ink hover:bg-surface-muted"
           >
             <ExternalLink aria-hidden className="size-4" /> เปิด {source.name} อีกแท็บ
           </a>
@@ -293,15 +295,15 @@ function TrayContent({ win }: { win: Window }) {
       )}
 
       <section aria-label="ภาพล่าสุดในคลังของฉัน" className="flex flex-col gap-2">
-        <h2 className="text-cv-caption font-bold text-ink">ภาพล่าสุด · กดเพื่อใส่ลงหน้าอีกครั้ง</h2>
+        <h2 className="text-cv-caption font-semibold text-ink">ภาพล่าสุด · กดเพื่อใส่ลงหน้าอีกครั้ง</h2>
         {recent.isLoading ? (
           <p className="text-cv-caption text-muted">กำลังโหลด…</p>
         ) : recent.isError ? (
-          <button type="button" onClick={() => void recent.refetch()} className="min-h-11 rounded-xl border border-line-strong px-3 text-cv-caption font-semibold text-ink hover:bg-surface-muted">
+          <button type="button" onClick={() => void recent.refetch()} className="min-h-tap rounded-lg border border-line-strong px-3 text-cv-caption font-semibold text-ink hover:bg-surface-muted">
             โหลดภาพล่าสุดไม่ได้ · ลองอีกครั้ง
           </button>
         ) : recent.data!.items.length === 0 ? (
-          <p className="text-cv-caption text-muted">ยังไม่มีภาพ — ภาพที่วางในถาดจะขึ้นที่นี่</p>
+          <p className="text-cv-caption text-muted">ยังไม่มีภาพ วางภาพในถาดแล้วจะขึ้นที่นี่</p>
         ) : (
           <ul className="grid grid-cols-3 gap-2">
             {recent.data!.items.map((asset) => (
@@ -312,7 +314,7 @@ function TrayContent({ win }: { win: Window }) {
                   onClick={() => void reinsert(asset)}
                   aria-label={`ใส่ ${asset.fileName} ลงหน้าอีกครั้ง`}
                   title={asset.fileName}
-                  className={cx('cv-checker block aspect-square w-full overflow-hidden rounded-xl border border-line hover:shadow-cv-md disabled:opacity-60')}
+                  className={cx('cv-checker block aspect-square w-full overflow-hidden rounded-lg border border-line hover:shadow-cv-md disabled:opacity-60')}
                 >
                   
                   <img src={asset.contentUrl} alt="" className="size-full object-cover" />

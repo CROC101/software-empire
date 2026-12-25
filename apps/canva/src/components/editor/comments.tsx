@@ -151,7 +151,7 @@ function Composer({ placeholder, onSend, autoFocus, busy }: { placeholder: strin
   };
 
   return (
-    <div className="rounded-xl border border-line-strong bg-surface focus-within:border-primary">
+    <div className="rounded-lg border border-line-strong bg-surface focus-within:border-primary">
       <label className="sr-only" htmlFor={`composer-${placeholder}`}>{placeholder}</label>
       <textarea
         id={`composer-${placeholder}`}
@@ -168,7 +168,7 @@ function Composer({ placeholder, onSend, autoFocus, busy }: { placeholder: strin
           }
         }}
         placeholder={placeholder}
-        className="block w-full resize-none rounded-t-xl bg-transparent px-3 pt-2 text-cv-caption text-ink placeholder:text-muted focus:outline-none"
+        className="block w-full resize-none rounded-t-lg bg-transparent px-3 pt-2 text-cv-caption text-ink placeholder:text-muted focus:outline-none"
       />
       <div className="flex items-center gap-0.5 px-1 pb-1">
         <IconTiny label="อีโมจิ" buttonRef={anchorRef} onClick={() => setOpen((v) => !v)}>
@@ -200,7 +200,7 @@ function Composer({ placeholder, onSend, autoFocus, busy }: { placeholder: strin
           <SendHorizontal aria-hidden className="size-4" />
         </button>
       </div>
-      <FloatingPanel open={open} menuRef={menuRef} label="เลือกอีโมจิ" className="w-72 rounded-xl border border-line bg-surface p-2 shadow-cv-lg">
+      <FloatingPanel open={open} menuRef={menuRef} label="เลือกอีโมจิ" className="w-72 rounded-lg border border-line bg-surface p-2 shadow-cv-lg">
         <div className="grid grid-cols-8 gap-1">
           {EMOJI.map((e) => (
             <button key={e} type="button" aria-label={`ใส่อีโมจิ ${e}`} onClick={() => insert(e)} className="inline-flex size-8 items-center justify-center rounded-lg text-cv-body hover:bg-surface-muted">
@@ -280,11 +280,11 @@ function CommentsPanelInner() {
   return (
     <aside aria-label="ความคิดเห็น" className="cv-slide-in flex w-88 shrink-0 flex-col border-l border-line bg-surface">
       <div className="flex shrink-0 items-center gap-1 px-3 pt-3 pb-2">
-        <button ref={filterAnchor} type="button" aria-expanded={filterOpen} onClick={() => setFilterOpen((v) => !v)} className="inline-flex min-h-10 items-center gap-1 rounded-lg px-2 text-cv-caption font-semibold text-ink hover:bg-surface-muted">
+        <button ref={filterAnchor} type="button" aria-expanded={filterOpen} onClick={() => setFilterOpen((v) => !v)} className="inline-flex min-h-tap items-center gap-1 rounded-lg px-2 text-cv-caption font-semibold text-ink hover:bg-surface-muted">
           {FILTERS.find((f) => f.key === filter)?.label}
           <ChevronDown aria-hidden className="size-4" />
         </button>
-        <FloatingPanel open={filterOpen} menuRef={filterMenu} label="กรองความคิดเห็น" className="w-56 rounded-xl border border-line bg-surface py-1 shadow-cv-lg">
+        <FloatingPanel open={filterOpen} menuRef={filterMenu} label="กรองความคิดเห็น" className="w-56 rounded-lg border border-line bg-surface py-1 shadow-cv-lg">
           <p className="px-3 pt-1 text-cv-caption text-muted">กรองตาม</p>
           {FILTERS.map((f) => (
             <MenuCheck key={f.key} label={f.label} checked={filter === f.key} onClick={() => { setFilter(f.key); setFilterOpen(false); }} />
@@ -295,7 +295,7 @@ function CommentsPanelInner() {
           <MenuCheck label="ล่าสุด" checked={sort === 'recent'} onClick={() => { setSort('recent'); setFilterOpen(false); }} />
         </FloatingPanel>
         <button type="button" aria-label="ปิดความคิดเห็น" onClick={() => useEditorUi.getState().set({ commentsOpen: false })} className="ml-auto inline-flex size-10 items-center justify-center rounded-lg text-ink hover:bg-surface-muted">
-          <X aria-hidden className="size-5" />
+          <X aria-hidden className="size-4.5" />
         </button>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
@@ -303,9 +303,9 @@ function CommentsPanelInner() {
           <button
             type="button"
             onClick={() => setComposing(true)}
-            className="mb-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-line-strong text-cv-caption font-semibold text-primary hover:bg-primary-soft"
+            className="mb-3 inline-flex min-h-tap w-full items-center justify-center gap-2 rounded-lg border border-dashed border-line-strong text-cv-caption font-semibold text-primary hover:bg-primary-soft"
           >
-            <MessageCirclePlus aria-hidden className="size-5" /> เพิ่มคอมเมนต์{target ? ` ที่ "${layerLabel(target).slice(0, 20)}"` : ' ในหน้านี้'}
+            <MessageCirclePlus aria-hidden className="size-4.5" /> เพิ่มคอมเมนต์{target ? ` ที่ "${layerLabel(target).slice(0, 20)}"` : ' ในหน้านี้'}
           </button>
         )}
         {composing && (
@@ -347,7 +347,7 @@ function CommentsPanelInner() {
 
 function MenuCheck({ label, checked, onClick }: { label: string; checked: boolean; onClick: () => void }) {
   return (
-    <button type="button" role="menuitemradio" aria-checked={checked} onClick={onClick} className="flex min-h-10 w-full items-center px-3 text-left text-cv-caption text-ink hover:bg-surface-muted">
+    <button type="button" role="menuitemradio" aria-checked={checked} onClick={onClick} className="flex min-h-tap w-full items-center px-3 text-left text-cv-caption text-ink hover:bg-surface-muted">
       <span className="flex-1">{label}</span>
       {checked && <Check aria-hidden className="size-4" />}
     </button>
@@ -387,7 +387,7 @@ function Thread({ comment, replies, writable, onChanged }: { comment: CommentIte
   };
 
   return (
-    <article className={cx('rounded-2xl border p-3', comment.resolvedAt ? 'border-line bg-surface-muted/60' : 'border-line-strong')}>
+    <article className={cx('rounded-xl border p-3', comment.resolvedAt ? 'border-line bg-surface-muted/60' : 'border-line-strong')}>
       <CommentBody comment={comment} writable={writable} onPatch={(body) => patch.mutate({ id: comment.id, body })} onDelete={() => window.confirm('ลบความคิดเห็นนี้และการตอบกลับทั้งหมด?') && remove.mutate(comment.id)} resolvable />
       <button type="button" onClick={focus} className="mt-2 inline-flex min-h-8 items-center rounded-lg bg-surface-muted px-2 text-cv-caption text-body hover:bg-primary-soft">
         {pageIndex >= 0 ? `หน้า ${pageIndex + 1}` : 'หน้าที่ถูกลบแล้ว'}
@@ -437,7 +437,7 @@ function CommentBody({
   return (
     <div>
       <div className="flex items-center gap-2">
-        <span aria-hidden className={cx('inline-flex size-7 shrink-0 items-center justify-center rounded-full text-cv-caption font-bold text-on-inverse', comment.author === 'me' ? 'bg-primary' : comment.author === 'owner' ? 'bg-type-orange' : 'bg-type-teal')}>
+        <span aria-hidden className={cx('inline-flex size-7 shrink-0 items-center justify-center rounded-full text-cv-caption font-semibold text-on-inverse', comment.author === 'me' ? 'bg-primary' : comment.author === 'owner' ? 'bg-tone-3' : 'bg-tone-3')}>
           {comment.author === 'me' ? 'ฉ' : comment.author === 'owner' ? 'จ' : comment.authorTag.slice(0, 1)}
         </span>
         <span className="min-w-0 flex-1">
@@ -463,19 +463,19 @@ function CommentBody({
             <button ref={anchorRef} type="button" aria-label="ตัวเลือกความคิดเห็น" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="inline-flex size-8 items-center justify-center rounded-lg text-ink hover:bg-surface-muted">
               <Ellipsis aria-hidden className="size-4" />
             </button>
-            <FloatingPanel open={open} menuRef={menuRef} label="ตัวเลือกความคิดเห็น" className="w-44 rounded-xl border border-line bg-surface py-1 shadow-cv-lg">
+            <FloatingPanel open={open} menuRef={menuRef} label="ตัวเลือกความคิดเห็น" className="w-44 rounded-lg border border-line bg-surface py-1 shadow-cv-lg">
               {comment.author !== 'me' && (
-                <button type="button" role="menuitem" onClick={() => { setOpen(false); setReporting(true); }} className="flex min-h-10 w-full items-center gap-2 px-3 text-left text-cv-caption text-ink hover:bg-surface-muted">
+                <button type="button" role="menuitem" onClick={() => { setOpen(false); setReporting(true); }} className="flex min-h-tap w-full items-center gap-2 px-3 text-left text-cv-caption text-ink hover:bg-surface-muted">
                   <Flag aria-hidden className="size-4" /> รายงาน
                 </button>
               )}
               {comment.canEdit && (
-                <button type="button" role="menuitem" onClick={() => { setOpen(false); setEditing(true); }} className="flex min-h-10 w-full items-center px-3 text-left text-cv-caption text-ink hover:bg-surface-muted">
+                <button type="button" role="menuitem" onClick={() => { setOpen(false); setEditing(true); }} className="flex min-h-tap w-full items-center px-3 text-left text-cv-caption text-ink hover:bg-surface-muted">
                   แก้ไขข้อความ
                 </button>
               )}
               {comment.canDelete && (
-                <button type="button" role="menuitem" onClick={() => { setOpen(false); onDelete(); }} className="flex min-h-10 w-full items-center gap-2 px-3 text-left text-cv-caption text-danger hover:bg-surface-muted">
+                <button type="button" role="menuitem" onClick={() => { setOpen(false); onDelete(); }} className="flex min-h-tap w-full items-center gap-2 px-3 text-left text-cv-caption text-danger hover:bg-surface-muted">
                   <Trash2 aria-hidden className="size-4" /> ลบ
                 </button>
               )}
@@ -592,7 +592,7 @@ export function CommentPins() {
               useEditorUi.getState().set({ commentsOpen: true });
               if (el) useEditor.getState().select([el.id]);
             }}
-            className="absolute z-10 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-full rounded-bl-none bg-primary text-cv-caption font-bold text-on-inverse shadow-cv-md ring-2 ring-surface"
+            className="absolute z-10 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-full rounded-bl-none bg-primary text-cv-caption font-semibold text-on-inverse shadow-cv-md ring-2 ring-surface"
             style={{ left: left + 6, top: top - 6 }}
           >
             {list.length}

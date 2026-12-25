@@ -1,192 +1,164 @@
-import { cx } from '@/components/base/primitives';
+import type { ReactNode } from 'react';
 
-/// ไทล์หมวดของแผงองค์ประกอบแบบ Canva (ภาพบรีฟ 245/246): การ์ดสีไล่เฉดมีภาพประกอบ ซ้อนบนการ์ดเอียงสีอ่อน
+/// ของแต่ละหมวดในแผงองค์ประกอบ วาดเป็นของจริงขาวดำวางบนแผง แสงมาจากขวาบน เงาตกซ้ายล่าง
 ///
-/// สีทั้งหมดมาจาก token ของระบบ (type-* · pastel-* · on-inverse · ink) จึงตามธีมสว่าง/มืดได้
+/// ช่องวาด 72 × 52 หน่วยเท่าขนาดจริงบนจอ เส้นจึงคมที่ขอบพิกเซล
 
 export type TileKind =
   | 'shapes' | 'graphics' | 'photos' | 'sources' | 'imported' | 'videos' | 'audio' | 'stickers' | 'tables' | 'charts' | 'frames' | 'grids' | 'lines' | 'icons' | 'sticky';
 
-/// สีของการ์ดหน้า (ไล่เฉด) และการ์ดหลัง — เขียนเต็มชื่อคลาสเพื่อให้ Tailwind สร้างครบ
-const TONES: Record<TileKind, { front: string; back: string }> = {
-  shapes: { front: 'from-type-teal to-type-blue', back: 'bg-type-teal/40' },
-  graphics: { front: 'from-type-orange to-type-red', back: 'bg-type-orange/40' },
-  photos: { front: 'from-type-blue to-type-indigo', back: 'bg-type-blue/40' },
-  sources: { front: 'from-type-indigo to-type-teal', back: 'bg-type-indigo/40' },
-  imported: { front: 'from-type-pink to-type-purple', back: 'bg-type-pink/40' },
-  videos: { front: 'from-type-magenta to-type-pink', back: 'bg-type-pink/40' },
-  audio: { front: 'from-type-red to-type-pink', back: 'bg-type-red/40' },
-  stickers: { front: 'from-type-green to-type-teal', back: 'bg-type-green/40' },
-  tables: { front: 'from-type-orange to-type-red', back: 'bg-type-orange/40' },
-  charts: { front: 'from-type-teal to-type-green', back: 'bg-type-teal/40' },
-  frames: { front: 'from-type-green to-type-teal', back: 'bg-type-green/40' },
-  grids: { front: 'from-type-purple to-type-magenta', back: 'bg-type-purple/40' },
-  lines: { front: 'from-type-indigo to-type-purple', back: 'bg-type-indigo/40' },
-  icons: { front: 'from-type-purple to-type-indigo', back: 'bg-type-purple/40' },
-  sticky: { front: 'from-type-magenta to-type-orange', back: 'bg-type-magenta/40' },
-};
+/// กระดาษขาวขอบบาง ใช้เหมือนกันทั้งธีมสว่างและมืด
+const paper = { className: 'fill-paper stroke-line-strong', strokeWidth: 0.75 };
 
-export function CategoryTile({ kind, className }: { kind: TileKind; className?: string }) {
-  const tone = TONES[kind];
+/// ภาพถ่ายบนกระดาษ: ท้องฟ้า ดวงอาทิตย์ ภูเขา
+function Print({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
+  const [ix, iy, iw, ih] = [x + 3, y + 3, w - 6, h - 6];
+  const at = (px: number, py: number) => `${(ix + iw * px).toFixed(1)} ${(iy + ih * py).toFixed(1)}`;
 
   return (
-    <span aria-hidden className={cx('relative flex size-18 items-center justify-center', className)}>
-      <span className={cx('absolute inset-1 translate-x-1.5 -translate-y-1 rotate-6 rounded-2xl', tone.back)} />
-      <span
-        className={cx(
-          'relative flex size-16 items-center justify-center rounded-2xl bg-linear-to-br shadow-cv-md ring-1 ring-on-inverse/25 transition-transform group-hover:-translate-y-0.5',
-          tone.front,
-        )}
-      >
-        <svg viewBox="0 0 48 48" className="cv-wiggle size-12">
-          <TileArt kind={kind} />
-        </svg>
-      </span>
-    </span>
+    <>
+      <rect x={x} y={y} width={w} height={h} rx={1} {...paper} />
+      <rect x={ix} y={iy} width={iw} height={ih} className="fill-paper-note" opacity={0.45} />
+      <circle cx={ix + iw * 0.76} cy={iy + ih * 0.26} r={ih * 0.12} className="fill-paper" />
+      <path d={`M${at(0, 1)}L${at(0, 0.82)}L${at(0.3, 0.36)}L${at(0.52, 0.72)}L${at(0.68, 0.54)}L${at(1, 0.9)}L${at(1, 1)}Z`} className="fill-paper-ink" />
+    </>
   );
 }
 
-const PETALS = [0, 45, 90, 135, 180, 225, 270, 315];
-const SCALLOPS = [0, 45, 90, 135, 180, 225, 270, 315];
+const WAVE = [6, 14, 24, 12, 32, 20, 38, 16, 28, 10, 18, 8];
 
-function TileArt({ kind }: { kind: TileKind }) {
-  switch (kind) {
-    case 'shapes':
-      return (
-        <>
-          <path d="M17 7 27.5 14.5 23.5 27H10.5L6.5 14.5Z" className="fill-on-inverse/90" />
-          <path d="M32 14 43 34H21Z" className="fill-pastel-pink" />
-          {[12, 18, 24, 30, 36].map((x) => (
-            <circle key={x} cx={x} cy={41} r={1.8} className="fill-on-inverse" />
-          ))}
-        </>
-      );
-    case 'graphics':
-      return (
-        <>
-          <path d="M24 30v14" strokeWidth={3} strokeLinecap="round" className="stroke-type-green" />
-          <ellipse cx={30} cy={38} rx={5} ry={2.5} transform="rotate(-30 30 38)" className="fill-type-green" />
-          {PETALS.map((angle) => (
-            <ellipse key={angle} cx={24} cy={12} rx={3.6} ry={7} transform={`rotate(${angle} 24 20)`} className="fill-pastel-butter" />
-          ))}
-          <circle cx={24} cy={20} r={6.5} className="fill-type-red" />
-          <circle cx={24} cy={20} r={3} className="fill-ink/40" />
-        </>
-      );
-    case 'photos':
-      return (
-        <>
-          <rect x={7} y={9} width={34} height={30} rx={3} className="fill-on-inverse" />
-          <rect x={10} y={12} width={28} height={24} rx={1.5} className="fill-pastel-sky" />
-          <circle cx={31} cy={18} r={3.2} className="fill-pastel-butter" />
-          <path d="M10 36 19 24l6 7 4-4 9 9Z" className="fill-type-blue" />
-        </>
-      );
-    case 'sources':
-      // หน้าต่างสองบานวางข้างกัน (แบ่งซีกจอ) + ลูกศรนำภาพกลับมา
-      return (
-        <>
-          <rect x={5} y={10} width={18} height={28} rx={2.5} className="fill-on-inverse" />
-          <rect x={25} y={10} width={18} height={28} rx={2.5} className="fill-on-inverse/45" />
-          <rect x={28} y={15} width={12} height={10} rx={1} className="fill-pastel-sky" />
-          <path d="M28 25l4-4 3 3 2-2 3 3v1H28Z" className="fill-type-teal" />
-          <path d="M33 31H13m0 0 4-4m-4 4 4 4" fill="none" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" className="stroke-type-indigo" />
-        </>
-      );
-    case 'imported':
-      // ภาพซ้อนกันแบบก่ออิฐ
-      return (
-        <>
-          <rect x={6} y={7} width={16} height={22} rx={2} className="fill-on-inverse" />
-          <rect x={6} y={31} width={16} height={10} rx={2} className="fill-pastel-butter" />
-          <rect x={26} y={7} width={16} height={12} rx={2} className="fill-pastel-pink" />
-          <rect x={26} y={21} width={16} height={20} rx={2} className="fill-on-inverse" />
-          <circle cx={12} cy={14} r={2.5} className="fill-pastel-butter" />
-          <path d="M8 27l5-6 4 4 3-2v4Z" className="fill-type-purple" />
-          <path d="M28 39l5-7 4 4 3-3v6Z" className="fill-type-pink" />
-        </>
-      );
-    case 'videos':
-      return (
-        <>
-          <circle cx={24} cy={24} r={16} strokeWidth={2.5} className="fill-on-inverse/25 stroke-on-inverse" />
-          <path d="M20 16.5v15l12-7.5Z" className="fill-on-inverse" />
-        </>
-      );
-    case 'audio':
-      return (
-        <>
-          <path d="M19 35V14l17-4v20" fill="none" strokeWidth={3.5} strokeLinejoin="round" className="stroke-on-inverse" />
-          <circle cx={14.5} cy={35} r={5} className="fill-on-inverse" />
-          <circle cx={31.5} cy={30} r={5} className="fill-on-inverse" />
-        </>
-      );
-    case 'stickers':
-      return (
-        <>
-          <circle cx={24} cy={24} r={15} strokeWidth={2.5} className="fill-pastel-butter stroke-on-inverse" />
-          <circle cx={19} cy={21} r={2} className="fill-ink" />
-          <circle cx={29} cy={21} r={2} className="fill-ink" />
-          <path d="M17.5 27.5q6.5 7 13 0" fill="none" strokeWidth={2.2} strokeLinecap="round" className="stroke-ink" />
-          <path d="M39 26a15 15 0 0 1-8 11.5l-1-8.5Z" className="fill-on-inverse/90" />
-        </>
-      );
-    case 'tables':
-      return (
-        <>
-          <rect x={7} y={10} width={34} height={28} rx={3} className="fill-on-inverse" />
-          <rect x={7} y={10} width={34} height={7} rx={3} className="fill-pastel-peach" />
-          <path d="M7 24h34M7 31h34M18 17v21M30 17v21" strokeWidth={1.6} className="stroke-type-orange" />
-        </>
-      );
-    case 'charts':
-      return (
-        <>
-          <rect x={7} y={9} width={34} height={30} rx={3} className="fill-on-inverse/20" />
-          <path d="M9 37V29l8-8 8 6 14-13v23Z" className="fill-on-inverse/45" />
-          <path d="M9 29l8-8 8 6 14-13" fill="none" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" className="stroke-on-inverse" />
-          <path d="M25 12v26" strokeWidth={1.2} strokeDasharray="2 2" className="stroke-on-inverse" />
-        </>
-      );
-    case 'frames':
-      return (
-        <>
-          {SCALLOPS.map((angle) => (
-            <circle key={angle} cx={24} cy={10} r={6} transform={`rotate(${angle} 24 24)`} className="fill-on-inverse" />
-          ))}
-          <circle cx={24} cy={24} r={14} className="fill-on-inverse" />
-          <circle cx={24} cy={24} r={11} className="fill-pastel-sky" />
-          <path d="M13 28q6-6 11-1t11-2a11 11 0 0 1-22 3Z" className="fill-type-green" />
-        </>
-      );
-    case 'grids':
-      return (
-        <>
-          <rect x={6} y={9} width={17} height={30} rx={2} className="fill-on-inverse" />
-          <rect x={25} y={9} width={17} height={14} rx={2} className="fill-on-inverse" />
-          <rect x={25} y={25} width={17} height={14} rx={2} className="fill-on-inverse" />
-          <rect x={8} y={11} width={13} height={26} rx={1} className="fill-pastel-sky" />
-          <path d="M8 37v-8l6-5 7 6v7Z" className="fill-type-green" />
-          <rect x={27} y={11} width={13} height={10} rx={1} className="fill-pastel-butter" />
-          <rect x={27} y={27} width={13} height={10} rx={1} className="fill-pastel-pink" />
-        </>
-      );
-    case 'lines':
-      return (
-        <>
-          <path d="M8 34c8-22 18 6 32-20" fill="none" strokeWidth={3.5} strokeLinecap="round" className="stroke-on-inverse" />
-          <path d="M8 40h32" strokeWidth={2.5} strokeLinecap="round" strokeDasharray="4 4" className="stroke-on-inverse/70" />
-        </>
-      );
-    case 'icons':
-      return <path d="m24 7 5 10.6 11.6 1.5-8.5 8 2.2 11.5L24 33l-10.3 5.6 2.2-11.5-8.5-8 11.6-1.5Z" className="fill-on-inverse" />;
-    case 'sticky':
-      return (
-        <>
-          <path d="M9 11a2 2 0 0 1 2-2h26a2 2 0 0 1 2 2v18L29 39H11a2 2 0 0 1-2-2Z" className="fill-pastel-butter" />
-          <path d="M29 39v-8a2 2 0 0 1 2-2h8Z" className="fill-type-orange/60" />
-          <path d="M14 17h18M14 23h14" strokeWidth={2} strokeLinecap="round" className="stroke-ink/40" />
-        </>
-      );
-  }
+const TILES: Record<TileKind, ReactNode> = {
+  shapes: (
+    <>
+      <rect x={8} y={20} width={24} height={24} className="fill-muted" />
+      <circle cx={43} cy={18} r={13} className="fill-ink" />
+      <path d="M36 46L50 22L64 46Z" {...paper} />
+    </>
+  ),
+  graphics: (
+    <>
+      {[0, 60, 120, 180, 240, 300].map((turn) => (
+        <ellipse key={turn} cx={36} cy={14.5} rx={7} ry={11} transform={`rotate(${turn} 36 26)`} className="fill-ink" />
+      ))}
+      <circle cx={36} cy={26} r={5.5} className="fill-surface" />
+    </>
+  ),
+  photos: (
+    <g transform="rotate(-5 36 26)">
+      <Print x={12} y={6} w={48} h={39} />
+    </g>
+  ),
+  sources: (
+    <>
+      <Print x={9} y={7} w={42} h={33} />
+      <circle cx={48} cy={29} r={10} className="fill-surface/60 stroke-ink" strokeWidth={2.5} />
+      <path d="M55.5 36.5L64 45" className="stroke-ink" strokeWidth={4.5} strokeLinecap="round" />
+    </>
+  ),
+  imported: (
+    <>
+      <g transform="rotate(7 38 15)">
+        <Print x={22} y={2} w={31} h={27} />
+      </g>
+      <path d="M9 28H22L26 34H46L50 28H63V44a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2Z" className="fill-ink" />
+    </>
+  ),
+  videos: (
+    <>
+      <rect x={8} y={8} width={56} height={36} rx={1.5} className="fill-ink" />
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+        <path key={i} d={`M${11 + i * 7.7} 11h4v3h-4zM${11 + i * 7.7} 38h4v3h-4z`} className="fill-surface" />
+      ))}
+      <path d="M31 19L43 26L31 33Z" className="fill-surface" />
+    </>
+  ),
+  audio: (
+    <>
+      {WAVE.map((h, i) => (
+        <rect key={i} x={7.5 + i * 5} y={26 - h / 2} width={2.5} height={h} rx={1.25} className={i < 7 ? 'fill-ink' : 'fill-muted'} />
+      ))}
+    </>
+  ),
+  stickers: (
+    <>
+      <circle cx={36} cy={26} r={21} {...paper} />
+      <circle cx={36} cy={26} r={17.5} className="fill-paper-ink" />
+      <circle cx={30} cy={22} r={2.2} className="fill-paper" />
+      <circle cx={42} cy={22} r={2.2} className="fill-paper" />
+      <path d="M27.5 30Q36 39 44.5 30" fill="none" className="stroke-paper" strokeWidth={2.4} strokeLinecap="round" />
+      {/* มุมที่ลอกขึ้นมา */}
+      <path d="M58 30L40 48H58Z" className="fill-surface" />
+      <path d="M56.6 31.4L41.4 46.6Q42.4 37.4 46 35.6Q49 34 56.6 31.4Z" {...paper} />
+    </>
+  ),
+  tables: (
+    <>
+      <rect x={9} y={8} width={54} height={36} rx={1} {...paper} />
+      <path d="M9 9a1 1 0 0 1 1-1H62a1 1 0 0 1 1 1V17H9Z" className="fill-paper-ink" />
+      <path d="M9 26H63M9 35H63M27 17V44M45 17V44" className="stroke-paper-note" strokeWidth={0.75} opacity={0.6} />
+      <path d="M13 12.5H22M31 12.5H40M49 12.5H57" className="stroke-paper" strokeWidth={1.75} />
+      <path d="M13 21.5H21M13 30.5H23M13 39.5H19M31 21.5H36M31 30.5H38M31 39.5H35M49 21.5H55M49 30.5H53M49 39.5H56" className="stroke-paper-note" strokeWidth={1.75} />
+    </>
+  ),
+  charts: (
+    <>
+      <rect x={13} y={30} width={9} height={14} className="fill-muted" />
+      <rect x={25} y={21} width={9} height={23} className="fill-muted" />
+      <rect x={37} y={26} width={9} height={18} className="fill-muted" />
+      <rect x={49} y={9} width={9} height={35} className="fill-ink" />
+      <path d="M8 44.5H64" className="stroke-ink" strokeWidth={1.5} />
+    </>
+  ),
+  frames: (
+    <>
+      {Array.from({ length: 10 }, (_, i) => (i * Math.PI) / 5).map((a) => (
+        <circle key={a} cx={36 + Math.sin(a) * 16} cy={26 - Math.cos(a) * 16} r={6.6} className="fill-ink" />
+      ))}
+      <circle cx={36} cy={26} r={14.5} {...paper} />
+      <circle cx={42} cy={20} r={2.6} className="fill-paper-note" />
+      <path d="M22.6 31.4L30 21L36.5 30L41 25.4L48.8 32.6A14.4 14.4 0 0 1 22.6 31.4Z" className="fill-paper-ink" />
+    </>
+  ),
+  grids: (
+    <>
+      <rect x={10} y={7} width={27} height={38} className="fill-ink" />
+      <rect x={40} y={7} width={22} height={16} className="fill-muted" />
+      <Print x={40} y={26} w={22} h={19} />
+    </>
+  ),
+  lines: (
+    <>
+      <path d="M46 6L64 16" className="stroke-muted" strokeWidth={1} />
+      <circle cx={46} cy={6} r={2.5} className="fill-muted" />
+      <path d="M11 41C22 4 40 52 64 16" fill="none" className="stroke-ink" strokeWidth={2.5} />
+      <rect x={8} y={38} width={6} height={6} className="fill-surface stroke-ink" strokeWidth={1.5} />
+      <rect x={61} y={13} width={6} height={6} className="fill-surface stroke-ink" strokeWidth={1.5} />
+    </>
+  ),
+  icons: (
+    <>
+      <path d="M17 15L20.2 22.3L28 23L22.1 28.2L23.9 36L17 31.8L10.1 36L11.9 28.2L6 23L13.8 22.3Z" className="fill-ink" />
+      <path d="M39 37C24 28 28.5 15.5 39 21.5C49.5 15.5 54 28 39 37Z" className="fill-muted" />
+      <path d="M61 12L51.5 28H57.5L55 40L66 23.5H59.5Z" className="fill-ink" />
+    </>
+  ),
+  sticky: (
+    <g transform="rotate(-5 36 26)">
+      <path d="M16 6H57V35L46 46H16Z" {...paper} />
+      <path d="M57 35H46V46Z" className="fill-paper-note" opacity={0.7} />
+      <path d="M22 15.5H49M22 23H51M22 30.5H39" className="stroke-paper-ink" strokeWidth={2} />
+    </g>
+  ),
+};
+
+export function CategoryTile({ kind }: { kind: TileKind }) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 72 52"
+      className="h-13 w-18 overflow-visible drop-shadow-[-1px_2px_1.5px_rgb(0_0_0/0.22)] transition-transform duration-(--cv-duration-base) ease-(--cv-ease-standard) group-hover:-translate-y-1 group-active:translate-y-0"
+    >
+      {TILES[kind]}
+    </svg>
+  );
 }

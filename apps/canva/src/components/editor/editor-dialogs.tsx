@@ -47,10 +47,10 @@ function AnalyticsDialog({ onClose }: { onClose: () => void }) {
   const stats = useQuery({ queryKey: ['design-stats', designId], queryFn: () => api.get<Stats>(`/designs/${designId}/stats`) });
   const cards = stats.data
     ? [
-        { icon: <Users aria-hidden className="size-5" />, label: 'จำนวนผู้เข้าชมที่ไม่ซ้ำ', value: stats.data.uniqueViewers },
-        { icon: <Eye aria-hidden className="size-5" />, label: 'จำนวนการเข้าชมทั้งหมด', value: stats.data.totalViews },
-        { icon: <MessageCircle aria-hidden className="size-5" />, label: 'ความคิดเห็น', value: stats.data.commentCount },
-        { icon: <History aria-hidden className="size-5" />, label: 'เวอร์ชันที่เก็บไว้', value: stats.data.versionCount },
+        { icon: <Users aria-hidden className="size-4.5" />, label: 'จำนวนผู้เข้าชมที่ไม่ซ้ำ', value: stats.data.uniqueViewers },
+        { icon: <Eye aria-hidden className="size-4.5" />, label: 'จำนวนการเข้าชมทั้งหมด', value: stats.data.totalViews },
+        { icon: <MessageCircle aria-hidden className="size-4.5" />, label: 'ความคิดเห็น', value: stats.data.commentCount },
+        { icon: <History aria-hidden className="size-4.5" />, label: 'เวอร์ชันที่เก็บไว้', value: stats.data.versionCount },
       ]
     : [];
 
@@ -64,9 +64,9 @@ function AnalyticsDialog({ onClose }: { onClose: () => void }) {
         <div className="flex flex-col gap-4">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {cards.map((c) => (
-              <div key={c.label} className="rounded-2xl border border-line p-4">
+              <div key={c.label} className="rounded-xl border border-line p-4">
                 <span className="text-primary">{c.icon}</span>
-                <p className="mt-2 text-cv-h2 font-bold text-ink tabular-nums">{c.value}</p>
+                <p className="mt-2 text-cv-h2 font-semibold text-ink tabular-nums">{c.value}</p>
                 <p className="text-cv-caption text-muted">{c.label}</p>
               </div>
             ))}
@@ -74,7 +74,7 @@ function AnalyticsDialog({ onClose }: { onClose: () => void }) {
           <p className="text-cv-caption text-muted">
             {stats.data?.lastViewedAt ? `เปิดดูล่าสุด ${new Date(stats.data.lastViewedAt).toLocaleString('th-TH')}` : 'ยังไม่มีใครเปิดดูผ่านลิงก์'} · นับเฉพาะคนอื่นที่เข้าสู่ระบบแล้วเปิดงานผ่านลิงก์ ไม่นับเจ้าของ
           </p>
-          {linkAccess === 'NONE' && <p className="rounded-xl bg-warning-bg px-3 py-2 text-cv-caption text-warning">งานนี้ยังเปิดได้เฉพาะคุณ — เปลี่ยนการแชร์เป็น “ทุกคนที่มีลิงก์” ก่อน จึงจะมีผู้เข้าชม</p>}
+          {linkAccess === 'NONE' && <p className="rounded-lg bg-warning-bg px-3 py-2 text-cv-caption text-warning">งานนี้ยังเปิดได้เฉพาะคุณ — เปลี่ยนการแชร์เป็น “ทุกคนที่มีลิงก์” ก่อน จึงจะมีผู้เข้าชม</p>}
           <div>
             <Button
               onClick={() => {
@@ -130,14 +130,14 @@ function MoveFolderDialog({ onClose }: { onClose: () => void }) {
       ) : (
         <ul className="flex flex-col gap-1">
           <li>
-            <button type="button" onClick={() => void move(null, '')} className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left text-cv-caption text-ink hover:bg-surface-muted">
-              <FolderIcon aria-hidden className="size-5 text-muted" /> โปรเจกต์ทั้งหมด (ไม่อยู่ในโฟลเดอร์)
+            <button type="button" onClick={() => void move(null, '')} className="flex min-h-tap w-full items-center gap-3 rounded-lg px-3 text-left text-cv-caption text-ink hover:bg-surface-muted">
+              <FolderIcon aria-hidden className="size-4.5 text-muted" /> โปรเจกต์ทั้งหมด (ไม่อยู่ในโฟลเดอร์)
             </button>
           </li>
           {(folders.data?.items ?? []).map((f) => (
             <li key={f.id}>
-              <button type="button" onClick={() => void move(f.id, f.name)} className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left text-cv-caption text-ink hover:bg-surface-muted">
-                <FolderIcon aria-hidden className="size-5 text-primary" /> {f.name}
+              <button type="button" onClick={() => void move(f.id, f.name)} className="flex min-h-tap w-full items-center gap-3 rounded-lg px-3 text-left text-cv-caption text-ink hover:bg-surface-muted">
+                <FolderIcon aria-hidden className="size-4.5 text-primary" /> {f.name}
                 <span className="ml-auto text-muted">{f.designCount} ดีไซน์</span>
               </button>
             </li>
@@ -209,7 +209,7 @@ function FindReplaceDialog({ onClose }: { onClose: () => void }) {
           แทนที่ด้วย
           <input value={replacement} onChange={(e) => setReplacement(e.target.value)} className={inputClass} />
         </label>
-        <label className="flex min-h-10 items-center gap-2 text-cv-caption text-ink">
+        <label className="flex min-h-tap items-center gap-2 text-cv-caption text-ink">
           <input type="checkbox" checked={matchCase} onChange={(e) => setMatchCase(e.target.checked)} className="size-5 accent-primary" />
           ตรงตามตัวพิมพ์ใหญ่-เล็ก
         </label>
@@ -225,7 +225,7 @@ function FindReplaceDialog({ onClose }: { onClose: () => void }) {
                   state.setPageIndex(m.pageIndex);
                   state.select([m.el.id]);
                 }}
-                className="flex min-h-10 w-full items-center gap-2 rounded-lg px-2 text-left text-cv-caption text-ink hover:bg-surface-muted"
+                className="flex min-h-tap w-full items-center gap-2 rounded-lg px-2 text-left text-cv-caption text-ink hover:bg-surface-muted"
               >
                 <span className="shrink-0 rounded bg-surface-muted px-1.5 text-muted">หน้า {m.pageIndex + 1}</span>
                 <span className="truncate">{layerLabel(m.el)}</span>
@@ -312,7 +312,7 @@ function AccessibilityDialog({ onClose }: { onClose: () => void }) {
     <Dialog open onClose={onClose} title="ตรวจสอบการเข้าถึงดีไซน์">
       {issues.length === 0 ? (
         <p className="flex items-center gap-2 text-cv-body text-success">
-          <CheckCircle2 aria-hidden className="size-5" /> ไม่พบปัญหาการเข้าถึง
+          <CheckCircle2 aria-hidden className="size-4.5" /> ไม่พบปัญหาการเข้าถึง
         </p>
       ) : (
         <ul className="flex flex-col gap-2">
@@ -327,9 +327,9 @@ function AccessibilityDialog({ onClose }: { onClose: () => void }) {
                   state.select([issue.elementId]);
                   onClose();
                 }}
-                className="flex w-full items-start gap-3 rounded-xl border border-line p-3 text-left hover:bg-surface-muted"
+                className="flex w-full items-start gap-3 rounded-lg border border-line p-3 text-left hover:bg-surface-muted"
               >
-                <AlertTriangle aria-hidden className="mt-0.5 size-5 shrink-0 text-warning" />
+                <AlertTriangle aria-hidden className="mt-0.5 size-4.5 shrink-0 text-warning" />
                 <span>
                   <span className="block text-cv-caption font-semibold text-ink">
                     หน้า {issue.pageIndex + 1} · {issue.label}

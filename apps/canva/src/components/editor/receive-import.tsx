@@ -139,7 +139,7 @@ export function ReceiveDropZone({
         role="region"
         aria-label="ที่วางภาพ: ลากภาพหรือลิงก์มาวาง หรือคลิกแล้วกด Ctrl+V"
         className={cx(
-          'flex min-h-28 flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed px-3 py-4 text-center focus-visible:border-primary',
+          'flex min-h-28 flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed px-3 py-4 text-center focus-visible:border-primary',
           over ? 'border-primary bg-primary-soft' : 'border-line-strong bg-surface-muted',
         )}
         onDragOver={
@@ -182,14 +182,14 @@ export function ReceiveDropZone({
         }
       >
         {busy ? <LoaderCircle aria-hidden className="size-7 animate-spin text-primary" /> : <UploadIcon className="size-7 text-primary" animate={over} />}
-        <p className="text-cv-body font-bold text-ink">วางภาพที่นี่ / Ctrl+V</p>
+        <p className="text-cv-body font-semibold text-ink">วางภาพที่นี่ / Ctrl+V</p>
         <p className="text-cv-caption text-muted">ลากภาพหรือลิงก์รูปมาวาง ภาพจะเข้าไปในงานที่เปิดอยู่ทันที</p>
       </div>
       <button
         type="button"
         disabled={busy}
         onClick={onClipboard}
-        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line-strong bg-surface px-3 text-cv-caption font-semibold text-ink hover:bg-surface-muted disabled:opacity-60"
+        className="inline-flex min-h-tap items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface px-3 text-cv-caption font-semibold text-ink hover:bg-surface-muted disabled:opacity-60"
       >
         <ClipboardPaste aria-hidden className="size-4" /> วางจากคลิปบอร์ด
       </button>

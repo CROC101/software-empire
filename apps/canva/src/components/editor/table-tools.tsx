@@ -86,10 +86,10 @@ export function TableTools({ el, trailing }: { el: TableElement; trailing?: Reac
         label={`จัดแนวข้อความ: ${{ left: 'ชิดซ้าย', center: 'กึ่งกลาง', right: 'ชิดขวา' }[el.align]}`}
         onClick={() => update((t) => ({ align: t.align === 'left' ? 'center' : t.align === 'center' ? 'right' : 'left' }))}
       >
-        <AlignIcon aria-hidden className="size-5" />
+        <AlignIcon aria-hidden className="size-4.5" />
       </ToolbarButton>
       <ToolbarButton label="แถวแรกเป็นหัวตาราง" wide active={el.header} onClick={() => update((t) => ({ header: !t.header }))}>
-        <PanelTop aria-hidden className="size-5" /> หัวตาราง
+        <PanelTop aria-hidden className="size-4.5" /> หัวตาราง
       </ToolbarButton>
       <ToolbarDivider />
       <BorderPopover el={el} update={update} />
@@ -125,7 +125,7 @@ function BorderPopover({ el, update }: { el: TableElement; update: Update }) {
               aria-pressed={el.lines === option.key}
               onClick={() => update((t) => ({ lines: option.key, borderWidth: option.key !== 'none' && t.borderWidth === 0 ? 1 : t.borderWidth }))}
               className={cx(
-                'inline-flex min-h-11 flex-1 flex-col items-center justify-center gap-1 rounded-xl border-2 px-1 py-1 text-cv-caption text-ink',
+                'inline-flex min-h-tap flex-1 flex-col items-center justify-center gap-1 rounded-lg border-2 px-1 py-1 text-cv-caption text-ink',
                 el.lines === option.key ? 'border-primary' : 'border-line hover:border-line-strong',
               )}
             >
@@ -161,22 +161,22 @@ function RowsColumnsPopover({ el, update }: { el: TableElement; update: Update }
 
   const actions: { key: string; label: string; icon: ReactNode; disabled: boolean; run: () => void }[] = cell
     ? [
-        { key: 'row-above', label: 'เพิ่มแถวด้านบน', icon: <BetweenHorizontalStart aria-hidden className="size-5" />, disabled: rows >= MAX_TABLE_ROWS, run: () => { update((t) => insertRow(t, cell.row)); select(cell.row + 1, cell.col); } },
-        { key: 'row-below', label: 'เพิ่มแถวด้านล่าง', icon: <BetweenHorizontalEnd aria-hidden className="size-5" />, disabled: rows >= MAX_TABLE_ROWS, run: () => update((t) => insertRow(t, cell.row + 1)) },
-        { key: 'row-remove', label: `ลบแถวที่ ${cell.row + 1}`, icon: <Trash2 aria-hidden className="size-5" />, disabled: rows <= 1, run: () => { update((t) => removeRow(t, cell.row)); select(Math.min(cell.row, rows - 2), cell.col); } },
-        { key: 'col-left', label: 'เพิ่มคอลัมน์ทางซ้าย', icon: <BetweenVerticalStart aria-hidden className="size-5" />, disabled: cols >= MAX_TABLE_COLUMNS, run: () => { update((t) => insertColumn(t, cell.col)); select(cell.row, cell.col + 1); } },
-        { key: 'col-right', label: 'เพิ่มคอลัมน์ทางขวา', icon: <BetweenVerticalEnd aria-hidden className="size-5" />, disabled: cols >= MAX_TABLE_COLUMNS, run: () => update((t) => insertColumn(t, cell.col + 1)) },
-        { key: 'col-remove', label: `ลบคอลัมน์ที่ ${cell.col + 1}`, icon: <Trash2 aria-hidden className="size-5" />, disabled: cols <= 1, run: () => { update((t) => removeColumn(t, cell.col)); select(cell.row, Math.min(cell.col, cols - 2)); } },
+        { key: 'row-above', label: 'เพิ่มแถวด้านบน', icon: <BetweenHorizontalStart aria-hidden className="size-4.5" />, disabled: rows >= MAX_TABLE_ROWS, run: () => { update((t) => insertRow(t, cell.row)); select(cell.row + 1, cell.col); } },
+        { key: 'row-below', label: 'เพิ่มแถวด้านล่าง', icon: <BetweenHorizontalEnd aria-hidden className="size-4.5" />, disabled: rows >= MAX_TABLE_ROWS, run: () => update((t) => insertRow(t, cell.row + 1)) },
+        { key: 'row-remove', label: `ลบแถวที่ ${cell.row + 1}`, icon: <Trash2 aria-hidden className="size-4.5" />, disabled: rows <= 1, run: () => { update((t) => removeRow(t, cell.row)); select(Math.min(cell.row, rows - 2), cell.col); } },
+        { key: 'col-left', label: 'เพิ่มคอลัมน์ทางซ้าย', icon: <BetweenVerticalStart aria-hidden className="size-4.5" />, disabled: cols >= MAX_TABLE_COLUMNS, run: () => { update((t) => insertColumn(t, cell.col)); select(cell.row, cell.col + 1); } },
+        { key: 'col-right', label: 'เพิ่มคอลัมน์ทางขวา', icon: <BetweenVerticalEnd aria-hidden className="size-4.5" />, disabled: cols >= MAX_TABLE_COLUMNS, run: () => update((t) => insertColumn(t, cell.col + 1)) },
+        { key: 'col-remove', label: `ลบคอลัมน์ที่ ${cell.col + 1}`, icon: <Trash2 aria-hidden className="size-4.5" />, disabled: cols <= 1, run: () => { update((t) => removeColumn(t, cell.col)); select(cell.row, Math.min(cell.col, cols - 2)); } },
       ]
     : [
-        { key: 'row-add', label: 'เพิ่มแถวท้ายตาราง', icon: <BetweenHorizontalEnd aria-hidden className="size-5" />, disabled: rows >= MAX_TABLE_ROWS, run: () => update((t) => insertRow(t, rows)) },
-        { key: 'row-remove', label: 'ลบแถวสุดท้าย', icon: <Trash2 aria-hidden className="size-5" />, disabled: rows <= 1, run: () => update((t) => removeRow(t, rows - 1)) },
-        { key: 'col-add', label: 'เพิ่มคอลัมน์ท้ายตาราง', icon: <BetweenVerticalEnd aria-hidden className="size-5" />, disabled: cols >= MAX_TABLE_COLUMNS, run: () => update((t) => insertColumn(t, cols)) },
-        { key: 'col-remove', label: 'ลบคอลัมน์สุดท้าย', icon: <Trash2 aria-hidden className="size-5" />, disabled: cols <= 1, run: () => update((t) => removeColumn(t, cols - 1)) },
+        { key: 'row-add', label: 'เพิ่มแถวท้ายตาราง', icon: <BetweenHorizontalEnd aria-hidden className="size-4.5" />, disabled: rows >= MAX_TABLE_ROWS, run: () => update((t) => insertRow(t, rows)) },
+        { key: 'row-remove', label: 'ลบแถวสุดท้าย', icon: <Trash2 aria-hidden className="size-4.5" />, disabled: rows <= 1, run: () => update((t) => removeRow(t, rows - 1)) },
+        { key: 'col-add', label: 'เพิ่มคอลัมน์ท้ายตาราง', icon: <BetweenVerticalEnd aria-hidden className="size-4.5" />, disabled: cols >= MAX_TABLE_COLUMNS, run: () => update((t) => insertColumn(t, cols)) },
+        { key: 'col-remove', label: 'ลบคอลัมน์สุดท้าย', icon: <Trash2 aria-hidden className="size-4.5" />, disabled: cols <= 1, run: () => update((t) => removeColumn(t, cols - 1)) },
       ];
 
   return (
-    <PopoverButton label="แถวและคอลัมน์" wide trigger={<><Table2 aria-hidden className="size-5" /><span className="sr-only">แถวและคอลัมน์</span> {rows} × {cols}</>} panelClassName="w-72 p-2">
+    <PopoverButton label="แถวและคอลัมน์" wide trigger={<><Table2 aria-hidden className="size-4.5" /><span className="sr-only">แถวและคอลัมน์</span> {rows} × {cols}</>} panelClassName="w-72 p-2">
       <p className="px-2 pt-1 pb-2 text-cv-caption text-muted">
         {cell ? `ช่องที่เลือก: แถว ${cell.row + 1} คอลัมน์ ${cell.col + 1}` : 'คลิกช่องในตารางเพื่อเพิ่มหรือลบรอบช่องนั้น'}
       </p>
@@ -187,7 +187,7 @@ function RowsColumnsPopover({ el, update }: { el: TableElement; update: Update }
             type="button"
             disabled={action.disabled}
             onClick={action.run}
-            className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-left text-cv-caption text-ink hover:bg-surface-muted disabled:opacity-40"
+            className="flex min-h-tap items-center gap-3 rounded-lg px-3 text-left text-cv-caption text-ink hover:bg-surface-muted disabled:opacity-40"
           >
             {action.icon} {action.label}
           </button>
@@ -196,9 +196,9 @@ function RowsColumnsPopover({ el, update }: { el: TableElement; update: Update }
           type="button"
           disabled={cols <= 1}
           onClick={() => update(distributeColumns)}
-          className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-left text-cv-caption text-ink hover:bg-surface-muted disabled:opacity-40"
+          className="flex min-h-tap items-center gap-3 rounded-lg px-3 text-left text-cv-caption text-ink hover:bg-surface-muted disabled:opacity-40"
         >
-          <Columns3 aria-hidden className="size-5" /> ทุกคอลัมน์กว้างเท่ากัน
+          <Columns3 aria-hidden className="size-4.5" /> ทุกคอลัมน์กว้างเท่ากัน
         </button>
       </div>
     </PopoverButton>
@@ -239,7 +239,7 @@ function TableColorButton({
             aria-pressed={!value}
             onClick={() => onPick(null)}
             className={cx(
-              'flex min-h-11 items-center gap-3 rounded-xl border-2 px-3 text-cv-caption text-ink',
+              'flex min-h-tap items-center gap-3 rounded-lg border-2 px-3 text-cv-caption text-ink',
               !value ? 'border-primary' : 'border-line hover:border-line-strong',
             )}
           >
@@ -293,7 +293,7 @@ function ColorDot({ color }: { color: string | null }) {
 function TextColorIcon({ color }: { color: string }) {
   return (
     <span aria-hidden className="flex flex-col items-center leading-none">
-      <span className="text-cv-body font-bold">A</span>
+      <span className="text-cv-body font-semibold">A</span>
       <span className="mt-0.5 h-1 w-5 rounded-full" style={{ background: color }} />
     </span>
   );

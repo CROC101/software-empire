@@ -1,4 +1,5 @@
 
+import { ArrowLeft, X } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import { FloatingPanel, useAnchoredMenu } from '@/components/base/floating';
 import { cx } from '@/components/base/primitives';
@@ -37,7 +38,7 @@ export function ToolbarButton({
       disabled={disabled}
       onClick={onClick}
       className={cx(
-        'inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg text-cv-caption font-medium whitespace-nowrap text-ink transition-colors disabled:opacity-40',
+        'inline-flex min-h-tap shrink-0 items-center justify-center gap-1.5 rounded-lg text-cv-caption font-medium whitespace-nowrap text-ink transition-colors disabled:opacity-40',
         wide ? 'px-3' : 'min-w-10 px-2',
         active || expanded ? 'bg-primary-soft text-primary' : 'hover:bg-surface-muted',
       )}
@@ -74,7 +75,7 @@ export function PopoverButton({
       <ToolbarButton label={label} wide={wide} active={active} expanded={open} buttonRef={anchorRef} onClick={() => setOpen((v) => !v)}>
         {trigger}
       </ToolbarButton>
-      <FloatingPanel open={open} menuRef={menuRef} role="dialog" label={label} className={cx('rounded-2xl border border-line bg-surface p-4 shadow-cv-lg', panelClassName)}>
+      <FloatingPanel open={open} menuRef={menuRef} role="dialog" label={label} className={cx('rounded-xl border border-line bg-surface p-4 shadow-cv-lg', panelClassName)}>
         {typeof children === 'function' ? children(() => setOpen(false)) : children}
       </FloatingPanel>
     </>
@@ -123,7 +124,7 @@ export function RangeField({
           onPointerDown={() => useEditor.getState().beginGesture()}
           onPointerUp={() => useEditor.getState().endGesture()}
           onChange={(event) => onChange(clampValue(Number(event.target.value)))}
-          className={cx('min-w-0 flex-1 accent-primary', trackClassName)}
+          className={cx('min-w-0 flex-1 accent-accent', trackClassName)}
         />
         <label htmlFor={numberId} className="sr-only">{`ค่า${label}`}</label>
         <span className="relative">
@@ -136,7 +137,7 @@ export function RangeField({
             value={shown}
             onChange={(event) => onChange(clampValue(Number(event.target.value)))}
             className={cx(
-              'min-h-10 w-16 rounded-lg border border-line-strong bg-surface text-center text-cv-caption text-ink tabular-nums focus:border-primary focus:outline-none',
+              'min-h-tap w-16 rounded-lg border border-line-strong bg-surface text-center text-cv-caption text-ink tabular-nums focus:border-primary focus:outline-none',
               suffix && 'pr-4',
             )}
           />
@@ -147,22 +148,18 @@ export function RangeField({
   );
 }
 
-/// หัวแผงด้านข้างแบบ Canva: ← ชื่อ ✕
+/// หัวแผงด้านข้าง: ย้อนกลับ (ถ้ามี) ชื่อ ปิด
 export function PanelHeader({ title, onBack, onClose }: { title: string; onBack?: () => void; onClose: () => void }) {
   return (
-    <div className="flex shrink-0 items-center gap-1 px-3 pt-3 pb-2">
+    <div className={cx('flex h-(--ed-tools) shrink-0 items-center gap-1 border-b border-line pr-1.5', onBack ? 'pl-1.5' : 'pl-4')}>
       {onBack && (
-        <button type="button" onClick={onBack} aria-label="ย้อนกลับ" className="inline-flex size-10 items-center justify-center rounded-lg text-ink hover:bg-surface-muted">
-          <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-            <path d="m12 19-7-7 7-7M19 12H5" />
-          </svg>
+        <button type="button" onClick={onBack} aria-label="ย้อนกลับ" className="inline-flex size-tap items-center justify-center rounded-lg text-ink hover:bg-surface-muted">
+          <ArrowLeft aria-hidden className="size-4.5" strokeWidth={1.5} />
         </button>
       )}
-      <h2 className={cx('min-w-0 flex-1 truncate text-cv-body font-bold text-ink', !onBack && 'pl-1')}>{title}</h2>
-      <button type="button" onClick={onClose} aria-label={`ปิด${title}`} className="inline-flex size-10 items-center justify-center rounded-lg text-ink hover:bg-surface-muted">
-        <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
-          <path d="M18 6 6 18M6 6l12 12" />
-        </svg>
+      <h2 className="min-w-0 flex-1 truncate text-cv-caption font-semibold text-ink">{title}</h2>
+      <button type="button" onClick={onClose} aria-label={`ปิด${title}`} className="inline-flex size-tap items-center justify-center rounded-lg text-ink hover:bg-surface-muted">
+        <X aria-hidden className="size-4.5" strokeWidth={1.5} />
       </button>
     </div>
   );
@@ -171,7 +168,7 @@ export function PanelHeader({ title, onBack, onClose }: { title: string; onBack?
 /// แท็บแบบขีดเส้นใต้ (ฟอนต์/สไตล์ข้อความ · จัดวาง/เลเยอร์)
 export function UnderlineTabs<T extends string>({ value, onChange, tabs, label }: { value: T; onChange: (v: T) => void; tabs: { key: T; label: string }[]; label: string }) {
   return (
-    <div role="tablist" aria-label={label} className="flex shrink-0 px-4">
+    <div role="tablist" aria-label={label} className="flex shrink-0 border-b border-line px-4">
       {tabs.map((tab) => (
         <button
           key={tab.key}
@@ -180,12 +177,31 @@ export function UnderlineTabs<T extends string>({ value, onChange, tabs, label }
           aria-selected={value === tab.key}
           onClick={() => onChange(tab.key)}
           className={cx(
-            'min-h-11 flex-1 border-b-4 text-cv-body transition-colors',
+            '-mb-px min-h-tap flex-1 border-b-2 text-cv-caption transition-colors',
             value === tab.key ? 'border-primary font-semibold text-ink' : 'border-transparent text-body hover:text-ink',
           )}
         >
           {tab.label}
         </button>
+      ))}
+    </div>
+  );
+}
+
+/// เลือกหนึ่งอย่างจากไม่กี่อย่าง เป็น radio จริง ปุ่มลูกศรจึงใช้ได้
+export function Segments<T extends string | number | boolean>({ label, value, options, onChange }: { label: string; value: T; options: readonly (readonly [T, string])[]; onChange: (value: T) => void }) {
+  const name = useId();
+
+  return (
+    <div role="radiogroup" aria-label={label} className="grid auto-cols-fr grid-flow-col gap-0.5 rounded-lg bg-surface-muted p-0.5">
+      {options.map(([key, text]) => (
+        <label
+          key={String(key)}
+          className="relative flex min-h-9 cursor-pointer items-center justify-center rounded-md px-1.5 text-center text-cv-caption text-body transition-colors not-has-checked:hover:text-ink has-checked:bg-primary has-checked:text-on-inverse has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus pointer-coarse:min-h-11"
+        >
+          <input type="radio" name={name} checked={value === key} onChange={() => onChange(key)} className="sr-only" />
+          {text}
+        </label>
       ))}
     </div>
   );
@@ -197,8 +213,8 @@ export function PresetTile({ label, selected, onClick, children }: { label: stri
     <button type="button" onClick={onClick} aria-pressed={selected} className="group flex w-full flex-col items-center gap-1.5 text-cv-caption text-ink">
       <span
         className={cx(
-          'flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl border-2 bg-surface-muted transition-colors',
-          selected ? 'border-primary' : 'border-transparent group-hover:border-line-strong',
+          'flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg bg-surface-muted outline-offset-2 transition-[outline-color]',
+          selected ? 'outline-2 outline-accent' : 'outline outline-transparent group-hover:outline-line-strong',
         )}
       >
         {children}

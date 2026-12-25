@@ -218,6 +218,11 @@ export function zoomBy(factor: number, anchor?: Point) {
   );
 }
 
+/// มุมมองที่กำลังจะไปถึง (ปลายทางของการเลื่อน ถ้ากำลังเลื่อนอยู่)
+export function viewportTarget(): { zoom: number; pan: Point } {
+  return animation?.kind === "view" ? animation.to : useEditor.getState();
+}
+
 /// เลื่อน/ซูมไปยังมุมมองที่กำหนดแบบนุ่มนวล (เลื่อนไปหน้าอื่น · พอดีจอ)
 export function animateViewport(zoom: number, pan: Point, duration = 260) {
   const state = useEditor.getState();
