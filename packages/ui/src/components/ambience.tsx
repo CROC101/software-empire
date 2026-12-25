@@ -168,6 +168,22 @@ export function Ambience({ rich = false }: { rich?: boolean }) {
   );
 }
 
+/**
+ * The season seen through a window: the same sky, smaller, inside the parent's box. CSS hides it under reduced
+ * motion.
+ */
+export function WindowSeason() {
+  const { season, dark } = useAmbience();
+  if (!season) return null;
+  return (
+    <Suspense fallback={null}>
+      <div className="em-ambience-box">
+        <Sky season={season} dark={dark} rich={false} />
+      </div>
+    </Suspense>
+  );
+}
+
 function Sky({ season, dark, rich }: { season: Season; dark: boolean; rich: boolean }) {
   const rainColors = useTokenColors(dark ? RAIN_DARK : RAIN_LIGHT);
   const batColors = useTokenColors(dark ? BATS_DARK : BATS_LIGHT);

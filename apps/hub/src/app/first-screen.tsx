@@ -1,3 +1,4 @@
+import { WindowSeason } from "@empire/ui/components/ambience";
 import { RoomLife } from "@empire/ui/components/orbit-intro";
 import Image from "next/image";
 import "./first-screen.css";
@@ -8,8 +9,9 @@ interface Action {
 }
 
 /**
- * The room at night: where the opening film lands, and the same picture for everyone who comes without it. Size and
- * place of the picture depend on the viewport only, so nothing moves when film and page change places.
+ * The room at night: where the opening film lands, and the same picture for everyone who comes without it. After that
+ * the window turns to the hour and the season of the place the visitor is in. Size and place of the picture depend on
+ * the viewport only, so nothing moves when film and page change places.
  */
 export function FirstScreen({
   lines,
@@ -27,12 +29,15 @@ export function FirstScreen({
       <div className="room-picture">
         <Image
           src="/scenes/hero.webp"
-          alt="จระเข้นั่งทำงานที่โต๊ะใต้โคมไฟ นอกหน้าต่างเป็นเมืองริมน้ำตอนกลางคืน"
+          alt="จระเข้นั่งทำงานที่โต๊ะใต้โคมไฟ นอกหน้าต่างเป็นเมืองริมน้ำ"
           width={1920}
           height={1080}
           priority
           unoptimized
         />
+        <div aria-hidden className="room-window">
+          <WindowSeason />
+        </div>
         <RoomLife />
       </div>
       <div className="room-copy">

@@ -411,6 +411,23 @@
   position: absolute;
   z-index: 0;
 }
+/* a window in a picture: the sky at two thirds of its size, inside the parent's box and already falling */
+.em-ambience-box {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 150%;
+  height: 150%;
+  scale: 0.66667;
+  transform-origin: 0 0;
+}
+.em-ambience-box > .em-ambience {
+  position: absolute;
+  z-index: 0;
+}
+.em-ambience-box > .em-ambience > span {
+  animation-delay: calc(var(--d) - 24s);
+}
 @media (prefers-reduced-motion: reduce) {
   .em-ambience {
     display: none;

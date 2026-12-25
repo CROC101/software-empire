@@ -1,5 +1,5 @@
-/* First screen of the hub (first-screen.tsx). The wall colour is the painting's own, in both themes: it is night in
-   the room. Lengths use vw and svh, never %, so the scroll bar does not move the picture. */
+/* First screen of the hub (first-screen.tsx). The wall colour is the painting's own, in both themes: the lamp is on
+   in the room, the hour is in the window. Lengths use vw and svh, never %, so the scroll bar does not move the picture. */
 .room {
   --room-h: max(calc(100svh - 4rem), 32rem);
   --room-w: max(100vw, calc(var(--room-h) * 16 / 9));
@@ -24,6 +24,92 @@
   width: 100%;
   height: auto;
 }
+/* The painting is the night. By day, at dusk and at dawn the glass shows that hour of the visitor's place
+   (html[data-phase], set by the season sky) and its light falls into the room, both only once the film has landed.
+   The pictures come from scripts/window-light/paint.py. */
+.room-window {
+  position: absolute;
+  /* the pane in the 1920 x 1080 painting: 612 x 624 at 1264, 52 */
+  left: 65.8333%;
+  top: 4.8148%;
+  width: 31.875%;
+  height: 57.7778%;
+  overflow: hidden;
+  mask: url("/scenes/window-glass.webp") 0 0 / 100% 100% no-repeat;
+}
+.room-picture::before,
+.room-window::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.room-picture::before {
+  background: radial-gradient(
+    36% 62% at 81.8% 33.7%,
+    var(--room-daylight, transparent),
+    transparent
+  );
+  mix-blend-mode: screen;
+}
+.room-window::before {
+  background: 0 0 / 100% 100% no-repeat;
+}
+html[data-phase="day"] .room-picture {
+  --room-daylight: rgb(120 160 195 / 0.45);
+}
+html[data-phase="day"] .room-window::before {
+  background-image: url("/scenes/window-day.webp");
+}
+html[data-phase="dusk"] .room-picture {
+  --room-daylight: rgb(210 120 80 / 0.4);
+}
+html[data-phase="dusk"] .room-window::before {
+  background-image: url("/scenes/window-dusk.webp");
+}
+html[data-phase="dawn"] .room-picture {
+  --room-daylight: rgb(200 165 175 / 0.4);
+}
+html[data-phase="dawn"] .room-window::before {
+  background-image: url("/scenes/window-dawn.webp");
+}
+html:is([data-phase="day"], [data-phase="dusk"], [data-phase="dawn"]):not(.em-intro)
+  :is(.room-picture, .room-window)::before {
+  opacity: 1;
+}
+/* clouds for the rain, a pale haze for the cold */
+html[data-phase="day"][data-season="rain"] .room-picture {
+  --room-daylight: rgb(110 130 150 / 0.3);
+}
+html[data-season="rain"] .room-window::before {
+  filter: grayscale(0.6) brightness(0.78);
+}
+html[data-season="snow"] .room-window::before {
+  filter: saturate(0.6) brightness(1.06);
+}
+/* lanterns go up in the dark */
+html:is([data-phase="day"], [data-phase="dawn"]):not(.em-intro)
+  .room-picture
+  .em-room-life
+  > canvas {
+  opacity: 0;
+}
+/* against the view: pale, not the ink of the page */
+.room-window :is(.em-ambience--snow, .em-ambience--christmas) > span > i {
+  background: rgb(255 255 255 / 0.9);
+}
+.room-window .em-ambience--rain > span > i {
+  width: 2px;
+  background: linear-gradient(to bottom, transparent, rgb(226 236 246 / 0.8));
+}
+
+/* a festival's garland hangs from the header where the words leave the wall above them free */
+@media (min-aspect-ratio: 1/1) {
+  html:has(.room) {
+    --em-garland-top: 4.5rem;
+  }
+}
+
 .room-copy {
   position: absolute;
   left: max(1.5rem, 7.5vw);
@@ -63,7 +149,7 @@
     --room-y: 1;
     --room-fade: 0.1;
   }
-  .room-picture > img {
+  .room-picture {
     mask-image: linear-gradient(to bottom, transparent, black calc(var(--room-fade) * 100%));
   }
 }
@@ -78,7 +164,7 @@
 
 /* It does not snow in the room: the season sky starts where the picture ends and comes up with the page. */
 @supports (animation-timeline: scroll()) {
-  html:has(.room) :is(.em-ambience, .dr-root--overlay) {
+  html:has(.room) body > :is(.em-ambience, .dr-root--overlay) {
     animation: room-sky linear both;
     animation-timeline: scroll(root);
     animation-range: 0 max(100svh, 36rem);
@@ -104,6 +190,12 @@
     from {
       opacity: 0.7;
     }
+  }
+  /* the hour comes up slowly behind the glass */
+  .room-picture::before,
+  .room-window::before,
+  .room-picture .em-room-life > canvas {
+    transition: opacity 2.4s cubic-bezier(0.22, 1, 0.36, 1) 0.3s;
   }
   /* after it: the words come up on the empty wall */
   .room-copy > * {
