@@ -9,9 +9,13 @@
 @import "tailwindcss";
 @import "@empire/ui/launcher.css";
 @import "@empire/ui/guide.css";
+@import "@empire/ui/sky.css";
 /* shared components' own utility classes live in packages/ui, outside this app's scan */
 @source "../../../packages/ui/src/components/app-launcher.tsx";
 @source "../../../packages/ui/src/components/hub-switcher.tsx";
+@source "../../../packages/ui/src/components/ambience.tsx";
+@source "../../../packages/ui/src/components/ambience-picker.tsx";
+@source "../../../packages/ui/src/components/festive.tsx";
 
 /* UI fonts (OFL, files in public/fonts) — replaces next/font/local from csmju-canvas */
 @font-face {

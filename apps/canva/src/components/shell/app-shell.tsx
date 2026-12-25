@@ -65,8 +65,7 @@ function TopBar() {
         สร้าง
       </button>
       <HubTools />
-      {/* ฤดูกาลของ hub ใช้ CSS ใน @empire/ui/styles.css ซึ่งแอปนี้ไม่ได้โหลด (ชนกับสีของกระดาษและแผ่นรองตัด) เปิดได้เมื่อ CSS ส่วนนั้นแยกไฟล์แล้ว */}
-      <HubSwitcher ambience={false} hubUrl={CORE_HUB_WEB_URL} apps={subsystems} current="canva" cookieDomain={import.meta.env.VITE_COOKIE_DOMAIN} className="size-9 justify-center" iconOnly />
+      <HubSwitcher hubUrl={CORE_HUB_WEB_URL} apps={subsystems} current="canva" cookieDomain={import.meta.env.VITE_COOKIE_DOMAIN} className="size-9 justify-center" iconOnly />
       <AccountMenu />
     </header>
   );

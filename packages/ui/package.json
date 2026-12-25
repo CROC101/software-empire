@@ -13,7 +13,8 @@
     "./styles.css": "./src/styles.css",
     "./palette.css": "./src/palette.css",
     "./launcher.css": "./src/launcher.css",
-    "./guide.css": "./src/guide.css"
+    "./guide.css": "./src/guide.css",
+    "./sky.css": "./src/sky.css"
   },
   "scripts": {
     "lint": "eslint .",
