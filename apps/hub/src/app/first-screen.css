@@ -1,0 +1,124 @@
+/* First screen of the hub (first-screen.tsx). The wall colour is the painting's own, in both themes: it is night in
+   the room. Lengths use vw and svh, never %, so the scroll bar does not move the picture. */
+.room {
+  --room-h: max(calc(100svh - 4rem), 32rem);
+  --room-w: max(100vw, calc(var(--room-h) * 16 / 9));
+  --room-x: 1; /* 0..1: which side is cut when the picture is too wide */
+  --room-y: 0.3;
+  --room-fade: 0; /* part of the picture's height that goes over into the wall above it */
+  position: relative;
+  height: var(--room-h);
+  overflow: clip;
+  background: rgb(24 33 51);
+  color: var(--em-ink-0);
+}
+.room-picture {
+  position: absolute;
+  left: calc((100vw - var(--room-w)) * var(--room-x));
+  top: calc((var(--room-h) - var(--room-w) * 9 / 16) * var(--room-y));
+  width: var(--room-w);
+  background: rgb(24 33 51);
+}
+.room-picture > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.room-copy {
+  position: absolute;
+  left: max(1.5rem, 7.5vw);
+  top: 47%;
+  max-width: 29vw;
+  transform: translateY(-50%);
+}
+.room-title {
+  font-size: clamp(2rem, 1rem + 2.6vw, 4.5rem);
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.room-title > span {
+  display: block;
+  color: var(--em-blue-300);
+}
+.room-second {
+  display: inline-flex;
+  align-items: center;
+  height: 3rem;
+  padding: 0 1.5rem;
+  border: 1px solid color-mix(in oklab, var(--em-ink-0) 18%, transparent);
+  border-radius: 0.75rem;
+  font-weight: 500;
+  transition: background-color 0.14s ease-out;
+}
+.room-second:hover {
+  background: color-mix(in oklab, var(--em-ink-0) 8%, transparent);
+}
+
+/* narrower than the picture: show all of its width, stand it on the ground and paint the wall on upwards */
+@media (max-aspect-ratio: 3/2) {
+  .room {
+    --room-w: max(100vw, calc((var(--room-h) - 17rem) * 16 / 9));
+    --room-x: 0.96;
+    --room-y: 1;
+    --room-fade: 0.1;
+  }
+  .room-picture > img {
+    mask-image: linear-gradient(to bottom, transparent, black calc(var(--room-fade) * 100%));
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .room-copy {
+    top: 2rem;
+    right: 1.5rem;
+    max-width: none;
+    transform: none;
+  }
+}
+
+/* It does not snow in the room: the season sky starts where the picture ends and comes up with the page. */
+@supports (animation-timeline: scroll()) {
+  html:has(.room) .em-ambience {
+    animation: room-sky linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 max(100svh, 36rem);
+  }
+}
+@keyframes room-sky {
+  from {
+    transform: translateY(max(100svh, 36rem));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* without the film: the lamp comes on */
+  .room-picture::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgb(10 14 24);
+    opacity: 0;
+    animation: room-light 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes room-light {
+    from {
+      opacity: 0.7;
+    }
+  }
+  /* after it: the words come up on the empty wall */
+  .room-copy > * {
+    transition:
+      opacity 0.36s ease-out,
+      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .room-copy > :nth-child(2) {
+    transition-delay: 0.08s;
+  }
+  .room-copy > :nth-child(3) {
+    transition-delay: 0.16s;
+  }
+  html.em-intro .room-copy > * {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}

@@ -22,7 +22,6 @@ const HOME_SECTIONS: [key: string, label: string][] = [
   ["croc-lab", "จระเข้ประจำสตูดิโอ (สติกเกอร์)"],
   ["work-tunnel", "บินเข้าไปในงาน"],
   ["shots", "หน้าจอจริง"],
-  ["laptop", "แล็ปท็อป"],
   ["pocket", "ในกระเป๋า"],
   ["hidden-work", "งานที่มองไม่เห็น"],
   ["skills", "ทักษะ"],

@@ -200,6 +200,7 @@ export const parts = {
   "hub-hero-gridpulse": lazy(() => import("./ui/hub-hero-gridpulse")),
   "hub-client-cards": lazy(() => import("./ui/hub-client-cards")),
   "hub-services-folders": lazy(() => import("./ui/hub-services-folders")),
+  "laptop-preview": lazy(() => import("./ui/laptop-preview")),
   provably: lazy(() => import("./ui/provably")),
   "provably-original": lazy(() => import("./ui/provably-original")),
   elias: lazy(() => import("./ui/elias")),

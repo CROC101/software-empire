@@ -5,7 +5,6 @@ import {
   CrocReveal,
   TideReveal,
   LiquidThemeToggle,
-  Provably,
   SubsystemLogo,
 } from "@empire/ui";
 import {
@@ -38,6 +37,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { appUrl } from "@/lib/apps";
 import { subsystems } from "@/lib/subsystems";
+import { SYSTEMS_DO } from "@/lib/systems-do";
 import { BANNER_SLIDES, getContent, HUB_HOME, HUB_SUBSYSTEMS } from "@/lib/cms";
 import { jsonLd, siteJsonLd } from "@/lib/seo";
 import { UPDATES, updateId } from "@/lib/updates";
@@ -48,8 +48,12 @@ import { MobileMenu } from "./mobile-menu";
 import { GuideButton, SiteGuide } from "./site-guide";
 import { BackToTop } from "./nav-spy";
 import { CrocAssistant } from "@empire/ui/components/croc-assistant";
+import { OrbitIntro } from "@empire/ui/components/orbit-intro";
 import { CROC_FACTS } from "@/lib/croc-facts";
 import { DepthSection } from "./depth-section";
+import { FirstScreen } from "./first-screen";
+import { LaptopStage } from "./laptop-stage";
+import { ReplayIntro } from "./replay-intro";
 import { Stage } from "./stage";
 import {
   ActivitySkyline,
@@ -71,7 +75,6 @@ import {
   ContactSection,
   FaqSection,
   HowSection,
-  LaptopSection,
   PGTAP_TESTS,
   ServicesSection,
   ShotsSection,
@@ -84,13 +87,6 @@ import {
   WorkTunnel,
 } from "./sections";
 import { EdgeNav } from "./edge-nav";
-
-// three subsystems on the hero's sample cards; accents are their palette tokens
-const HERO_CARDS = [
-  ["canva", "pen", ["Layers", "Supabase Storage", "Vite", "RLS"]],
-  ["commerce", "chart", ["Escrow จำลอง", "PromptPay", "Next.js", "pgTAP"]],
-  ["design", "type", ["Components", "Prompts", "Next.js", "Copy code"]],
-] as const;
 
 const NAV = [
   { href: "#about", label: "เกี่ยวกับ" },
@@ -247,7 +243,6 @@ const DEFER: Record<string, { id?: string; height: readonly [number, number] }> 
   "croc-lab": { id: "croc-lab", height: [1071, 872] },
   "work-tunnel": { id: "fly", height: [2701, 2880] },
   shots: { id: "screens", height: [1732, 2018] },
-  laptop: { id: "laptop", height: [1857, 1980] },
   pocket: { id: "pocket", height: [1688, 1800] },
   "hidden-work": { height: [675, 720] },
   skills: { id: "skills", height: [1467, 867] },
@@ -335,7 +330,6 @@ export default async function HomePage() {
     "croc-lab": <CrocLab />,
     "work-tunnel": <WorkTunnel />,
     shots: <ShotsSection summaries={summaries} />,
-    laptop: <LaptopSection />,
     pocket: <PocketSection />,
     "hidden-work": <HiddenWork />,
     skills: <SkillsSection />,
@@ -358,7 +352,8 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(siteJsonLd()) }}
       />
-      <BuildTour skipLabel="ข้ามการสร้าง" />
+      <OrbitIntro picture=".room-picture > img" earth="/orbit" />
+      <BuildTour auto={false} skipLabel="ข้ามการสร้าง" />
       <SiteGuide />
       <header data-tour-root className="vt-top sticky top-0 z-40 border-b bg-background/95">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
@@ -392,7 +387,7 @@ export default async function HomePage() {
               href={cta.href}
               className="cw-btn-blue hidden items-center gap-2 whitespace-nowrap px-4 py-2.5 text-sm font-bold sm:inline-flex"
             >
-              {cta.label} <span aria-hidden>→</span>
+              {cta.label}
             </Link>
             {/* the launcher lives in the capsule on desktop; here it stands alone */}
             <span className="lg:hidden">
@@ -405,69 +400,25 @@ export default async function HomePage() {
       </header>
 
       <main data-tour-root>
-        {/* Provably, kept as the original looks (only the words are ours); its own navbar stays
-            hidden because brand and links are empty, so the water-drop navbar above leads.
-            The heroes before it (MarqueeHero + GridPulse, StormHero, CloudHero) live in the design registry */}
-        <Provably
-          className="-mt-16"
-          brand={{ name: "", href: "#top" }}
-          copy={{
-            eyebrow: "crocwork studio",
-            lines: [home.text("hero.line1"), home.text("hero.line2")],
-            // the switch stands in for the first letter, so the word starts with a space
-            lastWord: ` ${home.text("hero.last")}`,
-            subtext: home.text("hero.promise"),
-          }}
-          links={{
-            explore: { label: home.text("hero.cta"), href: "#subsystems" },
-            howItWorks: { label: "ลองเล่นดู", href: cta.href },
-          }}
-          toggle={{ label: "ตรวจระบบ", hint: { pointer: "คลิกเพื่อตรวจ", touch: "แตะเพื่อตรวจ" } }}
-          stats={{
-            value: subsystems.filter((x) => appUrl(x.slug)).length,
-            suffix: "",
-            word: "ระบบ",
-            states: { off: "สร้างเสร็จ", on: "เปิดใช้แล้ว" },
-            note: `จาก ${String(subsystems.length)} ระบบในพอร์ตนี้ · ${String(PGTAP_TESTS)} เทสต์ฐานข้อมูล`,
-          }}
-          certificate={{
-            kicker: "Subsystem",
-            type: "crocwork subsystem",
-            sampleLabel: "การ์ดตัวอย่าง",
-            demoNote: "ภาพประกอบ ไม่ใช่ใบรับรองจริง",
-            recipientLabel: "สร้างโดย",
-            recipientNote: "ผมคนเดียว",
-            status: { on: "ผ่าน CI", off: "ยังไม่ตรวจ" },
-            statusDetail: {
-              on: "ทุก PR ของระบบนี้ต้องผ่าน lint, typecheck, test และ build ก่อน merge",
-              off: "กดสวิตช์ตรวจระบบเพื่อดูผล",
-            },
-            hover: "ดูรายละเอียด",
-            share: { idle: "คัดลอกลิงก์", done: "คัดลอกแล้ว", locked: "ตรวจก่อนจึงแชร์ได้" },
-            tilt: { rest: 9, verified: 4, hover: 0 },
-          }}
-          credentials={HERO_CARDS.map(([slug, icon, skills]) => {
-            const x = subsystems.find((y) => y.slug === slug);
-            return {
-              title: x?.name ?? slug,
-              recipient: "crocwork studio",
-              accent: x?.accent ?? "var(--em-blue-500)",
-              icon,
-              skills: [...skills],
-            };
-          })}
-          statusBadge={{
-            off: "READY TO CHECK",
-            on: "TESTED IN CI",
-            tail: "CROCWORK STUDIO",
-            stampTilt: -6,
-            hint: "ดูตรา",
-            back: {
-              title: "ตรวจได้ทุกระบบ",
-              text: "ทุก PR ต้องผ่าน lint, typecheck, test และ build ก่อน merge",
-              action: "กลับ",
-            },
-          }}
+        <FirstScreen
+          lines={[home.text("hero.line1"), home.text("hero.line2")]}
+          promise={home.text("hero.promise")}
+          primary={{ label: home.text("hero.cta"), href: "#subsystems" }}
+          secondary={{ label: "ลองเล่นดู", href: cta.href }}
+        />
+        {/* The heroes before it (MarqueeHero + GridPulse, StormHero, CloudHero, Provably) live in the design registry */}
+        <LaptopStage
+          lines={["ไม่ต้องเชื่อผม", "เปิดสวิตช์ดูเลย", home.text("hero.last")]}
+          systems={subsystems.map((x) => ({
+            slug: x.slug,
+            name: x.name,
+            accent: x.accent,
+            summary: summaries[x.slug] ?? x.summary,
+            does: SYSTEMS_DO[x.slug] ?? [],
+            live: Boolean(appUrl(x.slug)),
+          }))}
+          tests={PGTAP_TESTS}
+          demoHref={cta.href}
         />
 
         {sections
@@ -491,6 +442,7 @@ export default async function HomePage() {
         <Suspense>
           <SiteFooter />
         </Suspense>
+        <ReplayIntro />
       </div>
     </div>
   );

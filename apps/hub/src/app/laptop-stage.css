@@ -1,0 +1,529 @@
+/* A desk by a window in Chiang Mai: rendered stills, a real film of the lid, and the live page laid
+   on the screen by the same camera. Inside .lap-plate, 1cqw is 1% of the picture, so the page stays
+   glued to the screen at every size. The numbers come from scripts/laptop-scene. */
+
+.lap {
+  --lap-turn: 7s;
+  --lap-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --lap-line: color-mix(in oklab, var(--foreground) 10%, transparent);
+  position: relative;
+  overflow: clip;
+  padding-bottom: 4rem;
+}
+.lap-stage {
+  position: relative;
+  container-type: inline-size;
+  max-width: 137.5rem;
+  margin-inline: auto;
+}
+.lap :focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* ── the words, and the switch that stands in front of the last line ── */
+.lap-title {
+  position: relative;
+  z-index: 2;
+  padding: 4rem 1rem 0.5rem;
+  font-size: clamp(2.5rem, 11.5cqw, 5rem);
+  font-weight: 900;
+  line-height: 1.24;
+}
+.lap-title > span {
+  display: block;
+}
+.lap-title > .lap-last {
+  display: flex;
+  align-items: center;
+  gap: 0.24em;
+}
+.lap-switch {
+  position: relative;
+  flex: none;
+  width: 1.88em;
+  height: 1.04em;
+  border-radius: 1em;
+  background: color-mix(in oklab, var(--foreground) 26%, var(--background));
+  box-shadow: inset 0 0.03em 0.09em color-mix(in oklab, var(--em-ink-975) 34%, transparent);
+  cursor: pointer;
+  transition:
+    background-color 0.3s var(--lap-ease),
+    scale 0.15s var(--lap-ease);
+}
+.lap-switch:active {
+  scale: 0.97;
+}
+.lap-switch[aria-checked="true"] {
+  background: var(--em-success);
+}
+.lap-switch > span {
+  position: absolute;
+  top: 0.1em;
+  left: 0.1em;
+  width: 0.84em;
+  height: 0.84em;
+  border-radius: 50%;
+  background: var(--em-ink-0);
+  box-shadow: 0 0.05em 0.14em color-mix(in oklab, var(--em-ink-975) 42%, transparent);
+  transition: transform 0.36s var(--lap-ease);
+}
+.lap-switch[aria-checked="true"] > span {
+  transform: translateX(0.84em);
+}
+
+/* ── the room ── */
+.lap-plate {
+  position: relative;
+  /* small screens: the picture is wider than the page, so the laptop alone fills the width */
+  width: 161.3cqw;
+  margin-left: -60.5cqw;
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+  mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 86%, transparent);
+}
+.lap-film,
+.lap-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.lap-night {
+  display: none;
+}
+html[data-theme="dark"] .lap-night {
+  display: block;
+}
+html[data-theme="dark"] .lap-day {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) .lap-night {
+    display: block;
+  }
+  html:not([data-theme]) .lap-day {
+    display: none;
+  }
+}
+/* a still leaves at once (the film starts on the same frame) and arrives over the film */
+.lap-still {
+  opacity: 0;
+}
+.lap[data-shows="open"] .lap-still[data-lid="open"],
+.lap[data-shows="closed"] .lap-still[data-lid="closed"] {
+  opacity: 1;
+  transition: opacity 0.24s linear;
+}
+.lap-scrim {
+  position: absolute;
+  inset: 0;
+  display: none;
+  background: radial-gradient(
+    44% 62% at 14% 20%,
+    color-mix(in oklab, var(--background) 82%, transparent),
+    color-mix(in oklab, var(--background) 52%, transparent) 52%,
+    transparent
+  );
+}
+.lap-screen {
+  position: absolute;
+  top: 22.925cqw;
+  left: 68.5cqw;
+  width: 50.0066cqw;
+  height: 31.2541cqw;
+  overflow: hidden;
+  container-type: size;
+  background: var(--em-ink-975);
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+  transform: perspective(305.5556cqw) translate3d(-25.0033cqw, -15.4889cqw, -2.4446cqw)
+    matrix3d(1, 0, 0, 0, 0, 0.987688, 0.156434, 0, 0, -0.156434, 0.987688, 0, 0, 0, 0, 1);
+  transition: opacity 0.16s linear;
+}
+.lap[data-shows="open"][data-on="true"] .lap-screen {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.6s var(--lap-ease) 0.12s;
+}
+.lap-screen img {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: auto;
+  opacity: 0;
+}
+.lap-screen img[data-is="was"],
+.lap-screen img[data-is="on"] {
+  opacity: 1;
+  animation: lap-pan var(--lap-turn) cubic-bezier(0.45, 0, 0.35, 1) both paused;
+}
+.lap-screen img[data-is="on"] {
+  z-index: 1;
+  transition: opacity 0.45s linear;
+}
+@starting-style {
+  .lap-screen img[data-is="on"] {
+    opacity: 0;
+  }
+}
+/* the window behind the reader, very faint on the glass */
+.lap-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(
+    116deg,
+    color-mix(in oklab, var(--em-ink-0) 9%, transparent),
+    transparent 34%
+  );
+}
+
+/* ── the row of systems ── */
+.lap-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 84rem;
+  margin-inline: auto;
+  padding: 0.5rem 1rem 0;
+}
+.lap-pause {
+  display: grid;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: 0.625rem;
+  color: var(--muted-foreground);
+  box-shadow: inset 0 0 0 1px var(--lap-line);
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    scale 0.15s var(--lap-ease);
+}
+.lap-pause:hover {
+  color: var(--foreground);
+}
+.lap-pause:active,
+.lap-tab:active,
+.lap-open:active {
+  scale: 0.97;
+}
+.lap-pause svg,
+.lap-does svg {
+  width: 1rem;
+  height: 1rem;
+  stroke-width: 1.5;
+}
+.lap-tabs {
+  position: relative;
+  display: flex;
+  flex: 1;
+  gap: 0.25rem;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* room for the focus ring inside the scroller */
+  padding: 0.25rem;
+}
+.lap-tab {
+  position: relative;
+  flex: 1 0 auto;
+  height: 2.5rem;
+  padding-inline: 0.75rem;
+  border-radius: 0.625rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    background-color 0.2s,
+    scale 0.15s var(--lap-ease);
+}
+.lap-tab:hover {
+  color: var(--foreground);
+}
+.lap-tab[aria-selected="true"] {
+  background: color-mix(in oklab, var(--foreground) 6%, transparent);
+  box-shadow: inset 0 0 0 1px var(--lap-line);
+  color: var(--foreground);
+}
+/* the time left for this system; its end turns the page, so there is no second clock */
+.lap-time {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.25rem;
+  left: 0.75rem;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--lap-accent);
+  transform-origin: left;
+  animation: lap-time var(--lap-turn) linear both paused;
+}
+.lap[data-run="true"] :is(.lap-time, .lap-screen img) {
+  animation-play-state: running;
+}
+/* someone is reading or steering: wait */
+.lap:has(:is(.lap-panels, .lap-bar):hover, :is(.lap-panels, .lap-bar) :focus-visible)
+  :is(.lap-time, .lap-screen img) {
+  animation-play-state: paused;
+}
+
+/* ── what the system on the screen can do ── */
+.lap-panels {
+  display: grid;
+  padding: 1rem 1rem 0;
+}
+.lap-panel {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  visibility: hidden;
+}
+.lap-panel[data-on="true"] {
+  visibility: visible;
+  animation: lap-in 0.36s var(--lap-ease);
+}
+.lap-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  width: 100%;
+}
+.lap-name h3,
+.lap-shut {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.lap-status {
+  /* a touch darker than muted: the card lets the lit wall through */
+  color: color-mix(in oklab, var(--foreground) 18%, var(--muted-foreground));
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+.lap-summary {
+  color: var(--muted-foreground);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+.lap-does {
+  display: grid;
+  gap: 0.375rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.lap-does li {
+  display: flex;
+  gap: 0.5rem;
+}
+.lap-does svg {
+  flex: none;
+  margin-top: 0.25rem;
+}
+.lap-open {
+  display: inline-flex;
+  align-items: center;
+  height: 2.5rem;
+  margin-top: 0.25rem;
+  padding-inline: 1rem;
+  border-radius: 0.625rem;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: scale 0.15s var(--lap-ease);
+}
+
+/* ── the facts behind the claim ── */
+.lap-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  max-width: 82rem;
+  margin: 2rem 1rem 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--lap-line);
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.lap-facts ul,
+.lap-facts p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+}
+.lap-facts b {
+  color: var(--foreground);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.lap-facts a {
+  color: var(--foreground);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentcolor 32%, transparent);
+  text-underline-offset: 0.3em;
+}
+.lap-facts a:hover {
+  text-decoration-color: currentcolor;
+}
+
+/* a phone shows the top left of the page larger: the whole page would be too small to read */
+@media (max-width: 47.99rem) {
+  .lap-screen img {
+    width: 165%;
+    max-width: none;
+  }
+}
+
+@media (min-width: 64rem) {
+  .lap-plate {
+    width: 100%;
+    margin-left: 0;
+  }
+  .lap-scrim {
+    display: block;
+  }
+  .lap-title {
+    position: absolute;
+    top: 5.2cqw;
+    left: 5.5cqw;
+    padding: 0;
+    font-size: 4.3cqw;
+    white-space: nowrap;
+  }
+  .lap-panels {
+    position: absolute;
+    top: 28.4cqw;
+    left: 5.5cqw;
+    width: 31.5cqw;
+    padding: 0;
+  }
+  .lap-panel {
+    gap: 0.5rem;
+    align-self: start;
+    padding: 1rem 1.25rem 1.25rem;
+    border-radius: 1rem;
+    background: color-mix(in oklab, var(--card) 88%, transparent);
+    box-shadow:
+      0 0 0 1px var(--lap-line),
+      0 1.25rem 2.5rem -1.5rem color-mix(in oklab, var(--em-ink-975) 60%, transparent);
+    backdrop-filter: blur(16px) saturate(1.2);
+  }
+  .lap-summary,
+  .lap-does {
+    font-size: 0.8125rem;
+  }
+  .lap-does {
+    gap: 0.125rem;
+  }
+  .lap-does svg {
+    margin-top: 0.125rem;
+  }
+  .lap-facts {
+    margin-inline: auto;
+  }
+}
+@media (min-width: 80rem) {
+  .lap-panel {
+    gap: 0.75rem;
+    padding: 1.25rem 1.5rem 1.5rem;
+  }
+  .lap-summary,
+  .lap-does {
+    font-size: 0.9375rem;
+  }
+  .lap-does {
+    gap: 0.375rem;
+  }
+  .lap-does svg {
+    margin-top: 0.25rem;
+  }
+}
+/* past the widest picture its sides melt into the page too */
+@media (min-width: 137.5rem) {
+  .lap-plate {
+    mask-image:
+      linear-gradient(to bottom, transparent, #000 10%, #000 86%, transparent),
+      linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+    mask-composite: intersect;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lap-tabs {
+    scroll-behavior: smooth;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lap :is(.lap-time, .lap-panel, .lap-screen img) {
+    animation: none;
+  }
+  .lap *,
+  .lap *::after {
+    transition-duration: 0.01ms;
+  }
+  .lap-time,
+  .lap-pause {
+    display: none;
+  }
+}
+/* no scripting: nothing can turn the page, so every system is listed under the laptop */
+@media (scripting: none) {
+  .lap-bar {
+    display: none;
+  }
+  .lap-panels {
+    position: static;
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    gap: 1.5rem;
+    width: auto;
+    max-width: 84rem;
+    margin-inline: auto;
+    padding: 1rem;
+  }
+  .lap-panel {
+    grid-area: auto;
+    visibility: visible;
+  }
+  .lap-panel--shut {
+    display: none;
+  }
+}
+
+@keyframes lap-time {
+  from {
+    transform: scaleX(0);
+  }
+}
+/* a tall page scrolls to its end; one that fits the screen stays put */
+@keyframes lap-pan {
+  0%,
+  14% {
+    transform: none;
+  }
+  92%,
+  100% {
+    transform: translateY(min(0px, 100cqh - 100%));
+  }
+}
+@keyframes lap-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}

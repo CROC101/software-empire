@@ -676,11 +676,24 @@ export const exclusive: readonly Entry[] = [
   },
   {
     ...def(
+      "2026-12-25",
+      "showcase",
+      "laptop-preview",
+      "Laptop Preview · ฝาเปิดตามการเลื่อน",
+      "section โน้ตบุ๊กของ hub ชุดก่อน: เลื่อนหน้าแล้วฝาเปิด หน้าจอเล่นภาพของแต่ละระบบเองพร้อมการ์ดคำอธิบาย และมีแถวปุ่มให้เลือกหน้าจอ",
+      ["ประวัติ", "โน้ตบุ๊ก", "3D", "เลื่อนหน้า"],
+      [],
+    ),
+    prompt:
+      "Build a pinned product section with a laptop drawn in CSS 3D in the middle. A tall section holds a sticky stage; the first part of the native scroll (no scroll hijacking) turns the lid from closed to open and fades the hint under the title. Then 16:10 screenshots play on the screen, 4.5 seconds each, with a card beside the laptop that names the screen, says one line about it and shows the time left as a thin line. A row of buttons picks any screen. Scroll length stays the same however many screens there are. Transform and opacity only. With reduced motion the laptop is already open and nothing plays by itself.",
+  },
+  {
+    ...def(
       "2026-11-22",
       "studio-hero",
       "provably",
       "Provably · Lite",
-      "hero Provably ในคำของ crocwork ตามที่ hub ใช้ สวิตช์ตรวจระบบแทนตัวอักษรแรกของคำสุดท้าย การ์ดระบบย่อยเอียงซ้อนกัน ตัวเลขระบบที่เปิดใช้ และตรา TESTED IN CI ซ่อน navbar ของตัวเองให้หน้าเว็บใช้ของเดิม",
+      "hero Provably ในคำของ crocwork ที่ hub ใช้ก่อนมีฉากโน้ตบุ๊ก สวิตช์ตรวจระบบแทนตัวอักษรแรกของคำสุดท้าย การ์ดระบบย่อยเอียงซ้อนกัน ตัวเลขระบบที่เปิดใช้ และตรา TESTED IN CI ซ่อน navbar ของตัวเองให้หน้าเว็บใช้ของเดิม",
       ["hero", "สวิตช์", "การ์ด", "ตรา"],
       [],
     ),

@@ -3679,19 +3679,197 @@ html.vt-flat .vt-top {
     opacity: 0;
   }
 }
-/* first visit: the boot script hides the page before paint until the tour takes over; if the
-   tour never starts (script error), the page shows itself after 5 s */
-html.em-intro [data-tour-root] {
-  animation: em-tour-failsafe 0s linear 5s both;
+/* ── orbit intro (components/orbit-intro.tsx): the flight from orbit down to the page's first screen ── */
+/* The boot script puts em-intro on <html> before paint, so night sky and first title are the first thing drawn.
+   If the script behind it never arrives, the overlay leaves by itself after 6 s. */
+.em-orbit {
+  display: none;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  z-index: 80;
+  overflow: clip;
+  background: color-mix(in oklab, var(--em-ink-975) 35%, black);
+  color: var(--em-ink-0);
+  outline: none;
 }
-@keyframes em-tour-failsafe {
+html.em-intro .em-orbit,
+.em-orbit[data-phase="leaving"] {
+  display: block;
+}
+html.em-intro .em-orbit[data-phase="idle"] {
+  animation: em-orbit-failsafe 0s linear 6s both;
+}
+@keyframes em-orbit-failsafe {
   from {
-    opacity: 0;
+    visibility: visible;
   }
   to {
+    visibility: hidden;
+  }
+}
+.em-orbit[data-phase="leaving"] {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+html:has(.em-orbit[data-phase="live"]) {
+  overflow: hidden;
+}
+/* no snow or bats over the film */
+html.em-intro .em-ambience,
+html.em-intro .vt-live {
+  display: none;
+}
+.em-orbit-titles {
+  position: absolute;
+  inset: 0;
+  padding: 0 max(1.5rem, 7.5vw);
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 46rem 26rem at 0 100%,
+    color-mix(in oklab, var(--em-ink-975) 78%, transparent) 35%,
+    transparent
+  );
+  text-shadow: 0 0 1.5rem color-mix(in oklab, var(--em-ink-975) 80%, transparent);
+}
+.em-orbit-titles > div {
+  position: absolute;
+  bottom: calc(9.5rem + 6vh);
+  opacity: 0;
+  transform: translateY(0.75rem);
+  transition:
+    opacity 0.36s ease-out,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.em-orbit-titles > div[data-on] {
+  opacity: 1;
+  transform: none;
+}
+.em-orbit-hud {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 5rem max(1.5rem, 7.5vw) calc(1rem + env(safe-area-inset-bottom));
+  background: linear-gradient(
+    to top,
+    color-mix(in oklab, var(--em-ink-975) 72%, transparent),
+    transparent
+  );
+  transition: opacity 0.36s ease-out;
+}
+.em-orbit[data-landing] :is(.em-orbit-hud, .em-orbit-titles) {
+  opacity: 0;
+}
+.em-orbit-bar {
+  display: block;
+  height: 0.375rem;
+  margin-top: 0.375rem;
+  border: 1px solid currentColor;
+  border-top: 0;
+}
+.em-orbit-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.75rem;
+  border: 1px solid color-mix(in oklab, var(--em-ink-0) 16%, transparent);
+  border-radius: 0.75rem;
+  background: color-mix(in oklab, var(--em-ink-975) 55%, transparent);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition: background-color 0.14s ease-out;
+}
+.em-orbit-button:hover {
+  background: color-mix(in oklab, var(--em-ink-0) 14%, transparent);
+}
+.em-orbit-ruler {
+  position: relative;
+  height: 2.75rem;
+  margin-top: 1rem;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.em-orbit-ruler > svg {
+  width: 100%;
+  height: 0.75rem;
+  overflow: visible;
+  fill: none;
+  stroke: color-mix(in oklab, var(--em-ink-0) 65%, transparent);
+}
+.em-orbit-ruler path {
+  vector-effect: non-scaling-stroke;
+}
+.em-orbit-ruler > span {
+  position: absolute;
+  top: 1.125rem;
+  transform: translateX(-50%);
+  color: var(--em-ink-200);
+  white-space: nowrap;
+}
+.em-orbit-ruler > i {
+  position: absolute;
+  top: -0.375rem;
+  left: calc(var(--t, 0) * 100%);
+  width: 2px;
+  height: 1.5rem;
+  margin-left: -1px;
+  background: var(--em-gold-300);
+}
+.em-orbit-ruler > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: grab;
+  touch-action: none;
+}
+.em-orbit-ruler > input:active {
+  cursor: grabbing;
+}
+.em-orbit-ruler > input::-webkit-slider-thumb {
+  width: 1px;
+  appearance: none;
+}
+.em-orbit-ruler > input::-moz-range-thumb {
+  width: 1px;
+  border: 0;
+}
+.em-orbit-ruler:has(input:focus-visible) {
+  outline: 2px solid var(--em-gold-300);
+  outline-offset: 0.5rem;
+  border-radius: 0.25rem;
+}
+/* the room after the landing: light of the lamp on the wall and desk, three breaths, then rest */
+.em-room-life {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.em-room-life > i {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(
+    circle at 61.5% 45.1%,
+    color-mix(in oklab, var(--em-gold-300) 55%, transparent),
+    transparent 24%
+  );
+  mix-blend-mode: soft-light;
+}
+.em-room-life[data-awake] > i {
+  animation: em-lamp-breath 4.2s ease-in-out 3;
+}
+@keyframes em-lamp-breath {
+  50% {
     opacity: 1;
   }
 }
+
 .em-tour-hud {
   border: 1px solid color-mix(in oklab, var(--em-ink-0) 14%, transparent);
   background: color-mix(in oklab, var(--em-ink-975) 92%, transparent);
