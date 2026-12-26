@@ -81,7 +81,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
             mode={params.mode === "signup" ? "signup" : "signin"}
             alert={
               params.error === "callback"
-                ? "ลิงก์ยืนยันใช้ไม่ได้หรือหมดอายุ ลองเข้าสู่ระบบอีกครั้ง"
+                ? "เข้าสู่ระบบไม่สำเร็จ หรือลิงก์ยืนยันหมดอายุ ลองอีกครั้ง"
                 : undefined
             }
           />
