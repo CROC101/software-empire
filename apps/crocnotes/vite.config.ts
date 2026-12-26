@@ -5,7 +5,9 @@ import { defineConfig, loadEnv, type Plugin } from "vite";
 import { ABOUT, NAME } from "./src/lib/name.ts";
 
 /** Build-only CSP: the dev server needs inline scripts for HMR, the production bundle doesn't. */
-function contentSecurityPolicy(hubUrl: string): Plugin {
+function contentSecurityPolicy(hubUrl: string, supabaseUrl?: string): Plugin {
+  // sync and shared rooms: REST + Realtime. Empty when the build has no Supabase
+  const supabase = supabaseUrl ? new URL(supabaseUrl).origin : "";
   const policy = [
     "default-src 'self'",
     "script-src 'self'",
@@ -14,7 +16,7 @@ function contentSecurityPolicy(hubUrl: string): Plugin {
     `img-src 'self' data: blob: ${new URL(hubUrl).origin}`,
     // blob: is a video the person picked for a card
     "media-src 'self' blob:",
-    "connect-src 'self'",
+    `connect-src 'self'${supabase && ` ${supabase} ${supabase.replace(/^http/, "ws")}`}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -44,7 +46,7 @@ export default defineConfig(({ mode }) => {
         name: "app-name",
         transformIndexHtml: (html) => html.replaceAll("%NAME%", NAME).replaceAll("%ABOUT%", ABOUT),
       },
-      contentSecurityPolicy(env.VITE_HUB_URL ?? "http://localhost:3000"),
+      contentSecurityPolicy(env.VITE_HUB_URL ?? "http://localhost:3000", env.VITE_SUPABASE_URL),
     ],
     // in development the Worker is not running: the same pass-through for font files
     server: {
