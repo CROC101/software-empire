@@ -2,7 +2,7 @@
 // every case study. Chrome renders them, so Thai text shapes right and the colours are the real tokens.
 // Needs Chrome installed, nothing else running. Re-run after changing src/lib/work.ts or a room:
 //   pnpm --filter @empire/hub og
-import { spawn } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -83,72 +83,27 @@ const home = () =>
   <small>ผลงานของ ศราวุฒิ ภูสี · Chiang Mai</small>
 </div>`);
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const profile = mkdtempSync(join(tmpdir(), "og-"));
-const PORT = 9342;
-const chrome = spawn(CHROME, [
-  "--headless=new",
-  `--remote-debugging-port=${String(PORT)}`,
-  `--user-data-dir=${profile}`,
-  "--allow-file-access-from-files",
-  "--hide-scrollbars",
-  "--disable-lcd-text", // no coloured edges on the letters, JPEG smears them
-  "about:blank",
-]);
-
 try {
-  let tab;
-  for (let i = 0; i < 40 && !tab; i++) {
-    await sleep(250);
-    tab = await fetch(`http://127.0.0.1:${String(PORT)}/json`)
-      .then((r) => r.json())
-      .then((t) => t.find((x) => x.type === "page"))
-      .catch(() => undefined);
-  }
-  if (!tab) throw new Error("Chrome did not start");
-  const ws = new WebSocket(tab.webSocketDebuggerUrl);
-  await new Promise((r) => (ws.onopen = r));
-  let id = 0;
-  const call = (method, params = {}) =>
-    new Promise((resolve, reject) => {
-      const n = ++id;
-      const onMsg = (e) => {
-        const d = JSON.parse(e.data);
-        if (d.id !== n) return;
-        ws.removeEventListener("message", onMsg);
-        if (d.error) reject(new Error(`${method}: ${d.error.message}`));
-        else resolve(d.result);
-      };
-      ws.addEventListener("message", onMsg);
-      ws.send(JSON.stringify({ id: n, method, params }));
-    });
-
-  await call("Page.enable");
-  await call("Emulation.setDeviceMetricsOverride", {
-    width: 1200,
-    height: 630,
-    deviceScaleFactor: 1,
-    mobile: false,
-  });
   mkdirSync(join(HUB, "public/og"), { recursive: true });
   const cards = [["og.jpg", home()], ...WORK.map((w) => [`og/${w.slug}.jpg`, room(w)])];
   for (const [name, card] of cards) {
     const html = join(profile, "card.html");
     writeFileSync(html, card);
-    await call("Page.navigate", { url: file(html) });
-    await sleep(800);
-    await call("Runtime.evaluate", {
-      expression:
-        "Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())])",
-      awaitPromise: true,
-    });
-    const { data } = await call("Page.captureScreenshot", { format: "jpeg", quality: 82 });
-    writeFileSync(join(HUB, "public", name), Buffer.from(data, "base64"));
+    // Chrome writes the picture itself, once fonts and images are in
+    execFileSync(CHROME, [
+      "--headless=new",
+      `--user-data-dir=${profile}`,
+      "--allow-file-access-from-files",
+      "--hide-scrollbars",
+      "--disable-lcd-text", // no coloured edges on the letters, JPEG smears them
+      "--window-size=1200,630",
+      "--virtual-time-budget=5000",
+      `--screenshot=${join(HUB, "public", name)}`,
+      file(html),
+    ]);
     console.log(name);
   }
-  ws.close();
 } finally {
-  chrome.kill();
-  await sleep(500);
   rmSync(profile, { recursive: true, force: true, maxRetries: 3 });
 }

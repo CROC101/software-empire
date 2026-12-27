@@ -129,8 +129,12 @@ const server = createServer((req, res) => {
   } else if (url.startsWith("/film/"))
     res.setHeader("content-type", "text/html").end(page(...url.slice(6).split("/")));
   else if (url === "/film.js") res.setHeader("content-type", "text/javascript").end(js);
-  else if (/^\/maps\/[\w-]+\.raw$/.test(url)) createReadStream(join(MAPS, url.slice(6))).pipe(res);
-  else res.writeHead(404).end();
+  else if (url.startsWith("/maps/")) {
+    // the name comes from the folder, never from the request
+    const map = readdirSync(MAPS).find((name) => name === url.slice(6));
+    if (map) createReadStream(join(MAPS, map)).pipe(res);
+    else res.writeHead(404).end();
+  } else res.writeHead(404).end();
 }).listen(0, "127.0.0.1");
 await new Promise((ok) => server.once("listening", ok));
 
