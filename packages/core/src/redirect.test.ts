@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { safeRedirectPath, safeRedirectTarget } from "./redirect";
 
 describe("safeRedirectPath", () => {
-  it.each(["/dashboard", "/a/b?x=1#y", "/"])("keeps same-origin path %s", (path) => {
+  it.each(["/dashboard", "/a/b?x=1#y", "/", "/a//b/../c"])("keeps same-origin path %s", (path) => {
     expect(safeRedirectPath(path)).toBe(path);
   });
 
@@ -10,6 +10,11 @@ describe("safeRedirectPath", () => {
     "https://evil.com",
     "//evil.com",
     "/\\evil.com",
+    // dot segments that fold away and leave "//evil.com" as the path
+    "/.//evil.com",
+    "/a/..//evil.com",
+    "/./\\evil.com",
+    "/%2e//evil.com",
     "javascript:alert(1)",
     "dashboard",
     "/\tevil",

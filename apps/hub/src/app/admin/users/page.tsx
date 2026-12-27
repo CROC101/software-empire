@@ -39,7 +39,7 @@ export default async function AdminUsersPage({
   return (
     <main className="mx-auto grid max-w-6xl gap-6 px-4 pb-20 pt-4 sm:px-6">
       <div>
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">Users</p>
+        <p className="text-sm font-medium text-muted-foreground">Users</p>
         <h1 className="mt-1 font-heading text-3xl font-black">ผู้ใช้ทั้งหมด</h1>
         <p className="mt-1 text-muted-foreground">
           ระงับแล้วเจ้าของบัญชีต่อเซสชันไม่ได้ ล็อกอินใหม่ไม่ได้จนกว่าจะปลด

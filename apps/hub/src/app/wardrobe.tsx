@@ -3,7 +3,7 @@
 import { ClothingRail, useTokenColors, type GarmentKind, ScrollFloat } from "@empire/ui";
 import { PGTAP_TESTS } from "@/lib/facts";
 
-const EYEBROW = "font-mono text-xs uppercase tracking-[0.2em]";
+const EYEBROW = "text-sm font-medium";
 
 // one piece per hat the studio wears; colours are palette tokens, resolved to hex for the SVG
 const ROLES: {

@@ -3,7 +3,7 @@
 import { CirculariumRing, useTokenColors, ScrollFloat } from "@empire/ui";
 import rhythm from "@/lib/rhythm.json";
 
-const EYEBROW = "font-mono text-xs uppercase tracking-[0.2em]";
+const EYEBROW = "text-sm font-medium";
 const DAYS = ["จันทร์", "อังคาร", "พุธ", "พฤหัส", "ศุกร์", "เสาร์", "อาทิตย์"] as const;
 const date = (iso: string) =>
   new Date(iso).toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" });
@@ -13,7 +13,7 @@ const date = (iso: string) =>
  * in lib/rhythm.json, refreshed with `pnpm --filter @empire/hub rhythm`), as a 24-hour ring.
  */
 export function RhythmRing() {
-  const c = useTokenColors(["--em-sky-500", "--em-blue-500", "--em-blue-600", "--em-violet-600"]);
+  const c = useTokenColors(["--em-sky-500", "--em-blue-500", "--em-blue-600", "--em-blue-700"]);
   const [b1 = "", b2 = "", b3 = "", b4 = ""] = c ?? [];
   return (
     <section data-tide id="rhythm" className="mx-auto max-w-6xl scroll-mt-16 px-4 pb-24 sm:px-6">

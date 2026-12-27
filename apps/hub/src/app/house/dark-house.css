@@ -1,0 +1,123 @@
+/*
+ * The house with its lamps off (dark-house.tsx). On a phone it stands under the words and is wider
+ * than the screen; on a wide screen it stands on the bottom edge beside them.
+ */
+.dark-house {
+  --house-lids: url("/house/night-lids.webp");
+  display: grid;
+  grid-template: auto 1fr auto / minmax(0, 1fr);
+  min-height: 100dvh;
+  overflow: hidden;
+}
+/* dark in both themes, so the string of the lights is light in both */
+html:has(.dark-house) .em-garland-string {
+  stroke: var(--em-ink-50);
+}
+.dark-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 4rem;
+  padding-inline: 1.25rem;
+}
+.dark-bar a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.dark-bar a:hover {
+  color: var(--foreground);
+}
+.dark-words {
+  position: relative;
+  align-self: center;
+  padding: 1.5rem 1.25rem;
+}
+.dark-state {
+  margin-bottom: 0.75rem;
+  color: var(--muted-foreground);
+}
+.dark-words h1 {
+  font-size: clamp(2.25rem, 4.1vw, 4rem);
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -0.01em;
+}
+/* the letters of /soon tip over and stand up again once; after that only the countdown moves */
+.dark-words .em-domino__tile {
+  animation-iteration-count: 1;
+}
+.dark-words h1 + p {
+  max-width: 28rem;
+  margin-top: 1rem;
+  color: var(--muted-foreground);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+.dark-words .cw-btn {
+  height: 2.75rem;
+  margin-top: 1.75rem;
+  padding-inline: 1.25rem;
+}
+.dark-words dl {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  column-gap: clamp(1.25rem, 2.4vw, 2.5rem);
+  width: fit-content;
+  margin-top: 2rem;
+}
+.dark-words dd {
+  font-family: var(--font-heading);
+  font-size: clamp(2.5rem, 4.1vw, 4rem);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.dark-words dt {
+  margin-top: 0.5rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+.dark-picture {
+  position: relative;
+  width: 132%;
+  margin-left: -14%;
+  aspect-ratio: 2400 / 1835;
+}
+.dark-lamp {
+  position: absolute;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dark-lamp {
+    animation: dark-lamp 0.7s 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+}
+@keyframes dark-lamp {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (orientation: landscape) and (min-width: 40rem) {
+  .dark-house {
+    grid-template: auto 1fr / 40fr 60fr;
+  }
+  .dark-bar {
+    grid-column: 1 / -1;
+    padding-inline: max(4%, 50% - 50rem);
+  }
+  /* the same left edge as the bar, counted in the width of the column; a little above the middle */
+  .dark-words {
+    padding: 0 0 12dvh max(10%, 125% - 50rem);
+  }
+  .dark-picture {
+    align-self: end;
+    justify-self: end;
+    width: min(108%, (100dvh - 4rem) / 0.7646);
+    margin-left: -8%;
+  }
+}

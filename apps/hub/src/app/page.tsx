@@ -13,9 +13,12 @@ import {
   BriefcaseBusiness,
   Clock3,
   Cpu,
+  DoorOpen,
+  Fish,
   GitBranch,
   Globe2,
   Hexagon,
+  LampDesk,
   Laptop,
   ListChecks,
   LogIn,
@@ -31,27 +34,29 @@ import {
   Terminal,
   User,
   Users,
+  Waves,
 } from "lucide-react";
 import { Suspense, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { appUrl } from "@/lib/apps";
+import { byChapter, chapterAt, CHAPTERS, type SectionKey } from "@/lib/chapters";
 import { subsystems } from "@/lib/subsystems";
-import { SYSTEMS_DO } from "@/lib/systems-do";
+import { SYSTEMS_DO, SYSTEMS_FOR } from "@/lib/systems-do";
 import { BANNER_SLIDES, getContent, HUB_HOME, HUB_SUBSYSTEMS } from "@/lib/cms";
 import { jsonLd, siteJsonLd } from "@/lib/seo";
 import { UPDATES, updateId } from "@/lib/updates";
 import { WORK } from "@/lib/work";
 import { Banners } from "./banners";
+import { Band } from "./chapter";
 import { ClientWork } from "./client-work";
 import { MobileMenu } from "./mobile-menu";
 import { GuideButton, SiteGuide } from "./site-guide";
 import { BackToTop } from "./nav-spy";
 import { CrocAssistant } from "@empire/ui/components/croc-assistant";
-import { OrbitIntro } from "@empire/ui/components/orbit-intro";
 import { CROC_FACTS } from "@/lib/croc-facts";
 import { DepthSection } from "./depth-section";
-import { FirstScreen } from "./first-screen";
+import { HouseStage } from "./house/house-stage";
 import { LaptopStage } from "./laptop-stage";
 import { ReplayIntro } from "./replay-intro";
 import { Stage } from "./stage";
@@ -88,13 +93,7 @@ import {
 } from "./sections";
 import { EdgeNav } from "./edge-nav";
 
-const NAV = [
-  { href: "#about", label: "เกี่ยวกับ" },
-  { href: "#subsystems", label: "ผลงาน" },
-  { href: "#services", label: "รับทำอะไร" },
-  { href: "#how", label: "ทำงานยังไง" },
-  { href: "#faq", label: "คำถาม" },
-];
+const CHAPTER_ICONS = { desk: <LampDesk />, shop: <Store />, canal: <Waves />, deep: <Fish /> };
 
 // the nine-dot grid: every subsystem, open ones link through /go, the rest show as coming soon
 const LAUNCHER = {
@@ -109,8 +108,15 @@ const LAUNCHER = {
     now: "ตอนนี้อยู่ที่",
     often: "ใช้บ่อย",
   },
-  // every part of the portfolio, in page order; keywords catch the words people type
+  // every part of the portfolio; the page puts them in its own order, chapter by chapter.
+  // keywords catch the words people type
   sections: [
+    {
+      href: "#room-hall",
+      label: "เดินดูทีละห้อง",
+      icon: <DoorOpen />,
+      keywords: "house tour rooms บ้าน จระเข้ ห้อง",
+    },
     {
       href: "#news",
       label: "ประกาศและข่าว",
@@ -127,7 +133,7 @@ const LAUNCHER = {
     },
     {
       href: "#market",
-      label: "ตลาดน้ำของทุกระบบ",
+      label: "ตลาดน้ำทุกระบบ",
       icon: <Blocks />,
       keywords: "market apps ระบบ แอป ร้าน",
     },
@@ -223,8 +229,11 @@ const LAUNCHER = {
   }),
 };
 
-/** Sections whose HTML the server sends; the rest arrive as empty boxes and mount on approach. */
-const SERVER_SECTIONS = 3;
+/**
+ * Sections whose HTML the server sends: who he is, what he takes on and the proof, for search
+ * engines and readers without scripts. The rest arrive as empty boxes and mount on approach.
+ */
+const SENT = new Set(["about", "banners", "clients", "status"]);
 
 /**
  * Anchor id and height (px at 390 x 844 / 1440 x 900, measured live) of each section, for the empty
@@ -233,30 +242,32 @@ const SERVER_SECTIONS = 3;
  */
 const DEFER: Record<string, { id?: string; height: readonly [number, number] }> = {
   lens: { id: "lens", height: [768, 768] },
-  status: { id: "status", height: [1212, 770] },
+  status: { id: "status", height: [1422, 975] },
   depth: { height: [675, 720] },
+  banners: { id: "news", height: [524, 552] },
   croc: { height: [1371, 1466] },
-  about: { id: "about", height: [1986, 1120] },
+  about: { id: "about", height: [1349, 938] },
   "work-reel": { height: [1857, 1980] },
-  work: { id: "subsystems", height: [6854, 4882] },
+  work: { id: "subsystems", height: [7368, 4886] },
   market: { id: "market", height: [912, 1126] },
+  clients: { id: "clients", height: [3073, 1722] },
   "croc-lab": { id: "croc-lab", height: [1071, 872] },
   "work-tunnel": { id: "fly", height: [2701, 2880] },
-  shots: { id: "screens", height: [1732, 2018] },
+  shots: { id: "screens", height: [1736, 2022] },
   pocket: { id: "pocket", height: [1688, 1800] },
   "hidden-work": { height: [675, 720] },
-  skills: { id: "skills", height: [1467, 867] },
-  activity: { id: "activity", height: [866, 946] },
-  rhythm: { id: "rhythm", height: [894, 920] },
-  codebase: { id: "codebase", height: [814, 948] },
-  services: { id: "services", height: [2658, 1708] },
-  how: { id: "how", height: [2315, 1710] },
-  team: { id: "team", height: [2008, 673] },
-  wardrobe: { id: "wardrobe", height: [694, 776] },
-  faq: { id: "faq", height: [949, 521] },
-  where: { id: "where", height: [773, 593] },
-  contact: { id: "contact", height: [776, 828] },
-  "sign-off": { height: [660, 660] },
+  skills: { id: "skills", height: [1587, 1055] },
+  activity: { id: "activity", height: [931, 1049] },
+  rhythm: { id: "rhythm", height: [898, 924] },
+  codebase: { id: "codebase", height: [818, 952] },
+  services: { id: "services", height: [2666, 1795] },
+  how: { id: "how", height: [2375, 1710] },
+  team: { id: "team", height: [2009, 676] },
+  wardrobe: { id: "wardrobe", height: [698, 766] },
+  faq: { id: "faq", height: [953, 521] },
+  where: { id: "where", height: [777, 593] },
+  contact: { id: "contact", height: [1212, 1206] },
+  "sign-off": { height: [664, 772] },
 };
 
 export default async function HomePage() {
@@ -269,6 +280,14 @@ export default async function HomePage() {
   const summaries = Object.fromEntries(
     subsystems.map((x) => [x.slug, cards.text(`${x.slug}.summary`)]),
   );
+  const systems = subsystems.map((x) => ({
+    slug: x.slug,
+    name: x.name,
+    accent: x.accent,
+    summary: summaries[x.slug] ?? x.summary,
+    does: SYSTEMS_DO[x.slug] ?? [],
+    live: Boolean(appUrl(x.slug)),
+  }));
   const banners = Array.from({ length: BANNER_SLIDES }, (_, i) => {
     const k = `banners.s${String(i + 1)}`;
     return {
@@ -278,18 +297,31 @@ export default async function HomePage() {
       link: home.link(`${k}link`),
     };
   }).filter((b) => b.title.trim());
-  const sections = home.sections();
+  const sections = byChapter(HUB_HOME, home.sections());
+  const anchor = (key: string) => `#${DEFER[key]?.id ?? key}`;
   // shortcuts to a section the owner switched off would scroll nowhere
-  const off = new Set(
-    sections.filter((x) => !x.visible).map((x) => `#${DEFER[x.key]?.id ?? x.key}`),
-  );
-  const launcher = { ...LAUNCHER, sections: LAUNCHER.sections.filter((x) => !off.has(x.href)) };
+  const off = new Set(sections.filter((x) => !x.visible).map((x) => anchor(x.key)));
+  const chapters = CHAPTERS.map((c, i) => ({
+    ...c,
+    links: c.links.filter((x) => !off.has(x.href)),
+    shown: sections.filter((x) => x.visible && chapterAt(HUB_HOME, x.key) === i),
+  })).filter((c) => c.shown.length > 0 || c.id === "desk" || c.id === "deep");
+  const shortcut = (href: string) => LAUNCHER.sections.filter((x) => x.href === href);
+  const walk = [
+    ...shortcut("#room-hall"),
+    ...chapters.flatMap((c) => [
+      { href: `#${c.id}`, label: c.title, icon: CHAPTER_ICONS[c.id], keywords: c.line },
+      ...(c.id === "desk" ? shortcut("#laptop") : []),
+      ...c.shown.flatMap((x) => shortcut(anchor(x.key))),
+    ]),
+  ];
+  const launcher = { ...LAUNCHER, sections: walk };
   const ticker = home
     .text("banners.ticker")
     .split("\n")
     .map((x) => x.trim())
     .filter(Boolean);
-  const SECTIONS: Record<string, ReactNode> = {
+  const SECTIONS: Record<SectionKey, ReactNode> = {
     banners: <Banners slides={banners} ticker={ticker} />,
     status: (
       <StatusSection
@@ -352,16 +384,19 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(siteJsonLd()) }}
       />
-      <OrbitIntro picture=".room-picture > img" earth="/orbit" />
       <BuildTour auto={false} skipLabel="ข้ามการสร้าง" />
       <SiteGuide />
-      <header data-tour-root className="vt-top sticky top-0 z-40 border-b bg-background/95">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <header
+        data-tour-root
+        className="site-bar vt-top sticky top-0 z-40 border-b bg-background/95"
+      >
+        {/* as wide as the house below it */}
+        <div className="relative flex h-16 items-center justify-between gap-4 px-5 landscape:px-[max(4%,calc(50%-50rem))]">
           <Link
             href="/"
             // this page itself: a prefetch only costs the phone a first WebCrypto digest (~60 ms)
             prefetch={false}
-            className="flex items-center gap-2.5 font-heading text-lg font-extrabold"
+            className="flex items-center gap-2.5 font-heading text-lg font-semibold"
           >
             <Image
               src="/crocwork-logo-sm.webp"
@@ -370,7 +405,7 @@ export default async function HomePage() {
               height={32}
               priority
               style={{ width: "auto" }}
-              className="h-8 w-auto drop-shadow-[0_2px_6px_color-mix(in_oklab,var(--em-blue-500)_35%,transparent)]"
+              className="h-8 w-auto"
             />
             crocwork.studio
           </Link>
@@ -383,10 +418,7 @@ export default async function HomePage() {
               <AmbienceButton cookieDomain={process.env.NEXT_PUBLIC_COOKIE_DOMAIN} />
               <LiquidThemeToggle cookieDomain={process.env.NEXT_PUBLIC_COOKIE_DOMAIN} />
             </span>
-            <Link
-              href={cta.href}
-              className="cw-btn-blue hidden items-center gap-2 whitespace-nowrap px-4 py-2.5 text-sm font-bold sm:inline-flex"
-            >
+            <Link href={cta.href} className="cw-btn hidden h-10 px-4 text-sm sm:inline-flex">
               {cta.label}
             </Link>
             {/* the launcher lives in the capsule on desktop; here it stands alone */}
@@ -394,50 +426,59 @@ export default async function HomePage() {
               <AppLauncher {...launcher} />
             </span>
             <GuideButton />
-            <MobileMenu items={NAV} cta={cta} />
+            <MobileMenu
+              items={[
+                { href: "#room-hall", label: "เดินดูทุกห้อง", links: [] },
+                ...chapters.map((c) => ({ href: `#${c.id}`, label: c.title, links: c.links })),
+              ]}
+              cta={cta}
+            />
           </div>
         </div>
       </header>
 
       <main data-tour-root>
-        <FirstScreen
+        <HouseStage
           lines={[home.text("hero.line1"), home.text("hero.line2")]}
           promise={home.text("hero.promise")}
-          primary={{ label: home.text("hero.cta"), href: "#subsystems" }}
-          secondary={{ label: "ลองเล่นดู", href: cta.href }}
+          primary={{ label: home.text("hero.cta"), href: "#room-hall" }}
+          secondary={cta}
+          systems={systems.map((x) => {
+            const study = WORK.find((w) => w.slug === x.slug);
+            return {
+              ...x,
+              // the case study says more than the card, and the laptop below already shows the card
+              summary: study?.pitch ?? x.summary,
+              fits: SYSTEMS_FOR[x.slug] ?? "",
+              study: Boolean(study),
+            };
+          })}
         />
         {/* The heroes before it (MarqueeHero + GridPulse, StormHero, CloudHero, Provably) live in the design registry */}
-        <LaptopStage
-          lines={["ไม่ต้องเชื่อผม", "เปิดสวิตช์ดูเลย", home.text("hero.last")]}
-          systems={subsystems.map((x) => ({
-            slug: x.slug,
-            name: x.name,
-            accent: x.accent,
-            summary: summaries[x.slug] ?? x.summary,
-            does: SYSTEMS_DO[x.slug] ?? [],
-            live: Boolean(appUrl(x.slug)),
-          }))}
-          tests={PGTAP_TESTS}
-          demoHref={cta.href}
-        />
-
-        {sections
-          .filter((x) => x.visible)
-          .map((x, i) => (
-            <Stage key={x.key} defer={i < SERVER_SECTIONS ? undefined : DEFER[x.key]}>
-              {SECTIONS[x.key]}
-            </Stage>
-          ))}
+        {chapters.map((c) => (
+          <section key={c.id} id={c.id} aria-labelledby={`${c.id}-title`}>
+            <Band chapter={c} />
+            {c.id === "desk" ? (
+              <LaptopStage
+                lines={["ไม่ต้องเชื่อผม", "เปิดสวิตช์ดูเลย", home.text("hero.last")]}
+                systems={systems}
+                tests={PGTAP_TESTS}
+                demoHref={cta.href}
+              />
+            ) : null}
+            {c.shown.map((x) => (
+              <Stage key={x.key} defer={SENT.has(x.key) ? undefined : DEFER[x.key]}>
+                {SECTIONS[x.key as SectionKey]}
+              </Stage>
+            ))}
+          </section>
+        ))}
       </main>
       <TideReveal />
-      <EdgeNav
-        items={launcher.sections
-          .filter((x) => x.href.startsWith("#") && x.href !== "#top")
-          .map((x) => ({ label: x.label, href: x.href }))}
-      />
+      <EdgeNav items={walk.map(({ label, href }) => ({ label, href }))} />
       <BackToTop />
-      <CrocAssistant facts={CROC_FACTS} />
-      <div data-tour-root>
+      <CrocAssistant facts={CROC_FACTS} className="house-helper" />
+      <div data-tour-root className="deep">
         {/* its own boundary: the footer's code loads and hydrates after the hero, not with it */}
         <Suspense>
           <SiteFooter />

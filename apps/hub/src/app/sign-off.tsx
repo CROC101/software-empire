@@ -26,9 +26,13 @@ export function SignOff() {
           className="mx-auto h-[22rem] w-full max-w-xl sm:h-[26rem]"
         />
       )}
-      {/* the line under the mark: dissolves into dust in the glow and gathers back */}
-      <ParticleTitle text="ทำคนเดียว ตั้งใจทุกชิ้น" className="-mt-16 sm:-mt-20" />
-      <p className="-mt-10 text-center font-mono text-xs tracking-[0.2em] text-muted-foreground uppercase">
+      {/* the line under the mark: dissolves into dust and gathers back; the glow is the page itself */}
+      <ParticleTitle
+        text="ทำคนเดียว ตั้งใจทุกชิ้น"
+        glow={["--background", "--background", "--background"]}
+        className="-mt-16 sm:-mt-20"
+      />
+      <p className="-mt-10 text-center text-sm text-muted-foreground">
         crocwork.studio · since 2569
       </p>
     </section>

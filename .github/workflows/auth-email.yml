@@ -1,7 +1,9 @@
 name: auth-email
 
-# Sends the sign-up / sign-in code emails from the real Supabase project:
-# - the 6-digit-code templates in supabase/templates (config.toml only covers local)
+# Sets up the account emails of the real Supabase project:
+# - the templates in supabase/templates (config.toml only covers local): the 6-digit codes for
+#   sign-up, sign-in and a new password, and the notice that a password was changed
+# - the platform's own guard for password changes: only a sign-in of the last 24 hours may set one
 # - the sender, when the SMTP_USER + SMTP_PASS secrets exist. Without them Supabase's built-in
 #   sender delivers only to the project's own team, about 2 emails an hour.
 # Run by hand after changing a template or the SMTP secrets: Actions → auth-email → Run workflow.
@@ -36,14 +38,22 @@ jobs:
           set -euo pipefail
           body=$(jq -n \
             --rawfile signup supabase/templates/confirmation.html \
-            --rawfile login supabase/templates/magic_link.html '{
+            --rawfile login supabase/templates/magic_link.html \
+            --rawfile reset supabase/templates/recovery.html \
+            --rawfile changed supabase/templates/password_changed_notification.html '{
               mailer_autoconfirm: false,
               mailer_otp_length: 6,
               mailer_otp_exp: 600,
-              mailer_subjects_confirmation: "รหัสยืนยันสมัครสมาชิก crocwork.studio",
+              mailer_subjects_confirmation: "รหัส OTP สำหรับยืนยันการสมัครสมาชิก | crocwork.studio",
               mailer_templates_confirmation_content: $signup,
-              mailer_subjects_magic_link: "รหัสเข้าสู่ระบบ crocwork.studio",
-              mailer_templates_magic_link_content: $login
+              mailer_subjects_magic_link: "รหัส OTP สำหรับเข้าสู่ระบบ | crocwork.studio",
+              mailer_templates_magic_link_content: $login,
+              mailer_subjects_recovery: "รหัส OTP สำหรับตั้งรหัสผ่านใหม่ | crocwork.studio",
+              mailer_templates_recovery_content: $reset,
+              mailer_notifications_password_changed_enabled: true,
+              mailer_subjects_password_changed_notification: "แจ้งเตือน: รหัสผ่านของท่านถูกเปลี่ยนแล้ว | crocwork.studio",
+              mailer_templates_password_changed_notification_content: $changed,
+              security_update_password_require_reauthentication: true
             }')
           if [ -n "$SMTP_USER" ] && [ -n "$SMTP_PASS" ]; then
             body=$(jq '. + {
@@ -60,4 +70,4 @@ jobs:
             -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
             -H "Content-Type: application/json" \
             --data "$body" -o /dev/null
-          echo "templates: 6-digit code · sender: $sender" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "templates: 6-digit codes, password notice · sender: $sender" | tee -a "$GITHUB_STEP_SUMMARY"

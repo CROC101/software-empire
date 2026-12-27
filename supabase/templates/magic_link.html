@@ -1,24 +1,59 @@
 <!doctype html>
 <!-- crocwork email: inline hex because mail clients ignore CSS variables (values = @empire/ui
-     palette: ink-975 #07060f, blue-600 #194fe3, sky-500 #069ce4, ink-100 #eeedf4) -->
+     palette: ink #16140f, lamp amber #8a5a14, paper #f1eee7). Every box names its background and
+     every text its colour, so a dark mail client cannot mix its own colours with ours. -->
 <html lang="th">
-  <body style="margin:0;padding:24px 12px;background:#eeedf4;font-family:'Noto Sans Thai',system-ui,sans-serif;color:#07060f">
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:440px;margin:auto;border-collapse:collapse">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <title>รหัส OTP สำหรับเข้าสู่ระบบ</title>
+  </head>
+  <body style="margin:0;padding:0;background:#f1eee7">
+    <div style="display:none;max-height:0;overflow:hidden">กรุณาใช้รหัสในอีเมลฉบับนี้เพื่อเข้าสู่ระบบ รหัสหมดอายุภายใน 10 นาที</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f1eee7">
       <tr>
-        <td style="background:#07060f;border-radius:12px 12px 0 0;padding:24px 28px;color:#ffffff">
-          <p style="margin:0;font:700 12px/1 ui-monospace,monospace;text-transform:uppercase;color:#cac9d6">$ crocwork auth</p>
-          <p style="margin:12px 0 0;font-size:24px;font-weight:900;line-height:1.3">รหัสเข้าสู่ระบบ<br /><span style="color:#069ce4">บัญชีเดียว ทุกระบบ</span></p>
+        <td align="center" style="padding:24px 12px">
+          <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px;text-align:left">
+            <tr>
+              <td style="background:#ffffff;border-top:4px solid #8a5a14;border-bottom:1px solid #e0dcd2;padding:20px 24px;font:700 18px/1.4 'Leelawadee UI',-apple-system,'Noto Sans Thai',sans-serif;color:#16140f">crocwork.studio</td>
+            </tr>
+            <tr>
+              <td style="background:#ffffff;padding:24px;font:400 16px/1.7 'Leelawadee UI',-apple-system,'Noto Sans Thai',sans-serif;color:#16140f">
+                <h1 style="margin:0 0 16px;font-size:20px;line-height:1.5;color:#16140f">รหัส OTP สำหรับเข้าสู่ระบบ</h1>
+                <p style="margin:0 0 12px">เรียน ผู้ใช้งาน crocwork.studio</p>
+                <p style="margin:0 0 20px">ระบบได้รับคำขอเข้าสู่ระบบของบัญชี <strong style="word-break:break-word">{{ .Email }}</strong> กรุณากรอกรหัสด้านล่างในหน้าเข้าสู่ระบบเพื่อดำเนินการต่อ</p>
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                  <tr>
+                    <td align="center" style="background:#fbf6ec;border:1px solid #8a5a14;border-radius:8px;padding:20px 8px">
+                      <p style="margin:0;padding-left:8px;font:700 34px/1.2 Consolas,Menlo,monospace;letter-spacing:8px;color:#16140f">{{ .Token }}</p>
+                    </td>
+                  </tr>
+                </table>
+                <p style="margin:12px 0 24px;text-align:center">รหัสนี้ใช้ได้ครั้งเดียวและหมดอายุภายใน 10 นาที</p>
+                <p style="margin:0 0 16px">เพื่อความปลอดภัย โปรดอย่าเปิดเผยรหัสนี้แก่ผู้ใด ทีมงาน crocwork.studio ไม่มีนโยบายสอบถามรหัส OTP จากท่านไม่ว่าในกรณีใด</p>
+                <p style="margin:0 0 24px">หากท่านไม่ได้เป็นผู้ส่งคำขอนี้ กรุณาเพิกเฉยต่ออีเมลฉบับนี้ บัญชีและรหัสผ่านของท่านจะไม่มีการเปลี่ยนแปลง</p>
+                <p style="margin:0">ขอแสดงความนับถือ<br />ทีมงาน crocwork.studio</p>
+              </td>
+            </tr>
+            <tr>
+              <td lang="en" style="background:#ffffff;border-top:1px solid #e0dcd2;padding:20px 24px 24px;font:400 14px/1.6 'Leelawadee UI',-apple-system,'Noto Sans Thai',sans-serif;color:#5c5850">
+                <p style="margin:0 0 8px;font-weight:700;color:#16140f">OTP code to sign in</p>
+                <p style="margin:0 0 8px">Dear crocwork.studio user,</p>
+                <p style="margin:0 0 12px">We received a request to sign in to the account <strong style="word-break:break-word">{{ .Email }}</strong>. Please enter the code above on the sign-in page to continue. The code works once and expires in 10 minutes.</p>
+                <p style="margin:0 0 12px">Never share this code with anyone. Our team will never ask you for it. If you did not make this request, please ignore this email. Your account and password stay as they are.</p>
+                <p style="margin:0">Sincerely,<br />The crocwork.studio team</p>
+              </td>
+            </tr>
+            <tr>
+              <td align="center" style="background:#f1eee7;padding:16px 24px;font:400 12px/1.6 'Leelawadee UI',-apple-system,'Noto Sans Thai',sans-serif;color:#5c5850">
+                อีเมลฉบับนี้ส่งโดยระบบอัตโนมัติ กรุณาอย่าตอบกลับ<br />
+                <span lang="en">This is an automated message. Please do not reply.</span>
+              </td>
+            </tr>
+          </table>
         </td>
-      </tr>
-      <tr>
-        <td style="background:#ffffff;border-radius:0 0 12px 12px;padding:28px;text-align:center">
-          <p style="margin:0 0 16px;color:#55536a;font-size:14px">ใส่รหัส 6 หลักนี้ในหน้าเข้าสู่ระบบ</p>
-          <p style="margin:0 0 20px;padding:16px 0;border:2px solid #194fe3;border-radius:10px;font:700 36px/1 ui-monospace,monospace;letter-spacing:10px;color:#194fe3">{{ .Token }}</p>
-          <p style="margin:0;color:#55536a;font-size:13px;line-height:1.6">ใช้ได้ครั้งเดียว หมดอายุใน 10 นาที<br />ถ้าคุณไม่ได้ขอรหัสนี้ ไม่ต้องทำอะไร บัญชียังปลอดภัย</p>
-        </td>
-      </tr>
-      <tr>
-        <td style="padding:16px;text-align:center;color:#55536a;font-size:12px">crocwork.studio · ห้ามส่งรหัสนี้ให้ใคร ทีมงานไม่มีวันขอรหัสจากคุณ</td>
       </tr>
     </table>
   </body>

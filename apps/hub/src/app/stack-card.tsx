@@ -1,9 +1,11 @@
 "use client";
 
-import { Button, Card, CardContent, StackLogo } from "@empire/ui";
+import { Card, CardContent } from "@empire/ui";
 import { motion } from "motion/react";
 import Image from "next/image";
 import { useId, type ReactNode } from "react";
+import { subsystems } from "@/lib/subsystems";
+import { ToolLogo } from "./tool-logo";
 
 /**
  * "Everything plugs into one hub": the crocwork logo in the middle, the stack around it,
@@ -26,7 +28,7 @@ const NODES: {
   {
     id: "postgres",
     label: "PostgreSQL",
-    icon: <StackLogo name="PostgreSQL" className={ICON} />,
+    icon: <ToolLogo name="PostgreSQL" className={ICON} />,
     x: 110,
     y: 90,
     path: "M 270 205 V 105 Q 270 90 255 90 H 110",
@@ -35,7 +37,7 @@ const NODES: {
   {
     id: "ai",
     label: "Ollama",
-    icon: <StackLogo name="Ollama" className={ICON} />,
+    icon: <ToolLogo name="Ollama" className={ICON} />,
     x: 360,
     y: 70,
     path: "M 294 205 V 85 Q 294 70 309 70 H 360",
@@ -44,7 +46,7 @@ const NODES: {
   {
     id: "rls",
     label: "Supabase Row Level Security",
-    icon: <StackLogo name="Supabase" className={ICON} />,
+    icon: <ToolLogo name="Supabase" className={ICON} />,
     x: 160,
     y: 205,
     path: "M 250 205 H 160",
@@ -53,7 +55,7 @@ const NODES: {
   {
     id: "react",
     label: "React",
-    icon: <StackLogo name="React" className={ICON} />,
+    icon: <ToolLogo name="React" className={ICON} />,
     x: 480,
     y: 205,
     path: "M 314 205 H 480",
@@ -62,7 +64,7 @@ const NODES: {
   {
     id: "motion",
     label: "Motion",
-    icon: <StackLogo name="Motion" className={ICON} />,
+    icon: <ToolLogo name="Motion" className={ICON} />,
     x: 282,
     y: 360,
     path: "M 282 205 V 360",
@@ -71,7 +73,7 @@ const NODES: {
   {
     id: "tailwind",
     label: "Tailwind CSS",
-    icon: <StackLogo name="Tailwind CSS" className={ICON} />,
+    icon: <ToolLogo name="Tailwind CSS" className={ICON} />,
     x: 460,
     y: 340,
     path: "M 314 215 V 325 Q 314 340 329 340 H 460",
@@ -134,12 +136,6 @@ function StackDiagram() {
             style={{ width: "auto" }}
           />
         </div>
-        <motion.div
-          aria-hidden
-          className="absolute inset-0 rounded-2xl border-2 border-[var(--em-blue-500)]"
-          whileInView={{ scale: [1, 1.18, 1], opacity: [0.4, 0, 0.4] }}
-          transition={{ duration: 3, repeat: Infinity }}
-        />
       </div>
 
       {NODES.map((n) => (
@@ -193,16 +189,13 @@ export function StackCard({ href }: { href: string }) {
             ทำไมทุกระบบต้องผ่านที่เดียว
           </h3>
           <p className="leading-relaxed text-muted-foreground">
-            เพราะผมขี้เกียจล็อกอินเจ็ดรอบ เลยทำให้ล็อกอินทีเดียวใช้ได้ทุกระบบ ฐานข้อมูลก้อนเดียว
-            กฎสิทธิ์ชุดเดียว แก้ที่เดียวทุกระบบได้ตาม
+            เพราะผมขี้เกียจล็อกอิน {subsystems.length} รอบ เลยทำให้ล็อกอินทีเดียวใช้ได้ทุกระบบ
+            ฐานข้อมูลก้อนเดียว กฎสิทธิ์ชุดเดียว แก้ที่เดียวทุกระบบได้ตาม
           </p>
         </div>
-        <Button
-          asChild
-          className="h-10 w-fit rounded-full bg-[var(--em-blue-600)] px-5 text-[var(--em-ink-0)] hover:bg-[var(--em-blue-700)]"
-        >
-          <a href={href}>ไปดูทีละระบบ →</a>
-        </Button>
+        <a href={href} className="cw-btn h-10 w-fit px-5 text-sm">
+          ไปดูทีละระบบ →
+        </a>
       </CardContent>
     </Card>
   );

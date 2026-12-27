@@ -25,28 +25,9 @@ export type Banner = {
 };
 
 const SLIDE_MS = 6500;
-// one picture-free mark per slide, in the CMS order: jobs, work, clients, companies, news
+// one mark and one pose per slide, in the CMS order: jobs, work, clients, companies, news
 const ICONS = [BriefcaseBusiness, Blocks, Store, GraduationCap, Megaphone];
 const CROCS = ["wave", "umbrella", "type", "point", "front"];
-
-// three looks in turn: night band, crocwork water, paper
-const TONES = [
-  {
-    box: "bg-[var(--em-ink-975)] text-[var(--em-ink-0)]",
-    btn: "cw-btn-blue",
-    muted: "text-[var(--em-ink-300)]",
-  },
-  {
-    box: "bg-gradient-to-br from-[var(--em-sky-500)] via-[var(--em-blue-500)] to-[var(--em-blue-700)] text-[var(--em-ink-0)]",
-    btn: "bg-[var(--em-ink-0)] text-[var(--em-blue-700)] hover:bg-[var(--em-ink-100)]",
-    muted: "text-[var(--em-ink-0)]/85",
-  },
-  {
-    box: "border bg-card text-card-foreground",
-    btn: "cw-btn-blue",
-    muted: "text-muted-foreground",
-  },
-] as const;
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -100,7 +81,7 @@ export function Banners({ slides, ticker }: { slides: Banner[]; ticker: string[]
   };
 
   return (
-    <section id="news" aria-label="ประกาศและผลงาน" className="scroll-mt-16 px-4 pt-10 sm:px-6">
+    <section id="news" aria-label="ประกาศและผลงาน" className="scroll-mt-16 px-4 py-10 sm:px-6">
       <div
         className="mx-auto max-w-6xl"
         onPointerEnter={() => {
@@ -124,7 +105,6 @@ export function Banners({ slides, ticker }: { slides: Banner[]; ticker: string[]
           >
             {slides.map((s, i) => {
               const Icon = ICONS[i % ICONS.length] ?? Megaphone;
-              const tone = TONES[i % TONES.length] ?? TONES[0];
               return (
                 <article
                   key={i}
@@ -132,41 +112,24 @@ export function Banners({ slides, ticker }: { slides: Banner[]; ticker: string[]
                   aria-label={`${String(i + 1)} จาก ${String(slides.length)}: ${s.title}`}
                   inert={i !== active}
                   data-on={i === active || undefined}
-                  className={`relative flex min-h-[19rem] w-full shrink-0 snap-start overflow-hidden rounded-xl sm:min-h-[22rem] ${tone.box}`}
+                  className="relative flex min-h-[19rem] w-full shrink-0 snap-start overflow-hidden rounded-xl border bg-card text-card-foreground sm:min-h-[22rem]"
                 >
-                  <div
-                    aria-hidden
-                    className="cw-banner-grid pointer-events-none absolute inset-0"
-                  />
-                  {/* the slide's mark: a glass tile resting on the water, top right on phones */}
-                  <span
-                    aria-hidden
-                    className="cw-float cw-banner-mark pointer-events-none absolute right-5 top-6 grid size-12 place-items-center rounded-xl border border-current/15 bg-current/5 sm:right-14 sm:top-1/2 sm:size-36 sm:-mt-18"
-                  >
-                    <Icon strokeWidth={1.5} className="size-6 sm:size-16" />
-                  </span>
                   <div className="cw-banner-rise relative flex max-w-2xl flex-col justify-center gap-4 px-6 pb-16 pt-7 sm:px-12 sm:py-14">
-                    <p className="flex items-center gap-3 pr-14 sm:pr-0">
-                      <span className="flex items-center gap-1.5 rounded-full border border-current/20 px-3 py-1 text-xs font-bold">
-                        <span
-                          aria-hidden
-                          className="size-1.5 rounded-full bg-[var(--em-sky-500)]"
-                        />
+                    <p className="flex items-center gap-3">
+                      <span className="flex items-center gap-2 rounded-md border border-current/20 px-2.5 py-1 text-xs font-medium">
+                        <Icon aria-hidden strokeWidth={1.5} className="size-4" />
                         {s.tag}
                       </span>
-                      <span className={`font-mono text-xs tracking-[0.2em] ${tone.muted}`}>
+                      <span className="text-sm tabular-nums text-muted-foreground">
                         {pad(i + 1)} / {pad(slides.length)}
                       </span>
                     </p>
                     <h2 className="text-3xl font-black tracking-tight text-balance sm:text-5xl">
                       {s.title}
                     </h2>
-                    <p className={`max-w-xl text-sm sm:text-base ${tone.muted}`}>{s.text}</p>
+                    <p className="max-w-xl text-sm text-muted-foreground sm:text-base">{s.text}</p>
                     {s.link.href ? (
-                      <Link
-                        href={s.link.href}
-                        className={`mt-2 inline-flex w-fit items-center gap-2 rounded-md px-5 py-2.5 text-sm font-bold transition-colors ${tone.btn}`}
-                      >
+                      <Link href={s.link.href} className="cw-btn mt-2 h-11 w-fit px-5 text-sm">
                         {s.link.label}
                         <ArrowRight aria-hidden className="size-4" />
                       </Link>
@@ -178,7 +141,7 @@ export function Banners({ slides, ticker }: { slides: Banner[]; ticker: string[]
                     alt=""
                     width={480}
                     height={480}
-                    className="pointer-events-none absolute -bottom-2 right-56 hidden h-56 w-auto lg:block"
+                    className="pointer-events-none absolute -bottom-4 right-16 hidden h-72 w-auto lg:block"
                   />
                   <span className="cw-water" aria-hidden>
                     <span />
@@ -206,7 +169,7 @@ export function Banners({ slides, ticker }: { slides: Banner[]; ticker: string[]
                 <span className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 overflow-hidden rounded-full bg-muted">
                   <span
                     key={i === active ? `${String(active)}-${String(running)}` : "off"}
-                    className={`absolute inset-0 origin-left rounded-full bg-[var(--em-blue-500)] ${
+                    className={`absolute inset-0 origin-left rounded-full bg-[var(--lamp)] ${
                       i === active ? (running ? "cw-banner-fill" : "") : "scale-x-0"
                     }`}
                     style={{ "--d": `${String(SLIDE_MS)}ms` } as CSSProperties}
@@ -255,7 +218,7 @@ export function Banners({ slides, ticker }: { slides: Banner[]; ticker: string[]
 
         {ticker.length > 0 ? (
           <div className="mt-4 flex items-stretch overflow-hidden rounded-lg border bg-card text-sm">
-            <span className="flex shrink-0 items-center gap-2 bg-[var(--em-blue-600)] px-3 font-bold text-[var(--em-ink-0)]">
+            <span className="flex shrink-0 items-center gap-2 bg-foreground px-3 font-semibold text-background">
               <Megaphone aria-hidden className="size-4" />
               ข่าว
             </span>
@@ -274,7 +237,7 @@ export function Banners({ slides, ticker }: { slides: Banner[]; ticker: string[]
                       <li key={k} className="flex items-center gap-2 whitespace-nowrap">
                         <span
                           aria-hidden
-                          className="size-1.5 rounded-full bg-[var(--em-blue-500)]"
+                          className="size-1.5 rounded-full bg-[var(--em-ink-400)]"
                         />
                         {line}
                       </li>

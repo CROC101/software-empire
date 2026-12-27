@@ -8,6 +8,8 @@ export function safeRedirectPath(value: unknown, fallback = "/"): string {
   if (value.startsWith("//") || value.startsWith("/\\")) return fallback;
   // eslint-disable-next-line no-control-regex -- control chars are exactly what we reject
   if (/[\u0000-\u001f]/.test(value)) return fallback;
+  // "/.//evil.com" folds to the path "//evil.com", and Next's router parses that path once more
+  if (new URL(value, "http://a").pathname.startsWith("//")) return fallback;
   return value;
 }
 

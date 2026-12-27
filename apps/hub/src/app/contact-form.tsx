@@ -22,9 +22,7 @@ const TOPICS = [
 
 const heading = (
   <div>
-    <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
-      write to me
-    </p>
+    <p className="text-sm font-medium text-muted-foreground">write to me</p>
     <h2 className="mt-1 font-heading text-3xl font-black">เล่าให้ผมฟังตรงนี้ก็ได้</h2>
     <p className="mt-1 text-muted-foreground">
       ข้อความถึงผมคนเดียว ไม่มีใครเห็นอีเมลของคุณ ผมตอบกลับทางอีเมลของบัญชีภายใน 1 วันทำการ

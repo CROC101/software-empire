@@ -1,0 +1,144 @@
+/* /crocbyte: one working day in the room with the desk, then the desk itself. */
+
+.workday {
+  --side: 1.25rem;
+}
+.workday-stage {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--background);
+}
+.workday-room {
+  position: relative;
+  aspect-ratio: 8 / 5;
+  overflow: hidden;
+}
+.workday-room img {
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.workday-room img[data-on] {
+  opacity: 1;
+}
+.workday-hours {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.875rem;
+}
+.workday-hours a {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted-foreground);
+}
+.workday-hours a:hover,
+.workday-hours a[aria-current] {
+  color: var(--foreground);
+}
+.workday-hours a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -4px;
+}
+.workday-now {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 25%;
+  height: 2px;
+  background: var(--lamp);
+  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.workday-words {
+  padding-inline: var(--side);
+}
+.workday-open {
+  padding-block: 2rem 4rem;
+}
+.workday-step {
+  display: flex;
+  min-height: 56svh;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2rem;
+  /* the picture stays on top of a phone's screen */
+  scroll-margin-top: calc(62.5vw + 3rem);
+}
+.workday-step h2 {
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.workday-step p {
+  max-width: 26rem;
+  margin-top: 0.5rem;
+  font-size: 1.125rem;
+  line-height: 1.7;
+  color: var(--muted-foreground);
+  text-wrap: balance;
+}
+
+@media (min-width: 64rem) {
+  .workday {
+    display: grid;
+    grid-template-columns: 38fr 62fr;
+  }
+  .workday-stage {
+    order: 1;
+    background: none;
+    align-self: start;
+    display: grid;
+    height: 100svh;
+    align-content: center;
+  }
+  .workday-room {
+    max-height: calc(100svh - 6rem);
+    width: 100%;
+    border-radius: 0.75rem 0 0 0.75rem;
+  }
+  .workday-words {
+    padding-inline: max(4vw, calc(50vw - 50rem)) 3rem;
+  }
+  .workday-open {
+    display: flex;
+    min-height: calc(100svh - 4rem);
+    flex-direction: column;
+    justify-content: center;
+    padding-block: 0 4rem;
+  }
+  .workday-step {
+    min-height: 80svh;
+    scroll-margin-top: 10svh;
+  }
+}
+
+/* the author card keeps its books and its letter; the bar of the page has its links */
+.desk-card .ea-hero > header {
+  display: none;
+}
+.desk-card .ea-hero > .ea-stage {
+  grid-row: 2; /* the row that takes the rest of the height, the header had the first */
+}
+.desk-card .ea-socials {
+  flex-wrap: wrap;
+}
+
+.room-thumb {
+  position: relative;
+  aspect-ratio: 8 / 5;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workday-room img,
+  .workday-now {
+    transition: none;
+  }
+}

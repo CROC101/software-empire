@@ -2,6 +2,7 @@
 
 import { Button, OtpInput, type OtpInputHandle, type OtpStatus } from "@empire/ui";
 import { useActionState, useEffect, useRef, useState } from "react";
+import { RESET_SENT } from "@/lib/reset";
 import { resendCode, verifyCode, type CodePurpose, type VerifyState } from "./actions";
 import { Turnstile } from "./turnstile";
 
@@ -17,6 +18,7 @@ export const MAX_TRIES = 5;
 const TITLE: Record<CodePurpose, string> = {
   signup: "ยืนยันอีเมล",
   login: "เข้าสู่ระบบด้วยรหัส",
+  recovery: "กรอกรหัส OTP",
 };
 
 export function VerifyCode({
@@ -36,6 +38,7 @@ export function VerifyCode({
   const field = useRef<OtpInputHandle>(null);
 
   const [shownError, setShownError] = useState(false);
+  const [refusal, setRefusal] = useState<string>();
   const [wait, setWait] = useState(RESEND_SECONDS);
   // every server answer is a new object, so a repeat of the same wrong code still counts
   const [tries, setTries] = useState(0);
@@ -43,7 +46,8 @@ export function VerifyCode({
   if (verified !== seenError) {
     setSeenError(verified);
     if (verified.error) {
-      setTries((n) => n + 1);
+      if (!verified.incomplete) setTries((n) => n + 1);
+      setRefusal(verified.error);
       setShownError(true);
     }
   }
@@ -52,6 +56,7 @@ export function VerifyCode({
     setSeenResend(resent);
     if (resent.sentAt) {
       setTries(0);
+      setRefusal(undefined);
       setWait(RESEND_SECONDS);
     }
   }
@@ -68,21 +73,25 @@ export function VerifyCode({
   }, [verified]);
 
   useEffect(() => {
+    // the old code is void, and the button that asked for the new one is off again: go to box 1
+    if (resent.sentAt) field.current?.clear();
     const tick = setInterval(() => setWait((s) => (s > 0 ? s - 1 : 0)), 1000);
     return () => clearInterval(tick);
   }, [resent.sentAt]);
 
   const status: OtpStatus = shownError ? "error" : "idle";
   const message = locked
-    ? "ลองผิดครบ 5 ครั้ง ขอรหัสใหม่เพื่อลองอีกครั้ง"
-    : (verified.error ?? resent.error ?? "");
+    ? "ลองผิดครบ 5 ครั้ง ขอรหัสใหม่เพื่อลองอีกครั้ง (5 wrong tries. Request a new code.)"
+    : (refusal ?? "");
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4 landscape:gap-6">
       <div>
-        <h2 className="font-heading text-xl font-bold tracking-tight">{TITLE[purpose]}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          ใส่รหัส 6 หลักที่ส่งไปที่ <span className="font-medium text-foreground">{email}</span>
+        <h2 className="font-heading text-lg font-semibold">{TITLE[purpose]}</h2>
+        <p id="otp-sent" className="mt-1 text-sm text-muted-foreground">
+          {purpose === "recovery" && `${RESET_SENT} `}
+          ใส่รหัส 6 หลักที่ส่งไปที่{" "}
+          <span className="font-medium text-foreground [overflow-wrap:anywhere]">{email}</span>
         </p>
       </div>
 
@@ -93,24 +102,30 @@ export function VerifyCode({
         <OtpInput
           ref={field}
           name="token"
+          aria-describedby="otp-sent"
           autoFocus
           disabled={checking || locked}
           status={status}
           errorMessage={message}
+          // the refusal stays readable after the shake, until a new code is on its way
           hint={
             locked
               ? message
               : checking
                 ? "กำลังตรวจรหัส…"
-                : (resent.notice ?? `ลองผิดได้อีก ${String(MAX_TRIES - tries)} ครั้ง`)
+                : [refusal ?? resent.notice, `ลองผิดได้อีก ${String(MAX_TRIES - tries)} ครั้ง`]
+                    .filter(Boolean)
+                    .join(" · ")
           }
+          // as wide as the boxes: a long message wraps instead of pushing them aside
+          className="w-min"
           // the last digit submits — no extra click, like every banking app
           onComplete={() => form.current?.requestSubmit()}
         />
         <Button
           type="submit"
           variant="default"
-          className="w-full bg-[var(--em-blue-600)] text-[var(--em-ink-0)] hover:bg-[var(--em-blue-700)]"
+          className="h-11 w-full cw-btn-blue font-semibold"
           disabled={checking || locked}
         >
           {checking ? "กำลังตรวจ…" : "ยืนยัน"}
@@ -121,10 +136,13 @@ export function VerifyCode({
         <input type="hidden" name="email" value={email} />
         <input type="hidden" name="purpose" value={purpose} />
         <Turnstile reset={resent} className="basis-full" />
+        <p role="alert" className="basis-full text-destructive empty:hidden">
+          {resent.error}
+        </p>
         <button
           type="button"
           onClick={onBack}
-          className="text-muted-foreground underline-offset-4 hover:underline"
+          className="min-h-9 text-muted-foreground underline-offset-4 hover:underline"
         >
           ← เปลี่ยนอีเมล
         </button>

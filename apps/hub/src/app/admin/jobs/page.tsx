@@ -32,7 +32,7 @@ export default async function AdminJobsPage() {
   return (
     <main className="mx-auto grid max-w-6xl gap-6 px-4 pb-20 pt-4 sm:px-6">
       <div>
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">Jobs</p>
+        <p className="text-sm font-medium text-muted-foreground">Jobs</p>
         <h1 className="mt-1 font-heading text-3xl font-black">งานเบื้องหลัง</h1>
         <p className="mt-1 text-muted-foreground">
           {!ok

@@ -3,6 +3,7 @@
 import { PASSWORD_RULES, passedRules } from "@empire/core/auth";
 import { Button, Input, Label } from "@empire/ui";
 import { ArrowRight, Check, Eye, EyeOff, Mail } from "lucide-react";
+import Link from "next/link";
 import {
   useActionState,
   useEffect,
@@ -11,6 +12,7 @@ import {
   type ComponentProps,
   type ReactNode,
 } from "react";
+import { resetPath } from "@/lib/reset";
 import { authenticate, type AuthState } from "./actions";
 import { Turnstile } from "./turnstile";
 import { VerifyCode } from "./verify-code";
@@ -22,7 +24,7 @@ const TABS: { id: AuthMode; label: string }[] = [
   { id: "signup", label: "สมัครสมาชิก" },
 ];
 
-const PRIMARY = "h-11 w-full cw-btn-blue font-bold";
+export const PRIMARY = "h-11 w-full cw-btn-blue font-semibold";
 
 const HEADING: Record<AuthMode, [string, string]> = {
   signin: ["เข้าสู่ระบบ", "เข้าสู่ระบบด้วยรหัสผ่าน หรือรับรหัสทางอีเมล"],
@@ -45,28 +47,28 @@ export function AuthPanel({
   const [title, lead] = HEADING[mode];
   return (
     <>
-      <h1 className="font-heading text-2xl font-black sm:text-3xl">{title}</h1>
-      <p className="mb-6 mt-2 text-base">{lead}</p>
+      <h1>{title}</h1>
+      <p>{lead}</p>
       {alert && (
-        <p role="alert" className="mb-4 text-sm text-destructive">
+        <p role="alert" className="mb-3 text-sm text-destructive">
           {alert}
         </p>
       )}
       {/* a plain link, not <Link>: a prefetch would start a sign-in nobody asked for */}
-      <Button asChild variant="outline" className="mb-4 h-11 w-full">
+      <Button asChild variant="outline" className="mb-3 h-11 w-full">
         <a href={`/auth/google?next=${encodeURIComponent(next)}`}>
           <GoogleMark />
           ดำเนินการต่อด้วย Google
         </a>
       </Button>
-      <div className="mb-4">
+      <div className="mb-3">
         <Divider>หรือใช้อีเมล</Divider>
       </div>
       <div>
         <div
           role="tablist"
           aria-label="เลือกวิธีเข้าใช้"
-          className="mb-6 grid grid-cols-2 gap-1 rounded-lg bg-muted p-1"
+          className="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-muted p-1"
         >
           {TABS.map((tab) => (
             <button
@@ -79,8 +81,8 @@ export function AuthPanel({
               onClick={() => setMode(tab.id)}
               className={
                 mode === tab.id
-                  ? "min-h-11 rounded-md bg-background text-base font-bold"
-                  : "min-h-11 rounded-md text-base text-foreground hover:bg-background/60"
+                  ? "min-h-11 rounded-lg bg-background font-medium ring-1 ring-border"
+                  : "min-h-11 rounded-lg font-medium text-muted-foreground hover:text-foreground"
               }
             >
               {tab.label}
@@ -144,7 +146,7 @@ function SignInForm({ next, onSignUp }: { next: string; onSignUp: () => void }) 
   if (code) return code;
 
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form action={action} className="flex flex-col gap-3">
       <input type="hidden" name="next" value={next} />
       <Field label="อีเมล" htmlFor="signin-email">
         <Input
@@ -167,6 +169,13 @@ function SignInForm({ next, onSignUp }: { next: string; onSignUp: () => void }) 
           aria-invalid={state.error ? true : undefined}
           aria-describedby="signin-error"
         />
+        {/* stands beside the label, but after the field in reading and Tab order */}
+        <Link
+          href={resetPath(next)}
+          className="absolute -top-2.5 right-0 pb-1.5 pt-2.5 text-sm leading-none text-muted-foreground hover:text-foreground hover:underline"
+        >
+          ลืมรหัสผ่าน
+        </Link>
       </Field>
       <Turnstile reset={state} />
       <FormMessage id="signin-error" state={state} />
@@ -193,7 +202,7 @@ function SignInForm({ next, onSignUp }: { next: string; onSignUp: () => void }) 
 
       <p className="text-center text-sm text-muted-foreground">
         ยังไม่มีบัญชี?{" "}
-        <button type="button" onClick={onSignUp} className="font-bold cw-blue hover:underline">
+        <button type="button" onClick={onSignUp} className="cw-blue font-medium">
           สมัครสมาชิก
         </button>
       </p>
@@ -207,6 +216,8 @@ function SignUpForm({ next, onSignIn }: { next: string; onSignIn: () => void }) 
   // password because the name was too long is the kind of thing that makes people leave
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  // the refusal whose field was changed since: it says nothing about what stands there now
+  const [typedOver, setTypedOver] = useState<AuthState>();
   // a refused field gets focus, so keyboard and screen-reader users land on what to fix
   useEffect(() => {
     if (state.field) document.getElementById(`signup-${state.field}`)?.focus();
@@ -216,11 +227,12 @@ function SignUpForm({ next, onSignIn }: { next: string; onSignIn: () => void }) 
 
   const strength = passedRules(password);
   const mismatch = confirm.length > 0 && confirm !== password;
-  const invalid = (name: AuthState["field"]) => (state.field === name ? true : undefined);
-  const error = (name: AuthState["field"]) => (state.field === name ? state.error : undefined);
+  const error = (name: AuthState["field"]) =>
+    state.field === name && state !== typedOver ? state.error : undefined;
+  const invalid = (name: AuthState["field"]) => (error(name) ? true : undefined);
 
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form action={action} className="flex flex-col gap-3">
       <input type="hidden" name="next" value={next} />
       <input type="hidden" name="intent" value="signup" />
       <Field label="ชื่อที่แสดง" htmlFor="signup-name" error={error("name")}>
@@ -262,7 +274,10 @@ function SignUpForm({ next, onSignIn }: { next: string; onSignIn: () => void }) 
           id="signup-password"
           autoComplete="new-password"
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={(e) => {
+            setPassword(e.target.value);
+            if (state.field === "password" || state.field === "confirm") setTypedOver(state);
+          }}
           aria-invalid={invalid("password")}
           aria-describedby="signup-password-error signup-rules"
         />
@@ -274,16 +289,21 @@ function SignUpForm({ next, onSignIn }: { next: string; onSignIn: () => void }) 
           name="confirm"
           autoComplete="new-password"
           value={confirm}
-          onChange={(e) => setConfirm(e.target.value)}
+          onChange={(e) => {
+            setConfirm(e.target.value);
+            if (state.field === "confirm") setTypedOver(state);
+          }}
           aria-invalid={mismatch || invalid("confirm")}
           aria-describedby="signup-confirm-error signup-confirm-note"
         />
-        <p
-          id="signup-confirm-note"
-          className={`min-h-4 text-sm ${mismatch ? "text-destructive" : "text-muted-foreground"}`}
-        >
-          {mismatch ? "ยังไม่ตรงกับรหัสผ่านด้านบน" : confirm && "ตรงกันแล้ว"}
-        </p>
+        {!error("confirm") && (
+          <p
+            id="signup-confirm-note"
+            className={`min-h-4 text-sm ${mismatch ? "text-destructive" : "text-muted-foreground"}`}
+          >
+            {mismatch ? "ยังไม่ตรงกับรหัสผ่านด้านบน" : confirm && "ตรงกันแล้ว"}
+          </p>
+        )}
       </Field>
       <Turnstile reset={state} />
       {/* errors that belong to a field show under it; this line is for the rest */}
@@ -297,7 +317,7 @@ function SignUpForm({ next, onSignIn }: { next: string; onSignIn: () => void }) 
 
       <p className="text-center text-sm text-muted-foreground">
         มีบัญชีอยู่แล้ว?{" "}
-        <button type="button" onClick={onSignIn} className="font-bold cw-blue hover:underline">
+        <button type="button" onClick={onSignIn} className="cw-blue font-medium">
           เข้าสู่ระบบ
         </button>
       </p>
@@ -305,7 +325,7 @@ function SignUpForm({ next, onSignIn }: { next: string; onSignIn: () => void }) 
   );
 }
 
-function Field({
+export function Field({
   label,
   htmlFor,
   hint,
@@ -320,13 +340,11 @@ function Field({
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-2">
-      <Label htmlFor={htmlFor} className="font-semibold">
-        {label}
-      </Label>
+    <div className="relative flex flex-col gap-1.5">
+      <Label htmlFor={htmlFor}>{label}</Label>
       {children}
       {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
-      <p id={`${htmlFor}-error`} className="text-sm text-destructive empty:hidden">
+      <p id={`${htmlFor}-error`} role="alert" className="text-sm text-destructive empty:hidden">
         {error}
       </p>
     </div>
@@ -334,7 +352,7 @@ function Field({
 }
 
 /** Password with a show/hide eye; name defaults to "password". */
-function PasswordInput(props: ComponentProps<typeof Input>) {
+export function PasswordInput(props: ComponentProps<typeof Input>) {
   const [shown, setShown] = useState(false);
   return (
     <div className="relative">
@@ -360,7 +378,15 @@ function PasswordInput(props: ComponentProps<typeof Input>) {
 }
 
 /** Three bars + the rules, ticking off as they pass (same rules the server enforces). */
-function Strength({ id, password, passed }: { id: string; password: string; passed: number }) {
+export function Strength({
+  id,
+  password,
+  passed,
+}: {
+  id: string;
+  password: string;
+  passed: number;
+}) {
   const tone = ["bg-border", "bg-destructive", "bg-[var(--em-sky-500)]", "bg-[var(--em-blue-600)]"];
   return (
     <div id={id}>
@@ -395,7 +421,7 @@ function Strength({ id, password, passed }: { id: string; password: string; pass
   );
 }
 
-function FormMessage({ id, state }: { id: string; state: AuthState }) {
+export function FormMessage({ id, state }: { id: string; state: AuthState }) {
   return (
     <>
       <p id={id} role="alert" className="text-sm text-destructive empty:hidden">

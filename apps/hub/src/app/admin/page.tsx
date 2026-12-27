@@ -81,7 +81,7 @@ const STATE_LABEL: Record<string, string> = {
   building: "กำลังทำ",
 };
 
-const EYEBROW = "font-mono text-xs uppercase tracking-[0.2em]";
+const EYEBROW = "text-sm font-medium";
 const when = new Intl.DateTimeFormat("th-TH", {
   dateStyle: "medium",
   timeStyle: "short",

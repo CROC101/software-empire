@@ -1,0 +1,214 @@
+/*
+ * The bands that open a chapter (chapter.tsx, lib/chapters.ts). Lengths use cqw, the width of the
+ * band, because 100vw also counts the scrollbar; the edges are those of the house above.
+ */
+.band {
+  container-type: inline-size;
+  display: grid;
+  align-items: center;
+  padding-block: 6rem 3rem;
+}
+.band-words {
+  padding-inline: max(4cqw, calc(50cqw - 50rem));
+}
+.band-words h2 {
+  font-size: clamp(2.25rem, 4.1cqw, 4rem);
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.band-words p {
+  margin-top: 1rem;
+  max-width: 26rem;
+  color: var(--muted-foreground);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+.band-words ul {
+  margin-top: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.5rem;
+}
+.band-words a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 28%, transparent);
+  text-underline-offset: 0.4em;
+  transition: text-decoration-color 0.15s;
+}
+.band-words a:hover {
+  text-decoration-color: currentColor;
+}
+.band-words .line-house {
+  height: 5.5rem;
+  margin-top: 2rem;
+}
+.band-view {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-height: min(80svh, 44rem);
+  background: var(--muted);
+}
+
+/* 1: his desk. The picture runs out of the page on the right */
+.band-desk {
+  grid-template-columns: 38fr 62fr;
+}
+.band-desk .band-words {
+  padding-right: 4rem;
+}
+.band-desk .band-view {
+  aspect-ratio: 8 / 5;
+  border-radius: 1rem 0 0 1rem;
+}
+
+/* 2: the shop. Lower, and the picture comes in from the left */
+.band-shop {
+  grid-template-columns: 58fr 42fr;
+}
+.band-shop .band-words {
+  padding-left: 4rem;
+}
+.band-shop .band-view {
+  order: -1;
+  aspect-ratio: 2 / 1;
+  border-radius: 0 1rem 1rem 0;
+}
+
+/* 3: outside. The canal runs across the whole page, the words stand above it */
+.band-canal {
+  row-gap: 2rem;
+  padding-bottom: 0;
+}
+.band-canal .band-words {
+  display: grid;
+  grid-template: "title line map" auto "title links map" 1fr / 1fr minmax(0, 26rem) auto;
+  column-gap: 4rem;
+}
+.band-canal h2 {
+  grid-area: title;
+}
+.band-canal p {
+  grid-area: line;
+}
+.band-canal ul {
+  grid-area: links;
+}
+.band-canal .line-house {
+  grid-area: map;
+  margin-top: 0;
+}
+/* the overview picture is 2400 x 1835; this shows its lowest third, and fades the palm and the tail
+   that the straight cut would leave without a body */
+.band-strip {
+  aspect-ratio: 1 / 0.2561;
+  background: var(--house-on) 0 100% / 100% auto no-repeat;
+  mask:
+    linear-gradient(transparent, #000 45%),
+    linear-gradient(90deg, transparent 10%, #000 13% 75%, transparent 79%);
+}
+
+/* 4: the canal itself. --h is the height of the drawing, whose own waterline is 2.6 of 73 up */
+.band-deep {
+  --h: 15rem;
+  --sink: calc(var(--h) * -0.0356);
+  padding-bottom: 0;
+}
+.band-deep .line-house {
+  height: var(--h);
+  max-height: none;
+  margin-right: max(8cqw, calc(50cqw - 46rem));
+  justify-self: end;
+}
+.band-deep > .line-house {
+  margin-bottom: var(--sink);
+}
+/* the page's own waterline takes over from the one in the drawing */
+.band-deep .line-house path:nth-of-type(5) {
+  display: none;
+}
+.deep {
+  --foreground: var(--em-ink-50);
+  --background: var(--canal-deep);
+  --muted-foreground: oklch(0.8 0.014 160);
+  --lamp: oklch(0.82 0.14 78);
+  --house-lamp: var(--lamp);
+  background: var(--canal-deep);
+  color: var(--foreground);
+}
+.deep-water {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  padding-bottom: 6rem;
+  background: linear-gradient(var(--canal-top), var(--canal));
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 3' preserveAspectRatio='none'%3E%3Cpath d='M0 1.5c2-1.4 4-1.4 6 0s4 1.4 6 0V3H0z'/%3E%3C/svg%3E")
+      0 0 / 2.5rem 0.625rem repeat-x,
+    linear-gradient(#000 0 0) 0 0.6rem / 100% 100% no-repeat;
+}
+.deep-water .band-words {
+  padding-block: 5rem 0;
+}
+.deep-water .line-house {
+  margin-top: var(--sink);
+  transform: scaleY(-1);
+  opacity: 0.5;
+  mask:
+    linear-gradient(transparent 12%, #000) intersect,
+    repeating-linear-gradient(#000 0 0.5rem, transparent 0.5rem 0.625rem);
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .band {
+    padding-top: 4rem;
+  }
+  .band-desk,
+  .band-shop {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2rem;
+    padding-bottom: 2rem;
+  }
+  .band .band-words {
+    padding-inline: 1.25rem;
+  }
+  .band-words p {
+    font-size: 1rem;
+  }
+  .band .band-view {
+    order: -1;
+    aspect-ratio: 16 / 10;
+    border-radius: 0;
+  }
+  .band-canal .band-words {
+    display: block;
+  }
+  .band-canal .line-house {
+    margin-top: 2rem;
+  }
+  /* a phone sees the middle: shop, door, landing stage and the bow of the boat */
+  .band-strip {
+    aspect-ratio: 16 / 10;
+    background-size: auto 298.5%;
+    background-position: 23.7% 100%;
+    mask: linear-gradient(transparent, #000 45%);
+  }
+  .band-deep {
+    --h: 9.5rem;
+  }
+  .deep-water {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .deep-water .band-words {
+    order: 1;
+    padding-top: 0;
+  }
+}

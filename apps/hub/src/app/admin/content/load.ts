@@ -1,6 +1,7 @@
 import "server-only";
 import { resolveCms, type CmsPage, type CmsRow } from "@empire/core/cms";
 import type { requireAdmin } from "../guard";
+import { byChapter, chapterAt, CHAPTERS } from "@/lib/chapters";
 import { when } from "../changes";
 import { withDraft } from "../draft";
 import type { FieldView, SectionCardProps } from "../editor";
@@ -41,7 +42,12 @@ export async function loadPage(supabase: Admin, current: CmsPage) {
     rollbackOf: r.rollback_of,
     at: when.format(new Date(r.at)),
   }));
-  const movable = content.sections().filter((s) => sectionOf.get(s.key)?.movable !== false);
+  // the page shows its chapters one after the other, so a section moves only inside its own
+  const movable = byChapter(
+    current,
+    content.sections().filter((s) => sectionOf.get(s.key)?.movable !== false),
+  );
+  const chapter = (at: number) => chapterAt(current, movable[at]?.key);
   const fixed = content.sections().filter((s) => sectionOf.get(s.key)?.movable === false);
 
   const valueOf = (path: string, kind: string) =>
@@ -62,16 +68,17 @@ export async function loadPage(supabase: Admin, current: CmsPage) {
       value: valueOf(`${s.key}.${name}`, field.kind),
     }));
     const at = i - fixed.length;
+    const place = CHAPTERS[chapter(at)]?.short;
     return [
       {
         app: current.app,
         page: current.page,
         section: s.key,
-        label: def.label,
+        label: place ? `${place}: ${def.label}` : def.label,
         movable: def.movable !== false,
         visible: s.visible,
-        first: at <= 0,
-        last: at === movable.length - 1,
+        first: at <= 0 || chapter(at - 1) !== chapter(at),
+        last: at === movable.length - 1 || chapter(at + 1) !== chapter(at),
         fields,
       },
     ];

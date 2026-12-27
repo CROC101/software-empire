@@ -1,0 +1,24 @@
+/*
+ * The season (sky.tsx) on the pages behind the front page, where words stand right under the header:
+ * its lights hang below the header and the moon is faint enough to read over; a phone has no room for
+ * either.
+ */
+html:not(:has(.house)) {
+  --em-garland-top: 4rem;
+}
+/* the back office and the printable CV have buttons at that height */
+html:has(.cw-admin, .cw-resume) {
+  --em-garland-top: 0;
+}
+html:not(:has(.house)) .em-sky-moon {
+  opacity: 0.14;
+}
+/* a case study opens with the picture of a room, and half a moon behind its edge looks like a stain */
+html:has(.work-hero) .em-sky-moon {
+  display: none;
+}
+@media (max-width: 48rem) {
+  html:not(:has(.house)) :is(.em-garland, .em-sky-moon) {
+    display: none;
+  }
+}

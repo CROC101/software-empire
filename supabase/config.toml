@@ -226,7 +226,7 @@ double_confirm_changes = true
 # If enabled, users need to confirm their email address before signing in.
 enable_confirmations = false
 # If enabled, users will need to reauthenticate or have logged in recently to change their password.
-secure_password_change = false
+secure_password_change = true
 # Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
 max_frequency = "1s"
 # Number of characters used in the email OTP.
@@ -247,23 +247,26 @@ otp_expiry = 600
 # email templates show the 6-digit code (hub /login verifies it) — the same files reach the
 # hosted project through the auth-email workflow (config push is not used for auth there)
 [auth.email.template.confirmation]
-subject = "รหัสยืนยันสมัครสมาชิก crocwork.studio"
+subject = "รหัส OTP สำหรับยืนยันการสมัครสมาชิก | crocwork.studio"
 content_path = "./supabase/templates/confirmation.html"
 
 [auth.email.template.magic_link]
-subject = "รหัสเข้าสู่ระบบ crocwork.studio"
+subject = "รหัส OTP สำหรับเข้าสู่ระบบ | crocwork.studio"
 content_path = "./supabase/templates/magic_link.html"
+
+[auth.email.template.recovery]
+subject = "รหัส OTP สำหรับตั้งรหัสผ่านใหม่ | crocwork.studio"
+content_path = "./supabase/templates/recovery.html"
 
 # Uncomment to customize email template
 # [auth.email.template.invite]
 # subject = "You have been invited"
 # content_path = "./supabase/templates/invite.html"
 
-# Uncomment to customize notification email template
-# [auth.email.notification.password_changed]
-# enabled = true
-# subject = "Your password has been changed"
-# content_path = "./supabase/templates/password_changed_notification.html"
+[auth.email.notification.password_changed]
+enabled = true
+subject = "แจ้งเตือน: รหัสผ่านของท่านถูกเปลี่ยนแล้ว | crocwork.studio"
+content_path = "./supabase/templates/password_changed_notification.html"
 
 [auth.sms]
 # Allow/disallow new user signups via SMS to your project.

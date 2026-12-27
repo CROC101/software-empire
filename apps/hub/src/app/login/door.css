@@ -1,0 +1,130 @@
+/*
+ * The front door (door.tsx). On a phone the hall is a strip above the form and takes whatever height
+ * the form leaves, so a short step shows more of the room and nothing has to be scrolled.
+ */
+.door {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+.door-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 3.5rem;
+  padding-inline: 1.25rem;
+}
+.door-head a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2.75rem;
+  margin-right: -0.75rem;
+  padding-inline: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.door-head a:hover {
+  background: var(--accent);
+}
+.door-view {
+  position: relative;
+  flex: 1 0 auto;
+  min-height: 11dvh;
+  overflow: hidden;
+  background: var(--muted);
+}
+/* never lower than the screen is wide, and moved up by his height in the picture: also a low strip
+   shows his face and the key */
+.door-view > div {
+  position: absolute;
+  inset-inline: 0;
+  top: min(0px, calc(50% - 40vw));
+  height: max(100%, 100vw);
+}
+.door-form {
+  width: 100%;
+  max-width: 26.5rem;
+  margin-inline: auto;
+  padding: 1.25rem 1.25rem 0.75rem;
+}
+.door-form h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.34;
+  letter-spacing: -0.01em;
+  outline: none;
+}
+.door-form h1 + p {
+  margin-block: 0.25rem 1rem;
+  color: var(--muted-foreground);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.door-foot {
+  display: none;
+}
+
+@media (orientation: landscape) and (min-width: 40rem) {
+  .door {
+    display: grid;
+    grid-template: "view head" auto "view form" 1fr "view foot" auto / 1fr 1fr;
+  }
+  .door-view {
+    grid-area: view;
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100dvh;
+  }
+  .door-view > div {
+    top: 0;
+    height: 100%;
+  }
+  .door-head {
+    height: 4rem;
+    padding-inline: 2.5rem;
+  }
+  .door-form {
+    align-self: center;
+    padding-block: 1.5rem;
+  }
+  .door-form h1 {
+    font-size: 2rem;
+    line-height: 1.24;
+  }
+  .door-form h1 + p {
+    margin-block: 0.5rem 1.5rem;
+    font-size: 1rem;
+  }
+  /* the words start where the form does, the house stands beside them in the margin */
+  .door-foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(24rem, 100% - 2.5rem) minmax(0, 1fr);
+    align-items: center;
+    padding-bottom: 2rem;
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+  }
+  .door-foot .line-house {
+    justify-self: end;
+    height: 4.5rem;
+    margin-right: 2.25rem;
+  }
+  .door-foot > div {
+    grid-column: 2 / -1;
+    padding-right: 1.25rem;
+  }
+  .door-foot p:first-child {
+    color: var(--foreground);
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+}
+@media (orientation: landscape) and (max-width: 78rem) {
+  .door-foot .line-house {
+    display: none;
+  }
+}

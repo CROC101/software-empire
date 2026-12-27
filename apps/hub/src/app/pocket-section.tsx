@@ -11,7 +11,7 @@ import { motion, useMotionValueEvent, useTransform, type MotionValue } from "mot
 import Image from "next/image";
 import { useState } from "react";
 
-const EYEBROW = "font-mono text-xs uppercase tracking-[0.2em]";
+const EYEBROW = "text-sm font-medium";
 
 // real phone screens, one under the other: the page scroll scrolls the phone too
 const FEED = [
@@ -96,7 +96,7 @@ function DepthTitle({ progress }: { progress: MotionValue<number> }) {
       >
         <span
           style={{
-            WebkitTextStroke: "1.5px color-mix(in oklab, var(--em-blue-500) 14%, transparent)",
+            WebkitTextStroke: "1.5px color-mix(in oklab, var(--foreground) 10%, transparent)",
           }}
         >
           {words}
@@ -114,7 +114,7 @@ function DepthTitle({ progress }: { progress: MotionValue<number> }) {
           key={c.text}
           aria-hidden
           style={{ y: chipY[c.depth - 1], top: c.top }}
-          className={`absolute hidden items-center gap-2 rounded-full border bg-background/70 px-3.5 py-2 text-sm font-semibold whitespace-nowrap shadow-[0_12px_30px_-12px_color-mix(in_oklab,var(--em-blue-700)_45%,transparent)] backdrop-blur-md md:inline-flex ${
+          className={`absolute hidden items-center gap-2 rounded-full border bg-background/70 px-3.5 py-2 text-sm font-semibold whitespace-nowrap shadow-[0_12px_30px_-14px_rgb(0_0_0/0.35)] backdrop-blur-md md:inline-flex ${
             c.side === "left" ? "right-[calc(50%+9.5rem)]" : "left-[calc(50%+9.5rem)]"
           }`}
         >

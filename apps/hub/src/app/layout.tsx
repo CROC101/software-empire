@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { OWNER, SITE_URL } from "@/lib/seo";
 import { getSettings } from "@/lib/site";
+import { subsystems } from "@/lib/subsystems";
 import { CookieNotice } from "./cookie-notice";
 import { Sky } from "./sky";
 import "./globals.css";
 
 const TITLE = "crocwork studio · รับทำเว็บไซต์ เว็บแอป UX/UI และกราฟิก";
-const DESCRIPTION =
-  "พอร์ตโฟลิโอของ Sarawut Phusee ฟรีแลนซ์สาย Web: รับทำเว็บไซต์ เว็บแอป ระบบหลังบ้าน ออกแบบ UX/UI กราฟิก และเขียนโปรแกรมตามโจทย์ ดู 10 ระบบที่ทำเองคนเดียวได้จริง";
+const DESCRIPTION = `พอร์ตโฟลิโอของ Sarawut Phusee ฟรีแลนซ์สาย Web: รับทำเว็บไซต์ เว็บแอป ระบบหลังบ้าน ออกแบบ UX/UI กราฟิก และเขียนโปรแกรมตามโจทย์ ดู ${String(subsystems.length)} ระบบที่ทำเองคนเดียวได้จริง`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -72,7 +72,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         {announcement && (
           <p
             role="note"
-            className="whitespace-pre-line bg-[var(--em-blue-600)] px-4 py-2 text-center text-sm font-semibold text-[var(--em-ink-0)]"
+            className="whitespace-pre-line bg-foreground px-4 py-2 text-center text-sm font-semibold text-background"
           >
             {announcement}
           </p>

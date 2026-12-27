@@ -7,18 +7,30 @@ import {
   useTokenColors,
   type NimbusFx,
 } from "@empire/ui";
-import { Briefcase, HelpCircle, LayoutGrid, UserRound, Workflow } from "lucide-react";
+import { DoorOpen, Fish, LampDesk, Store, Waves } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { CHAPTERS, type ChapterId } from "@/lib/chapters";
+import { ROOMS } from "@/lib/house";
 
 // each link plays its own little scene when tapped
-const NAV: { href: string; label: string; icon: React.ReactNode; fx: NimbusFx }[] = [
-  { href: "#about", label: "เกี่ยวกับ", icon: <UserRound aria-hidden />, fx: "wave" },
-  { href: "#subsystems", label: "ผลงาน", icon: <LayoutGrid aria-hidden />, fx: "spin" },
-  { href: "#services", label: "รับทำอะไร", icon: <Briefcase aria-hidden />, fx: "pop" },
-  { href: "#how", label: "ทำงานยังไง", icon: <Workflow aria-hidden />, fx: "glow" },
-  { href: "#faq", label: "คำถาม", icon: <HelpCircle aria-hidden />, fx: "drop" },
+const MARKS: Record<ChapterId, { icon: React.ReactNode; fx: NimbusFx }> = {
+  desk: { icon: <LampDesk aria-hidden />, fx: "spin" },
+  shop: { icon: <Store aria-hidden />, fx: "pop" },
+  canal: { icon: <Waves aria-hidden />, fx: "glow" },
+  deep: { icon: <Fish aria-hidden />, fx: "drop" },
+};
+const NAV = [
+  { href: "#room-hall", label: "เดินดูบ้าน", icon: <DoorOpen aria-hidden />, fx: "wave" as const },
+  ...CHAPTERS.map(({ id, short }) => ({ href: `#${id}`, label: short, ...MARKS[id] })),
 ];
-const SPY_IDS = NAV.map((n) => n.href.slice(1));
+// what lights which link: nothing in front of the house, the first one in every room of it
+const SPOTS = new Map<string, number>([
+  ["top", -1],
+  ...ROOMS.map((r): [string, number] => [`room-${r.slug}`, 0]),
+  ["house-out", 0],
+  ...CHAPTERS.map((c, i): [string, number] => [c.id, i + 1]),
+]);
+const SPY_IDS = [...SPOTS.keys()];
 
 /**
  * The header's water pill: the drop follows the section on screen (or the link you tap), its
@@ -34,7 +46,7 @@ export function SiteNav({
   initialTheme?: "light" | "dark";
   className?: string;
 }) {
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState(-1);
   // after a tap the page glides past the sections in between; hold the spy until it lands,
   // or the drop would chase every section it passes and stutter
   const lockedUntil = useRef(0);
@@ -44,8 +56,7 @@ export function SiteNav({
   // scroll spy: the section crossing the band 35–45% down the screen is the current one
   const onEnter = useCallback((id: string) => {
     if (performance.now() < lockedUntil.current) return;
-    const i = NAV.findIndex((n) => n.href === `#${id}`);
-    if (i >= 0) setActive(i);
+    setActive(SPOTS.get(id) ?? -1);
   }, []);
   useSectionSpy(SPY_IDS, "-35% 0px -55% 0px", onEnter);
   // the glide has landed: let the spy follow the page again

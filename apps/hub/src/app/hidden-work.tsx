@@ -26,7 +26,7 @@ export function HiddenWork() {
       radius={0.32}
       height="min(80svh, 720px)"
     >
-      <div className="pointer-events-none absolute inset-x-0 top-0 mx-auto flex max-w-6xl justify-between px-4 pt-8 font-mono text-xs uppercase tracking-[0.2em] text-[var(--em-blue-500)] sm:px-6">
+      <div className="pointer-events-none absolute inset-x-0 top-0 mx-auto flex max-w-6xl justify-between px-4 pt-8 text-sm font-medium text-[var(--em-ink-300)] sm:px-6">
         <span>behind the screens</span>
         <span className="hidden text-[var(--em-ink-400)] sm:inline">ส่องไฟฉายอ่านได้</span>
       </div>

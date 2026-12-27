@@ -2,10 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 
 // Only work I still have pictures of; no client names, no prices. Counts are the list lengths.
+// The pictures are the rooms of the house (public/house) that fit the kind of work.
 const WORK = [
   {
-    scene: "web",
-    alt: "จระเข้อุ้มพัสดุยืนหน้าโน้ตบุ๊กยักษ์ที่เปิดเป็นหน้าร้าน",
+    room: "commerce",
+    alt: "จระเข้อุ้มพัสดุยืนหน้าเคาน์เตอร์ร้าน ใต้กันสาดลายขาวแดง",
     span: "lg:col-span-7",
     type: "เว็บไซต์และเว็บแอป",
     note: "ร้านค้า เว็บลูกค้า ระบบหลังบ้าน",
@@ -18,8 +19,8 @@ const WORK = [
     ],
   },
   {
-    scene: "uxui",
-    alt: "จระเข้ปีนบันไดผูกด้ายแดงโยงโทรศัพท์ยักษ์สามเครื่อง",
+    room: "design",
+    alt: "จระเข้ถือไม้ฉากกับดินสอ ยืนหน้าโต๊ะเขียนแบบ",
     span: "lg:col-span-5",
     type: "UX/UI ใน Figma",
     note: "วางหน้าจอก่อนเขียนโค้ด",
@@ -32,8 +33,8 @@ const WORK = [
     ],
   },
   {
-    scene: "graphic",
-    alt: "จระเข้เหวี่ยงแปรงยักษ์ สีสาดลงผ้าใบเป็นรูปปลาคาร์ป",
+    room: "canva",
+    alt: "จระเข้ใส่หมวกเบเรต์ถือจานสี วาดรูปบนขาตั้ง",
     span: "lg:col-span-4",
     type: "กราฟิก",
     note: "โปสเตอร์ แบนเนอร์ การ์ด เวกเตอร์",
@@ -45,16 +46,16 @@ const WORK = [
     ],
   },
   {
-    scene: "code",
-    alt: "จระเข้ใส่แว่นต่อบล็อกสีเป็นหอคอยหน้าจอคอมเครื่องเก่า",
+    room: "crocbyte",
+    alt: "จระเข้นั่งทำงานกับโน้ตบุ๊ก จอข้างหลังเปิดโค้ดอยู่",
     span: "lg:col-span-4",
     type: "เขียนโปรแกรมตามโจทย์",
     note: "โจทย์จากวิชาเขียนโปรแกรม",
     items: ["โจทย์ Java ชุดที่ 9", "โจทย์ Java ชุดที่ 10"],
   },
   {
-    scene: "game",
-    alt: "จระเข้ใส่หมวกเหลืองถือจอยกระโดดข้ามเกาะอิฐลอยฟ้า",
+    room: "versus",
+    alt: "จระเข้ถือถ้วยรางวัลอยู่ระหว่างตู้เกมสองตู้",
     span: "lg:col-span-4",
     type: "งานเกม Roblox",
     note: "ทำในเกม รับค่าจ้างเป็น Robux",
@@ -80,20 +81,24 @@ export function ClientWork() {
       </p>
 
       <ul className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-12">
-        {WORK.map(({ scene, alt, span, type, note, items }, i) => (
+        {WORK.map(({ room, alt, span, type, note, items }, i) => (
           <li key={type} className={`${span} ${i === 0 ? "sm:col-span-2" : ""}`}>
             <div
               className={`relative overflow-hidden rounded-xl bg-[var(--em-ink-975)] ${
                 i < 2 ? "h-64 sm:h-80 lg:h-96" : "h-64"
               }`}
             >
-              <Image
-                src={`/scenes/${scene}.webp`}
-                alt={alt}
-                fill
-                sizes="(min-width: 64rem) 40rem, 100vw"
-                className="object-cover"
-              />
+              {/* lazy and not displayed = never fetched, so only one of the two loads */}
+              {(["day", "night"] as const).map((sky) => (
+                <Image
+                  key={sky}
+                  src={`/house/${sky}-${room}.webp`}
+                  alt={alt}
+                  fill
+                  sizes="(min-width: 64rem) 40rem, 100vw"
+                  className={`object-cover ${sky === "day" ? "in-[.dark]:hidden" : "hidden in-[.dark]:block"}`}
+                />
+              ))}
             </div>
             <div className="mt-5 flex items-baseline justify-between gap-4">
               <h3 className="text-xl font-semibold">{type}</h3>

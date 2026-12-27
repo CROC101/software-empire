@@ -3,7 +3,7 @@
 import { CobeGlobe, useAmbience, useTokenColors, type GlobePin, ScrollFloat } from "@empire/ui";
 import { useEffect, useState, type CSSProperties } from "react";
 
-const EYEBROW = "font-mono text-xs uppercase tracking-[0.2em]";
+const EYEBROW = "text-sm font-medium";
 // only what is true: the studio works from Chiang Mai (Maejo); Thai time is Asia/Bangkok
 const PINS: GlobePin[] = [{ id: "cnx", location: [18.79, 98.98], label: "CNX · UTC+7" }];
 const LIGHT = ["--em-ink-0", "--em-blue-600", "--em-ink-100"] as const;

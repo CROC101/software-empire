@@ -1,315 +1,414 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion -- number arrays with a fixed layout: every index is in range by construction */
-import { gauss, random } from "./geo";
-import type { Gl, Program, Uniform } from "./gl";
-import { INK, NOISE } from "./glsl";
-import { VIEW } from "./planet";
-import { EYE_BACK, EYE_HEIGHT, FOCAL, HORIZON, PAINTED, PAINTED_TREES } from "./room";
-import { bank, riverAt, type City } from "./city";
+import { gauss, random, type Vec3 } from "./geo";
+import type { Gl, Texture, Uniform } from "./gl";
+import { AIR, LIGHT, MAP, NOISE, PLACE, SCATTER, SPOT_FS, VIEW } from "./glsl";
+import type { Camera } from "./path";
+import { bank, riverAt, type Plan } from "./plan";
 
-/** The river town as real geometry: houses, trees, the bridge and the sky lanterns, drawn in the hand of the room picture. */
+/** What stands on the ground of the valley and flies over it: houses, temples, trees, cars, lamps, lanterns. */
 
-/** Nearest visible distance in km; the depth buffer has no far end. */
-export const NEAR = 0.0015;
-const PROJECT = `
-vec4 project(vec3 v,vec2 shift){ return vec4((v.xy/uLens.xy+shift*-v.z*2./uRes)+uLens.zw*-v.z,-v.z-${(2 * NEAR).toFixed(4)},-v.z); }`;
+const BASE = `${MAP}${VIEW}${PLACE}`;
+const LOOK = `${MAP}${NOISE}${AIR}${VIEW}${SCATTER}${PLACE}${LIGHT}`;
+const CORNER = `vec2 corner(int i){ i=i%6; return vec2(i==1||i==2||i==4,i==2||i==4||i==5)*2.-1.; }`;
 
-const HOUSE_VS = `${VIEW}
-layout(location=0) in vec4 corner; layout(location=1) in vec3 face; layout(location=2) in vec4 box; layout(location=3) in vec4 dim; layout(location=4) in float id;
-uniform vec2 uRes; uniform float uFlip,uFade; out vec3 P; out vec2 m; flat out vec3 f; flat out vec2 size; flat out vec4 own; flat out float stall; ${PROJECT}
-void main(){
-  stall=step(.0015,dim.y)*step(dim.y,.003); float hip=dim.w, part=face.z; vec3 p=vec3(corner.xy*box.zw,0);
-  if(part>.5&&part<1.5){ p.x=corner.z>1.5?sign(corner.x)*box.z*(hip>.99?1.07:hip):p.x*1.07; p.y*=1.16; }
-  if(part>1.5&&part<2.5) p.x=corner.z>1.5?corner.x*hip*box.z:p.x;
-  p.z=corner.z<.5?0.:corner.z<1.5?dim.y:dim.y+dim.z; if(part>.5&&part<1.5&&corner.z<1.5) p.z-=dim.z*.16;
-  if(part>2.5){ p=vec3(box.z*.45+corner.x*.00042,box.w*.35+corner.y*.00042,dim.y+dim.z*mix(.4,1.28,corner.z)); }
-  if(part>1.5&&part<2.5&&hip<.99) part=1.;
-  float c=cos(dim.x), s=sin(dim.x); P=vec3(box.xy+vec2(p.x*c-p.y*s,p.x*s+p.y*c),p.z);
-  size=face.x<.5?vec2(box.z*2.,dim.y):face.x<1.5?vec2(box.w*2.,dim.y):face.x<2.5?vec2(box.z*2.,length(vec2(box.w,dim.z))):vec2(box.w*2.,dim.z);
-  if(part>2.5) size=vec2(.00084,dim.z*.8);
-  m=vec2(corner.w,face.y)*size; f=vec3(part,face.x,hip); own=vec4(id,fract(id*17.13),fract(id*91.7),fract(id*7.77));
-  gl_Position=own.z>uFade||part>2.5&&(dim.y<.003||box.z<.0002)?vec4(2):project((vec3(P.xy,P.z*uFlip)-uCam)*uView,vec2(0));
-}`;
-
-/** Moonlight and lamplight on a surface: photographic from far above, painted from near. */
-const LIT = `${INK}
-uniform sampler2D uC1l,uAir; uniform vec3 uC1r; uniform float uStory;
-vec3 lamplight(vec2 p){ return texture(uC1l,(p-uC1r.xy)/(2.*uC1r.z)+.5).rgb; }
-vec3 lit(vec3 real,vec3 paint,vec3 N,float d,float up,vec2 at){
-  float moon=max(dot(N,uMoon),0.); vec3 lamp=lamplight(at+N.xy*.0035)*exp(-up*120.);
-  vec3 a=real*(vec3(.09,.14,.22)*(.6+2.2*moon)+lamp*5.)+textureLod(uC1l,(at-uC1r.xy)/(2.*uC1r.z)+.5,8.).rgb*.18;
-  vec3 b=ink(mix(paint*(.72+.5*moon+.1*N.z),hazy(d),haze(d)))+ink(paint)*lamp*6.;
-  return mix(a,b,uStory);
-}`;
-
-const HOUSE_FS = `${NOISE}${VIEW}${LIT}
-in vec3 P; in vec2 m; flat in vec3 f; flat in vec2 size; flat in vec4 own; flat in float stall; out vec4 o; uniform float uPx;
-void main(){
-  vec3 V=P-uCam; float d=length(V), px=d*uPx; vec3 N=normalize(cross(dFdx(P),dFdy(P))); if(dot(N,V)>0.) N=-N; if(!(dot(N,N)>.5)) N=vec3(0,0,1);
-  bool roof=f.x>.5&&f.x<1.5, pipe=f.x>2.5, end=f.y>2.5;
-  vec3 real, paint; vec3 glow=vec3(0);
-  if(roof){
-    paint=mix(vec3(.4,.3,.315),vec3(.32,.3,.35),own.y); real=mix(vec3(.13,.07,.055),vec3(.09,.085,.09),own.y);
-    float row=fract(m.y/.00052), col=fract(m.x/.00062+.5*step(.5,fract(m.y/.00104))), near=smoothstep(.00016,.00005,px);
-    paint*=1.-near*(.22*smoothstep(.75,1.,row)+.12*smoothstep(.86,1.,col)); paint*=.93+.14*fract(sin(dot(floor(vec2(m.x/.00062,m.y/.00052)),vec2(12.9,78.2)))*43758.5)*near;
-  } else {
-    paint=mix(vec3(.47,.47,.49),vec3(.52,.48,.45),own.z)*(.9+.2*own.w); real=vec3(.2,.19,.18);
-    if(!pipe&&!end){
-      // Windows: a grid that fits the wall, about a third of them lit.
-      vec2 n=max(vec2(1),floor(size/vec2(.0024,.0027))), g=m/size*n, c=floor(g), w=(fract(g)-vec2(.5,.52))*size/n;
-      float r=fract(sin(dot(c+own.xy*37.,vec2(127.1,311.7)))*43758.5), on=step(r,.4);
-      vec2 e=vec2(.00046,.00068)-abs(w); float aa=px*.7, pane=smoothstep(-aa,aa,min(e.x,e.y)), frame=smoothstep(-aa,aa,min(e.x,e.y)+.00013)-pane;
-      float bars=smoothstep(.00005+aa*.5,.00002,min(abs(w.x),abs(w.y-.0001)))*smoothstep(.0002,.00006,px);
-      paint=mix(paint,vec3(.2,.17,.2),max(frame,bars*pane)*.8); paint=mix(paint,vec3(.2,.27,.36),pane*(1.-on)*(1.-bars));
-      // Shutters on some houses, a ledge on every floor, a dark foot, weather on the plaster.
-      float fold=smoothstep(-aa,aa,min(.00023-abs(abs(w.x)-.00079),.00071-abs(w.y)))*step(.4,own.y);
-      paint=mix(paint,mix(vec3(.2,.29,.32),vec3(.34,.25,.22),own.w),fold*.8);
-      paint*=(1.-.2*smoothstep(.00011+aa,.00003,abs(w.y+.00118))*(1.-pane))*(1.-.2*smoothstep(.0008,.0006,m.y))*(1.+.16*fbm(m*vec2(700.,340.)+own.xy*40.,4,.6).x*smoothstep(.0004,.0001,px));
-      glow=vec3(1.,.6,.24)*(1.15+.5*own.w)*pane*on*(1.-bars*.75)*(.8+.5*smoothstep(.0008,-.0006,w.y));
-    }
-  }
-  if(stall>.5){
-    // A market stall: a cloth roof in broad stripes, a counter with goods, light under the cloth.
-    vec3 cloth=own.y<.35?vec3(.6,.3,.25):own.y<.65?vec3(.62,.5,.3):vec3(.3,.44,.48);
-    if(roof) paint=mix(cloth,vec3(.66,.62,.56),step(.5,fract(m.x/.0009)));
-    else {
-      float shelf=smoothstep(px,-px,m.y-.00095); vec2 n=fbm(m*4200.+own.xy*50.,3,.6); paint=mix(vec3(.4,.32,.26),cloth*.6,shelf);
-      glow=end?vec3(0):vec3(1.,.6,.24)*(1.-shelf)*(.5+1.2*smoothstep(.0009,.0021,m.y))*(1.-.75*smoothstep(-.1,.25,n.x+.9-(m.y-.00095)/.0005));
-    }
-  }
-  if(size.x<.0003&&!pipe){ paint=vec3(.12,.12,.14); glow=vec3(0); }
-  vec3 col=lit(real,paint,N,d,P.z,P.xy);
-  // Drawn edges.
-  vec2 e2=min(m,size-m); float e=min(e2.x,e2.y); if(end) e=min(m.y,min(m.x-.5*m.y/size.y*size.x,size.x-m.x-.5*m.y/size.y*size.x)*.8);
-  float ink1=smoothstep(max(.00009,px*1.1),max(.00004,px*.35),e)*smoothstep(1.4,.25,d)*uStory;
-  col=mix(col,ink(mix(vec3(.12,.1,.13),hazy(d),haze(d*1.8))),ink1*.85);
-  o=vec4(col+glow*mix(.5,1.,uStory)*exp(-d*.25),1);
-}`;
-
-const TREE_VS = `${VIEW}
-layout(location=0) in vec4 tree; uniform vec2 uRes; uniform float uFlip,uGlowK; out vec2 k; out vec3 P; flat out vec2 own; ${PROJECT}
-void main(){ vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.; vec3 at=vec3(tree.xy,tree.z*1.25*uFlip), v=(at-uCam)*uView; P=at; k=c*1.25; own=vec2(tree.w,tree.z);
-  v.xy+=k*tree.z*vec2(1.,1.15); v.z+=tree.z*.6; gl_Position=own.x>uGlowK?vec4(2):project(v,vec2(0)); }`;
-const TREE_FS = `${NOISE}${VIEW}${LIT}
-in vec2 k; in vec3 P; flat in vec2 own; out vec4 o; uniform float uPx,uFlip;
-void main(){
-  float d=length(P-uCam), px=d*uPx/own.y; vec2 q=vec2(k.x,k.y*uFlip), n=fbm(q*1.9+own.x*90.,px>.12?2:5,.62); float r=length(q*vec2(1.,1.+.15*step(q.y,0.)))-n.x*mix(.75,.42,uStory); if(r>.92) discard;
-  vec3 R3=uView[0], U=uView[1], N=normalize(R3*(k.x+n.x*.9)+U*(k.y+n.y*.9)+uView[2]*sqrt(max(.05,1.-min(1.,r*r))));
-  float tuft=smoothstep(-.35,.4,n.y+.35*dot(N,uMoon)+.25*N.z);
-  vec3 paint=mix(vec3(.115,.185,.225),vec3(.21,.31,.33),tuft*(.55+.45*own.x)); vec3 col=lit(vec3(.034,.052,.026)*(.6+.8*tuft),paint,N,d,P.z,P.xy);
-  float rim=smoothstep(max(.07,px*1.2),0.,.92-r)*smoothstep(1.2,.2,d)*uStory; o=vec4(mix(col,ink(mix(vec3(.09,.12,.15),hazy(d),haze(d*1.8))),rim*.75),1);
-}`;
-
-/** People by the water, seen from behind: they look up at what they have just let go. */
-const CROWD_VS = `${VIEW}
-layout(location=0) in vec4 seat; uniform vec2 uRes; uniform float uFlip,uTime; out vec2 k; out vec3 P; flat out vec2 own; ${PROJECT}
-void main(){ vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1); own=seat.wz; k=vec2(c.x-.5,c.y*1.25);
-  float sway=.03*sin(uTime*1.2+seat.w*60.)*k.y; P=vec3(seat.xy+normalize(uView[0].xy)*(k.x+sway)*seat.z,k.y*seat.z); gl_Position=project((vec3(P.xy,P.z*uFlip)-uCam)*uView,vec2(0)); }`;
-const CROWD_FS = `${VIEW}${LIT}
-in vec2 k; in vec3 P; flat in vec2 own; out vec4 o; uniform float uPx;
-float limb(vec2 p,vec2 a,vec2 b,float r){ p-=a; b-=a; return length(p-b*clamp(dot(p,b)/dot(b,b),0.,1.))-r; }
-void main(){
-  float s=own.x, s1=fract(s*7.7), s2=fract(s*31.3), d=length(P-uCam), px=d*uPx/own.y; vec2 p=vec2(abs(k.x),k.y); bool up=s1>.6, skirt=s2>.5;
-  float head=length(vec2(k.x,(k.y-.925)*.86))-.062, body=limb(k,vec2(0,.52),vec2(0,.75),.1);
-  float legs=skirt?max(p.x-.1-(.5-k.y)*.12,max(k.y-.55,.1-k.y)):limb(p,vec2(.05,.04),vec2(.05,.5),.045);
-  float arm=up?limb(p,vec2(.12,.79),vec2(.09,1.08),.03):limb(p,vec2(.12,.77),vec2(.15,.47),.03);
-  float e=min(min(head,body),min(legs,arm)); if(e>px*.4) discard;
-  vec3 shirt=s2<.25?vec3(.55,.5,.45):s2<.5?vec3(.33,.4,.47):s2<.6?vec3(.58,.34,.2):s2<.8?vec3(.36,.4,.42):vec3(.5,.42,.46);
-  vec3 paint=head<px*.4?vec3(.15,.13,.15):up&&arm<0.&&k.y>.85?vec3(.55,.4,.33):legs<min(body,arm)?shirt*(skirt?.7:.42):shirt;
-  vec3 N=normalize(vec3(uView[0].xy*k.x*6.,.35)+vec3(uView[2].xy,0));
-  vec3 col=lit(paint*.2,paint,N,d,P.z,P.xy)+ink(paint)*vec3(1.,.55,.2)*(up?2.2:.7)*smoothstep(.35,1.,k.y);
-  o=vec4(mix(col,ink(mix(vec3(.1,.1,.13),hazy(d),haze(d*1.8))),smoothstep(-.012-px,0.,e)*.7*smoothstep(.12,.05,px)*uStory),1);
-}`;
-
-const BRIDGE_VS = `${VIEW}
-uniform vec2 uRes; uniform float uFlip; out vec3 P; ${PROJECT}
-void main(){ int i=gl_VertexID/6, j=gl_VertexID%6; vec2 c=vec2(j==1||j==3||j==4,j==2||j==4||j==5); float x=mix(-.017,.017,c.x)+.0023;
-  P=i<2?vec3(x,i==0?-.0026:.0026,c.y*.0062):vec3(x,mix(-.0026,.0026,c.y),.0046-.0016*pow((x-.0023)/.017,2.)); gl_Position=project((vec3(P.xy,P.z*uFlip)-uCam)*uView,vec2(0)); }`;
-const BRIDGE_FS = `${NOISE}${VIEW}${LIT}
-in vec3 P; out vec4 o; uniform float uPx;
-void main(){
-  float d=length(P-uCam), px=d*uPx*1e3, x=(P.x-.0023)*1e3, z=P.z*1e3, top=4.6-1.6*pow(x/17.,2.); bool side=abs(P.y)>.00255; float edge=1e3;
-  if(side){
-    float a=1.-length(vec2(x/3.5,z/3.7)), b=1.-length(vec2((abs(x)-7.1)/2.3,z/2.9)); float hole=max(a*3.5,b*2.4); if(hole>0.||z>top+1.) discard;
-    edge=min(-hole,min(top+1.-z,abs(top-z)+.05));
-  }
-  vec3 N=side?vec3(0,sign(P.y),0):vec3(0,0,1); float row=floor(z/.55); vec2 brick=vec2(fract(x/1.1+.5*mod(row,2.)),fract(z/.55)); vec2 n=fbm(vec2(x,z)*.8,4,.6);
-  vec3 paint=vec3(.36,.45,.53)*(1.+.35*n.x)*(side?1.-.16*step(.9,max(brick.x*.96,brick.y))*smoothstep(.25,.08,px):1.05);
-  vec3 col=lit(vec3(.14,.135,.13),paint,N,d,.009,P.xy); col=mix(col,ink(mix(vec3(.13,.13,.17),hazy(d),haze(d*1.3))),smoothstep(max(.14,px*1.1),0.,edge)*.8*uStory);
-  o=vec4(col,1);
-}`;
-
-const LANTERN_VS = `${VIEW}
-layout(location=0) in vec4 seat; layout(location=1) in vec2 own; uniform vec2 uRes; uniform float uFlip,uFocal,uTime,uNear; out vec2 k; flat out vec4 look; ${PROJECT}
-void main(){
-  vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.; float life=uTime-8.;
-  vec3 p=seat.xyz; p.z+=life*mix(.0016,.0031,own.x); float lift=smoothstep(.0005,.002,p.z); p.xy+=vec2(.0009,.0005)*life+.0011*vec2(sin(uTime*.5+own.y*40.),cos(uTime*.43+own.y*70.)); p.z*=uFlip;
-  vec3 v=(p-uCam)*uView; float d=max(-v.z,.001), size=seat.w, px=size*uFocal/d, soft=clamp(.009/d,0.,.55)+.8/max(px,.8);
-  float grow=1.+soft*1.5; k=c*grow; look=vec4(soft,own,1./(1.+soft*soft*4.)*smoothstep(uNear,uNear*3.,d)*min(1.,px/.8)*lift); size=max(size,.8*d/uFocal);
-  float tip=.09*sin(uTime*.9+own.y*50.); k.y*=1.; vec2 at=k*size*vec2(1.,1.25); v.xy+=vec2(at.x-at.y*tip,at.y+at.x*tip); gl_Position=v.z>-.0012||lift<=0.?vec4(2):project(v,vec2(0));
-}`;
-const LANTERN_FS = `uniform float uGlowK,uFlip; in vec2 k; flat in vec4 look; out vec4 o;
-void main(){
-  float y=k.y*uFlip, wide=mix(.62,.92,smoothstep(-1.,.35,y))*(1.-.35*smoothstep(.55,1.,y)*smoothstep(.55,1.,y)), s=max(look.x,.03);
-  float e=min(wide-abs(k.x),1.-abs(y)), a=smoothstep(-s,s,e)*uGlowK; if(a<.003) discard;
-  float heart=exp(-dot(vec2(k.x*1.5,(y+.72)*1.05),vec2(k.x*1.5,(y+.72)*1.05))); vec3 c=mix(vec3(1.,.33,.055)*.62,vec3(1.,.74,.32)*2.4,heart);
-  c*=1.-.2*smoothstep(.5,1.,abs(k.x)/wide)*(1.-min(1.,s*3.)); c*=mix(vec3(.95,.72,.5),vec3(1.12,1.1,1.05),look.y);
-  o=vec4(c*look.w*a,1.-a*mix(.92,.5,min(1.,s*2.)));
-}`;
-
-/** corner x y, level, u | face, v, part (0 wall, 1 roof, 2 gable, 3 chimney) */
-function houseMesh(): Float32Array {
+/** One house: four walls, two slopes, two ends. sx sy level(0 ground 1 eaves 2 ridge) face(0 end 1 side 2 slope 3 roof end). */
+const HOUSE = (() => {
   const out: number[] = [];
-  type V = [x: number, y: number, z: number, u: number, v: number];
-  const add = (face: number, part: number, ...v: V[]) => {
-    for (const i of v.length === 4 ? [0, 1, 2, 0, 2, 3] : [0, 1, 2]) {
-      const [x, y, z, u, h] = v[i]!;
-      out.push(x, y, z, u, face, h, part);
-    }
+  const quad = (face: number, a: number[], b: number[], c: number[], d: number[]) => {
+    for (const p of [a, b, c, a, c, d]) out.push(...p, face);
   };
   for (const s of [-1, 1]) {
-    add(0, 0, [-1, s, 0, 0, 0], [1, s, 0, 1, 0], [1, s, 1, 1, 1], [-1, s, 1, 0, 1]);
-    add(1, 0, [s, -1, 0, 0, 0], [s, 1, 0, 1, 0], [s, 1, 1, 1, 1], [s, -1, 1, 0, 1]);
-    add(2, 1, [-1, s, 1, 0, 0], [1, s, 1, 1, 0], [1, 0, 2, 1, 1], [-1, 0, 2, 0, 1]);
-    add(3, 2, [s, -1, 1, 0, 0], [s, 1, 1, 1, 0], [s, 0, 2, 0.5, 1]);
-    add(0, 3, [-1, s, 0, 0, 0], [1, s, 0, 1, 0], [1, s, 1, 1, 1], [-1, s, 1, 0, 1]);
-    add(1, 3, [s, -1, 0, 0, 0], [s, 1, 0, 1, 0], [s, 1, 1, 1, 1], [s, -1, 1, 0, 1]);
+    quad(0, [s, -1, 0], [s, 1, 0], [s, 1, 1], [s, -1, 1]);
+    quad(1, [-1, s, 0], [1, s, 0], [1, s, 1], [-1, s, 1]);
+    quad(2, [-1, s, 1], [1, s, 1], [1, s, 2], [-1, s, 2]);
+    for (const p of [
+      [s, -1, 1],
+      [s, 1, 1],
+      [s, 0, 2],
+    ])
+      out.push(...p, 3);
   }
-  add(0, 3, [-1, -1, 1, 0, 0], [1, -1, 1, 1, 0], [1, 1, 1, 1, 1], [-1, 1, 1, 0, 1]);
   return new Float32Array(out);
-}
+})();
 
-type View = Record<string, Uniform>;
-export interface Town {
-  solid(view: View): void;
-  lanterns(view: View): void;
-}
-
-export function* buildTown(
-  g: Gl,
-  city: City,
-  small: boolean,
-  wait: (p: Program) => Generator<void>,
-): Generator<void, Town> {
-  const { gl } = g;
-  const rnd = random(23);
-  const houses = [...city.houses];
-  const trees = [...city.trees];
-  const across = (px: number, far: number) => ((px - HORIZON.x) * far) / FOCAL / 1000;
-  const up = (py: number, far: number) => EYE_HEIGHT - ((py - HORIZON.y) * far) / FOCAL / 1000;
-  for (const [x, far, w, d, ridge, eaves, turned, hip] of PAINTED) {
-    const wide = (w * far) / FOCAL / 2000;
-    const z = up(eaves, far - d / 2);
-    houses.push(
-      across(x, far),
-      far / 1000 - EYE_BACK,
-      turned ? d / 2000 : wide,
-      turned ? wide : d / 2000,
-      turned ? Math.PI / 2 : 0,
-      z,
-      up(ridge, far) - z,
-      hip,
-      0.13 + rnd() * 0.5,
-    );
-  }
-  for (const [x, far, r] of PAINTED_TREES)
-    trees.push(across(x, far), far / 1000 - EYE_BACK, r / 1000, rnd());
-
-  const mesh = houseMesh();
-  const houseVao = g.buffer(mesh, [4, 3]);
-  g.attach(new Float32Array(houses), [4, 4, 1], 1, 2);
-  yield;
-  const treeVao = g.buffer(new Float32Array(trees), [4], 1);
-  const count = small ? 2000 : 8000;
-  // Where people meet to let them go: every spot sends up its own stream.
-  const spots = Array.from(
-    { length: 16 },
-    () => [(rnd() * 2 - 1) * 1.5, -0.5 + 3 * rnd()] as const,
-  );
-  const lanterns: number[] = [];
-  for (let i = 0; i < count; i++) {
-    if (i % 5 > 1) {
-      const [sx, sy] = spots[i % 16]!;
-      const z = 0.55 * rnd() ** 1.4;
-      const wide = 0.025 + z * 0.3;
-      lanterns.push(
-        sx + gauss(rnd) * wide + z * 0.35,
-        sy + gauss(rnd) * wide,
-        z,
-        0.00062 * (0.85 + 0.3 * rnd()),
-        rnd(),
-        rnd(),
-      );
-      continue;
+const HOUSE_VS = `${NOISE}${BASE}
+layout(location=0) in vec4 v; layout(location=1) in vec4 at; layout(location=2) in vec4 size; layout(location=3) in float kind;
+out vec3 P; out vec3 on; flat out vec3 N,luck; flat out vec4 what;
+void main(){
+  float k=floor(kind), chance=fract(kind), rise=size.w, turn=at.w; vec2 half_=size.xy*.5, seat=at.xy, way=vec2(cos(turn),sin(turn));
+  if(k>5.5){ seat+=way*rise*uTime; rise=.0005; }
+  bool hip=k>5.5||(k<.5&&chance<.62); float in_=hip?min(half_.y*.92,half_.x*.8):0., over=rise>0.&&k<3.5?.0006:0.;
+  vec3 p=vec3(v.xy*(half_+(v.w>1.5?over:0.)),v.z<.5?0.:size.z-(v.w>1.5?over*rise/half_.y:0.));
+  if(v.z>1.5) p=vec3(v.x*(half_.x-in_+(hip?0.:over)),0,size.z+rise);
+  N=v.w<.5?vec3(v.x,0,0):v.w<1.5?vec3(0,v.y,0):v.w<2.5?normalize(vec3(0,v.y*rise,half_.y)):hip?normalize(vec3(v.x*rise,0,in_)):vec3(v.x,0,0);
+  on=v.w<.5?vec3(p.y,p.z,half_.y):v.w<1.5?vec3(p.x,p.z,half_.x):rise>0.?vec3(v.w<2.5?p.x:p.y,size.z+rise-p.z,half_.x):vec3(p.xy,half_.x);
+  what=vec4(k,v.w,p.z,k>5.5?1.:v.w<1.5||rise>0.?size.z:-half_.y); luck=dice(ivec2(at.xy*2e5),31);
+  // Neighbours built in the same years have the same roofs.
+  if(k<1.5&&luck.z>.4) luck.x=clamp(.5+.75*noise(at.xy/.28+7.).x+.25*luck.y-.12,0.,.99);
+  // Wide halls carry sheet metal, never tiles.
+  if(k<1.5&&max(size.x,size.y)>.028) luck.x=.43+.56*luck.x;
+  mat2 r=mat2(way,-way.y,way.x); N.xy=r*N.xy; P=vec3(seat+r*p.xy,at.z+p.z+ground(seat)-(v.z<.5&&k<3.5?.0004:0.)); gl_Position=place(P);
+}`;
+const HOUSE_FS = `${LOOK}
+in vec3 P,on; flat in vec3 N,luck; flat in vec4 what; out vec4 o; uniform float uOpen;
+vec3 pick(float r){ return r<.27?vec3(.4,.15,.075):r<.42?vec3(.23,.115,.07):r<.68?vec3(.24,.225,.205):r<.76?vec3(.36,.35,.33):r<.83?vec3(.17,.24,.33):r<.89?vec3(.15,.25,.19):vec3(.13,.12,.11); }
+void main(){
+  if(uFlat) return;
+  float foot=distance(P,uCam)*uPx, up=what.z, night=uLamp>0.?1.:0.; vec3 a, own=vec3(0), D=normalize(P-uCam), n=N;
+  bool wall=abs(N.z)<.2;
+  if(what.x>5.5){
+    a=luck.x<.4?vec3(.55):luck.x<.62?vec3(.05):luck.x<.78?vec3(.22,.23,.25):luck.x<.88?vec3(.4,.03,.02):vec3(.03,.08,.22);
+    if(what.y>1.5&&N.z<.97) a=vec3(.02);
+  } else if(what.x>3.5){ a=vec3(.36,.34,.3)*(1.+.2*noise(P.xy/.01+P.z/.002).x); }
+  else if(!wall){
+    a=what.x>2.5?mix(vec3(.42,.12,.03),vec3(.36,.16,.05),luck.y):what.w<0.?mix(vec3(.19,.18,.165),vec3(.36,.35,.32),luck.y*luck.y):pick(luck.x)*(.8+.7*luck.y);
+    vec2 s=on.xy; float d=noise(P.xy/.0075).x+.6*noise(P.xy/.0021).y; a*=1.+.35*d;
+    if(what.w<0.){
+      vec2 e=vec2(on.z-abs(s.x),-what.w-abs(s.y)); float rim=min(e.x,e.y); a=mix(a*1.45,a,smoothstep(.0002,.0004,rim));
+      vec2 c=s/.0042+luck.xy*9., i=floor(c); c=fract(c)-.5; vec3 r=dice(ivec2(i)+ivec2(luck*999.),33);
+      if(r.x<.22&&rim>.001&&max(abs(c.x),abs(c.y)*(1.+r.y))<.28) a=mix(vec3(.5),vec3(.12,.15,.2),step(.6,r.z))*(.7+.5*r.y);
+    } else {
+      a*=1.-.3*smoothstep(.0006,.0002,foot)*smoothstep(.25,.0,abs(fract(s.y/.00042)-.5)); a*=mix(.72,1.,smoothstep(.0,.0004,s.y));
+      if(what.x>2.5){ float e=on.z+.0006-abs(s.x); vec3 gold=vec3(.62,.36,.08); a=mix(gold,mix(vec3(.05,.14,.06),a,smoothstep(.0013,.0015,min(e,s.y*2.))),smoothstep(.0004,.0006,min(e,s.y*2.))); }
     }
-    if (i % 5 === 1 && i % 2) {
-      // Still in the hands of the people on the banks, let go one after the other.
-      const y = -0.44 + 0.62 * rnd();
-      const x = riverAt(y) + (rnd() < 0.6 ? -1 : 1) * (0.012 + 0.024 * rnd());
-      lanterns.push(x, y, -0.014 + 0.02 * rnd(), 0.00062 * (0.85 + 0.3 * rnd()), rnd(), rnd());
-      continue;
+  } else {
+    vec3 paint=luck.z<.34?vec3(.6,.58,.54):luck.z<.55?vec3(.56,.49,.36):luck.z<.7?vec3(.37,.36,.34):luck.z<.82?vec3(.45,.35,.25):luck.z<.9?vec3(.36,.46,.42):vec3(.55,.37,.3);
+    a=paint*(.8+.25*noise(vec2(on.x/.004,on.y/.012)+luck.xy*50.).x)*mix(.7,1.,smoothstep(0.,.0012,on.y));
+    float room=what.x>1.5?.0036:.0031, flats=what.x>1.5?.0032:.0032; vec2 w=vec2(on.x/room+luck.x,on.y/flats), id=floor(w), f=w-id;
+    vec3 r=dice(ivec2(id)+ivec2(luck.xy*4096.)+ivec2(N.xy*77.),35); bool shop=what.x>.5&&what.x<1.5&&id.y<.5, gable=what.y>2.5;
+    float edge=step(abs(on.x),on.z-.0007), pane=edge*(shop?step(.05,f.x)*step(f.x,.95)*step(.04,f.y)*step(f.y,.8):step(.24,f.x)*step(f.x,.76)*step(.3,f.y)*step(f.y,.76));
+    if(on.y>abs(what.w)-.0005||gable||what.x>2.5) pane=0.;
+    float much=shop?.68:.24, soft=smoothstep(.0012,.005,foot); pane=mix(pane,much*edge,soft);
+    float lit=step(r.x,shop?.42*uOpen:what.x>1.5?.34*uOpen:.27*uOpen); lit=mix(lit,.3*uOpen,smoothstep(.003,.01,foot));
+    vec3 glass=vec3(.02)+skyFrom(reflect(D,N))*.3*(.06+.94*pow(1.-abs(dot(D,N)),5.));
+    vec3 lamp=r.y<.55?vec3(1.,.6,.27):r.y<.85?vec3(.9,.9,.8):vec3(.65,.85,1.); if(shop) lamp=mix(vec3(1.,.8,.55),vec3(.8,.95,1.),step(.6,r.y));
+    float mess=.55+.6*noise(on.xy/.0009+r.xy*40.).x+.3*f.y; own=pane*lit*lamp*mess*(shop?1.15:.5+.6*r.z)*uLamp*.55;
+    a=mix(a,shop?mix(vec3(.3,.31,.32),vec3(.07),step(r.z,.4)):vec3(.03),pane*(1.-lit*.5)); own+=glass*pane*(1.-lit)*(shop?.2:1.);
+    if(what.x<2.5&&foot<.002){ float sill=smoothstep(.06,.02,abs(f.y-.97)); a*=1.+.25*sill; }
+    // Signs over the shops.
+    if(shop&&night>.5&&f.y>.83&&edge>.5&&r.z<.5) own+=(r.x<.4?vec3(1.,.16,.08):r.x<.6?vec3(.1,.45,1.):r.x<.8?vec3(.2,1.,.4):vec3(1.,.7,.3))*uLamp*.8*(.4+.6*step(.35,fract(on.x/.0006+r.y)));
+    if(what.x>2.5){
+      float door=smoothstep(.0011,.0008,abs(mod(on.x+.0018,.0036)-.0018))*step(on.y,abs(what.w)*.72); a=mix(vec3(.66,.62,.54),vec3(.45,.2,.06),door);
+      if(gable) a=mix(vec3(.62,.36,.08),vec3(.3,.04,.02),step(.1,noise(on.xy/.0011+luck.xy*9.).x));
     }
-    // By the river most of them stand over the far bank; a few pass close by the eye.
-    const close = i % 40 === 0;
-    const far = close ? 0.012 + 0.05 * rnd() : 0.06 + 1.5 * rnd() ** 1.3;
-    const x = (close ? 0.7 : 0.85) * far * (rnd() * 2 - 1) + gauss(rnd) * 0.004;
-    lanterns.push(
-      x,
-      far - EYE_BACK,
-      close ? 0.002 + far * 0.7 * rnd() : 0.004 + (0.06 + far * 0.5) * rnd() ** 1.25,
-      0.00062 * (0.85 + 0.3 * rnd()),
-      rnd(),
-      rnd(),
-    );
   }
-  const crowd: number[] = [];
-  for (let i = 0; i < 110; i++) {
-    const meadow = i % 5 === 0;
-    const y = meadow ? -0.4 + 0.045 * rnd() : -0.41 + 0.7 * rnd();
-    const side = meadow || rnd() < 0.45 ? 1 : -1;
-    const edge = bank(y) + (meadow ? 0.014 + 0.034 * rnd() : 0.0012);
-    for (let j = 2 + 8 * rnd(); j > 0; j--)
-      crowd.push(
-        riverAt(y) + side * (edge + 0.0028 * rnd()),
-        y + 0.0022 * gauss(rnd),
-        (rnd() < 0.2 ? 0.0012 : 0.00165) + 0.00015 * rnd(),
-        rnd(),
-      );
-  }
-  const crowdVao = g.buffer(new Float32Array(crowd), [4], 1);
-  const lanternVao = g.buffer(new Float32Array(lanterns), [4, 2], 1);
-  yield;
+  vec3 c=shade(P,up,n,a)+own;
+  // Temples stand in floodlight.
+  if(what.x>2.5&&what.x<3.5) c+=a*uLamp*vec3(1.,.66,.3)*(wall?1.1*exp(-up/.013)+.25:.22*exp(-up/.02));
+  if(what.x>5.5) c+=skyFrom(reflect(D,N))*.05;
+  o=vec4(c,1);
+}`;
 
-  const house = g.program(HOUSE_VS, HOUSE_FS);
-  const tree = g.program(TREE_VS, TREE_FS);
-  const bridge = g.program(BRIDGE_VS, BRIDGE_FS);
-  const lantern = g.program(LANTERN_VS, LANTERN_FS);
-  const people = g.program(CROWD_VS, CROWD_FS);
-  for (const p of [house, tree, bridge, lantern, people]) yield* wait(p);
-
-  return {
-    solid(view) {
-      const u = { ...view, ...city.maps };
-      gl.disable(gl.BLEND);
-      house.use(u);
-      gl.bindVertexArray(houseVao);
-      gl.drawArraysInstanced(gl.TRIANGLES, 0, mesh.length / 7, houses.length / 9);
-      bridge.use(u);
-      g.bare();
-      gl.drawArrays(gl.TRIANGLES, 0, 18);
-      tree.use(u);
-      gl.bindVertexArray(treeVao);
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, trees.length / 4);
-      people.use(u);
-      gl.bindVertexArray(crowdVao);
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, crowd.length / 4);
-    },
-    lanterns(view) {
-      gl.enable(gl.BLEND);
-      gl.blendFuncSeparate(gl.ONE, gl.SRC_ALPHA, gl.ZERO, gl.ONE);
-      lantern.use({ ...view, uGlowK: view.uGlowK! });
-      gl.bindVertexArray(lanternVao);
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
-      gl.disable(gl.BLEND);
-    },
+/** Round crowns for the distance: a ball of 80 triangles with a rough skin. */
+const BALL = (() => {
+  const f = (1 + Math.sqrt(5)) / 2;
+  // prettier-ignore
+  const v: Vec3[] = [
+    [-1, f, 0], [1, f, 0], [-1, -f, 0], [1, -f, 0], [0, -1, f], [0, 1, f],
+    [0, -1, -f], [0, 1, -f], [f, 0, -1], [f, 0, 1], [-f, 0, -1], [-f, 0, 1],
+  ];
+  // prettier-ignore
+  const faces = [
+    [0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8],
+    [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1],
+  ];
+  const norm = (p: Vec3): Vec3 => {
+    const l = Math.hypot(...p);
+    return [p[0] / l, p[1] / l, p[2] / l];
   };
+  return new Float32Array(faces.flatMap((t) => t.flatMap((i) => norm(v[i]!))));
+})();
+
+const TREE_VS = `${NOISE}${BASE}
+layout(location=0) in vec3 v; layout(location=1) in vec4 at; layout(location=2) in float chance; out vec3 P,N; flat out float luck; out float up;
+void main(){
+  vec3 r=dice(ivec2(int(dot(v,vec3(91.,57.,23.))*99.),int(chance*1e6)),43); vec3 p=v*(.78+.4*r.x); float tall=min(at.z*.95,at.w*.44);
+  vec3 q=vec3(p.xy*at.z,at.w-tall+p.z*tall); luck=chance; up=q.z; N=normalize(v+vec3(0,0,.35)); P=vec3(at.xy+q.xy,q.z+ground(at.xy)); gl_Position=place(P);
+}`;
+/** Near trees: cards with a ragged edge around the crown, lit as if they were a ball. */
+const LEAF_VS = `${NOISE}${BASE}${CORNER}
+layout(location=0) in vec4 at; layout(location=1) in float chance; out vec3 P,N; flat out float luck; out float up; out vec2 k; flat out vec3 r;
+void main(){
+  int card=gl_VertexID/6; vec2 c=corner(gl_VertexID); r=dice(ivec2(card,int(chance*1e6)),41); vec3 s=dice(ivec2(card,int(chance*1e6)),42);
+  float tall=min(at.z*.95,at.w*.44), z=mix(-.45,1.,r.x), a=6.28318*r.y; luck=chance; k=c;
+  vec3 d=vec3(sqrt(max(1.-z*z,0.))*vec2(cos(a),sin(a)),z), n=normalize(d+(s-.5)*1.3), u=normalize(cross(n,s-vec3(.5,.5,-.4))), w=cross(n,u);
+  vec3 p=d*(.45+.42*sqrt(r.z))*(1.+.18*sin(a*3.+chance*40.))+(u*c.x+w*c.y)*(.3+.16*s.x), q=vec3(p.xy*at.z,at.w-tall+p.z*tall); N=normalize(d+.3*n);
+  if(card<2){ float w2=.018+.012*s.x, a2=float(card)*1.57; q=vec3(vec2(cos(a2),sin(a2))*c.x*w2*at.w*.7,(c.y*.5+.5)*(at.w-tall)); N=vec3(vec2(-sin(a2),cos(a2)),0); luck=-1.; }
+  up=q.z; P=vec3(at.xy+q.xy,q.z+ground(at.xy)); gl_Position=place(P);
+}`;
+const TREE_FS = `${LOOK}
+in vec3 P,N; flat in float luck; in float up; out vec4 o; LEAFIN
+vec2 leaves(float s){ vec3 w=N*N, q=P/s; return w.z*noise(q.xy)+w.x*noise(q.yz+7.)+w.y*noise(q.xz+13.); }
+void main(){
+  float dark=1.;
+  LEAF
+  if(uFlat) return;
+  float foot=distance(P,uCam)*uPx; vec3 a=mix(vec3(.028,.05,.014),vec3(.085,.105,.028),fract(luck*7.3)); if(fract(luck*31.7)<.025) a=vec3(.13,.11,.035);
+  vec2 e=leaves(.0017)*smoothstep(.003,.0008,foot)+.8*leaves(.0006)*smoothstep(.0006,.0002,foot); a*=1.+.7*e.x; if(luck<0.) a=vec3(.09,.07,.05);
+  vec3 n=normalize(N+vec3(e,0)*.5), c=shade(P,up,n,a*dark);
+  if(uKey.z>0.){ float back=max(-dot(n,uKey),0.); c+=a*dark*back*.25*(uNight>.5?vec3(0):sunAt(P.z+.02,uKey.z)); }
+  o=vec4(c,1);
+}`;
+
+/** Bell-shaped pagoda: radius over height, turned; the lower steps are square. */
+// prettier-ignore
+const CHEDI: readonly (readonly [number, number])[] = [
+  [0.44, 0], [0.44, 0.07], [0.39, 0.07], [0.39, 0.14], [0.34, 0.14], [0.34, 0.21], [0.29, 0.21], [0.29, 0.25], [0.25, 0.27], [0.245, 0.31],
+  [0.215, 0.32], [0.2, 0.38], [0.17, 0.46], [0.12, 0.53], [0.085, 0.56], [0.1, 0.565], [0.1, 0.6], [0.06, 0.61], [0.062, 0.65], [0.04, 0.74], [0.02, 0.86], [0.006, 1],
+];
+const CHEDI_MESH = (() => {
+  const out: number[] = [];
+  const point = (i: number, a: number) => {
+    const [r, z] = CHEDI[i]!;
+    const angle = (a / 24) * 2 * Math.PI;
+    const square =
+      z < 0.26 ? 1 / Math.max(Math.abs(Math.cos(angle)), Math.abs(Math.sin(angle))) : 1;
+    return [Math.cos(angle) * r * square * 0.9, Math.sin(angle) * r * square * 0.9, z];
+  };
+  for (let i = 0; i + 1 < CHEDI.length; i++)
+    for (let a = 0; a < 24; a++) {
+      const [p, q, s, t] = [point(i, a), point(i, a + 1), point(i + 1, a + 1), point(i + 1, a)];
+      out.push(...p, ...q, ...s, ...p, ...s, ...t);
+    }
+  return new Float32Array(out);
+})();
+const CHEDI_VS = `${BASE}
+layout(location=0) in vec3 v; layout(location=1) in vec4 at; layout(location=2) in float turn; out vec3 P; out float up; flat out float gold;
+void main(){ vec3 p=v*at.z; p.xy=mat2(cos(turn),sin(turn),-sin(turn),cos(turn))*p.xy; up=p.z; gold=at.w; P=vec3(at.xy+p.xy,p.z+ground(at.xy)); gl_Position=place(P); }`;
+const CHEDI_FS = `${LOOK}
+in vec3 P; in float up; flat in float gold; out vec4 o;
+void main(){
+  if(uFlat) return; vec3 n=normalize(cross(dFdx(P),dFdy(P))), D=normalize(P-uCam); if(dot(n,D)>0.) n=-n;
+  vec3 a=mix(vec3(.27,.17,.11)*(1.+.5*noise(P.xy/.002+P.z/.0015).x),vec3(.72,.42,.09),gold); vec3 c=shade(P,up,n,a);
+  c+=a*uLamp*vec3(1.,.72,.36)*(1.7*exp(-up/.03)+.45)*(.55+.45*max(dot(n,-D),0.)); c+=gold*vec3(1.,.7,.3)*skyFrom(reflect(D,n))*.5; o=vec4(c,1);
+}`;
+
+/** Lamps as spots which keep their energy, however far away they are. */
+const LAMP_VS = `${BASE}${CORNER}
+layout(location=0) in vec4 at; layout(location=1) in vec3 tint0; uniform vec2 uRes; uniform float uFocal,uGain; out vec2 k; flat out vec3 tint;
+void main(){
+  vec2 c=corner(gl_VertexID); vec3 P=at.xyz; P.z+=ground(at.xy); vec4 g=place(P); float px=uFocal/distance(P,uCam), s=.52, e=at.w*uGain*px*px; e*=exp(-distance(P,uCam)*.16*smoothstep(4.,.6,uH)); s*=pow(max(e/9.,1.),.17); e=min(e,s*s*500.);
+  k=c*3.5; tint=tint0*e/(6.283*s*s); g.xy+=c*s*7./uRes*g.w; gl_Position=g.w<uNear?vec4(2):g;
+}`;
+const CAR_VS = `${BASE}${CORNER}
+layout(location=0) in vec3 at; layout(location=1) in vec3 go; uniform vec2 uRes; uniform float uFocal,uGain; out vec2 k; flat out vec3 tint;
+void main(){
+  vec2 c=corner(gl_VertexID), way=normalize(go.xy+1e-9); bool tail=gl_VertexID>5; vec3 P=vec3(at.xy+go.xy*uTime,at.z+.0008); P.xy+=way*(tail?-.0023:.0023); P.z+=ground(P.xy);
+  vec3 D=uCam-P; float d=length(D), f=dot(way,D.xy)/d; if(tail) f=-f; f=smoothstep(-.35,1.,f); f=f*f*(tail?.35:3.)+(tail?.12:.3);
+  vec4 g=place(P); float px=uFocal/d, s=.52, e=f*uGain*px*px*exp(-d*.16*smoothstep(4.,.6,uH)); s*=pow(max(e/9.,1.),.17); e=min(e,s*s*500.);
+  k=c*3.5; tint=(tail?vec3(1.,.05,.02):mix(vec3(1.,.82,.6),vec3(.8,.92,1.),step(.4,go.z)))*e/(6.283*s*s); g.xy+=c*s*7./uRes*g.w; gl_Position=g.w<uNear?vec4(2):g;
+}`;
+
+/** Paper lanterns 1.2 m high, open below, a flame inside. */
+const [RINGS, SIDES] = [12, 24];
+const LANTERN_VS = `${BASE}${CORNER}
+layout(location=0) in vec4 at; layout(location=1) in vec4 look; out vec3 P,N; out vec2 on; flat out vec4 mood;
+float girth(float h){ return mix(.29,.47,smoothstep(0.,.62,h))*sqrt(max(1.-pow(max(h-.72,0.)/.28,2.6),0.)); }
+void main(){
+  int i=gl_VertexID/6; vec2 c=corner(gl_VertexID)*.5+.5; float h=(float(i/${String(SIDES)})+c.y)/${RINGS.toFixed(1)}, a=(float(i%${String(SIDES)})+c.x)*${((2 * Math.PI) / SIDES).toFixed(5)};
+  float r=girth(h), e=.01, s=(girth(min(h+e,1.))-girth(max(h-e,0.)))/(2.*e*1.2); vec2 d=vec2(cos(a),sin(a)); r*=1.+.035*cos(a*8.)*(1.-h)*h*4.;
+  vec3 p=vec3(d*r,h*1.2)*1e-3*at.w; N=normalize(vec3(d,-s)); vec2 lean=look.xy*(.24+.04*sin(uTime*1.7+look.z*40.)); p.xy+=lean*p.z; N=normalize(N-vec3(0,0,dot(lean,N.xy)));
+  on=vec2(a,h); mood=look; P=at.xyz+p; P.z+=GO; P.xy+=DRIFT; gl_Position=place(P);
+}`;
+const LANTERN_FS = `${LOOK}
+in vec3 P,N; in vec2 on; flat in vec4 mood; out vec4 o; uniform float uGlow,uThin;
+void main(){
+  // By day light comes through the thin paper: every picture of a frame leaves out other points of it.
+  if(dice(ivec2(gl_FragCoord.xy),int(uJit*4096.)).x<uThin) discard;
+  vec3 D=normalize(P-uCam); float inside=smoothstep(.1,.45,dot(N,D)), h=on.y, face=abs(dot(N,D)); vec2 w=noise(vec2(on.x*3.+mood.z*50.,h*7.))+.5*noise(vec2(on.x*9.,h*19.+mood.z*30.));
+  float seam=smoothstep(.09,.0,abs(fract(on.x*${(8 / (2 * Math.PI)).toFixed(5)}+.5)-.5)), rim=smoothstep(.035,.02,h);
+  float flame=exp(-h*3.1)*2.6+.42+.25*exp(-pow((h-.6)/.3,2.)); flame*=(.72+.28*face)*(1.+.22*w.x)*(1.-.3*seam)*(.93+.07*sin(mood.z*200.+on.y))*mood.w;
+  vec3 c=mix(vec3(1.,.19,.032),vec3(1.,.46,.13),clamp(exp(-h*2.6)*1.15+.1*w.y,0.,1.))*flame; c=mix(c,vec3(1.,.5,.17)*(2.2+2.*exp(-h*4.))*mood.w,inside); c=mix(c,vec3(.16,.05,.015),rim*.8);
+  // By daylight the paper itself is seen: cream, and brighter where light comes through.
+  c=c*uGlow+shade(P,1.,N,vec3(.8,.56,.34))+.5*shade(P,1.,-N,vec3(.8,.46,.2)); o=vec4(c,1);
+}`;
+const GLOW_VS = `${BASE}${CORNER}
+layout(location=0) in vec4 at; layout(location=1) in vec4 look; uniform vec2 uRes; uniform float uFocal,uGlow; out vec2 k; flat out vec3 tint;
+void main(){
+  vec2 c=corner(gl_VertexID); bool halo=gl_VertexID>5; vec3 P=at.xyz+vec3(DRIFT,GO+(halo?.0006:.0002)*at.w); vec4 g=place(P); float d=distance(P,uCam), px=uFocal/d;
+  // The paper body itself is drawn near by; far away this spot stands for all of its light.
+  float body=1.1e-6*at.w*at.w*px*px*uGlow*look.w, s=.52, e; vec3 t=vec3(1.,.27,.06);
+  if(halo){ s=max(2.6e-3*at.w*px,1.2); e=body*.35; } else { float near=smoothstep(.5,.25,d); e=mix(body,body*.1,near); s=mix(.52,max(1.1e-4*px,.52),near); if(near>0.) t=mix(t,vec3(1.,.6,.25),near); }
+  k=c*3.5; tint=t*e/(6.283*s*s); g.xy+=c*s*7./uRes*g.w; gl_Position=g.w<uNear?vec4(2):g;
+}`;
+const FLY = (s: string) =>
+  s
+    .replaceAll("DRIFT", "vec2(-.0009,-.0005)*(uTime-8.)")
+    .replaceAll("GO", "(.0014+.0006*look.z)*(uTime-8.)");
+
+export function createTown(
+  g: Gl,
+  noise: Texture,
+  plan: Plan,
+  { pos: last, view, tan }: Camera,
+  day: boolean,
+) {
+  const { gl } = g;
+  const house = g.program(HOUSE_VS, HOUSE_FS);
+  const tree = g.program(
+    TREE_VS,
+    TREE_FS.replace("LEAFIN", "").replace("LEAF", "dark=.45+.55*smoothstep(-.6,.5,N.z);"),
+  );
+  const leaf = g.program(
+    LEAF_VS,
+    TREE_FS.replace("LEAFIN", "in vec2 k; flat in vec3 r;").replace(
+      "LEAF",
+      `if(luck>=0.){ vec2 w=noise(k*2.3+r.xy*60.)+.6*noise(k*6.1+r.yz*60.); if(length(k)+.55*w.x+.25*w.y>.74) discard; dark=.35+.65*smoothstep(.0,1.,r.z*.6+.4*r.x)*(1.+.3*w.y); }`,
+    ),
+  );
+  const chedi = g.program(CHEDI_VS, CHEDI_FS);
+  const lamp = g.program(LAMP_VS, SPOT_FS);
+  const car = g.program(CAR_VS, SPOT_FS);
+  const lantern = g.program(FLY(LANTERN_VS), LANTERN_FS);
+  const glow = g.program(FLY(GLOW_VS), SPOT_FS);
+
+  // Cars are small houses that drive: the place of the roof height holds their speed.
+  const cars: number[] = [];
+  for (let i = 0; i < plan.cars.length; i += 6) {
+    const [x, y, z, vx, vy, chance] = plan.cars.subarray(i, i + 6) as unknown as [
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+    ];
+    cars.push(
+      x,
+      y,
+      z + 0.0003,
+      Math.atan2(vy, vx),
+      0.0044,
+      0.0018,
+      0.001,
+      Math.hypot(vx, vy),
+      6 + chance,
+    );
+  }
+  const build = (rows: Float32Array) => {
+    const vao = g.buffer(HOUSE, [4]);
+    g.attach(rows, [4, 4, 1], 1, 1);
+    return { vao, count: rows.length / 9 };
+  };
+  const houses = build(plan.houses);
+  const traffic = build(new Float32Array(cars));
+
+  const rows = (list: Float32Array, size: number) =>
+    Array.from({ length: list.length / size }, (_, i) => list.subarray(i * size, i * size + size));
+  const near = rows(plan.trees, 5).filter(
+    (t) => Math.hypot(t[0]! - last[0], t[1]! - last[1]) < 1.1,
+  );
+  const ball = (list: Float32Array) => {
+    const vao = g.buffer(BALL, [3]);
+    g.attach(list, [4, 1], 1, 1);
+    return { vao, count: list.length / 5 };
+  };
+  const [allTrees, farTrees] = [
+    ball(plan.trees),
+    ball(
+      new Float32Array(
+        rows(plan.trees, 5)
+          .filter((t) => !near.includes(t))
+          .flatMap((t) => [...t]),
+      ),
+    ),
+  ];
+  const leaves = g.buffer(new Float32Array(near.flatMap((t) => [...t])), [4, 1], 1);
+
+  const chedis = g.buffer(CHEDI_MESH, [3]);
+  g.attach(plan.chedis, [4, 1], 1, 1);
+  const lamps = g.buffer(plan.lamps, [4, 3], 1);
+  const lights = g.buffer(plan.cars, [3, 3], 1);
+
+  // Lanterns rise from both banks near the bridge and all along the river; the wind takes them to the south-west.
+  const rnd = random(77);
+  const flock: number[][] = [];
+  const START = [0.12, 0.05, -0.1, -0.22, -0.42, -0.6, 0.35, 0.62];
+  for (let i = 0; i < 7600; i++) {
+    const main = rnd() < 0.6;
+    const y0 = main
+      ? START[Math.floor(rnd() ** 1.4 * START.length)]! + gauss(rnd) * 0.03
+      : -2.6 + rnd() * 5.6;
+    const [x, half] = [riverAt(y0), bank(y0)];
+    const side = rnd() < 0.62 ? -1 : 1;
+    const z = 0.004 + (main ? 0.62 : 0.5) * rnd() ** 1.55;
+    const wide = 0.008 + z * 0.24;
+    flock.push([
+      x + side * (half + 0.012) - z * 0.38 + gauss(rnd) * wide,
+      y0 - z * 0.2 + gauss(rnd) * wide,
+      z,
+      0.72 + 0.55 * rnd(),
+      rnd() - 0.5,
+      rnd() - 0.5,
+      rnd(),
+      0.7 + 0.5 * rnd(),
+    ]);
+  }
+  // Some near the eye, spread over the last picture: they give it its depth.
+  for (let i = 0; i < 130; i++) {
+    const d = 0.022 + 0.17 * rnd() ** 1.3;
+    const [u, v] = [(rnd() * 2 - 1) * tan * 1.9 * d, (rnd() * 1.9 - 1.05) * tan * d];
+    const at = [0, 1, 2].map((k) => last[k]! + view[k]! * u + view[k + 3]! * v - view[k + 6]! * d);
+    if (at[2]! > 0.006)
+      flock.push([...at, 0.72 + 0.55 * rnd(), rnd() - 0.5, rnd() - 0.5, rnd(), 0.7 + 0.5 * rnd()]);
+  }
+  const away = (l: number[]) => Math.hypot(l[0]! - last[0], l[1]! - last[1], l[2]! - last[2]);
+  // Hardly anybody lets one rise at noon.
+  const flying = flock
+    .filter((l) => away(l) > 0.012 && (!day || l[6]! < 0.09))
+    .sort((a, b) => away(a) - away(b));
+  const paper = g.buffer(new Float32Array(flying.flat()), [4, 4], 1);
+
+  const many = (vertices: number, count: number) => {
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, vertices, count);
+  };
+
+  /** Everything solid. `low`: into a light map or a mirror. */
+  function solid(u: Record<string, Uniform>, h: number) {
+    house(u);
+    gl.bindVertexArray(houses.vao);
+    many(HOUSE.length / 4, houses.count);
+    gl.bindVertexArray(traffic.vao);
+    many(HOUSE.length / 4, traffic.count);
+    tree(u);
+    const close = h < 1.6;
+    const t = close ? farTrees : allTrees;
+    gl.bindVertexArray(t.vao);
+    many(BALL.length / 3, t.count);
+    if (close) {
+      leaf(u);
+      gl.bindVertexArray(leaves);
+      many(6 * 90, near.length);
+    }
+    chedi(u);
+    gl.bindVertexArray(chedis);
+    many(CHEDI_MESH.length / 3, plan.chedis.length / 5);
+  }
+
+  /** Lanterns and all points of light; they add up. `glowing`: strength of the lanterns, `fires`: of the lamps. */
+  function shine(u: Record<string, Uniform>, h: number, glowing: number, fires: number) {
+    const w = { ...u, uGlow: glowing, uRnd: noise, uThin: day ? 0.42 : 0 };
+    if (h < 1.6) {
+      lantern(w);
+      gl.bindVertexArray(paper);
+      many(6 * RINGS * SIDES, Math.min(900, flying.length));
+    }
+    gl.depthMask(false);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    if (fires > 0) {
+      lamp({ ...w, uGain: 3e-4 * fires });
+      gl.bindVertexArray(lamps);
+      many(6, plan.lamps.length / 7);
+      car({ ...w, uGain: 1.1e-4 * fires });
+      gl.bindVertexArray(lights);
+      many(12, plan.cars.length / 6);
+    }
+    glow(w);
+    gl.bindVertexArray(paper);
+    many(12, flying.length);
+    gl.disable(gl.BLEND);
+    gl.depthMask(true);
+  }
+  return { solid, shine };
 }
