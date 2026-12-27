@@ -32,11 +32,11 @@ export function Countdown({ target }: { target: number }) {
 
   const left = Math.max(0, target - (now ?? target));
   return (
-    <dl className="grid w-fit grid-cols-4 gap-x-4 sm:gap-x-10" aria-live="off">
+    <dl aria-live="off">
       {UNITS.map(({ label, ms, cap }) => (
-        <div key={label} className="flex flex-col-reverse gap-2">
-          <dt className="text-base text-[var(--em-ink-100)] sm:text-lg">{label}</dt>
-          <dd className="font-heading text-5xl font-black leading-none tabular-nums sm:text-8xl lg:text-9xl">
+        <div key={label} className="flex flex-col-reverse justify-end">
+          <dt>{label}</dt>
+          <dd>
             {now === null ? (
               <span className="opacity-0">00</span>
             ) : (

@@ -1,8 +1,8 @@
 import { safeNext } from "@/lib/apps";
 import type { Metadata } from "next";
-import Image from "next/image";
 import { redirect } from "next/navigation";
 import { getClaims } from "@/lib/supabase/server";
+import { Door } from "../login/door";
 import { startMfa } from "./actions";
 import { MfaForm } from "./mfa-form";
 
@@ -18,22 +18,18 @@ export default async function MfaPage({ searchParams }: PageProps<"/mfa">) {
   const setup = await startMfa();
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-6 px-4 py-10">
-      <p className="flex items-center gap-2.5 font-heading font-bold">
-        <Image src="/crocwork-logo-sm.webp" alt="" width={28} height={32} className="h-8 w-auto" />
-        crocwork.studio
-      </p>
-      <h1 className="font-heading text-3xl font-black">ยืนยันตัวตน 2 ขั้น</h1>
+    <Door>
+      <h1>ยืนยันตัวตน 2 ขั้น</h1>
 
       {setup.mode === "error" && (
-        <p role="alert" className="text-base text-destructive">
+        <p role="alert" className="mt-2 text-destructive">
           เปิด 2FA ไม่สำเร็จ ลองรีเฟรชหน้านี้ หรือออกจากระบบแล้วเข้าใหม่
         </p>
       )}
 
       {setup.mode === "enroll" && (
-        <>
-          <p className="text-base text-muted-foreground">
+        <div className="flex flex-col gap-4">
+          <p className="mt-1 text-muted-foreground">
             บัญชีแอดมินต้องใช้รหัสจากแอป Authenticator (Google Authenticator, 1Password, Authy) สแกน
             QR นี้ครั้งเดียว แล้วกรอกรหัส 6 หลักที่แอปแสดง
           </p>
@@ -44,26 +40,26 @@ export default async function MfaPage({ searchParams }: PageProps<"/mfa">) {
             alt="QR สำหรับเพิ่มบัญชีในแอป Authenticator"
             width={208}
             height={208}
-            className="size-52 self-center rounded-md bg-[var(--em-ink-0)] p-2"
+            className="size-48 self-center rounded-xl bg-[var(--em-ink-0)] p-2"
           />
-          <details className="text-base">
-            <summary className="min-h-11 cursor-pointer py-2">สแกนไม่ได้? ใส่รหัสเอง</summary>
-            <code className="block break-all rounded-md bg-muted p-3 font-mono">
+          <details>
+            <summary className="min-h-11 cursor-pointer py-3 text-sm text-muted-foreground hover:text-foreground">
+              สแกนไม่ได้? ใส่รหัสเอง
+            </summary>
+            <code className="block break-all rounded-lg bg-muted p-3 font-mono text-sm">
               {setup.secret}
             </code>
           </details>
           <MfaForm factorId={setup.factorId} next={next} />
-        </>
+        </div>
       )}
 
       {setup.mode === "verify" && (
         <>
-          <p className="text-base text-muted-foreground">
-            เปิดแอป Authenticator แล้วกรอกรหัสของ crocwork
-          </p>
+          <p>เปิดแอป Authenticator แล้วกรอกรหัสของ crocwork</p>
           <MfaForm factorId={setup.factorId} next={next} />
         </>
       )}
-    </main>
+    </Door>
   );
 }

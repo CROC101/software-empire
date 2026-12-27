@@ -105,7 +105,7 @@ export function Flock() {
               data-flying={flying || undefined}
               style={{ "--lean": lean } as CSSProperties}
             >
-              <img src={croc} alt="" width={278} height={300} />
+              <img src={croc} alt="" width={488} height={480} />
               <span className="vs-say" data-side={spot.x > 70 ? "left" : "right"} hidden={flying}>
                 {spot.name}
               </span>

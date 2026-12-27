@@ -3,7 +3,7 @@
 import { ContributionSkyline, useTokenColors, ScrollFloat } from "@empire/ui";
 import contributions from "@/lib/contributions.json";
 
-const EYEBROW = "font-mono text-xs uppercase tracking-[0.2em]";
+const EYEBROW = "text-sm font-medium";
 
 /**
  * The real GitHub calendar (snapshot in lib/contributions.json, refreshed with

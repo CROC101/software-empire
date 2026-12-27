@@ -7,7 +7,6 @@ import {
   Meteors,
   PhoneFrame,
   BrandIcon,
-  StackLogo,
   TextLoop,
   RollingCounter,
   ScrollFloat,
@@ -48,6 +47,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import type { ReactNode } from "react";
+import { STEPS } from "@/lib/steps";
 import { appUrl } from "@/lib/apps";
 import { FAQ } from "@/lib/faq";
 import { WORK } from "@/lib/work";
@@ -55,6 +55,7 @@ import { contactEmail, contacts } from "@empire/core/subsystems";
 import { subsystems } from "@/lib/subsystems";
 import { ContactForm } from "./contact-form";
 import { SkyTerm } from "./sky-term";
+import { ToolLogo } from "./tool-logo";
 
 /*
  * Portfolio page sections, top to bottom. Layout rhythm: light → dark → light → dark,
@@ -75,7 +76,7 @@ const WORK_LOG = [
 
 const DARK = "bg-[var(--em-ink-975)] text-[var(--em-ink-0)]";
 const BLUE = "bg-[var(--em-blue-600)] text-[var(--em-ink-0)]";
-const EYEBROW = "font-mono text-xs uppercase tracking-[0.2em]";
+const EYEBROW = "text-sm font-medium";
 
 /* ── torn paper ─────────────────────────────────────────────── */
 
@@ -134,16 +135,18 @@ export function TornPanel({
   const clipPath = tornPolygon(seed);
   return (
     <div className={`relative ${className}`}>
-      {/* the sheet underneath: same tear, nudged down-right, slate grey */}
+      {/* the sheet underneath: same tear, nudged down-right, grey */}
       <div
         aria-hidden
-        className="absolute inset-0 translate-x-2.5 translate-y-3 bg-[oklch(0.52_0.02_260/0.45)]"
+        className="absolute inset-0 translate-x-2.5 translate-y-3 bg-(--em-ink-500)/45"
         style={{ clipPath: tornPolygon(seed + 5) }}
       />
       <div
         className={`relative ${tone === "blue" ? BLUE : DARK}`}
         style={{
           clipPath,
+          // a step lighter than the page at night, or the sheet itself is not there
+          backgroundColor: tone === "dark" ? "var(--em-ink-900)" : undefined,
           backgroundImage: grid
             ? "linear-gradient(to right, oklch(1 0 0 / 0.07) 1px, transparent 1px), linear-gradient(to bottom, oklch(1 0 0 / 0.07) 1px, transparent 1px)"
             : undefined,
@@ -281,16 +284,8 @@ export function StatusSection({
     <>
       <TornEdge color="var(--em-ink-975)" />
       <section id="status" className={`${DARK} relative scroll-mt-16 overflow-hidden`}>
-        {/* a faint blueprint grid, and a glow the terminal sits in */}
+        {/* a faint blueprint grid */}
         <div aria-hidden className="st-grid pointer-events-none absolute inset-0" />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute top-1/2 right-[-10%] size-[44rem] -translate-y-1/2 rounded-full blur-3xl"
-          style={{
-            background:
-              "radial-gradient(closest-side, color-mix(in oklab, var(--em-blue-500) 28%, transparent), color-mix(in oklab, var(--em-violet-500) 10%, transparent) 60%, transparent)",
-          }}
-        />
         <Meteors />
         <div
           data-tide
@@ -456,7 +451,7 @@ export function WorkReel() {
       }
       backdrop={
         <>
-          {/* horizon glow, then a grid floor running away from us */}
+          {/* the horizon line, then a grid floor running away from us */}
           <div className="sw-horizon" />
           <div className="sw-floor" />
         </>
@@ -486,7 +481,7 @@ export function WorkReel() {
         );
       })}
       caption={
-        <p className="max-w-md text-muted-foreground">
+        <p className="max-w-lg text-balance text-muted-foreground">
           ล็อกอินครั้งเดียว ใช้ได้ทุกระบบ กดไอคอนเพื่อเปิด หรือเลื่อนลงไปดูทีละตัว
         </p>
       }
@@ -515,8 +510,8 @@ export function WorkSection({ summaries }: { summaries: Record<string, string> }
           </h2>
         </div>
         <p className="text-muted-foreground">
-          สามตัวข้างล่างคือตัวที่ผมภูมิใจที่สุด ภาพในมือถือคือหน้าจอจริง ไม่ใช่ภาพตัวอย่าง
-          ที่เหลืออยู่ท้ายส่วนนี้ สถานะตรงกับที่ระบบรายงาน
+          {WORK.length} ตัวข้างล่างคือตัวที่ผมภูมิใจที่สุด ภาพในมือถือคือหน้าจอจริง
+          ไม่ใช่ภาพตัวอย่าง ที่เหลืออยู่ท้ายส่วนนี้ สถานะตรงกับที่ระบบรายงาน
         </p>
       </div>
 
@@ -713,7 +708,7 @@ const ROAD = [
   ["15 ต.ค. 2569", "วางฐาน Hub + SSO", "ล็อกอินครั้งเดียว ใช้ได้ทุกระบบ"],
   ["15 ต.ค. 2569", "Community ครบ 7 รอบ", "ฟีด แชต รีลส์ โทร หน้าผู้ดูแล"],
   ["24 ต.ค. 2569", "ธีมกลาง + พอร์ตนี้", "สลับธีมที่ไหน ทุกระบบเปลี่ยนตาม"],
-  ["ต่อไป", "Commerce · AI Tarot", "กำลังทำ"],
+  ["ล่าสุด", "Commerce · AI Tarot", "เปิดใช้แล้ว"],
 ] as const;
 
 /** The studio's ID card on a strap (lives on /crocbyte, beside the ways to reach me). */
@@ -737,9 +732,7 @@ export function StudioBadge({ className }: { className?: string }) {
             className="h-14 w-auto self-start"
             style={{ width: "auto" }}
           />
-          <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.2em] cw-blue">
-            solo studio · since 2569
-          </p>
+          <p className="mt-6 text-xs cw-blue">solo studio · since 2569</p>
           <p className="mt-2 text-2xl font-black leading-none tracking-tight">
             crocwork<span className="cw-blue">.studio</span>
           </p>
@@ -873,7 +866,7 @@ const IN_EVERY_JOB = [
 
 export function SkillsSection() {
   return (
-    <section data-tide id="skills" className="mx-auto max-w-6xl scroll-mt-16 px-4 pb-24 sm:px-6">
+    <section data-tide id="skills" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-24 sm:px-6">
       <p className={`${EYEBROW} cw-blue`}>skills</p>
       <h2 className="mt-3 text-4xl font-black tracking-tight sm:text-6xl">
         <ScrollFloat>
@@ -883,16 +876,14 @@ export function SkillsSection() {
       <ul className="mt-10 grid border-l border-t sm:grid-cols-2 lg:grid-cols-4">
         {SKILLS.map(([area, chips]) => (
           <li key={area} className="border-b border-r p-6">
-            <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-              {area}
-            </p>
+            <p className="text-sm text-muted-foreground">{area}</p>
             <p className="mt-5 flex flex-wrap gap-2">
               {chips.map((c) => (
                 <span
                   key={c}
                   className="inline-flex items-center gap-1.5 border px-2.5 py-1 text-sm"
                 >
-                  <StackLogo name={c} />
+                  <ToolLogo name={c} />
                   {c}
                 </span>
               ))}
@@ -903,19 +894,20 @@ export function SkillsSection() {
       <div className="mt-8 flex flex-wrap items-center gap-2.5">
         <span className={`${EYEBROW} mr-2 text-muted-foreground`}>ways of working</span>
         {WAYS.map((w) => (
-          <span key={w} className="cw-btn-blue px-3.5 py-1.5 text-sm font-bold">
+          <span key={w} className="border px-2.5 py-1 text-sm">
             {w}
           </span>
         ))}
       </div>
-      <div className="mt-16 grid items-center gap-10 lg:grid-cols-[1fr_1.3fr]">
+      <div className="mt-28 grid items-center gap-10 lg:grid-cols-[1fr_1.3fr]">
         <div>
           <p className={`${EYEBROW} cw-blue`}>in every job</p>
-          <h3 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">
+          <h3 className="mt-3 text-balance text-3xl font-black tracking-tight sm:text-4xl">
             ทุกงานที่ส่ง <span className="cw-blue">มีของพวกนี้ติดไปด้วย</span>
           </h3>
           <p className="mt-4 max-w-md text-muted-foreground">
-            ไม่ใช่ของเสริมที่ต้องจ่ายเพิ่ม เป็นมาตรฐานที่ผมใช้กับระบบของตัวเองทั้ง 8 ตัวอยู่แล้ว
+            ไม่ใช่ของเสริมที่ต้องจ่ายเพิ่ม เป็นมาตรฐานที่ผมใช้กับระบบของตัวเองทั้ง{" "}
+            {subsystems.length} ตัวอยู่แล้ว
           </p>
         </div>
         <GlassBucket chips={IN_EVERY_JOB} className="mx-auto" />
@@ -965,10 +957,10 @@ const SERVICE_ICONS = [
   [Bug, RefreshCw, Sparkles],
 ] as const;
 const SERVICE_TILES = [
-  "linear-gradient(135deg, var(--em-blue-500), var(--em-blue-700))",
-  "linear-gradient(135deg, var(--em-violet-500), var(--em-violet-700))",
-  "linear-gradient(135deg, var(--em-sky-500), var(--em-blue-600))",
-  "linear-gradient(135deg, var(--em-ink-700), var(--em-ink-950))",
+  "var(--em-blue-600)",
+  "var(--em-violet-600)",
+  "var(--em-blue-800)",
+  "var(--em-ink-800)",
 ];
 
 export function ServicesSection({ aside }: { aside: ReactNode }) {
@@ -1045,22 +1037,6 @@ export function ServicesSection({ aside }: { aside: ReactNode }) {
 
 /* ── how: dark band with the steps, then the promise ───────── */
 
-const STEPS = [
-  [
-    "step 01 · สัปดาห์ 1",
-    "ถามจนชัด",
-    "ใครจะใช้ ใช้ตอนไหน วัดยังไงว่าสำเร็จ ได้คำตอบก่อนแล้วค่อยตีราคา",
-  ],
-  ["step 02", "วาดให้เห็นภาพ", "หน้าจอหลัก ข้อมูลที่ต้องเก็บ อะไรทำก่อนทำหลัง คุณดูแผนเดียวกับผม"],
-  ["step 03 · ทุกสัปดาห์", "ทำทีละรอบ", "จบแต่ละรอบ ส่งลิงก์ให้กดลองเอง ไม่ชอบตรงไหนก็บอก"],
-  ["step 04", "เปิดใช้", "ขึ้นเซิร์ฟเวอร์จริง ตั้งระบบแจ้งเตือน ไม่เช็กลิสต์วันเปิดทีละข้อ"],
-  [
-    "step 05 · รายเดือน",
-    "ดูแลต่อ",
-    "อ่านคอมเมนต์คนใช้ แก้บั๊ก ทำให้เร็วขึ้น ของใหม่ค่อยเพิ่มทีหลัง",
-  ],
-] as const;
-
 export function HowSection() {
   return (
     <>
@@ -1123,7 +1099,7 @@ export function HowSection() {
                   โค้ด ฐานข้อมูล และเอกสาร เป็นของคุณตั้งแต่วันแรก ทีมคุณดูแลต่อเองได้
                 </p>
               </div>
-              <div className="relative mx-auto">
+              <div className="relative mx-auto mt-14 lg:mt-0">
                 <Sticker className="w-56 rotate-6 lg:w-64" />
                 <CrocSticker pose="wave" className="absolute -bottom-6 -left-16 w-36 -rotate-12" />
               </div>
@@ -1138,7 +1114,7 @@ export function HowSection() {
 
 /* ── team: one person and the robots ────────────────────────── */
 
-// hue: each card glows in its own shade of the cool family (blue, violet, sky, indigo)
+// hue: each card's edge lights up in a colour of the house (roof tile, brick, lamp, canal)
 const TEAM: {
   icon: typeof Code2;
   role: string;
@@ -1151,7 +1127,7 @@ const TEAM: {
     icon: Code2,
     role: "founder · ทุกตำแหน่ง",
     name: "ผม",
-    hue: 250,
+    hue: 165,
     tone: "var(--em-blue-500)",
     body: "PM, ออกแบบหน้าจอ, เขียนโค้ด, ฐานข้อมูล, ทดสอบ, ขึ้นระบบ คุยงานกับผม คือคุยกับคนที่ลงมือทำ",
   },
@@ -1159,7 +1135,7 @@ const TEAM: {
     icon: Sparkles,
     role: "ผู้ช่วย",
     name: "AI ในทีม",
-    hue: 290,
+    hue: 46,
     tone: "var(--em-violet-500)",
     body: "ช่วยร่างโค้ดกับเทสต์ ผมอ่านและตัดสินใจทุกบรรทัดเอง งานไหนใช้ AI ผมบอกตรง ๆ",
   },
@@ -1167,7 +1143,7 @@ const TEAM: {
     icon: ShieldCheck,
     role: "ยาม",
     name: `${String(PGTAP_TESTS)} เทสต์`,
-    hue: 225,
+    hue: 75,
     tone: "var(--em-sky-500)",
     body: "ยามหน้าประตูฐานข้อมูล ถ้ากฎสิทธิ์ข้อไหนพัง ระบบไม่ยอมให้ขึ้นจริง",
   },
@@ -1175,7 +1151,7 @@ const TEAM: {
     icon: Cat,
     role: "มาสคอต",
     name: "แมว Community",
-    hue: 265,
+    hue: 200,
     tone: "var(--em-blue-700)",
     body: "ไม่ได้ช่วยอะไรเลย แต่หน้าตาน่ารักเลยได้เป็นโลโก้",
   },
@@ -1205,7 +1181,7 @@ export function TeamSection() {
               <div className="grid aspect-[5/4] place-items-center">
                 <Icon aria-hidden className="size-16" strokeWidth={1.3} style={{ color: tone }} />
               </div>
-              <p className="mt-4 font-mono text-[0.7rem] uppercase text-muted-foreground">{role}</p>
+              <p className="mt-4 text-xs text-muted-foreground">{role}</p>
               <p className="text-lg font-black">{name}</p>
               <p className="mt-1 text-sm text-muted-foreground">{body}</p>
             </GlowCard>
@@ -1268,6 +1244,7 @@ export function ContactSection() {
   return (
     <div id="contact" className="scroll-mt-16">
       <TidelineCta
+        className="canal-tide"
         eyebrow="start a project"
         headline={
           <>
@@ -1276,7 +1253,14 @@ export function ContactSection() {
             <span className="cw-blue">ก็ทักมาได้</span>
           </>
         }
-        sub="แค่อยากรู้ว่าไอเดียนี้ทำได้ไหม ทักมาได้ ไม่ต้องเตรียมสไลด์ เล่าคร่าว ๆ ว่าอยากได้อะไร ใช้เมื่อไร ผมจะตอบว่าควรเริ่มตรงไหนให้พอกับงบ"
+        sub={
+          <>
+            {/* browsers split เตรียม in the middle, their Thai word list misses it here */}
+            แค่อยากรู้ว่าไอเดียนี้ทำได้ไหม ทักมาได้ ไม่ต้อง
+            <span className="whitespace-nowrap">เตรียมสไลด์</span> เล่าคร่าว ๆ ว่าอยากได้อะไร
+            ใช้เมื่อไร ผมจะตอบว่าควรเริ่มตรงไหนให้พอกับงบ
+          </>
+        }
         level={share}
         levelLabel={`ระดับน้ำ = ระบบที่เปิดใช้แล้ว ${String(live)} จาก ${String(subsystems.length)} (${String(Math.round(share * 100))}%)`}
         details={[
@@ -1301,12 +1285,16 @@ export function ContactSection() {
 
 const GITHUB = "https://github.com/CROC101/software-empire";
 
-/** The closing envelope: the cord winds itself shut as it scrolls in; open it for the mail link. */
+/**
+ * The closing envelope lies on the ground of the canal: the cord winds itself shut as it scrolls
+ * in; open it for the mail link.
+ */
 export function SiteFooter() {
-  const year = new Date().getFullYear();
+  const year = new Date().getFullYear() + 543;
   return (
     <StringTieFooter
-      meta={["crocwork.studio", `2569–${String(year + 543)}`, "Chiang Mai"]}
+      className="canal-foot"
+      meta={["crocwork.studio", year > 2569 ? `2569–${String(year)}` : "2569", "Chiang Mai"]}
       title="Thank"
       titleAccent="You"
       tapes={["ขอบคุณที่แวะมา", "มีงานไหน เล่าให้ผมฟัง"]}
@@ -1331,8 +1319,8 @@ export function SiteFooter() {
       untieLabel="แกะเชือก เปิดซอง"
       retieLabel="ผูกเชือกกลับ"
       height="min(100svh, 56rem)"
-      paper="var(--em-ink-0)"
-      ink="var(--em-ink-975)"
+      paper="var(--canal)"
+      ink="var(--canal-deep)"
       bodyInk="var(--em-ink-100)"
       accent="var(--em-blue-600)"
       cord="var(--em-blue-500)"

@@ -50,9 +50,7 @@ export default async function UserTimelinePage({ params }: { params: Promise<{ i
         <ArrowLeft aria-hidden className="size-4" /> ผู้ใช้ทั้งหมด
       </Link>
       <div>
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
-          Timeline
-        </p>
+        <p className="text-sm font-medium text-muted-foreground">Timeline</p>
         <h1 className="mt-1 break-words font-heading text-3xl font-black">
           {user.name || user.email || "บัญชีนี้"}
         </h1>

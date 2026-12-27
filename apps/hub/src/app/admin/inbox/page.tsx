@@ -144,7 +144,7 @@ export default async function AdminInboxPage({
   return (
     <main className="mx-auto grid max-w-4xl gap-6 px-4 pb-20 pt-4 sm:px-6">
       <div>
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">Inbox</p>
+        <p className="text-sm font-medium text-muted-foreground">Inbox</p>
         <h1 className="mt-1 font-heading text-3xl font-black">ข้อความจากฟอร์มติดต่อ</h1>
         <p className="mt-1 text-muted-foreground">
           {list.success

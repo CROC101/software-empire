@@ -1,0 +1,216 @@
+/*
+ * The dashboard (house-map.tsx): the house of the front page as a map, and its rooms as a list.
+ * Wide: the house stands still at the left while the list scrolls. Phone: a small house on top.
+ */
+.map-page {
+  display: grid;
+}
+/* the bar lies on the sky of the house, without a line of its own */
+.map-bar {
+  position: absolute;
+  z-index: 4;
+  inset: 0 0 auto;
+}
+.map-bar > nav {
+  border: 0;
+}
+.map-sky {
+  --background: var(--house-sky);
+  --foreground: var(--house-ink);
+  --stage: 25rem;
+  --w: min(84cqw, 26rem);
+  --hx: calc((100cqw - var(--w)) / 2);
+  --hy: calc(var(--stage) - var(--w) * 0.7646);
+  --house-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  height: var(--stage);
+  overflow: hidden;
+  container-type: inline-size;
+  background: var(--house-air);
+  color: var(--house-ink);
+}
+.map-sky .house-cam {
+  /* no room to walk into here, so the picture never moves */
+  transition: none;
+}
+.map-words {
+  position: absolute;
+  z-index: 1;
+  left: 1.25rem;
+  top: 4.75rem;
+  max-width: calc(100% - 8rem);
+}
+.map-sky .map-clock {
+  position: absolute;
+  z-index: 1;
+  right: 1.25rem;
+  top: 5rem;
+  width: 4.5rem;
+}
+
+.map-room {
+  position: absolute;
+  z-index: 2;
+  border-radius: 3px;
+  outline: none;
+}
+.map-room[data-attic] {
+  border-radius: 50% 50% 3px 3px;
+}
+.map-room[data-here] {
+  z-index: 3;
+  box-shadow:
+    0 0 0 2px var(--house-lamp),
+    0 0 0 3px oklch(0.15 0.01 200 / 0.6);
+}
+.map-dark {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--house-off) no-repeat oklch(0.2 0.02 245 / 0.5);
+}
+.map-tag {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 0.5rem);
+  display: grid;
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.5rem;
+  background: oklch(0.17 0.012 200);
+  color: oklch(0.97 0.005 90);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition:
+    opacity 0.15s,
+    transform 0.25s var(--house-ease);
+}
+.map-tag > span {
+  color: oklch(0.8 0.01 90);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+.map-room[data-here] .map-tag {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.map-list {
+  display: grid;
+  align-content: start;
+  gap: 1.5rem;
+  padding: 1.25rem 1.25rem 4rem;
+}
+.map-floor {
+  margin-top: 0.5rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.75rem;
+}
+.map-floor h3 {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.map-floor li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  column-gap: 0.75rem;
+  margin-inline: -0.5rem;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+}
+.map-floor li > :first-child {
+  grid-row: span 2;
+  align-self: start;
+}
+.map-floor li[data-here] {
+  background: var(--muted);
+}
+.map-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.map-name > span {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+/* the whole row opens the room, its name stays the name of the link */
+.map-name a {
+  outline: none;
+}
+.map-name a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 0.5rem;
+}
+.map-name a:focus-visible::after {
+  box-shadow: 0 0 0 2px var(--ring);
+}
+.map-state,
+.map-what {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.map-what {
+  grid-column: 2 / -1;
+  text-wrap: pretty;
+}
+
+@media (min-aspect-ratio: 1/1) and (min-width: 56rem) {
+  .map-page {
+    grid-template-columns: minmax(0, 1.3fr) minmax(26rem, 1fr);
+  }
+  .map-sky {
+    --stage: 100svh;
+    --w: min(100cqw, calc((var(--stage) - 11rem) * 1.308));
+    position: sticky;
+    top: 0;
+    align-self: start;
+  }
+  .map-words {
+    left: max(4vw, calc(50vw - 50rem));
+    top: 6rem;
+  }
+  .map-sky .map-clock {
+    right: 2rem;
+    top: 5.5rem;
+    width: clamp(6.5rem, 19cqw, 11rem);
+  }
+  .map-list {
+    gap: 1.25rem;
+    padding: 4.75rem max(4vw, calc(50vw - 50rem)) 2rem 2.5rem;
+  }
+}
+@media (min-aspect-ratio: 1/1) and (min-width: 80rem) {
+  .map-floor {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr);
+    padding-top: 0.25rem;
+  }
+  .map-floor h3 {
+    padding-top: 0.625rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-tag {
+    transition: none;
+  }
+}
+/* one sky is enough: the season's own would stand behind the list (its falling things stay) */
+html:has(.map-page) :is(.em-sky, .em-garland) {
+  display: none;
+}

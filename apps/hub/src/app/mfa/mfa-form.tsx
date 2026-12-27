@@ -22,14 +22,15 @@ export function MfaForm({ factorId, next }: { factorId: string; next: string }) 
         autoFocus
         aria-invalid={state.error ? true : undefined}
         aria-describedby={state.error ? "code-error" : undefined}
-        className="h-12 text-center font-mono text-2xl tracking-[0.4em]"
+        // the indent balances the space that the tracking leaves behind the last digit
+        className="h-12 text-center font-mono text-2xl tracking-[0.4em] [text-indent:0.4em]"
       />
       {state.error && (
-        <p id="code-error" role="alert" className="text-base text-destructive">
+        <p id="code-error" role="alert" className="text-sm text-destructive">
           {state.error}
         </p>
       )}
-      <Button type="submit" disabled={pending} className="h-12 text-base">
+      <Button type="submit" disabled={pending} className="h-11 cw-btn-blue font-semibold">
         {pending ? "กำลังตรวจ…" : "ยืนยัน"}
       </Button>
     </form>

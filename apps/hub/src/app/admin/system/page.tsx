@@ -41,7 +41,7 @@ export default async function AdminSystemPage() {
   return (
     <main className="mx-auto grid max-w-6xl gap-6 px-4 pb-20 pt-4 sm:px-6">
       <div>
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">System</p>
+        <p className="text-sm font-medium text-muted-foreground">System</p>
         <h1 className="mt-1 font-heading text-3xl font-black">เปิด ปิด และประกาศ</h1>
         <p className="mt-1 text-muted-foreground">
           เปลี่ยนแล้วมีผลทันทีทุกแอป ไม่ต้อง deploy · แอดมินที่ผ่าน 2FA เข้าได้เสมอ

@@ -16,10 +16,28 @@ export const PASSWORD_RULES = [
 export const passedRules = (password: string) =>
   PASSWORD_RULES.filter((rule) => rule.test(password)).length;
 
-// bcrypt (Supabase Auth) ignores bytes past 72
-const password = z.string().max(72);
+export const signInInput = z.object({ email, password: z.string().min(8).max(72) });
 
-export const signInInput = z.object({ email, password: password.min(8) });
+/** A password typed twice: one rule for sign-up and for setting a new password. */
+export const newPasswordInput = z
+  .object({
+    password: z
+      .string()
+      // Supabase Auth refuses more than 72 bytes (bcrypt); a Thai letter takes three
+      .refine(
+        (p) => new TextEncoder().encode(p).length <= 72,
+        "รหัสผ่านยาวเกินไป ใช้ได้ไม่เกิน 72 ตัว หรือ 24 ตัวถ้าเป็นภาษาไทย (Too long: 72 characters at most, 24 in Thai.)",
+      )
+      .refine(
+        (p) => passedRules(p) === PASSWORD_RULES.length,
+        "รหัสผ่านต้องยาว 8 ตัวขึ้นไป มีทั้งตัวอักษรและตัวเลข (At least 8 characters, with letters and digits.)",
+      ),
+    confirm: z.string(),
+  })
+  .refine((v) => v.password === v.confirm, {
+    path: ["confirm"],
+    message: "รหัสผ่านทั้งสองช่องไม่ตรงกัน (The two passwords do not match.)",
+  });
 
 export const signUpInput = z
   .object({
@@ -31,16 +49,9 @@ export const signUpInput = z
       .max(40, "ชื่อยาวได้ไม่เกิน 40 ตัวอักษร")
       .refine((n) => !/[\p{Cc}\p{Cf}]/u.test(n), "ชื่อมีอักขระที่ใช้ไม่ได้"),
     email,
-    password: password.refine(
-      (p) => passedRules(p) === PASSWORD_RULES.length,
-      "รหัสผ่านต้องยาว 8 ตัวขึ้นไป มีทั้งตัวอักษรและตัวเลข",
-    ),
-    confirm: z.string(),
   })
-  .refine((v) => v.password === v.confirm, {
-    path: ["confirm"],
-    message: "รหัสผ่านทั้งสองช่องไม่ตรงกัน",
-  });
+  // `and` keeps the errors in the order of the form: name and email first
+  .and(newPasswordInput);
 
 export type SignUpInput = z.infer<typeof signUpInput>;
 

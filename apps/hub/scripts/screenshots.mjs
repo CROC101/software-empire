@@ -145,7 +145,7 @@ try {
   // first-visit intros (hub build tour, tarot splash + tour) would cover the screens, on every origin
   await call("Page.addScriptToEvaluateOnNewDocument", {
     source:
-      "try { localStorage.setItem('em-intro-seen', '1'); localStorage.setItem('tt-intro', '1'); sessionStorage.setItem('tt-splash', '1') } catch {}",
+      "try { localStorage.setItem('house-intro', '1'); localStorage.setItem('em-intro-seen', '1'); localStorage.setItem('tt-intro', '1'); sessionStorage.setItem('tt-splash', '1') } catch {}",
   });
 
   if (needsLogin) {

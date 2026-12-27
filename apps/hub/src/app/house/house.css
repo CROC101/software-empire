@@ -1,0 +1,1165 @@
+/*
+ * The crocodile house (house-stage.tsx): one sticky stage, and empty steps that scroll past it.
+ * The camera is plain CSS: one transform on one picture, fed by the boxes in src/lib/house.ts.
+ * Lengths use cqw, the width of the stage, because 100vw also counts the scrollbar.
+ */
+.house {
+  --edge: max(4cqw, calc(50cqw - 50rem));
+  --stage: calc(100svh - 4rem);
+  /* the picture's width, and how much of it the frame takes */
+  --w: min(66cqw, calc(var(--stage) * 1.22));
+  --k: 0.92;
+  /* where the picture stands while you are outside */
+  --hx: calc(100cqw - var(--w));
+  --hy: calc(var(--stage) - var(--w) * 0.7646);
+  /* the middle of the frame while you are in a room */
+  --cx: calc(100cqw - var(--edge) - var(--k) * var(--w) / 2);
+  --cy: calc(var(--stage) * 0.46);
+  --house-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  display: grid;
+}
+@media (max-aspect-ratio: 1/1) {
+  .house {
+    --w: min(139cqw, calc((var(--stage) - 17rem) * 1.308));
+    --k: 0.662;
+    --hx: calc(50cqw - 0.44 * var(--w));
+    --cx: 50cqw;
+    --cy: calc(1rem + var(--k) * var(--w) * 0.3125);
+  }
+}
+
+/*
+ * The sky decides everything else: which picture, which ink. Day also serves a page without
+ * JavaScript. It is set on the page and not on the house, because the header stands in the same sky:
+ * --house-sky is its colour at the top, --house-sky-2 behind the canal, --house-air all of it.
+ */
+html {
+  /* the page's own colour, read here because the stage sets --background to its sky */
+  --house-ground: var(--background);
+  --house-on: url("/house/day-1200.webp");
+  --house-off: none;
+  --house-lids: url("/house/day-lids.webp");
+  --house-sky: oklch(0.86 0.045 232);
+  --house-sky-2: oklch(0.945 0.012 200);
+  --house-air: linear-gradient(var(--house-sky), var(--house-sky-2) 74%);
+  --house-ink: oklch(0.2 0.02 245);
+  --house-ink-2: oklch(0.41 0.03 245);
+  --house-lamp: oklch(0.62 0.14 62);
+  --house-dim: oklch(0.945 0.014 225 / 0.91);
+  --house-stars: 0;
+  --house-cloud: oklch(0.985 0.006 228 / 0.75);
+  --house-moon: oklch(0.985 0.045 98);
+  --house-moon-2: transparent;
+}
+html[data-house="dawn"] {
+  --house-on: url("/house/dawn-1200.webp");
+  --house-lids: url("/house/dawn-lids.webp");
+  --house-sky: oklch(0.83 0.03 245);
+  --house-sky-2: oklch(0.875 0.055 62);
+  --house-air: linear-gradient(var(--house-sky), oklch(0.895 0.03 62) 60%, var(--house-sky-2) 84%);
+  --house-ink: oklch(0.23 0.025 50);
+  --house-ink-2: oklch(0.44 0.035 52);
+  --house-dim: oklch(0.945 0.022 72 / 0.91);
+  --house-cloud: oklch(0.985 0.02 60 / 0.7);
+  --house-moon: oklch(0.955 0.07 78);
+}
+html[data-house="dusk"] {
+  --house-on: url("/house/dusk-1200.webp");
+  --house-lids: url("/house/dusk-lids.webp");
+  --house-sky: oklch(0.275 0.045 280);
+  --house-sky-2: oklch(0.62 0.09 46);
+  --house-air: linear-gradient(var(--house-sky), oklch(0.41 0.055 345) 60%, var(--house-sky-2) 84%);
+  --house-ink: oklch(0.975 0.012 80);
+  --house-ink-2: oklch(0.89 0.022 60);
+  --house-lamp: oklch(0.82 0.14 78);
+  --house-dim: oklch(0.2 0.03 300 / 0.84);
+  --house-stars: 0.55;
+  --house-cloud: oklch(0.56 0.07 5 / 0.42);
+  --house-moon: oklch(0.9 0.055 80);
+  --house-moon-2: oklch(0.8 0.06 72);
+}
+html[data-house="night"] {
+  --house-on: url("/house/night-1200.webp");
+  --house-off: url("/house/off-1200.webp");
+  --house-lids: url("/house/night-lids.webp");
+  --house-sky: color-mix(in oklab, var(--house-ground) 82%, black);
+  --house-sky-2: color-mix(in oklab, var(--house-ground) 94%, white);
+  --house-ink: oklch(0.965 0.006 90);
+  --house-ink-2: oklch(0.77 0.012 90);
+  --house-lamp: oklch(0.82 0.14 78);
+  --house-dim: oklch(0.14 0.006 200 / 0.8);
+  --house-stars: 1;
+  --house-cloud: transparent;
+  --house-moon: oklch(0.93 0.035 88);
+  --house-moon-2: oklch(0.84 0.035 86);
+}
+@media (min-width: 900px) {
+  html {
+    --house-on: url("/house/day.webp");
+  }
+  html[data-house="dawn"] {
+    --house-on: url("/house/dawn.webp");
+  }
+  html[data-house="dusk"] {
+    --house-on: url("/house/dusk.webp");
+  }
+  html[data-house="night"] {
+    --house-on: url("/house/night.webp");
+    --house-off: url("/house/off.webp");
+  }
+}
+
+.house-stage {
+  --background: var(--house-sky);
+  --foreground: var(--house-ink);
+  --muted-foreground: var(--house-ink-2);
+  --ring: var(--house-ink);
+  grid-area: 1 / 1;
+  align-self: start;
+  position: sticky;
+  top: 4rem;
+  height: var(--stage);
+  overflow: hidden;
+  container-type: inline-size;
+  background: var(--house-air);
+  color: var(--house-ink);
+}
+/* the picture ends in a straight line: let the canal run into the page */
+.house-water {
+  position: absolute;
+  inset: auto 0 0;
+  height: 14%;
+  background: linear-gradient(
+    color-mix(in oklab, var(--house-ground) 0%, transparent),
+    var(--house-ground)
+  );
+  pointer-events: none;
+}
+
+/* The living layer (house-life.tsx): it stands on the picture and paints the whole stage */
+.house-life {
+  /* the middle of the moon, 0 to 1 of the width of the stage */
+  --moon: 0.4;
+  position: absolute;
+  left: var(--hx);
+  top: var(--hy);
+  width: var(--w);
+  aspect-ratio: 2400 / 1835;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+/* it waits until the camera is back outside */
+.house-life[data-on] {
+  opacity: 1;
+  transition: opacity 1.6s 0.8s;
+}
+html.em-intro .house-life {
+  display: none;
+}
+
+/* The sky behind the house. Stars and moon by night, a sun and clouds by day. */
+.house-stars,
+.house-clouds {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+}
+.house-stars {
+  height: 100%;
+  stroke: oklch(0.94 0.02 90);
+  stroke-linecap: round;
+  opacity: var(--house-stars);
+}
+.house-stars path:first-child {
+  opacity: 0.45;
+}
+.house-stars path:nth-child(2) {
+  opacity: 0.7;
+}
+.house-clouds {
+  fill: var(--house-cloud);
+}
+.house-moon {
+  position: absolute;
+  left: 37%;
+  top: 9%;
+  width: clamp(3.5rem, 5.6cqw, 5.5rem);
+  fill: var(--house-moon);
+}
+/* the shaded side and the craters */
+.house-moon > :not(:first-child) {
+  fill: var(--house-moon-2);
+}
+
+/* The camera */
+.house-cam {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--w);
+  aspect-ratio: 2400 / 1835;
+  transform-origin: 0 0;
+  transform: translate(var(--hx), var(--hy)) scale(1);
+  transition: transform 0.9s var(--house-ease);
+}
+/* in a room: --bl --bt --bw --bh (0 to 1) are its view box, which now fills the frame */
+.house[data-indoors] .house-cam {
+  --s: calc(var(--k) / var(--bw));
+  transform: translate(
+      calc(var(--cx) - (var(--bl) + var(--bw) / 2) * var(--s) * var(--w)),
+      calc(var(--cy) - (var(--bt) + var(--bh) / 2) * var(--s) * var(--w) * 0.7646)
+    )
+    scale(var(--s));
+}
+.house-lit,
+.house-off {
+  position: absolute;
+  inset: 0;
+  background: var(--house-on) 0 0 / 100% 100% no-repeat;
+}
+/* the dark picture is only fetched when somebody walks, or when the film switches the lamps on */
+.house:not([data-warm]) .house-off,
+.house-lamp,
+.house-veil {
+  display: none;
+}
+/* the canal stops at the edges of the picture: fade it there, or the edge shows as a line */
+.house-cam::before,
+.house-cam::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  bottom: 0;
+  width: 3%;
+  height: 17%;
+  background: linear-gradient(90deg, var(--house-sky-2), transparent);
+  pointer-events: none;
+}
+.house-cam::after {
+  left: auto;
+  right: 0;
+  scale: -1 1;
+}
+
+/* while you walk the lamps are out, and only the room you are in has light */
+.house-off {
+  background-image: var(--house-off);
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.house[data-indoors] .house-off {
+  opacity: 1;
+}
+.house-close {
+  position: absolute;
+  background-image: var(--day), var(--house-on);
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+html[data-house="night"] .house-close {
+  background-image: var(--night), var(--house-on);
+}
+.house-close[data-on] {
+  opacity: 1;
+  transition: opacity 0.5s 0.4s;
+}
+
+/* From outside every window is a way in */
+.house-spot {
+  position: absolute;
+  border-radius: 0.375rem;
+  opacity: 0;
+  box-shadow: inset 0 0 0 2px var(--house-lamp);
+  transition: opacity 0.2s;
+}
+.house-spot:hover {
+  opacity: 1;
+}
+.house-spot span {
+  position: absolute;
+  bottom: 0.5rem;
+  left: 50%;
+  translate: -50% 0;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.375rem;
+  background: oklch(0.16 0.01 120);
+  color: oklch(0.97 0.005 90);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.house[data-indoors] .house-spot {
+  display: none;
+}
+
+/* The frame: inside it the room is sharp and lit, around it the house steps back */
+.house-frame,
+.house-shot {
+  position: absolute;
+  left: calc(var(--cx) - var(--k) * var(--w) / 2);
+  top: calc(var(--cy) - var(--k) * var(--w) * 0.3125);
+  width: calc(var(--k) * var(--w));
+  aspect-ratio: 8 / 5;
+}
+.house-frame {
+  border-radius: 1rem;
+  outline: 1px solid color-mix(in oklab, var(--house-ink) 32%, transparent);
+  box-shadow: 0 0 0 100vmax var(--house-dim);
+  opacity: 0;
+  transition: opacity 0.6s;
+  pointer-events: none;
+}
+.house[data-indoors] .house-frame {
+  opacity: 1;
+}
+
+/* The real app, a small print in the corner of the frame; pressed, it fills the frame */
+.house-shot {
+  --small: 0.27;
+  overflow: hidden;
+  transform-origin: 100% 100%;
+  transform: translate(-1rem, -1rem) scale(var(--small));
+  border-radius: 2rem;
+  outline: 5px solid oklch(0.99 0.003 90 / 0.92);
+  background: oklch(0.96 0.004 90);
+  cursor: zoom-in;
+  transition: transform 0.5s var(--house-ease);
+}
+.house-shot[aria-pressed="true"] {
+  transform: none;
+  border-radius: 1rem;
+  outline-width: 1px;
+  cursor: zoom-out;
+}
+.house-shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.house-shot-tag {
+  position: absolute;
+  left: calc(var(--cx) + var(--k) * var(--w) * 0.23 - 0.5rem);
+  top: calc(var(--cy) + var(--k) * var(--w) * 0.3125 - 1.5rem);
+  translate: 0 -100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 1.625rem;
+  padding-inline: 0.5rem;
+  border-radius: 0.375rem;
+  background: oklch(0.16 0.01 120 / 0.86);
+  color: oklch(0.97 0.005 90);
+  font-size: 0.75rem;
+  font-weight: 500;
+  pointer-events: none;
+}
+.house-shot-tag[data-big] {
+  left: calc(var(--cx) - var(--k) * var(--w) / 2 + 1rem);
+}
+.house-shot-tag svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  stroke-width: 1.5;
+}
+
+/* The eyes: --side (-1 to 1) and --down (0 to 1) say where the crocodile looks */
+.house-eyes {
+  position: absolute;
+  inset: 0;
+}
+.house-eye {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 50% 50% 46% 46%;
+}
+.house-pupil {
+  position: absolute;
+  left: 38.2%;
+  top: 27%;
+  width: 11.5%;
+  height: 51%;
+  border-radius: 50%;
+  background: oklch(0.13 0.02 120);
+  transform: translate(calc(var(--side, 0) * 120%), calc(var(--down, 0) * 4%));
+  transition: transform 0.3s var(--house-ease);
+}
+.house-eye:last-child .house-pupil {
+  left: 50.2%;
+}
+/*
+ * The closed eyes are a picture of their own: the first lid is its upper part, the second its lower.
+ * Both meet in the seam of that picture, an arch. The same picture once more, larger, fills the rim.
+ */
+.house-lid {
+  position: absolute;
+  inset: 0;
+  background:
+    var(--house-lids) 6% 50% / 546.4% 157%,
+    var(--house-lids) 8.2% 50% / 710% 204%;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 76%,
+    90% 73.6%,
+    75% 71.4%,
+    60% 70.2%,
+    40% 70.2%,
+    25% 71.4%,
+    10% 73.6%,
+    0 76%
+  );
+  transform: translateY(var(--open));
+  opacity: 0;
+  transition:
+    transform 0.1s,
+    opacity 0s 0.1s;
+  /* open, it meets the edge of the lid in the big picture */
+  --open: -44%;
+}
+.house-lid:last-child {
+  clip-path: polygon(
+    0 100%,
+    100% 100%,
+    100% 76%,
+    90% 73.6%,
+    75% 71.4%,
+    60% 70.2%,
+    40% 70.2%,
+    25% 71.4%,
+    10% 73.6%,
+    0 76%
+  );
+  --open: 30%;
+}
+.house-eye:last-child .house-lid {
+  background-position-x: 94%, 91.8%;
+}
+.house-eyes[data-shut] .house-lid {
+  transform: none;
+  opacity: 1;
+  transition: transform 0.08s;
+}
+
+/* The words. The column is not positioned: the real screen in a panel is placed on the stage. */
+.house-panels {
+  height: 91%;
+  margin-left: var(--edge);
+  /* up to the frame, with a small gap */
+  width: min(29rem, calc(var(--hx) + 0.08 * var(--w) - 2 * var(--edge) - 1rem));
+  display: grid;
+  align-items: center;
+}
+.house-panel {
+  grid-area: 1 / 1;
+  z-index: 1;
+  display: grid;
+  justify-items: start;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.house-panel:focus {
+  outline: none;
+}
+.house-panel[data-on] {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.45s 0.25s;
+}
+.house-title {
+  font-family: var(--font-heading);
+  font-size: clamp(2.5rem, 4.8cqw, 4.7rem);
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.house-panel:last-child .house-title {
+  font-size: clamp(2.25rem, 4.1cqw, 4rem);
+}
+.house-name {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 3cqw, 3rem);
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -0.01em;
+}
+.house-place {
+  margin-top: 0.25rem;
+  color: var(--house-ink-2);
+}
+/* the lit window of the map under the frame: you are here */
+.house-place::before {
+  content: "";
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.75rem;
+  margin-right: 0.5rem;
+  border-radius: 2px;
+  background: var(--house-lamp);
+}
+.house-lead {
+  margin-top: 1.25rem;
+  max-width: 25rem;
+  font-size: 1.125rem;
+  line-height: 1.7;
+  text-wrap: pretty;
+  /* a new line in the CMS text is a new line here, so a phrase stays in one piece */
+  white-space: pre-line;
+}
+.house-does {
+  margin-top: 1.25rem;
+  display: grid;
+  gap: 0.625rem;
+  line-height: 1.5;
+}
+.house-does li {
+  display: flex;
+  gap: 0.75rem;
+}
+.house-does svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.1875rem;
+  stroke-width: 1.5;
+  color: var(--house-ink-2);
+}
+.house-fits {
+  margin-top: 1.25rem;
+  max-width: 25rem;
+  color: var(--house-ink-2);
+  text-wrap: pretty;
+}
+.house-actions {
+  margin-top: 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.house-open {
+  margin-top: 1.5rem;
+}
+.house-quiet {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 3rem;
+  padding-inline: 1rem;
+  border-radius: 0.625rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.15s;
+}
+.house-quiet:hover,
+.house-back:hover,
+.house-next:hover {
+  background: color-mix(in oklab, var(--house-ink) 8%, transparent);
+}
+
+/* Under the frame: the house as a map, and one step on or back */
+.house-walk {
+  position: absolute;
+  z-index: 1;
+  left: calc(var(--cx) - var(--k) * var(--w) / 2);
+  width: calc(var(--k) * var(--w));
+  top: calc(var(--cy) + var(--k) * var(--w) * 0.3125 + 1.25rem);
+  bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.house[data-indoors] .house-walk {
+  opacity: 1;
+}
+.house-walk svg:not(.line-house) {
+  width: 1.125rem;
+  height: 1.125rem;
+  stroke-width: 1.5;
+}
+.house-skip {
+  margin-inline: auto 0.5rem;
+  color: var(--house-ink-2);
+}
+.house-back,
+.house-next {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 3.5rem;
+  border-radius: 0.625rem;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--house-ink) 24%, transparent);
+  transition: background-color 0.15s;
+}
+.house-back {
+  flex: none;
+  width: 3.5rem;
+}
+.house-next {
+  min-width: 12rem;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-inline: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.house-next small {
+  display: block;
+  color: var(--house-ink-2);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.line-house {
+  height: 100%;
+  max-height: 8.5rem;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.line-house * {
+  vector-effect: non-scaling-stroke;
+}
+.line-window {
+  fill: transparent;
+  transition: fill 0.3s;
+}
+.line-house a:hover .line-window {
+  fill: color-mix(in oklab, var(--house-lamp) 40%, transparent);
+}
+.line-house .line-window[data-lit] {
+  fill: var(--house-lamp);
+}
+.line-house a:focus-visible {
+  outline: none;
+}
+.line-house a:focus-visible .line-window {
+  stroke-width: 3;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  /* it would hang behind the headline */
+  .house-clouds path:first-child {
+    display: none;
+  }
+  .house-panels {
+    height: auto;
+    width: auto;
+    margin-inline: 1.25rem;
+    padding-top: 2rem;
+    align-items: start;
+  }
+  .house .house-title {
+    font-size: clamp(2.25rem, 10.5cqw, 3.5rem);
+  }
+  .house-moon {
+    left: 76%;
+    top: 43%;
+  }
+  .house-life {
+    --moon: 0.83;
+  }
+  .house-open {
+    margin-top: 0.75rem;
+    font-size: 0.9375rem;
+  }
+  .house-lead {
+    margin-top: 0.75rem;
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+  .house-actions {
+    margin-top: 1.25rem;
+  }
+  /* in a room the words stand under the frame */
+  .house-panel:not(:first-child, :last-child) {
+    margin-top: calc(var(--cy) + var(--k) * var(--w) * 0.3125 - 1rem);
+  }
+  .house-name {
+    font-size: 1.75rem;
+  }
+  .house-does,
+  .house-fits {
+    margin-top: 0.75rem;
+    font-size: 0.9375rem;
+  }
+  .house-does {
+    gap: 0.375rem;
+  }
+  .house-shot {
+    --small: 0.34;
+  }
+  .house-shot-tag {
+    left: calc(var(--cx) + var(--k) * var(--w) * 0.16 - 0.5rem);
+  }
+  .house-walk {
+    left: 1.25rem;
+    right: 1.25rem;
+    width: auto;
+    top: auto;
+    bottom: 0.75rem;
+    height: 3.5rem;
+  }
+}
+/* the way from room to room on a phone, upright or on its side */
+@media (max-aspect-ratio: 1/1), (max-height: 480px) {
+  .house-skip {
+    margin-inline: auto 0;
+    padding-inline: 0.75rem;
+  }
+  .house-skip span {
+    display: none;
+  }
+  .house-back {
+    width: 2.75rem;
+  }
+  .house-next {
+    min-width: 0;
+    gap: 0.5rem;
+    padding-inline: 0.75rem;
+    font-size: 0.9375rem;
+    white-space: nowrap;
+  }
+  .house-next > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) {
+  .house-panels {
+    padding-top: 1rem;
+  }
+  .house-name {
+    font-size: 1.5rem;
+  }
+  .house-lead {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  .house-does {
+    gap: 0.25rem;
+  }
+  .house-actions {
+    margin-top: 0.75rem;
+  }
+  .house-walk,
+  .house-walk > a {
+    height: 3rem;
+  }
+}
+@media (max-aspect-ratio: 1/1) and (max-height: 600px) {
+  .house-does,
+  .house-fits {
+    display: none;
+  }
+}
+/* a phone on its side: the picture, the name and the way in */
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .house {
+    --cy: calc(0.75rem + var(--k) * var(--w) * 0.3125);
+  }
+  .house .house-title {
+    font-size: 2rem;
+  }
+  .house-open {
+    margin-top: 0.75rem;
+  }
+  .house-name {
+    font-size: 1.5rem;
+  }
+  .house-lead {
+    margin-top: 0.5rem;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  .house-actions {
+    margin-top: 0.875rem;
+  }
+  .house-does,
+  .house-fits {
+    display: none;
+  }
+  .house-walk {
+    top: auto;
+    bottom: 0.5rem;
+    height: 3.5rem;
+  }
+}
+
+/* The steps: nothing but heights and names */
+.house-steps {
+  grid-area: 1 / 1;
+  pointer-events: none;
+}
+.house-steps > * {
+  height: 60svh;
+  scroll-margin-top: 20svh;
+}
+.house-steps > :first-child {
+  height: var(--stage);
+  scroll-margin-top: 0;
+}
+.house-steps > :last-child {
+  height: 100svh;
+}
+
+/* A slow computer or a reader who wants no movement gets cuts, not flights */
+.house[data-calm] .house-cam,
+.house[data-calm] .house-shot {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .house *,
+  .house-cam {
+    transition: none !important;
+  }
+}
+/* without JavaScript nobody can walk: the house, and under it every room as text */
+@media (scripting: none) {
+  .house-stage {
+    position: static;
+    height: auto;
+    padding-bottom: 4rem;
+  }
+  .house-cam {
+    position: relative;
+    margin-inline: auto;
+    transform: none;
+  }
+  .house-panels {
+    display: block;
+    width: auto;
+    height: auto;
+  }
+  .house .house-panel {
+    margin-top: 3rem;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .house-steps,
+  .house-spot,
+  .house-walk,
+  .house-moon,
+  .house-helper,
+  .house-cam::before,
+  .house-cam::after {
+    display: none;
+  }
+}
+
+/*
+ * The opening film. public/intro-boot.js puts <house-film> over the page and plays the world in it.
+ * Then html.em-intro-go starts this clock, and at night em-intro-lamps adds the dark house:
+ *   0.0  the film fades over a black veil with two closed eyes in it
+ *   0.5  they open, blink once, and look to both sides
+ *   2.3  the veil lifts and the camera pulls back   2.8  the lamps go on, room by room
+ *   3.4  the words of the first screen, and the end at 4.2
+ * Everything ends in the look the page has without the film, so it can stop at any moment.
+ */
+house-film {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  overflow: hidden;
+  color: white;
+  --pad: max(1.25rem, 4vw, calc(50vw - 50rem));
+}
+/* the header, and all that stands below the stage, stay black as long as the veil (2px overlap) */
+house-film::before {
+  content: "";
+  position: absolute;
+  inset: calc(4rem + 2px) 0 auto;
+  height: calc(100svh - 4rem - 4px);
+  box-shadow: 0 0 0 100vmax black;
+}
+house-film > div {
+  position: absolute;
+  inset: 0;
+  background: black;
+}
+house-film video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* calm ground for the captions, also over the lights of a city */
+house-film[data-playing] > div::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 60%;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.72), rgb(0 0 0 / 0.4) 45%, transparent);
+}
+house-film p {
+  position: absolute;
+  left: var(--pad);
+  bottom: calc(1.5rem + 4svh);
+  font-family: var(--font-heading);
+  font-size: clamp(1.875rem, 3.6vw, 3.25rem);
+  font-weight: 600;
+  line-height: 1.25;
+  opacity: 0;
+  transform: translateY(0.75rem);
+  transition:
+    opacity 0.35s,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+house-film p[data-on] {
+  opacity: 1;
+  transform: none;
+}
+house-film small {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: clamp(1rem, 1.4vw, 1.25rem);
+  font-weight: 400;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+house-film button {
+  position: absolute;
+  right: var(--pad);
+  bottom: calc(1.5rem + 4svh);
+  height: 2.75rem;
+  padding-inline: 1.25rem;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  border-radius: 0.75rem;
+  background: rgb(0 0 0 / 0.4);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+house-film button:hover {
+  background: rgb(255 255 255 / 0.14);
+}
+house-film button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+@media (max-aspect-ratio: 1/1) {
+  house-film p {
+    bottom: calc(5.5rem + 4svh);
+  }
+  /* a phone sees a slice of the wide film: over Thailand while the globe turns, then the middle */
+  house-film video {
+    position: absolute;
+    left: 50%;
+    width: auto;
+    max-width: none;
+    aspect-ratio: 16 / 9;
+    transform: translateX(-50%);
+  }
+  house-film[data-playing] video {
+    animation: house-pan 1.8s 2.2s cubic-bezier(0.65, 0, 0.35, 1) backwards;
+  }
+}
+@keyframes house-pan {
+  from {
+    transform: translateX(-70%);
+  }
+}
+
+/* the crocodile that answers questions waits until the house stands there */
+html.em-intro .house-helper {
+  visibility: hidden;
+}
+html.em-intro-go house-film {
+  pointer-events: none;
+  animation: house-lift 0.9s 2.3s both;
+}
+html.em-intro-go house-film > div {
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+html.em-intro-go house-film button {
+  pointer-events: auto;
+}
+html.em-intro-go .house-veil {
+  display: block;
+  position: absolute;
+  inset: 0;
+  animation: house-lift 0.9s 2.3s both;
+}
+/* a half for each eye, far enough to the sides and up and down for every screen */
+.house-veil::before,
+.house-veil::after {
+  content: "";
+  position: absolute;
+  inset: -80% 56% -40% -260%;
+  background: radial-gradient(
+    calc(var(--w) * 0.085) calc(var(--w) * 0.085) at right calc(var(--w) * 0.1635) top
+      calc(var(--w) * (0.8 * 0.7646 + 0.069)),
+    transparent 62%,
+    black
+  );
+}
+.house-veil::after {
+  inset: -80% -260% -40% 43.9%;
+  background: radial-gradient(
+    calc(var(--w) * 0.085) calc(var(--w) * 0.085) at left calc(var(--w) * 0.162) top
+      calc(var(--w) * (0.8 * 0.7646 + 0.069)),
+    transparent 62%,
+    black
+  );
+}
+@keyframes house-lift {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+html.em-intro-go .house-lid {
+  animation: house-wake 1.5s both;
+}
+@keyframes house-wake {
+  0%,
+  33% {
+    transform: none;
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  66%,
+  80% {
+    transform: translateY(var(--open));
+  }
+  86% {
+    transform: none;
+  }
+  96% {
+    transform: translateY(var(--open));
+    opacity: 1;
+  }
+}
+html.em-intro-go .house-pupil {
+  animation: house-look 1.3s 1.4s cubic-bezier(0.65, 0, 0.35, 1);
+}
+@keyframes house-look {
+  20%,
+  45% {
+    transform: translateX(-120%);
+  }
+  65%,
+  85% {
+    transform: translateX(120%);
+  }
+}
+/* the camera starts between the eyes: 43.9 % from the left of the picture, 9.4 % from its top */
+html.em-intro-go .house-cam {
+  --z: 2.4;
+  animation: house-pull 1.8s 2.3s var(--house-ease) backwards;
+}
+@media (max-aspect-ratio: 1/1) {
+  html.em-intro-go .house-cam {
+    --z: 1.45;
+  }
+}
+@keyframes house-pull {
+  from {
+    transform: translate(
+        calc(50cqw - 0.439 * var(--z) * var(--w)),
+        calc(var(--stage) * 0.46 - 0.0719 * var(--z) * var(--w))
+      )
+      scale(var(--z));
+  }
+}
+html.em-intro-go .house-water {
+  animation: house-lift 0.9s 2.3s reverse backwards;
+}
+html.em-intro-go .house-panels {
+  animation: house-words 0.8s 3.4s backwards;
+}
+@keyframes house-words {
+  from {
+    opacity: 0;
+  }
+}
+html.em-intro-lamps .house .house-off {
+  display: block;
+  animation: house-lift 0.6s 3.6s both;
+}
+html.em-intro-lamps .house-lamp {
+  display: block;
+  position: absolute;
+  background-image: var(--house-on);
+  background-repeat: no-repeat;
+  animation: house-lamp 0.4s calc(2.8s + var(--i) * 0.08s) both;
+}
+/* an old lamp: it catches, falls back, and stays */
+@keyframes house-lamp {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.75;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+/* The header stands in the same sky, and gets as dark as the stage while somebody is inside */
+.site-bar {
+  transition:
+    background-color 0.3s,
+    border-color 0.3s,
+    color 0.3s;
+}
+.site-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--house-dim);
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+html:has(.house[data-over]) .site-bar {
+  border-color: transparent;
+  background-color: var(--house-sky);
+  color: var(--house-ink);
+}
+html:has(.house[data-over][data-indoors]) .site-bar::before {
+  opacity: 1;
+}
+/* only the controls themselves: the menus that open from them are paper as everywhere else */
+html:has(.house[data-over]) .site-bar .nimbus-nav {
+  --n-fg: var(--house-ink);
+  --n-fg-soft: var(--house-ink-2);
+}
+html:has(.house[data-over]) .site-bar :is(button, .cw-btn):not(dialog *, .lgn-apps *) {
+  --background: var(--house-sky);
+  --foreground: var(--house-ink);
+  --muted-foreground: var(--house-ink-2);
+  --border: color-mix(in oklab, var(--house-ink) 26%, transparent);
+}
+
+/* the lights of the season hang under the header, not on it; on a phone the headline is there */
+html:has(.house) {
+  --em-garland-top: 4.5rem;
+}
+@media (max-aspect-ratio: 1/1), (max-height: 480px) {
+  html:has(.house) .em-garland {
+    display: none;
+  }
+}
+/* on a phone on its side the helper would sit on the last line of the hero */
+@media (max-height: 480px) {
+  html:has(.house[data-over]) .house-helper {
+    display: none;
+  }
+}
+
+/* what floats over the page waits outside */
+html:has(.house[data-indoors]) :is(.em-ambience, .vt-top.fixed) {
+  display: none;
+}

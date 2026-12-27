@@ -10,8 +10,8 @@ export const WORK: {
   detail: string;
   /** one shot = one centred phone; two = a fanned pair */
   shots: readonly string[];
-  /** a 16:10 desktop screen, when there is one */
-  desktop?: string;
+  /** a 16:10 desktop screen */
+  desktop: string;
   label: string;
   /** paper-art hue behind the phones */
   hue: number;
@@ -65,6 +65,7 @@ export const WORK: {
     detail:
       "คำสั่งซื้อเดินทีละขั้นผ่านฟังก์ชันในฐานข้อมูลเท่านั้น ทุกขั้นบันทึกเป็นเหตุการณ์ในไทม์ไลน์ของคำสั่งซื้อ ข้ามขั้นจากหน้าเว็บไม่ได้",
     shots: ["/previews/m-commerce.webp"],
+    desktop: "/previews/home-commerce.webp",
     label: "จ่ายตรงเข้าพร้อมเพย์ · ไม่มีค่าธรรมเนียม",
     hue: 240,
     stack: ["Next.js", "Supabase RPC", "PromptPay", "Cloudflare Workers"],
@@ -102,10 +103,17 @@ export const WORK: {
     detail:
       "เล่นผ่าน youtube-nocookie ไม่ต้องใช้ API key ห้องดูพร้อมเพื่อนซิงก์กันผ่านช่อง Realtime ส่วนตัวของห้อง",
     shots: ["/previews/m-stream.webp"],
+    desktop: "/previews/home-stream.webp",
     label: "YouTube ทางการ · ดูพร้อมเพื่อน",
     hue: 205,
     stack: ["Vite", "React", "Supabase Realtime", "YouTube nocookie", "Cloudflare Workers"],
   },
 ];
+
+/**
+ * The phrases of a Thai sentence. It has no spaces between words, so a line looks best when it ends at
+ * one of the few it has; a number stays with what it counts.
+ */
+export const phrases = (text: string) => text.replace(/ (?=\d)|(?<=\d) /g, "\u00a0").split(" ");
 
 export const workBySlug = (slug: string) => WORK.find((w) => w.slug === slug);

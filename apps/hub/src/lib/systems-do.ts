@@ -7,7 +7,7 @@ export const SYSTEMS_DO: Record<string, readonly [string, string, string]> = {
   ],
   commerce: [
     "ลงขายบริการและสั่งงานได้",
-    "จ่ายด้วยพร้อมเพย์แบบจำลอง",
+    "สแกนพร้อมเพย์ โอนตรงให้ผู้ขาย ไม่มีค่าธรรมเนียม",
     "งานมีปัญหา เปิดข้อพิพาทให้ผู้ดูแลช่วยตัดสิน",
   ],
   toolboxes: [
@@ -51,4 +51,19 @@ export const SYSTEMS_DO: Record<string, readonly [string, string, string]> = {
     "เปิดเครื่องที่ประกอบแล้วลองใช้ CrocOS",
     "เทียบสเป็กโน้ตบุ๊ก พีซี และชิ้นส่วน",
   ],
+};
+
+/** Who each system is for, one line in its room of the house. */
+export const SYSTEMS_FOR: Record<string, string> = {
+  community: "กลุ่มเพื่อนและทีมที่อยากคุยกันในที่เดียว",
+  commerce: "คนหาฟรีแลนซ์ และฟรีแลนซ์ที่รับงานเอง",
+  toolboxes: "นักพัฒนาและคนทั่วไปที่ต้องจัดการไฟล์",
+  tarot: "คนที่ชอบเปิดไพ่ก่อนเริ่มวัน",
+  design: "นักพัฒนาและนักออกแบบที่หยิบโค้ดไปใช้ต่อ",
+  canva: "คนทำโพสต์ งานพิมพ์ และสไลด์",
+  crocbyte: "คนที่กำลังหาคนทำงานให้",
+  stream: "คนดูหนังฟังเพลง ทั้งคนเดียวและกับเพื่อน",
+  versus: "คนที่ใช้ Claude Code มากกว่าหนึ่งเครื่อง",
+  crocnotes: "คนที่อยากได้โน้ตและการ์ดลายมือ โดยไม่ต้องนั่งเขียน",
+  hardware: "คนที่กำลังจะประกอบหรือซื้อคอม",
 };

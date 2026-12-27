@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { captchaToken, passedRules, signUpInput } from "./auth";
+import { captchaToken, newPasswordInput, passedRules, signUpInput } from "./auth";
 
 const valid = { name: "จระเข้", email: "a@b.co", password: "river2026", confirm: "river2026" };
 const firstError = (input: object) => signUpInput.safeParse(input).error?.issues[0]?.message;
@@ -17,13 +17,36 @@ describe("sign-up input", () => {
   });
 
   it("refuses a mismatched confirmation", () => {
-    expect(firstError({ ...valid, confirm: "river2027" })).toBe("รหัสผ่านทั้งสองช่องไม่ตรงกัน");
+    expect(firstError({ ...valid, confirm: "river2027" })).toMatch(/ไม่ตรงกัน/);
   });
 
   it("refuses empty, long and invisible-character names", () => {
     expect(firstError({ ...valid, name: "   " })).toBe("กรอกชื่อที่จะแสดง");
     expect(firstError({ ...valid, name: "ก".repeat(41) })).toMatch(/40/);
     expect(firstError({ ...valid, name: "ad​min" })).toBe("ชื่อมีอักขระที่ใช้ไม่ได้");
+  });
+
+  it("names the topmost wrong field first", () => {
+    expect(firstError({ name: "", email: "x", password: "x", confirm: "y" })).toBe(
+      "กรอกชื่อที่จะแสดง",
+    );
+  });
+});
+
+describe("new password", () => {
+  const typed = (password: string, confirm = password) =>
+    newPasswordInput.safeParse({ password, confirm }).error?.issues[0];
+
+  it("follows the sign-up rule and both fields must match", () => {
+    expect(typed("river2026")).toBeUndefined();
+    expect(typed("onlyletters")).toMatchObject({ path: ["password"] });
+    expect(typed("river2026", "river2027")).toMatchObject({ path: ["confirm"] });
+  });
+
+  it("counts bytes, as Supabase does, not letters", () => {
+    expect(typed("a1".repeat(36))).toBeUndefined();
+    expect(typed("a1".repeat(36) + "a")?.message).toMatch(/72/);
+    expect(typed("ก".repeat(25) + "1")?.message).toMatch(/24/);
   });
 });
 

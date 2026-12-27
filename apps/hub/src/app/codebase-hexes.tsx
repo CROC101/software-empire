@@ -3,7 +3,7 @@
 import { IsometricHexChart, spiral, useTokenColors, ScrollFloat } from "@empire/ui";
 import codebase from "@/lib/codebase.json";
 
-const EYEBROW = "font-mono text-xs uppercase tracking-[0.2em]";
+const EYEBROW = "text-sm font-medium";
 // th-TH grouping by hand (counts are integers): Intl at import loads ICU's locale data, ~40 ms on a phone
 const num = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, ",");
 

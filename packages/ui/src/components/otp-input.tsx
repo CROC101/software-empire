@@ -13,6 +13,7 @@ import {
   type KeyboardEvent,
   type Ref,
 } from "react";
+import { flushSync } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { cn } from "../lib/cn";
 import { useReducedMotionAfterMount } from "../lib/use-reduced-motion";
@@ -45,6 +46,7 @@ export type UseOtpInputOptions = {
 export type OtpCellProps = {
   ref: (el: HTMLInputElement | null) => void;
   value: string;
+  tabIndex: 0 | -1;
   disabled: boolean;
   type: "text";
   inputMode: "numeric" | "text";
@@ -106,10 +108,13 @@ export function useOtpInput({
 
   const commit = useCallback((next: string[]) => {
     charsRef.current = next;
-    setChars(next);
+    const complete = next.length > 0 && next.every((c) => c !== "");
+    // onComplete often submits the form: the hidden field must hold the last digit by then
+    if (complete) flushSync(() => setChars(next));
+    else setChars(next);
     const value = next.join("");
     changed.current?.(value);
-    if (next.length > 0 && next.every((c) => c !== "")) completed.current?.(value);
+    if (complete) completed.current?.(value);
   }, []);
 
   const focusAt = useCallback(
@@ -144,12 +149,16 @@ export function useOtpInput({
     focusAt(0);
   }, [commit, focusAt, length]);
 
+  // one Tab stop: onFocus sends later boxes back to the first empty one, so Tab never got out
+  const stop = chars.includes("") ? chars.indexOf("") : length - 1;
+
   const getCellProps = useCallback(
     (index: number): OtpCellProps => ({
       ref: (el) => {
         refs.current[index] = el;
       },
       value: chars[index] ?? "",
+      tabIndex: index === stop ? 0 : -1,
       disabled,
       type: "text",
       inputMode: mode === "numeric" ? "numeric" : "text",
@@ -230,7 +239,7 @@ export function useOtpInput({
         setFocusedIndex(-1);
       },
     }),
-    [chars, commit, disabled, fillFrom, focusAt, keep, length, mode],
+    [chars, commit, disabled, fillFrom, focusAt, keep, length, mode, stop],
   );
 
   return {
@@ -266,6 +275,8 @@ export type OtpInputProps = {
   focusOnError?: boolean;
   /** submitted with the surrounding <form> under this name */
   name?: string;
+  /** id of a text that a screen reader reads once, on entering the group of boxes */
+  "aria-describedby"?: string;
   className?: string;
   ref?: Ref<OtpInputHandle>;
 };
@@ -286,6 +297,7 @@ export function OtpInput({
   autoFocus = false,
   focusOnError = true,
   name,
+  "aria-describedby": describedBy,
   className,
   ref,
 }: OtpInputProps) {
@@ -326,6 +338,7 @@ export function OtpInput({
       <motion.div
         role="group"
         aria-label={label}
+        aria-describedby={describedBy}
         className="relative flex gap-2"
         initial={false}
         variants={{ idle: { x: 0 }, wrong: { x: [0, -6, 5, -3, 0] } }}

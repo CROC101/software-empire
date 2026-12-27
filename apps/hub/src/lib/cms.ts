@@ -2,6 +2,7 @@ import "server-only";
 import { readCms, resolveCms, type CmsPage } from "@empire/core/cms";
 import { SUBSYSTEM_PAGES } from "@empire/core/cms-pages";
 import { subsystems } from "@empire/core/subsystems";
+import { startOrder, type SectionKey } from "@/lib/chapters";
 import { env } from "@/lib/env";
 
 /** Cache tag of every CMS read; the admin's save calls updateTag(CMS_TAG). */
@@ -10,8 +11,10 @@ export const CMS_TAG = "cms";
 /** Slides in the banner section; fields banners.s<n>tag / title / text / link. */
 export const BANNER_SLIDES = 5;
 
-// the hub's home page, top to bottom; keys match the render map in app/page.tsx
-const HOME_SECTIONS: [key: string, label: string][] = [
+const SYSTEMS = String(subsystems.length);
+
+// the hub's home page; keys match the render map in app/page.tsx, lib/chapters.ts has the order
+const HOME_SECTIONS: [key: SectionKey, label: string][] = [
   ["depth", "ความลึกของระบบ"],
   ["croc", "โปสเตอร์ CROCWORK (จระเข้)"],
   ["about", "เกี่ยวกับผม"],
@@ -42,20 +45,21 @@ export const HUB_HOME: CmsPage = {
   app: "hub",
   page: "home",
   label: "หน้าแรก",
-  sections: [
+  sections: startOrder<CmsPage["sections"][number]>([
     {
       key: "hero",
       label: "ส่วนบนสุด",
       movable: false,
       fields: {
-        line1: { kind: "text", label: "หัวข้อ บรรทัด 1", default: "ระบบที่ผมสร้าง" },
-        line2: { kind: "text", label: "หัวข้อ บรรทัด 2", default: "ทำงานได้จริง" },
+        line1: { kind: "text", label: "หัวข้อ บรรทัด 1", default: `บ้านนี้มี ${SYSTEMS} ห้อง` },
+        line2: { kind: "text", label: "หัวข้อ บรรทัด 2", default: "ลองใช้ได้จริง" },
         last: { kind: "text", label: "คำหลังสวิตช์ตรวจระบบ", default: "พิสูจน์ได้" },
-        cta: { kind: "text", label: "ปุ่มหลัก", default: "ดูผลงาน" },
+        cta: { kind: "text", label: "ปุ่มหลัก", default: "เดินเข้าบ้าน" },
         promise: {
           kind: "text",
-          label: "ป้ายข้อเท็จจริงอันสุดท้าย",
-          default: "ล็อกอินครั้งเดียว ใช้ได้ทุกระบบ",
+          label: "ข้อความใต้หัวข้อ",
+          multiline: true,
+          default: "ระบบที่ผมสร้างทำงานได้จริง ห้องละหนึ่งระบบ\nล็อกอินครั้งเดียว ใช้ได้ทุกระบบ",
         },
       },
     },
@@ -78,7 +82,11 @@ export const HUB_HOME: CmsPage = {
           default: { label: "คุยงานกับผม", href: "#contact" },
         },
         s2tag: { kind: "text", label: "แบนเนอร์ 2 ป้าย", default: "ผลงานเด่น" },
-        s2title: { kind: "text", label: "แบนเนอร์ 2 หัวข้อ", default: "10 ระบบ ล็อกอินครั้งเดียว" },
+        s2title: {
+          kind: "text",
+          label: "แบนเนอร์ 2 หัวข้อ",
+          default: `${SYSTEMS} ระบบ ล็อกอินครั้งเดียว`,
+        },
         s2text: {
           kind: "text",
           label: "แบนเนอร์ 2 ข้อความ",
@@ -167,7 +175,7 @@ export const HUB_HOME: CmsPage = {
       },
     },
     ...HOME_SECTIONS.map(([key, label]) => ({ key, label })),
-  ],
+  ]),
 };
 
 export const HUB_SUBSYSTEMS: CmsPage = {

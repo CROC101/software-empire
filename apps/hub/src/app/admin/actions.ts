@@ -3,6 +3,7 @@
 import { cmsValue, resolveCms, type CmsField, type CmsRow } from "@empire/core/cms";
 import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
+import { byChapter, chapterAt } from "@/lib/chapters";
 import { CMS_PAGES, CMS_TAG } from "@/lib/cms";
 import { createClient } from "@/lib/supabase/server";
 import { plan, withDraft } from "./draft";
@@ -201,15 +202,20 @@ export async function arrangeSection(input: z.input<typeof arrangeInput>): Promi
   if (!live?.data || !draft?.data) return { ok: false, message: "โหลดลำดับไม่สำเร็จ ลองอีกครั้ง" };
 
   const movable = new Set(def.sections.filter((s) => s.movable !== false).map((s) => s.key));
-  const list = resolveCms(def, withDraft(live.data, draft.data) as CmsRow[])
-    .sections()
-    .filter((s) => movable.has(s.key));
+  const list = byChapter(
+    def,
+    resolveCms(def, withDraft(live.data, draft.data) as CmsRow[])
+      .sections()
+      .filter((s) => movable.has(s.key)),
+  );
   const at = list.findIndex((s) => s.key === section);
   const item = list[at];
   if (!item) return { ok: false, message: "ไม่รู้จักส่วนนี้" };
   if (visible !== undefined) item.visible = visible;
   const to = at + (move ?? 0);
-  if (to < 0 || to >= list.length) return { ok: true, message: "" };
+  const next = list[to];
+  if (!next || chapterAt(def, next.key) !== chapterAt(def, section))
+    return { ok: true, message: "" };
   list.splice(at, 1);
   list.splice(to, 0, item);
 

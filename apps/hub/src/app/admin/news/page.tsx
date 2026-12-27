@@ -37,9 +37,7 @@ export default async function AdminNewsPage() {
   return (
     <main className="mx-auto grid max-w-6xl gap-6 px-4 pb-20 pt-4 sm:px-6">
       <div>
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
-          Changelog
-        </p>
+        <p className="text-sm font-medium text-muted-foreground">Changelog</p>
         <h1 className="mt-1 font-heading text-3xl font-black">มีอะไรใหม่</h1>
         <p className="mt-1 text-muted-foreground">
           {changes === null
