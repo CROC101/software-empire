@@ -7,6 +7,8 @@ export function openBeforeLaunch(pathname: string) {
     pathname === "/closed" ||
     pathname === "/login" ||
     pathname === "/mfa" ||
+    // a New Year card for one person: it opens around midnight, whatever the hub is doing
+    pathname === "/secretformyfriend" ||
     pathname === GATE_PATH ||
     pathname.startsWith("/auth/") ||
     // theme-boot.js, fonts, robots.txt, icons…: the countdown page needs them too
