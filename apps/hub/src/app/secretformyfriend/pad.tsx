@@ -7,7 +7,15 @@ import { INK, type Stage } from "./stage";
 import type { Sound } from "./sound";
 
 /** Draws with a sparkler; shortly after the last line the drawing goes up. */
-export function Pad({ stage, sound, sent }: { stage: Stage; sound: RefObject<Sound | null>; sent: () => void }) {
+export function Pad({
+  stage,
+  sound,
+  sent,
+}: {
+  stage: Stage;
+  sound: RefObject<Sound | null>;
+  sent: () => void;
+}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const lines = useRef<Point[][]>([]);
   const timer = useRef(0);
@@ -31,18 +39,31 @@ export function Pad({ stage, sound, sent }: { stage: Stage; sound: RefObject<Sou
   }, []);
 
   const add = (e: PointerEvent, first = false) => {
-    const p = stage.where(e.clientX, e.clientY), line = lines.current.at(-1);
+    const p = stage.where(e.clientX, e.clientY),
+      line = lines.current.at(-1);
     if (first || !line) lines.current.push([p]);
     else line.push(p);
     if (e.timeStamp - spark.current < 45) return;
     spark.current = e.timeStamp;
-    stage.fire({ kind: "crackle", x: p[0], y: p[1], size: 0.05, rise: 0, quiet: true, a: INK.gold, b: INK.silver });
+    stage.fire({
+      kind: "crackle",
+      x: p[0],
+      y: p[1],
+      size: 0.05,
+      rise: 0,
+      quiet: true,
+      a: INK.gold,
+      b: INK.silver,
+    });
     sound.current?.sizzle();
   };
   const trail = (e: PointerEvent<HTMLCanvasElement>, from: readonly [number, number]) => {
     const c = pen(e.currentTarget);
     c.lineCap = "round";
-    for (const [width, colour] of [[9, "rgb(255 45 120 / .22)"], [2.6, "#ffe9d6"]] as const) {
+    for (const [width, colour] of [
+      [9, "rgb(255 45 120 / .22)"],
+      [2.6, "#ffe9d6"],
+    ] as const) {
       c.lineWidth = width;
       c.strokeStyle = colour;
       c.beginPath();

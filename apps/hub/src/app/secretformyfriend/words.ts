@@ -25,9 +25,15 @@ export const DRAWN = [
 
 export const WISHES: [month: string, wish: string][] = [
   ["January", "May the first page be a good one. And if it isn't, may you turn it fast."],
-  ["February", "May someone bring you flowers for no reason. If nobody does, buy yourself the big bunch."],
+  [
+    "February",
+    "May someone bring you flowers for no reason. If nobody does, buy yourself the big bunch.",
+  ],
   ["March", "May your phone stay above 20% and your standards above that."],
-  ["April", "Thailand has another New Year this month, with water guns. You're invited to that one too."],
+  [
+    "April",
+    "Thailand has another New Year this month, with water guns. You're invited to that one too.",
+  ],
   ["May", "May a song find you that you play forty times in one day."],
   ["June", "May the evenings be long and the plans be loose."],
   ["July", "May every firework you see remind you of the one with your name on it."],
@@ -35,7 +41,10 @@ export const WISHES: [month: string, wish: string][] = [
   ["September", "May something you worried about turn out to be nothing at all."],
   ["October", "May your costume be the one everybody talks about. Leopard print counts."],
   ["November", "May there be a seat saved for you at every table you like."],
-  ["December", "May you look back at this year and not want to trade it. Then come back here and open this page again."],
+  [
+    "December",
+    "May you look back at this year and not want to trade it. Then come back here and open this page again.",
+  ],
 ];
 
 export const FROM = "from Thailand, 13 hours ahead of you";

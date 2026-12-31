@@ -5,7 +5,10 @@ import { when } from "./time";
 import { WISHES } from "./words";
 
 export type Scene = "call" | "old" | "new" | "draw" | "wishes" | "letter" | "lantern" | "end";
-type Timers = { at: (s: number, run: () => void) => void; every: (s: number, run: () => void) => void };
+type Timers = {
+  at: (s: number, run: () => void) => void;
+  every: (s: number, run: () => void) => void;
+};
 
 const KINDS: readonly Kind[] = ["peony", "ring", "crackle", "palm"];
 const COLOURS: readonly (readonly [RGB, RGB])[] = [
@@ -33,30 +36,48 @@ const still = () => {
 const far = (stage: Stage) => {
   if (still()) return;
   const { aspect } = stage.room();
-  stage.fire(shell({ x: rnd(-1.2, 1.2) * aspect, y: rnd(0, 0.6), z: 3, size: rnd(0.14, 0.22), quiet: true }));
+  stage.fire(
+    shell({ x: rnd(-1.2, 1.2) * aspect, y: rnd(0, 0.6), z: 3, size: rnd(0.14, 0.22), quiet: true }),
+  );
 };
 const near = (stage: Stage) => {
   if (still()) return;
   const { aspect } = stage.room();
-  stage.fire(shell({ x: rnd(-0.85, 0.85) * aspect, y: rnd(0.3, 0.86), size: rnd(0.26, 0.5), ...(Math.random() < 0.3 && { kind: "willow" }) }));
+  stage.fire(
+    shell({
+      x: rnd(-0.85, 0.85) * aspect,
+      y: rnd(0.3, 0.86),
+      size: rnd(0.26, 0.5),
+      ...(Math.random() < 0.3 && { kind: "willow" }),
+    }),
+  );
 };
 
 const word = (stage: Stage, text: string, hold: number, i: number, tall = 0.17) => {
-  const [a, b] = item(COLOURS, i), dots = sparkle(letters(text), Math.max(2, text.length) * (tall > 0.2 ? 130 : 84));
-  const wide = Math.max(...dots.map(([x]) => Math.abs(x))), high = Math.max(...dots.map(([, y]) => Math.abs(y)));
+  const [a, b] = item(COLOURS, i),
+    dots = sparkle(letters(text), Math.max(2, text.length) * (tall > 0.2 ? 130 : 84));
+  const wide = Math.max(...dots.map(([x]) => Math.abs(x))),
+    high = Math.max(...dots.map(([, y]) => Math.abs(y)));
   const size = Math.min((stage.room().aspect * 0.88) / wide, tall / high);
   stage.fire({ dots, x: 0, y: 0.92 - size * high, size, rise: 0.9, hold, a, b });
 };
 
 /** The name of a month in sparks, at the place Bri touched. */
 export function month(stage: Stage, i: number, at?: Point) {
-  const { aspect } = stage.room(), size = Math.min(0.42, aspect * 0.62), side = Math.max(0, aspect - size);
-  const [x, y] = at ?? [rnd(-side, side), rnd(0.25, 0.7)], [a, b] = item(COLOURS, i);
+  const { aspect } = stage.room(),
+    size = Math.min(0.42, aspect * 0.62),
+    side = Math.max(0, aspect - size);
+  const [x, y] = at ?? [rnd(-side, side), rnd(0.25, 0.7)],
+    [a, b] = item(COLOURS, i);
   stage.fire({
     dots: sparkle(letters(item(WISHES, i)[0].slice(0, 3).toUpperCase()), 240),
     x: Math.max(-side, Math.min(side, x)),
     y: Math.max(0.05, Math.min(0.8, y)),
-    size, rise: 0.8, hold: 2.2, a, b,
+    size,
+    rise: 0.8,
+    hold: 2.2,
+    a,
+    b,
   });
 }
 
@@ -64,7 +85,8 @@ let ink: HTMLCanvasElement | undefined;
 /** Bri's words on the paper of the lantern that is still down here. */
 export function write(stage: Stage, text: string) {
   ink ??= Object.assign(document.createElement("canvas"), { width: 512, height: 512 });
-  const c = pen(ink), lines: string[] = [];
+  const c = pen(ink),
+    lines: string[] = [];
   c.clearRect(0, 0, 512, 512);
   c.font = "500 76px Caveat";
   c.textAlign = "center";
@@ -92,7 +114,8 @@ export const SHOW: Record<Scene, (stage: Stage, sound: Sound | null, timers: Tim
     every(2.4, () => far(stage));
   },
   new(stage, sound, { at, every }) {
-    const { aspect } = stage.room(), start = 3.1;
+    const { aspect } = stage.room(),
+      start = 3.1;
     stage.dim(1);
     stage.pop(3);
     sound?.pop();
@@ -100,15 +123,23 @@ export const SHOW: Record<Scene, (stage: Stage, sound: Sound | null, timers: Tim
     at(1, () => stage.arrive("7", 3, 1));
     at(start, () => sound?.tune());
     // every note of the first verse is one shell: high notes burst high and to the right, long notes hang
-    score().slice(0, VERSE).forEach((note, i) => {
-      const high = (note.pitch + 5) / 14, [a, b] = item(COLOURS, i);
-      at(start + note.at - 0.9, () =>
-        stage.fire({
-          kind: note.long > 1.2 ? "willow" : item(KINDS, i),
-          x: (high * 2 - 1) * aspect * 0.82, y: 0.22 + high * 0.58, size: 0.26 + note.long * 0.22, rise: 0.9, a, b,
-        }),
-      );
-    });
+    score()
+      .slice(0, VERSE)
+      .forEach((note, i) => {
+        const high = (note.pitch + 5) / 14,
+          [a, b] = item(COLOURS, i);
+        at(start + note.at - 0.9, () =>
+          stage.fire({
+            kind: note.long > 1.2 ? "willow" : item(KINDS, i),
+            x: (high * 2 - 1) * aspect * 0.82,
+            y: 0.22 + high * 0.58,
+            size: 0.26 + note.long * 0.22,
+            rise: 0.9,
+            a,
+            b,
+          }),
+        );
+      });
     at(6.4, () => word(stage, "HAPPY", 1.4, 0));
     at(8.7, () => word(stage, "NEW", 1.4, 1));
     at(10.9, () => word(stage, "YEAR", 1.8, 3));
@@ -128,7 +159,17 @@ export const SHOW: Record<Scene, (stage: Stage, sound: Sound | null, timers: Tim
   letter(stage, _, { every }) {
     stage.leave();
     stage.dim(0.45);
-    every(2.6, () => stage.fire(shell({ kind: "willow", x: rnd(-1, 1) * stage.room().aspect, y: rnd(0.3, 0.8), size: 0.5, quiet: true })));
+    every(2.6, () =>
+      stage.fire(
+        shell({
+          kind: "willow",
+          x: rnd(-1, 1) * stage.room().aspect,
+          y: rnd(0.3, 0.8),
+          size: 0.5,
+          quiet: true,
+        }),
+      ),
+    );
   },
   lantern(stage) {
     stage.dim(0.75);
@@ -161,15 +202,28 @@ export function midnight(stage: Stage, sound: Sound | null, { at }: Pick<Timers,
 
 /** The same drawing, big and made of sparks. The points are in the units of the sky. */
 export function copy(stage: Stage, lines: Point[][]) {
-  const all = lines.flat(), { aspect } = stage.room();
+  const all = lines.flat(),
+    { aspect } = stage.room();
   const [xs, ys] = [all.map((p) => p[0]), all.map((p) => p[1])];
-  const [left, right, low, high] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  const size = Math.max(0.25, Math.min(aspect * 0.9, 0.62, Math.max(right - left, high - low) * 0.625));
+  const [left, right, low, high] = [
+    Math.min(...xs),
+    Math.max(...xs),
+    Math.min(...ys),
+    Math.max(...ys),
+  ];
+  const size = Math.max(
+    0.25,
+    Math.min(aspect * 0.9, 0.62, Math.max(right - left, high - low) * 0.625),
+  );
   const side = Math.max(0, aspect - size);
   stage.fire({
     dots: sparkle(lines, 460),
     x: Math.max(-side, Math.min(side, (left + right) / 2)),
     y: Math.max(0.2, Math.min(0.95 - size, (low + high) / 2)),
-    size, rise: 0.9, hold: 3.4, a: INK.rose, b: INK.gold,
+    size,
+    rise: 0.9,
+    hold: 3.4,
+    a: INK.rose,
+    b: INK.gold,
   });
 }

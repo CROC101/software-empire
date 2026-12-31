@@ -5,10 +5,62 @@ import type { Heard } from "./stage";
 export const BEAT = 0.56;
 /** [semitones above F, beats]: one upbeat, then sixteen bars that lead back into the upbeat */
 export const TUNE: readonly (readonly [number, number])[] = [
-  [-5, 1], [0, 1.5], [0, 0.5], [0, 1], [4, 1], [2, 1.5], [0, 0.5], [2, 1], [4, 1], [0, 1.5], [0, 0.5], [4, 1], [7, 1], [9, 3],
-  [9, 1], [7, 1.5], [4, 0.5], [4, 1], [0, 1], [2, 1.5], [0, 0.5], [2, 1], [4, 1], [0, 1.5], [-3, 0.5], [-3, 1], [-5, 1], [0, 3],
-  [9, 1], [7, 1.5], [4, 0.5], [4, 1], [0, 1], [2, 1.5], [0, 0.5], [2, 1], [9, 1], [7, 1.5], [4, 0.5], [4, 1], [7, 1], [9, 3],
-  [9, 1], [7, 1.5], [4, 0.5], [4, 1], [0, 1], [2, 1.5], [0, 0.5], [2, 1], [4, 1], [0, 1.5], [-3, 0.5], [-3, 1], [-5, 1], [0, 3],
+  [-5, 1],
+  [0, 1.5],
+  [0, 0.5],
+  [0, 1],
+  [4, 1],
+  [2, 1.5],
+  [0, 0.5],
+  [2, 1],
+  [4, 1],
+  [0, 1.5],
+  [0, 0.5],
+  [4, 1],
+  [7, 1],
+  [9, 3],
+  [9, 1],
+  [7, 1.5],
+  [4, 0.5],
+  [4, 1],
+  [0, 1],
+  [2, 1.5],
+  [0, 0.5],
+  [2, 1],
+  [4, 1],
+  [0, 1.5],
+  [-3, 0.5],
+  [-3, 1],
+  [-5, 1],
+  [0, 3],
+  [9, 1],
+  [7, 1.5],
+  [4, 0.5],
+  [4, 1],
+  [0, 1],
+  [2, 1.5],
+  [0, 0.5],
+  [2, 1],
+  [9, 1],
+  [7, 1.5],
+  [4, 0.5],
+  [4, 1],
+  [7, 1],
+  [9, 3],
+  [9, 1],
+  [7, 1.5],
+  [4, 0.5],
+  [4, 1],
+  [0, 1],
+  [2, 1.5],
+  [0, 0.5],
+  [2, 1],
+  [4, 1],
+  [0, 1.5],
+  [-3, 0.5],
+  [-3, 1],
+  [-5, 1],
+  [0, 3],
 ];
 export const VERSE = 28;
 
@@ -29,13 +81,17 @@ export function openSound() {
   const session = (navigator as { audioSession?: { type: string } }).audioSession;
   if (session) session.type = "playback";
   const ctx = new AudioContext();
-  const out = ctx.createGain(), music = ctx.createGain(), hall = ctx.createConvolver(), wet = ctx.createGain();
+  const out = ctx.createGain(),
+    music = ctx.createGain(),
+    hall = ctx.createConvolver(),
+    wet = ctx.createGain();
   out.connect(ctx.createDynamicsCompressor()).connect(ctx.destination);
   const rate = ctx.sampleRate;
   const air = ctx.createBuffer(2, rate * 2.8, rate);
   for (const c of [0, 1]) {
     const d = air.getChannelData(c);
-    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3.2);
+    for (let i = 0; i < d.length; i++)
+      d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3.2);
   }
   hall.buffer = air;
   wet.gain.value = 0.34;
@@ -58,8 +114,17 @@ export function openSound() {
     g.gain.linearRampToValueAtTime(Math.max(0.0002, loud), t + attack);
     g.gain.exponentialRampToValueAtTime(0.0001, t + len);
   };
-  const tone = (to: AudioNode, t: number, len: number, loud: number, from: number, till = from, type: OscillatorType = "sine") => {
-    const o = ctx.createOscillator(), g = ctx.createGain();
+  const tone = (
+    to: AudioNode,
+    t: number,
+    len: number,
+    loud: number,
+    from: number,
+    till = from,
+    type: OscillatorType = "sine",
+  ) => {
+    const o = ctx.createOscillator(),
+      g = ctx.createGain();
     o.type = type;
     o.frequency.setValueAtTime(from, t);
     if (till !== from) o.frequency.exponentialRampToValueAtTime(till, t + len * 0.6);
@@ -68,8 +133,19 @@ export function openSound() {
     o.start(t);
     o.stop(t + len + 0.02);
   };
-  const puff = (to: AudioNode, t: number, len: number, loud: number, from: number, till: number, type: BiquadFilterType = "lowpass", attack = 0.004) => {
-    const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  const puff = (
+    to: AudioNode,
+    t: number,
+    len: number,
+    loud: number,
+    from: number,
+    till: number,
+    type: BiquadFilterType = "lowpass",
+    attack = 0.004,
+  ) => {
+    const n = ctx.createBufferSource(),
+      f = ctx.createBiquadFilter(),
+      g = ctx.createGain();
     n.buffer = hiss;
     f.type = type;
     f.frequency.setValueAtTime(from, t);
@@ -90,8 +166,18 @@ export function openSound() {
     score().forEach((n) => bell(n.pitch, t0 + n.at, 0.2));
     for (let bar = 0; bar < 16; bar++)
       for (let beat = 0; beat < 4; beat++) {
-        const part = bar % 8, root = part === 6 && beat > 1 ? -5 : [0, -5, 0, 5, 0, -5, 5, 0][part] ?? 0;
-        if (bar < 15 || beat < 3) tone(music, t0 + (1 + bar * 4 + beat) * BEAT, 1.7, 0.09, 174.61 * 2 ** ((root + ([0, 7, 12, 16][beat] ?? 0)) / 12), undefined, "triangle");
+        const part = bar % 8,
+          root = part === 6 && beat > 1 ? -5 : ([0, -5, 0, 5, 0, -5, 5, 0][part] ?? 0);
+        if (bar < 15 || beat < 3)
+          tone(
+            music,
+            t0 + (1 + bar * 4 + beat) * BEAT,
+            1.7,
+            0.09,
+            174.61 * 2 ** ((root + ([0, 7, 12, 16][beat] ?? 0)) / 12),
+            undefined,
+            "triangle",
+          );
       }
     const end = t0 + 64 * BEAT;
     next = window.setTimeout(() => pass(end), (end - ctx.currentTime - 0.6) * 1000);
@@ -102,24 +188,43 @@ export function openSound() {
       puff(side(x), t, 1, 0.05, 500, 2600, "bandpass", 0.25);
     },
     boom(x, size, kind) {
-      const t = ctx.currentTime, to = side(x), loud = Math.min(1, 0.16 + size * 1.1);
+      const t = ctx.currentTime,
+        to = side(x),
+        loud = Math.min(1, 0.16 + size * 1.1);
       tone(to, t, 0.8, 0.5 * loud, 96, 34);
       puff(to, t, 1.1, 0.42 * loud, 1500, 120);
       if (kind === "crackle" || kind === "willow")
-        for (let i = 0; i < 22; i++) puff(to, t + 0.7 + Math.random() * 1.3, 0.03, 0.14 * loud * Math.random(), 5200, 3600, "bandpass");
+        for (let i = 0; i < 22; i++)
+          puff(
+            to,
+            t + 0.7 + Math.random() * 1.3,
+            0.03,
+            0.14 * loud * Math.random(),
+            5200,
+            3600,
+            "bandpass",
+          );
     },
   };
   return {
     ...heard,
     /** rubber finger on foil */
     squeak() {
-      const t = ctx.currentTime, up = 620 + Math.random() * 380;
-      for (const [d, f] of [[0, 1], [0.07, 1.22]] as const) tone(side(0), t + d, 0.11, 0.1, up * f, up * f * 1.5, "sawtooth");
+      const t = ctx.currentTime,
+        up = 620 + Math.random() * 380;
+      for (const [d, f] of [
+        [0, 1],
+        [0.07, 1.22],
+      ] as const)
+        tone(side(0), t + d, 0.11, 0.1, up * f, up * f * 1.5, "sawtooth");
     },
     /** m, i, a, o: the voice goes up and down while the mouth opens and closes */
     meow() {
-      const t = ctx.currentTime, hz = 520 + Math.random() * 260;
-      const voice = ctx.createOscillator(), mouth = ctx.createBiquadFilter(), breath = ctx.createGain();
+      const t = ctx.currentTime,
+        hz = 520 + Math.random() * 260;
+      const voice = ctx.createOscillator(),
+        mouth = ctx.createBiquadFilter(),
+        breath = ctx.createGain();
       voice.type = "sawtooth";
       voice.frequency.setValueAtTime(hz * 0.8, t);
       voice.frequency.linearRampToValueAtTime(hz * 1.3, t + 0.14);
@@ -138,7 +243,8 @@ export function openSound() {
       voice.stop(t + 0.6);
     },
     pop() {
-      const t = ctx.currentTime, to = side(0.3);
+      const t = ctx.currentTime,
+        to = side(0.3);
       puff(to, t, 0.16, 1, 9000, 400, "lowpass", 0.001);
       tone(to, t, 0.12, 0.7, 260, 60, "square");
     },

@@ -46,7 +46,8 @@ export type When = {
 export const along = (hour: number) => Math.min(1, Math.max(0, (hour - STOPS[0][0]) / 20));
 
 export function when(now: number): When {
-  const hour = (now - START) / HOUR, reached = STOPS.filter(([h]) => h <= hour).length;
+  const hour = (now - START) / HOUR,
+    reached = STOPS.filter(([h]) => h <= hour).length;
   return {
     year: now >= HERE ? "here" : now >= THERE ? "there" : "early",
     left: Math.max(0, Math.ceil((HERE - now) / 1000)),
@@ -62,4 +63,9 @@ export const clock = (s: number) =>
 
 /** What a clock on the wall says there, such as "Thu 11:00 AM". */
 export const wall = (now: number, timeZone: string) =>
-  new Intl.DateTimeFormat("en-US", { timeZone, weekday: "short", hour: "numeric", minute: "2-digit" }).format(now);
+  new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    weekday: "short",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(now);

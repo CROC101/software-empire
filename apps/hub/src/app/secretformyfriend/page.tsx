@@ -16,7 +16,11 @@ export const metadata: Metadata = {
   openGraph: { title, description, url: "/secretformyfriend", locale: "en_US", type: "website" },
 };
 
-export const viewport: Viewport = { themeColor: "#12020c", colorScheme: "dark", viewportFit: "cover" };
+export const viewport: Viewport = {
+  themeColor: "#12020c",
+  colorScheme: "dark",
+  viewportFit: "cover",
+};
 
 export default function Page() {
   return <Secret />;
