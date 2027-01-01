@@ -101,6 +101,13 @@ export const templates: readonly Template[] = [
       "ร้านอาหารอิตาเลียน เมนูตามหมวดและระบบจองโต๊ะที่เลือกวัน เวลา และที่นั่งได้ เป็นร้านสมมติ การจองเก็บในเบราว์เซอร์ของผู้ใช้เอง",
     stack: "HTML, CSS, JavaScript",
   },
+  {
+    slug: "lingua",
+    name: "Lingua",
+    about:
+      "เว็บเรียนภาษา มีบทเรียนพื้นฐาน 80 ภาษา บัตรคำ เกมฝึก และแผนที่ภาษา สถิติและคำที่บันทึกเก็บในเบราว์เซอร์ของผู้ใช้เอง",
+    stack: "HTML, CSS, JavaScript",
+  },
 ];
 
 export const templateBase = (slug: string) => `/tpl/${slug}/`;

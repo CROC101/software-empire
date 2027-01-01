@@ -87,7 +87,7 @@ function Demo(p: {
   );
 }
 
-/** What has been made so far, each one open to try: RUSH, CrocByte, Rosso and the remade apps. */
+/** What has been made so far, each one open to try: RUSH, CrocByte, Rosso, Lingua and the remade apps. */
 export function Made() {
   const design = appUrl("design")?.replace(/\/$/, "");
   return (
@@ -148,6 +148,23 @@ export function Made() {
         about="ร้านอาหารอิตาเลียน ดูเมนูตามหมวด แล้วจองโต๊ะโดยเลือกวัน เวลา และที่นั่งเอง"
         note="เป็นร้านสมมติ ภาพสร้างด้วย AI การจองเป็นตัวอย่าง ไม่มีโต๊ะจริง"
         open="เข้าร้าน Rosso"
+      />
+
+      <Demo
+        className="mt-20 lg:[&>:first-child]:order-last"
+        design={design}
+        slug="lingua"
+        shots={
+          <Shots
+            name="lingua"
+            alt="หน้าแรกของ Lingua โลกการ์ตูนสะพายกระเป๋าทักทายหลายภาษาบนพื้นเหลือง"
+            phone="right-4 sm:right-8"
+          />
+        }
+        title="Lingua"
+        about="เว็บเรียนภาษา เปิดบัตรคำ 80 ภาษา เล่นเกมจับคู่ แล้วแตะแผนที่ดูว่าแต่ละที่พูดอย่างไร"
+        note="ภาพประกอบสร้างด้วย AI สถิติและคำที่บันทึกอยู่ในเบราว์เซอร์ของคนที่เล่น"
+        open="เปิด Lingua"
       />
 
       <h3 className="mt-24 text-3xl font-semibold tracking-tight sm:text-4xl">
