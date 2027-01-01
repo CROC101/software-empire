@@ -15,8 +15,8 @@ export function createServerApp(){
       if(!['HEAD','GET'].includes(req.method)||!path.startsWith(root+sep)||!type||name.includes(':'))throw Error()
       let data=await readFile(path)
       const gzipOK=(req.headers['accept-encoding']||'').split(',').some(item=>{
-        const [coding,q='1']=item.trim().split(/\s*;\s*q\s*=\s*/i)
-        return coding.toLowerCase()==='gzip'&&Number(q)>0
+        const [coding,q='q=1']=item.split(';').map(part=>part.trim())
+        return coding.toLowerCase()==='gzip'&&Number(q.replace(/^q\s*=/i,''))>0
       })
       if((type.includes('json')||type.includes('svg')) && gzipOK){
         data=await promisify(gzip)(data)

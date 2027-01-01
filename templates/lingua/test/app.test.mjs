@@ -157,6 +157,10 @@ test('the server sends readable compressed data and excludes files outside publi
     assert.match(response.headers.get('content-type'),/^application\/json/)
     assert.equal(await response.text(),await resource(path.slice(1)))
   }
+  for (const [accept,encoding] of [['gzip;q=0',null],['br, gzip ; q = 0.5','gzip']]) {
+    const reply = await request('/data/catalog.json',{method:'HEAD',headers:{'Accept-Encoding':accept}})
+    assert.equal(reply.headers.get('content-encoding'),encoding)
+  }
   const plain = await request('/data/catalog.json',{method:'HEAD',headers:{'Accept-Encoding':'identity'}})
   assert.equal(plain.headers.get('content-encoding'),null)
   for (const path of ['/missing.js','/package.json','/..%2fpackage.json','/%zz']) {

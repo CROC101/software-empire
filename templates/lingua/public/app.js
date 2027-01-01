@@ -1,7 +1,7 @@
 import {deck,icon,escape as e,fmt,streak,today,themes,meaning,featured,nav,flag,uniqueCards,shuffle} from './core.js'
 import {play} from './play.js'
 const $=s=>document.querySelector(s)
-const main=$('main'),dialog=$('dialog'),homeTemplate=main.innerHTML
+const main=$('main'),dialog=$('dialog'),homeTemplate=main.cloneNode(true)
 const data=async name=>{
  const r=await fetch('/data/'+name+'.json')
  if(!r.ok)throw Error(name)
@@ -59,7 +59,7 @@ const item=(c,path='lang')=>`<a class="language" href="#${path}/${c}">${flag(c)}
  <span><b dir="auto">${e(name(c))}</b><small dir="auto">${e(native(c)===name(c)?c.toUpperCase():native(c))}</small>
  <small class="kind">${category(c)}</small></span>${icon('ChevronRight')}</a>`
 function home(){
- main.innerHTML=homeTemplate
+ main.replaceChildren(...homeTemplate.cloneNode(true).childNodes)
  $('.cards').innerHTML=featured.map(c=>`<a class="postcard" href="#lang/${c}"><figure><img width="623" height="414" src="/images/${c}.webp" alt=""></figure>
  <div class="cardInfo">${flag(c)}<span><b>${e(name(c))}</b><small>${e(native(c))}</small></span>${icon('ChevronRight')}</div></a>`).join('')
  if(state.last&&available(state.last)){
@@ -143,14 +143,14 @@ function gamePicker(c){
 }
 function wordRows(cards){
  return `<div class="words">${cards.map(card=>{
-  const c=card.id.split(':')[0]
+  const c=e(card.id.split(':')[0])
   return `<div class="word"><span><b dir="auto">${e(card.text)}</b> <small>${e(card.hint||'')}</small><br>${e(card.th)} · <a href="#lang/${c}">${e(name(c))}</a>${card.asjp?' · ถอดเสียง':''}</span>
   ${card.id.includes(':x')?`<button data-edit="${e(card.id)}" class="circle" aria-label="แก้ไขบัตรคำ">${icon('Pencil')}</button>`:''}${markBtn(card.id)}</div>`
  }).join('')}</div>`
 }
 function library(){
  const cards=savedCards()
- const mine=Object.keys(state.custom).filter(c=>state.custom[c].length)
+ const mine=all.map(x=>x.id).filter(c=>state.custom[c]?.length)
  main.innerHTML=`<section class="narrow">${title('คลังคำศัพท์','บันทึกไว้ '+cards.length+' คำ')}
  ${cards.length?`<div class="ctas"><a class="btn primary" href="#study/all/5">${icon('Layers3')}ทบทวนทั้งหมด</a>${uniqueCards(cards).length>1?'<a class="btn yellow" href="#quiz/all/5">ทายความหมาย</a>':''}</div>${wordRows(cards)}`:`<div class="empty">${icon('Bookmark')}<h2>เก็บคำที่อยากจำ</h2><p>กดรูปที่คั่นบนบัตรคำ แล้วกลับมาฝึกจากคลังนี้ได้ทุกวัน</p><a class="btn yellow" href="#explore">เลือกภาษา ${icon('ArrowRight')}</a></div>`}
  <div class="row subhead"><h2>บัตรคำของฉัน</h2><button class="smallBtn" data-add="">${icon('Plus')}เพิ่มบัตรคำ</button></div>
@@ -159,12 +159,12 @@ function library(){
 function profile(){
  const statsList=[[streak(state.days),'วันต่อเนื่อง'],[Object.keys(state.done).length,'ชุดที่เรียนจบ'],[state.saved.length,'คำที่บันทึก'],[Object.keys(state.scores).length,'เกมที่เคยฝึก']]
  main.innerHTML=`<section class="narrow">${title('สถิติการเรียน')}
- <form id="person" class="panel row"><span class="avatar" style="background:${state.color}"><img src="/images/cat.svg" alt=""></span><label>ชื่อเล่น<input name="name" required maxlength="30" value="${e(state.name)}"></label><button class="smallBtn">บันทึก</button></form>
+ <form id="person" class="panel row"><span class="avatar" style="background:${e(state.color)}"><img src="/images/cat.svg" alt=""></span><label>ชื่อเล่น<input name="name" required maxlength="30" value="${e(state.name)}"></label><button class="smallBtn">บันทึก</button></form>
  <div class="metrics">${statsList.map(([v,t])=>`<div><b>${fmt(v)}</b>${t}</div>`).join('')}</div>
  <h2 class="subhead">คะแนนดีที่สุด</h2>
  ${Object.entries(state.scores).reverse().map(([key,val])=>{
   const [mode,c,k]=key.split('/')
-  return `<a class="row score" href="#${key}"><span>${e(name(c))} · ${themes[k]||'รวมบทเรียนพื้นฐาน'}<small>${{quiz:'ทายความหมาย',match:'จับคู่ถูกในครั้งแรก',listen:'ฝึกฟัง'}[mode]}</small></span><b>${val}</b></a>`
+  return `<a class="row score" href="#${e(key)}"><span>${e(name(c))} · ${themes[k]||'รวมบทเรียนพื้นฐาน'}<small>${{quiz:'ทายความหมาย',match:'จับคู่ถูกในครั้งแรก',listen:'ฝึกฟัง'}[mode]}</small></span><b>${e(val)}</b></a>`
  }).join('')||'<a class="btn yellow" href="#games">ลองเกมแรกของคุณ</a>'}
  <p class="tip">ข้อมูลอยู่ในเบราว์เซอร์นี้ เรียนจบชุดหรือเล่นเกมจบหนึ่งรอบเพื่อนับวันต่อเนื่อง</p></section>`
  $('#person').onsubmit=ev=>{ev.preventDefault();const n=ev.target.elements.name.value.trim();if(!n)return note('กรุณาใส่ชื่อเล่น');state.name=n;save();note('บันทึกชื่อเล่นแล้ว')}
@@ -280,7 +280,8 @@ function render(reset=true){
  if(dialog.open)dialog.close()
  synth?.cancel()
  const hash=location.hash.slice(1)
- let [route='home',c,num]=hash.split('/')
+ let [route='home',code,num]=hash.split('/')
+ const c=code==='all'?'all':ids.get(code)?.id
  if(!route||route==='main')route='home'
  if(prev==='explore')scrollYBefore=window.scrollY
  if(reset)scrollTo(0,0)
@@ -298,13 +299,14 @@ function render(reset=true){
  else if(ids.has(c)&&route==='lang')language(c)
  else if(ids.has(c)&&route==='choose')gamePicker(c)
  else if(['study','match','quiz','listen'].includes(route)){
-    const k=Number(num)
+    const k=[-1,0,1,2,3,4,5].find(x=>x===Number(num))
+     const mode=['study','match','quiz','listen'].find(x=>x===route)
     const list=c==='all'&&k===5?savedCards():ids.has(c)&&[-1,0,1,2,3,4].includes(k)?get(c,k):[]
     if(!list.length || (route!=='study'&&uniqueCards(list).length<2)){
        if(c==='all')library();else if(ids.has(c))language(c);else browse()
     }else{
       if(c!=='all'){state.last=c;save()}
-      play({main,c,k,mode:route,list,label:c==='all'?'คลังคำศัพท์':name(c),back,markBtn,hasVoice,speak,note,state,activity,render})
+      play({main,c,k,mode,list,label:c==='all'?'คลังคำศัพท์':name(c),back,markBtn,hasVoice,speak,note,state,activity,render})
     }
  }
  else {home();compare()}
@@ -360,7 +362,7 @@ function compare(){
  const choices=[...section.querySelectorAll('.trio select')]
  function draw(){
    choices.forEach(box=>{
-     const c=box.value
+     const c=ids.get(box.value).id
      const card=get(c,-1)[select.selectedIndex]
      const result=box.nextElementSibling
      result.innerHTML=`<div><h3 dir="auto">${e(card.text)}</h3><small>${e(card.hint||'')}</small></div>
