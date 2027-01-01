@@ -50,17 +50,46 @@ function Shots({ name, alt, phone }: { name: string; alt: string; phone?: string
   );
 }
 
-/** What has been made so far, each one open to try: RUSH, CrocByte and the remade apps. */
+/** A made-up shop from the Design Registry, with a link into its live preview. */
+function Demo(p: {
+  className: string;
+  design: string | undefined;
+  slug: string;
+  shots: React.ReactNode;
+  title: string;
+  about: string;
+  note: string;
+  open: string;
+}) {
+  const href = p.design && `${p.design}/tpl/${p.slug}/`;
+  return (
+    <article className={`${p.className} grid items-center gap-x-12 gap-y-6 lg:grid-cols-12`}>
+      <div className="lg:col-span-8">
+        {href ? (
+          <a href={href} className={`block rounded-xl ${FOCUS}`}>
+            {p.shots}
+          </a>
+        ) : (
+          p.shots
+        )}
+      </div>
+      <div className="lg:col-span-4">
+        <h3 className="text-3xl font-semibold tracking-tight">{p.title}</h3>
+        <p className="mt-3 text-muted-foreground">{p.about}</p>
+        <p className="mt-3 text-sm text-muted-foreground">{p.note}</p>
+        {href && (
+          <a href={href} className={`cw-btn mt-6 h-12 px-6 ${FOCUS}`}>
+            {p.open}
+          </a>
+        )}
+      </div>
+    </article>
+  );
+}
+
+/** What has been made so far, each one open to try: RUSH, CrocByte, Rosso and the remade apps. */
 export function Made() {
   const design = appUrl("design")?.replace(/\/$/, "");
-  const rush = (
-    <Shots
-      name="rush"
-      alt="หน้าแรกของ RUSH ร้านเสื้อผ้าสตรีต มีแบนเนอร์ Street Mode และแถวคลิปแต่งตัว"
-      phone="right-4 sm:right-8"
-    />
-  );
-
   return (
     <section id="made" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-24 sm:px-6">
       <h2 className="text-4xl font-semibold tracking-tight sm:text-6xl">
@@ -69,31 +98,22 @@ export function Made() {
         <span className="cw-blue">กดเข้าไปลองได้ทุกชิ้น</span>
       </h2>
 
-      <article className="mt-12 grid items-center gap-x-12 gap-y-6 lg:grid-cols-12">
-        <div className="lg:col-span-8">
-          {design ? (
-            <a href={`${design}/tpl/rush-store/`} className={`block rounded-xl ${FOCUS}`}>
-              {rush}
-            </a>
-          ) : (
-            rush
-          )}
-        </div>
-        <div className="lg:col-span-4">
-          <h3 className="text-3xl font-semibold tracking-tight">RUSH</h3>
-          <p className="mt-3 text-muted-foreground">
-            ร้านเสื้อผ้าสตรีต เลือกไซซ์ ใส่ตะกร้า ดูคลิปแต่งตัว แล้วไปถึงหน้าสั่งซื้อ
-          </p>
-          <p className="mt-3 text-sm text-muted-foreground">
-            เป็นร้านสมมติ ภาพแฟชั่นสร้างด้วย AI การจ่ายเงินและไลฟ์เป็นระบบจำลอง
-          </p>
-          {design && (
-            <a href={`${design}/tpl/rush-store/`} className={`cw-btn mt-6 h-12 px-6 ${FOCUS}`}>
-              เข้าร้าน RUSH
-            </a>
-          )}
-        </div>
-      </article>
+      <Demo
+        className="mt-12"
+        design={design}
+        slug="rush-store"
+        shots={
+          <Shots
+            name="rush"
+            alt="หน้าแรกของ RUSH ร้านเสื้อผ้าสตรีต มีแบนเนอร์ Street Mode และแถวคลิปแต่งตัว"
+            phone="right-4 sm:right-8"
+          />
+        }
+        title="RUSH"
+        about="ร้านเสื้อผ้าสตรีต เลือกไซซ์ ใส่ตะกร้า ดูคลิปแต่งตัว แล้วไปถึงหน้าสั่งซื้อ"
+        note="เป็นร้านสมมติ ภาพแฟชั่นสร้างด้วย AI การจ่ายเงินและไลฟ์เป็นระบบจำลอง"
+        open="เข้าร้าน RUSH"
+      />
 
       <article className="mt-20 grid items-center gap-x-12 gap-y-6 lg:grid-cols-12">
         <div className="lg:order-last lg:col-span-8">
@@ -112,6 +132,23 @@ export function Made() {
           </Link>
         </div>
       </article>
+
+      <Demo
+        className="mt-20"
+        design={design}
+        slug="rosso"
+        shots={
+          <Shots
+            name="rosso"
+            alt="หน้าแรกของ Rosso ร้านอาหารอิตาเลียน มีจานพาสต้าเส้นสดและปุ่มจองโต๊ะ"
+            phone="right-4 sm:right-8"
+          />
+        }
+        title="Rosso"
+        about="ร้านอาหารอิตาเลียน ดูเมนูตามหมวด แล้วจองโต๊ะโดยเลือกวัน เวลา และที่นั่งเอง"
+        note="เป็นร้านสมมติ ภาพสร้างด้วย AI การจองเป็นตัวอย่าง ไม่มีโต๊ะจริง"
+        open="เข้าร้าน Rosso"
+      />
 
       <h3 className="mt-24 text-3xl font-semibold tracking-tight sm:text-4xl">
         แอปที่คุ้นตา ทำขึ้นใหม่ {REMADE.length} ตัว

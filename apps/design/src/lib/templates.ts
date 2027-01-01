@@ -4,7 +4,7 @@ export type Template = {
   slug: string;
   name: string;
   about: string;
-  stack: "Next.js" | "Vite";
+  stack: "Next.js" | "Vite" | "HTML, CSS, JavaScript";
   /** the product it was modelled on; its mark lives in public/brands (see NOTICE.txt). No url = not linked, left out = our own brand */
   inspired?: { name: string; url?: string; icon?: string };
 };
@@ -93,6 +93,13 @@ export const templates: readonly Template[] = [
     about:
       "ร้านเสื้อผ้าสตรีต เลือกไซซ์ ตะกร้า คูปอง คลิป และหน้าสั่งซื้อ เป็นร้านสมมติ การจ่ายเงินและไลฟ์เป็นระบบจำลอง",
     stack: "Next.js",
+  },
+  {
+    slug: "rosso",
+    name: "Rosso",
+    about:
+      "ร้านอาหารอิตาเลียน เมนูตามหมวดและระบบจองโต๊ะที่เลือกวัน เวลา และที่นั่งได้ เป็นร้านสมมติ การจองเก็บในเบราว์เซอร์ของผู้ใช้เอง",
+    stack: "HTML, CSS, JavaScript",
   },
 ];
 
