@@ -163,7 +163,7 @@ export function DeletedTile({ kind }: { kind: "POST" | "REEL" }) {
     <Link
       href="/saved"
       className={TILE}
-      aria-label="รายการที่ถูกลบไปแล้ว — ไปจัดการที่หน้าที่บันทึกไว้"
+      aria-label="รายการที่ถูกลบไปแล้ว, ไปจัดการที่หน้าที่บันทึกไว้"
     >
       <span className="flex size-full flex-col items-center justify-center gap-2 p-3 text-center text-nx-caption text-muted-foreground">
         <Trash2 aria-hidden strokeWidth={1.9} className="size-5" />

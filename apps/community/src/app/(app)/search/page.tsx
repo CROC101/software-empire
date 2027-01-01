@@ -307,7 +307,7 @@ function ExploreFeed() {
   if (error) {
     return (
       <p className="mx-4 mt-6 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-nx-label text-destructive lg:mx-0">
-        {error instanceof ApiError ? error.message : "โหลดคลิปไม่สำเร็จ — หลังบ้านรันอยู่ไหม"}
+        {error instanceof ApiError ? error.message : "โหลดคลิปไม่สำเร็จ, หลังบ้านรันอยู่ไหม"}
       </p>
     );
   }

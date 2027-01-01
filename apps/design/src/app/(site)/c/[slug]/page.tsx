@@ -4,13 +4,11 @@ import { ChevronLeft, ChevronRight, Expand } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CompareOriginal } from "@/components/compare-original";
-import { CopyButton } from "@/components/copy-button";
 import { InView } from "@/components/in-view";
 import { InstallPanel } from "@/components/install-panel";
-import { Playground } from "@/components/playground";
+import { Playground, PromptButton } from "@/components/playground";
 import { Thumb } from "@/components/preview";
 import { isHot, isNew, sortEntries } from "@/lib/library";
-import { aiPrompt } from "@/lib/stage";
 import { categories, entry, kindOf, kinds, promptFor, registry } from "@/registry/meta";
 
 export const dynamicParams = false;
@@ -138,8 +136,12 @@ export default async function ComponentPage({ params }: Props) {
             <Expand aria-hidden className="size-4" />
             เต็มจอ
           </a>
-          <CopyButton
-            text={aiPrompt(e, { base, dependencies: deps, usage: item.docs, brief: promptFor(e) })}
+          <PromptButton
+            entry={e}
+            base={base}
+            dependencies={deps}
+            usage={item.docs}
+            brief={promptFor(e)}
             label="คัดลอก prompt ให้ AI"
           />
         </div>

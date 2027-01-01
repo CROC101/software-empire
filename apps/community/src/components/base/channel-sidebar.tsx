@@ -68,7 +68,7 @@ export function ChannelSidebar({
         {error && <p className="px-2 py-4 text-sm text-destructive">{error}</p>}
         {!loading && !error && empty && (
           <p className="px-2 py-4 text-sm leading-relaxed text-muted-foreground">
-            ยังไม่ได้อยู่ห้องไหน — กด “สร้างห้อง” แล้วบอกว่าห้องนี้ไว้ทำอะไร
+            ยังไม่ได้อยู่ห้องไหน, กด “สร้างห้อง” แล้วบอกว่าห้องนี้ไว้ทำอะไร
           </p>
         )}
 

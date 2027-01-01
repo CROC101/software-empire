@@ -90,9 +90,7 @@ export default function ImageCompressorPage() {
       const context = canvas.getContext("2d");
       if (!context) throw new Error("เบราว์เซอร์ไม่สามารถประมวลผลรูปภาพนี้ได้");
       if (format === "image/jpeg") {
-        context.fillStyle = getComputedStyle(document.documentElement)
-          .getPropertyValue("--color-surface-container")
-          .trim();
+        context.fillStyle = "#fff"; // the file must not take the page theme
         context.fillRect(0, 0, width, height);
       }
       context.drawImage(bitmap, 0, 0, width, height);

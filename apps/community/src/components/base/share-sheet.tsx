@@ -228,7 +228,7 @@ export function SharePanel({ target, onClose }: { target: ShareTarget; onClose: 
         )}
         {!loadingChannels && recipients.length === 0 && (
           <p className="py-10 text-center text-nx-label text-muted-foreground">
-            ยังไม่มีแชทหรือคนที่ติดตาม — พิมพ์ชื่อเพื่อค้นหา
+            ยังไม่มีแชทหรือคนที่ติดตาม, พิมพ์ชื่อเพื่อค้นหา
           </p>
         )}
       </div>

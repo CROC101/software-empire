@@ -39,7 +39,8 @@ export function sail(at: Point, goal: Point, dt: number, stalls: readonly Point[
   const dx = goal.x - at.x;
   const dy = goal.y - at.y;
   const left = Math.hypot(dx, dy);
-  const go = SPEED * dt;
+  // the first frame can be stamped before the press, and a negative step ends in 0/0
+  const go = SPEED * Math.max(0, dt);
   if (left <= go) return goal;
   const to = { x: at.x + (dx / left) * go, y: at.y + (dy / left) * go };
   const hit = inHull(to, stalls);

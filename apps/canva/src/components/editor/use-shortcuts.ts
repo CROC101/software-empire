@@ -265,7 +265,7 @@ export function useShortcuts() {
         event.preventDefault();
         state.copyStyle();
         ui.setPainting(true);
-        notifyAction('คัดลอกสไตล์แล้ว — คลิกชิ้นที่จะวาง', 'Mod+Alt+C');
+        notifyAction('คัดลอกสไตล์แล้ว, คลิกชิ้นที่จะวาง', 'Mod+Alt+C');
         return;
       }
 

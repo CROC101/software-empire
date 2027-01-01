@@ -316,7 +316,7 @@ export function Gallery({ entries }: { entries: readonly Entry[] }) {
             <button
               type="button"
               onClick={() => {
-                setView({ kind: "all", cat: "all", q: "", fav: false });
+                setView({ kind: "all", cat: "all", ver: "all", q: "", fav: false });
               }}
               className="rounded-md border px-3 py-1.5 text-sm hover:bg-muted"
             >

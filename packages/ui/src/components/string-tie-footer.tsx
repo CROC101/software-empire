@@ -573,6 +573,8 @@ const CSS =
   ".stt-cord.is-drag .stt-hit{cursor:grabbing}" +
   "@container (max-width: 640px){" +
   ".stt-content{grid-template-columns:1fr;align-items:start;gap:40px}" +
+  // the letter is as tall as the seal is wide, and on a phone its text wraps to more lines
+  ".stt-frame{--r:62px}.stt-letter{gap:4px;padding-top:8px}.stt-note-t{font-size:15px;line-height:1.3}" +
   ".stt-regards{align-items:flex-start;padding-right:0}" +
   ".stt-meta span:nth-child(2){display:none}" +
   "}" +

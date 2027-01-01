@@ -243,7 +243,7 @@ export function StoryPlayer({
         {failed ? (
           <div className="grid size-full place-items-center px-6 text-center">
             <p className="text-nx-label leading-relaxed text-white/70">
-              โหลดสื่อไม่ขึ้น — ลิงก์ของสตอรี่มีอายุจำกัด
+              โหลดสื่อไม่ขึ้น, ลิงก์ของสตอรี่มีอายุจำกัด
               <br />
               กำลังขอลิงก์ใหม่ ถ้ายังไม่ขึ้นให้ปิดแล้วเปิดใหม่
             </p>

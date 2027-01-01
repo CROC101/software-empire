@@ -97,6 +97,17 @@
   --foreground: var(--em-ink-900);
   --muted-foreground: var(--em-ink-700);
 }
+/* the theme's own colours, kept for the sheets and menus that open from inside .tt-on-sky */
+body {
+  --tt-theme-fg: var(--foreground);
+  --tt-theme-muted: var(--muted-foreground);
+}
+.tt-on-sky :is(dialog, [popover]),
+:root[data-sun="day"] .tt-on-sky :is(dialog, [popover]) {
+  --foreground: var(--tt-theme-fg);
+  --muted-foreground: var(--tt-theme-muted);
+  color: var(--foreground);
+}
 
 .dark {
   --tt-rim: color-mix(in oklab, var(--em-moon) 82%, transparent);
@@ -305,6 +316,17 @@
 }
 .tt-ink:hover {
   background: color-mix(in oklab, var(--foreground) 86%, var(--background));
+}
+/* a strong button on the sky: the paper of the theme may match the sky's ink, so name both */
+.tt-on-sky .tt-ink {
+  color: var(--em-ink-950);
+}
+:root[data-sun="day"] .tt-on-sky .tt-ink {
+  color: var(--em-ink-25);
+}
+.tt-on-sky :is(dialog, [popover]) .tt-ink,
+:root[data-sun="day"] .tt-on-sky :is(dialog, [popover]) .tt-ink {
+  color: var(--background);
 }
 .tt-tray .tt-ink {
   color: var(--em-ink-950);

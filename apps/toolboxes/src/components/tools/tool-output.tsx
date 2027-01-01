@@ -20,16 +20,21 @@ export function downloadBlob(blob: Blob, filename: string) {
 
 export function CopyButton({ value, label = "คัดลอก" }: { value: string; label?: string }) {
   const [copied, setCopied] = useState(false);
+  const [refused, setRefused] = useState(false);
 
   return (
     <button
       type="button"
       disabled={!value}
       onClick={() => {
-        void navigator.clipboard.writeText(value).then(() => {
-          setCopied(true);
-          setTimeout(() => setCopied(false), 1500);
-        });
+        void navigator.clipboard.writeText(value).then(
+          () => {
+            setRefused(false);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1500);
+          },
+          () => setRefused(true),
+        );
       }}
       className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-outline-variant px-3 text-sm hover:bg-surface-container disabled:opacity-50"
     >
@@ -38,7 +43,9 @@ export function CopyButton({ value, label = "คัดลอก" }: { value: str
       ) : (
         <Copy aria-hidden className="size-4" />
       )}
-      {copied ? "คัดลอกแล้ว" : label}
+      <span aria-live="polite">
+        {copied ? "คัดลอกแล้ว" : refused ? "คัดลอกไม่ได้ เลือกข้อความแล้วคัดลอกเอง" : label}
+      </span>
     </button>
   );
 }

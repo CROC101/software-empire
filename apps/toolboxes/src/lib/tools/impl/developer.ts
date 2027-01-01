@@ -25,13 +25,22 @@ export function parseJson(input: string): unknown {
   }
 }
 
+const JSON_TOKEN = /"(?:\\.|[^"\\])*"|-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/giu;
+
 export function formatJson(input: string, mode: "pretty" | "minify" | "sort", indent = 2): string {
-  const value = parseJson(input);
+  parseJson(input); // errors must point into the text as typed
+  // Numbers that JavaScript would rewrite travel through as marked strings, so their digits stay.
+  const value: unknown = JSON.parse(
+    input.replace(JSON_TOKEN, (token) =>
+      token.startsWith('"') || String(Number(token)) === token ? token : `"\\u0000${token}"`,
+    ),
+  );
+  const output =
+    mode === "minify"
+      ? JSON.stringify(value)
+      : JSON.stringify(mode === "sort" ? sortKeys(value) : value, null, indent);
 
-  if (mode === "minify") return JSON.stringify(value);
-  if (mode === "sort") return JSON.stringify(sortKeys(value), null, indent);
-
-  return JSON.stringify(value, null, indent);
+  return output.replace(/"\\u0000([-+.\deE]+)"/gu, "$1");
 }
 
 export function sortKeys(value: unknown): unknown {
@@ -84,7 +93,8 @@ export function queryJson(input: string, path: string): unknown[] {
     | { type: "all" }
     | { type: "deep"; key: string }
   )[] = [];
-  const re = /\.\.([\p{L}\p{N}_$-]+|\*)|\.([\p{L}\p{N}_$-]+|\*)|\[(-?\d+|\*|'[^']*'|"[^"]*")\]/gu;
+  const re =
+    /\.\.([\p{L}\p{M}\p{N}_$-]+|\*)|\.([\p{L}\p{M}\p{N}_$-]+|\*)|\[(-?\d+|\*|'[^']*'|"[^"]*")\]/gu;
   const rest = expr.slice(1);
   let match: RegExpExecArray | null;
   let consumed = 0;
@@ -429,11 +439,24 @@ export function testRegex(pattern: string, flags: string, text: string) {
 }
 
 export function minifyCss(input: string): string {
+  // Quoted text is matched first, so a comment sign inside it stays; odd pieces are the quoted text.
   return input
-    .replace(/\/\*[\s\S]*?\*\//gu, "")
-    .replace(/\s+/gu, " ")
-    .replace(/\s*([{}:;,>+~])\s*/gu, "$1")
-    .replace(/;\}/gu, "}")
+    .replace(
+      /("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\/\*[\s\S]*?\*\//gu,
+      (_, quoted?: string) => quoted ?? "",
+    )
+    .split(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/u)
+    .map((piece, index) =>
+      index % 2 === 1
+        ? piece
+        : // "+" and the space before ":" carry meaning (calc, descendant pseudo-class)
+          piece
+            .replace(/\s+/gu, " ")
+            .replace(/\s*([{};,>~])\s*/gu, "$1")
+            .replace(/: /gu, ":")
+            .replace(/;\}/gu, "}"),
+    )
+    .join("")
     .trim();
 }
 
@@ -497,9 +520,9 @@ const SQL_KEYWORDS = [
   "WITH",
 ];
 
-/// จัดรูปแบบ SQL เบื้องต้น: clause หลักขึ้นบรรทัดใหม่ · keyword ตัวพิมพ์ใหญ่ · ไม่แตะข้อความในเครื่องหมายคำพูด
+/// จัดรูปแบบ SQL เบื้องต้น: clause หลักขึ้นบรรทัดใหม่ · keyword ตัวพิมพ์ใหญ่ · ไม่แตะข้อความในเครื่องหมายคำพูดและ comment
 export function formatSql(input: string): string {
-  const pieces = input.split(/('(?:[^']|'')*'|"(?:[^"]|"")*")/u);
+  const pieces = input.split(/('(?:[^']|'')*'|"(?:[^"]|"")*"|--[^\n]*|\/\*[\s\S]*?\*\/)/u);
   const formatted = pieces
     .map((piece, index) => {
       if (index % 2 === 1) return piece;
@@ -510,10 +533,14 @@ export function formatSql(input: string): string {
         text = text.replace(new RegExp(`\\b${keyword.replace(" ", "\\s+")}\\b`, "giu"), keyword);
       }
 
-      for (const clause of SQL_BREAK)
-        text = text.replace(new RegExp(`\\s*\\b${clause}\\b`, "gu"), `\n${clause}`);
+      // one pass, longest first: "JOIN" must not match again inside "LEFT JOIN"
+      const clauses = [...SQL_BREAK].sort((a, b) => b.length - a.length).join("|");
+      text = text.replace(new RegExp(`\\s*\\b(${clauses})\\b`, "gu"), "\n$1");
 
-      return text.replace(/,\s*/gu, ",\n  ").replace(/\b(AND|OR)\b/gu, "\n  $1");
+      text = text.replace(/,\s*/gu, ",\n  ").replace(/\b(AND|OR)\b/gu, "\n  $1");
+
+      // a "--" comment ends at its line break, which must survive
+      return pieces[index - 1]?.startsWith("--") ? `\n${text.trimStart()}` : text;
     })
     .join("");
 

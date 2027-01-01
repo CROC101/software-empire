@@ -2,7 +2,7 @@ import { z } from "zod";
 
 // A scan can come from someone else's computer, so every field is checked before use. A bad name
 // drops that row, a bad detail becomes "", and unknown keys (the machine id) are never kept.
-const NAME = /^\w[\w .:@-]{0,79}$/;
+const NAME = /^[\p{L}\p{N}_][\p{L}\p{M}\p{N}_ .:@-]{0,79}$/u; // names of any language
 const text = (re: RegExp) => z.string().regex(re).catch("");
 const list = <T extends z.ZodType>(item: T) =>
   z

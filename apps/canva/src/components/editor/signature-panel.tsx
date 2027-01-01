@@ -240,7 +240,7 @@ function DrawSignature({ initial }: { initial?: SavedSignature['draw'] }) {
         width={PAD_WIDTH}
         height={PAD_HEIGHT}
         role="img"
-        aria-label="แผ่นสำหรับเซ็นชื่อ — ลากเมาส์หรือนิ้วเพื่อเขียน"
+        aria-label="แผ่นสำหรับเซ็นชื่อ, ลากเมาส์หรือนิ้วเพื่อเขียน"
         onPointerDown={(event) => {
           event.currentTarget.setPointerCapture(event.pointerId);
 

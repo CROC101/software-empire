@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 /// ชื่อที่แสดง — **ห้ามแสดง coreUserId ให้ผู้ใช้เห็น**
@@ -18,7 +18,8 @@ vi.mock("@/components/base/user-badge", () => ({
   VerifiedBadge: () => null,
 }));
 
-const { UNKNOWN_NAME, UserName, hasKnownName, shownName, useProfile } = await import("./user-name");
+const { UNKNOWN_NAME, UserName, hasKnownName, rememberName, shownName, useProfile } =
+  await import("./user-name");
 
 function Name({ id }: { id: string }) {
   return <p data-testid={id}>{useProfile(id).displayName}</p>;
@@ -67,5 +68,16 @@ describe("useProfile", () => {
         badge: null,
       }),
     ).toBe(false);
+  });
+
+  it("เจ้าของเปลี่ยนชื่อ = ทุกที่ที่โชว์ชื่อนั้นเปลี่ยนทันที แม้ชื่อเดิมอยู่ในแคชแล้ว", () => {
+    render(<Name id={NAMED} />);
+    expect(screen.getByTestId(NAMED)).toHaveTextContent("somsak.j");
+
+    act(() => {
+      rememberName(NAMED, "ชื่อใหม่");
+    });
+
+    expect(screen.getByTestId(NAMED)).toHaveTextContent("ชื่อใหม่");
   });
 });

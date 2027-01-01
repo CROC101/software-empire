@@ -54,7 +54,7 @@ export class ImageShare {
 
     const [first] = images;
 
-    if (!first) throw new Error("เปิดรูปที่เลือกไม่ได้ — ลองไฟล์ PNG หรือ JPG");
+    if (!first) throw new Error("เปิดรูปที่เลือกไม่ได้, ลองไฟล์ PNG หรือ JPG");
 
     // แนวของผืนตามรูปแรก (แคปจอมือถือส่วนใหญ่เป็นแนวตั้ง)
     const portrait = first.height > first.width;

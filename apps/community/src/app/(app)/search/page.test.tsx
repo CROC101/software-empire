@@ -86,7 +86,9 @@ describe("หน้าค้นหา", () => {
     expect(screen.getByRole("heading", { name: "ล่าสุด" })).toBeInTheDocument();
     expect(screen.getByText("ไม่มีการค้นหาล่าสุด")).toBeInTheDocument();
 
-    await user.click(screen.getByText("© 2026 crocwork community · crocwork"));
+    await user.click(
+      screen.getByText(`© ${new Date().getFullYear()} crocwork community · crocwork`),
+    );
 
     expect(screen.queryByRole("heading", { name: "ล่าสุด" })).not.toBeInTheDocument();
   });
@@ -123,6 +125,6 @@ describe("หน้าค้นหา", () => {
   it("มีท้ายหน้าแบบ Instagram", () => {
     renderPage();
 
-    expect(screen.getByRole("link", { name: "API" })).toBeInTheDocument();
+    expect(screen.getByText(/crocwork community · crocwork/)).toBeInTheDocument();
   });
 });

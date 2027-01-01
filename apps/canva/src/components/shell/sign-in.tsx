@@ -104,6 +104,16 @@ export function SignIn({ href, returning }: { href: string; returning: boolean }
             <LogIn aria-hidden className="size-4.5" strokeWidth={1.5} />
             เข้าสู่ระบบด้วย crocwork
           </a>
+          <p className="mt-3 text-mat-note">
+            ยังไม่มีบัญชี?{' '}
+            <a
+              // the same hub page, opened on its sign-up side
+              href={`${href}${href.includes('?') ? '&' : '?'}mode=signup`}
+              className="pointer-events-auto inline-block py-1 underline underline-offset-4"
+            >
+              สมัครสมาชิก
+            </a>
+          </p>
         </div>
       </div>
       <Knife className="absolute bottom-[15%] left-[25%] hidden w-75 rotate-[17deg] lg:block" />

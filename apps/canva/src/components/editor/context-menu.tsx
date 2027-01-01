@@ -116,7 +116,7 @@ function MenuBody({ x, y }: { x: number; y: number }) {
             onSelect: () => {
               state.copyStyle();
               useEditorUi.getState().setPainting(true);
-              toast('คัดลอกสไตล์แล้ว — คลิกชิ้นงานที่จะวางสไตล์');
+              toast('คัดลอกสไตล์แล้ว, คลิกชิ้นงานที่จะวางสไตล์');
             },
           },
           { label: 'วาง', icon: <ClipboardPaste aria-hidden className="size-4" />, shortcut: 'Ctrl+V', disabled: !editable || state.clipboard.length === 0, onSelect: () => state.paste() },

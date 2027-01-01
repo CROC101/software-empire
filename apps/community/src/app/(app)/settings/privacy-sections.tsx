@@ -52,7 +52,7 @@ export function CommentsSection() {
         <>
           {privacy.saveError && (
             <SettingsError>
-              {errorText(privacy.saveError, "บันทึกไม่สำเร็จ — ค่าถูกย้อนกลับแล้ว")}
+              {errorText(privacy.saveError, "บันทึกไม่สำเร็จ, ค่าถูกย้อนกลับแล้ว")}
             </SettingsError>
           )}
           <ChoiceSection
@@ -83,7 +83,7 @@ export function ActivityStatusSection() {
         <>
           {privacy.saveError && (
             <SettingsError>
-              {errorText(privacy.saveError, "บันทึกไม่สำเร็จ — ค่าถูกย้อนกลับแล้ว")}
+              {errorText(privacy.saveError, "บันทึกไม่สำเร็จ, ค่าถูกย้อนกลับแล้ว")}
             </SettingsError>
           )}
           <div className="divide-y divide-border">

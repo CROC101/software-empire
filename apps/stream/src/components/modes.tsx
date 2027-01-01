@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import { useSearchParams } from "react-router";
 import { type Kind, type Video } from "@/lib/api";
 import { allVideos, useData } from "@/lib/data";
-import { filters, searchPage, shuffle, type Hit } from "@/lib/search";
+import { filters, searchPage, searchVideos, shuffle, type Hit } from "@/lib/search";
 import { env } from "@/lib/env";
 import { thumb } from "@/lib/youtube";
 import { resumeAt, usePlayer } from "./player";
@@ -116,10 +116,27 @@ function useSearch(kind: Kind) {
  * Every video of one kind (own first), plus the ones the viewer stopped part way through.
  * While a search is open (?q=), the mode shows YouTube's results instead, in its own style.
  */
+/** The first search of a tool whose shelf is still empty, as on the Tube home. */
+const FIRST: Partial<Record<Kind, string>> = {
+  video: "มาแรง วันนี้",
+  music: "เพลงฮิต",
+  short: "shorts ไทย",
+};
+
 export function useLibrary(kind?: Kind) {
   const { featured, mine, progress, loaded, error, refresh } = useData();
   const search = useSearch(kind ?? "video");
   const { q, hits, loaded: found, error: missed, retry, more, busy, moreError } = search;
+  const [first, setFirst] = useState<Video[]>([]);
+  const start = kind && FIRST[kind];
+  const bare = !!start && !q && loaded && !allVideos(featured, mine).some((v) => v.kind === kind);
+  useEffect(() => {
+    if (!bare) return;
+    const stop = new AbortController();
+    // search off or quota spent: the page keeps its empty text
+    searchVideos(start, kind, stop.signal).then(setFirst, () => undefined);
+    return () => stop.abort();
+  }, [bare, kind, start]);
   return useMemo(() => {
     if (q) {
       const list: Video[] = hits;
@@ -145,7 +162,7 @@ export function useLibrary(kind?: Kind) {
       .filter((p) => resumeAt(p.seconds, p.duration) > 0)
       .flatMap((p) => byId.get(p.youtube_id) ?? []);
     return {
-      all: ofKind(all),
+      all: bare ? first : ofKind(all),
       featured: ofKind(featured),
       mine: ofKind(mine),
       resume: ofKind(resume),
@@ -174,6 +191,8 @@ export function useLibrary(kind?: Kind) {
     more,
     busy,
     moreError,
+    bare,
+    first,
   ]);
 }
 

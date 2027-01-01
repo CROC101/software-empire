@@ -4,6 +4,7 @@ import { cn } from "@empire/ui";
 import { Monitor, RotateCcw, Smartphone, Tablet } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  aiPrompt,
   defaultSurface,
   parseStage,
   stageKey,
@@ -11,6 +12,7 @@ import {
   surfaces,
   type StageMessage,
   type Surface,
+  paintsStage,
 } from "@/lib/stage";
 import {
   clampValue,
@@ -21,6 +23,7 @@ import {
   type Values,
 } from "@/registry/meta";
 import { CodeView, type CodeFile } from "./code-view";
+import { CopyButton } from "./copy-button";
 import { useStored } from "./library-state";
 
 function Field({
@@ -114,6 +117,24 @@ const seg = (on: boolean) =>
     "rounded transition-colors duration-75",
     on ? "bg-(--em-ink-700) text-(--em-ink-50)" : "text-(--em-ink-400) hover:text-(--em-ink-100)",
   );
+
+/** "Copy prompt for AI", with the values that are set on the stage right now. */
+export function PromptButton({
+  entry,
+  label,
+  ...prompt
+}: {
+  entry: Entry;
+  label: string;
+  base: string;
+  dependencies: readonly string[];
+  usage?: string;
+  brief: string;
+}) {
+  const [raw] = useStored(stageKey(entry.slug));
+  const values = parseStage(raw, entry)?.values;
+  return <CopyButton text={aiPrompt(entry, { ...prompt, values })} label={label} />;
+}
 
 /**
  * Live props on the left; on the right a stage that loads /p/<slug> in an iframe, so 390 and 768
@@ -220,9 +241,12 @@ export function Playground({
           {tab === "preview" && (
             <div className="flex flex-wrap gap-2">
               <div
+                hidden={paintsStage(
+                  files.find((x) => x.path.endsWith(`/${entry.slug}.tsx`))?.content ?? "",
+                )}
                 role="radiogroup"
                 aria-label="พื้นหลัง"
-                className="flex rounded-md bg-(--em-ink-900) p-0.5"
+                className="flex rounded-md bg-(--em-ink-900) p-0.5 [&[hidden]]:hidden"
               >
                 {surfaces.map((s) => (
                   <button

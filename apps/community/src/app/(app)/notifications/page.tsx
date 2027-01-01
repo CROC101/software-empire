@@ -155,7 +155,7 @@ export default function NotificationsPage() {
         <p className="py-12 text-center text-sm text-muted-foreground">
           {tab === "unread"
             ? "อ่านครบหมดแล้ว"
-            : "ยังไม่มีการแจ้งเตือน — เมื่อมีคนตอบกระทู้ ถูกใจคลิป หรือเรียกถึงคุณ จะขึ้นที่นี่"}
+            : "ยังไม่มีการแจ้งเตือน, เมื่อมีคนตอบกระทู้ ถูกใจคลิป หรือเรียกถึงคุณ จะขึ้นที่นี่"}
         </p>
       )}
 

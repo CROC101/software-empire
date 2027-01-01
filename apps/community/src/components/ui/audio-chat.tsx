@@ -88,7 +88,7 @@ export function VoiceChat({
 
         {!turnAvailable && (
           <p className="max-w-[55%] text-right text-[11px] leading-tight text-warning">
-            ยังไม่มี TURN — คนที่อยู่หลัง NAT แบบเจาะไม่ได้จะไม่ได้ยินเสียง
+            ยังไม่มี TURN, คนที่อยู่หลัง NAT แบบเจาะไม่ได้จะไม่ได้ยินเสียง
           </p>
         )}
       </header>

@@ -305,6 +305,17 @@ export function App() {
           </button>
         </nav>
         <main id="content" className="min-w-0 flex-1">
+          {location.pathname !== "/" && (
+            <p role="status" className="p-6">
+              {tr(
+                "ไม่พบหน้าที่เปิด จึงแสดงหน้านี้แทน",
+                "That page does not exist, so this one is shown",
+              )}{" "}
+              <a href="/" className="underline underline-offset-4">
+                {tr("กลับหน้าแรก", "Home")}
+              </a>
+            </p>
+          )}
           {tab === "landing" && (
             <Suspense
               fallback={<p className="gn-note p-6">{tr("กำลังหยิบการ์ด", "Fetching the card")}</p>}

@@ -89,7 +89,7 @@ async function reelOrThrow(id: string): Promise<Reel> {
 
 async function createReel(raw: unknown) {
   const input = body<{ title: string; caption: string; assetId: string; durationMs: number }>(raw);
-  const asset = idParam(input.assetId, "ไฟล์ที่อ้างถึง — อัปโหลดให้เสร็จก่อน");
+  const asset = idParam(input.assetId, "ไฟล์ที่อ้างถึง, อัปโหลดให้เสร็จก่อน");
   const id = check(
     await db().rpc("create_reel", {
       title: input.title ?? "",

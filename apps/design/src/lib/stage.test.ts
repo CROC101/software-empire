@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { pick, range, toggle, type Entry } from "@/registry/meta";
-import { aiPrompt, installCommand, parseStage, readStage, stageKey, stageText } from "./stage";
+import {
+  aiPrompt,
+  installCommand,
+  paintsStage,
+  parseStage,
+  readStage,
+  stageKey,
+  stageText,
+} from "./stage";
 
 const e = {
   slug: "dock",
@@ -71,5 +79,16 @@ describe("install and prompt", () => {
     expect(p).toContain('- size: "sm" | "lg", default "sm"');
     expect(p).toContain("- magnify: number 1-3, default 1.6");
     expect(p).toContain("<usage>\n<Dock />\n</usage>");
+    const changed = aiPrompt(e, { base, dependencies: [], brief: "", values: { magnify: 2 } });
+    expect(changed).toContain("- magnify: number 1-3, default 1.6, use 2");
+  });
+});
+
+describe("paintsStage", () => {
+  it("is true only for a box that fills the stage with a solid colour", () => {
+    expect(paintsStage('<div className="flex size-full bg-(--em-ink-975) p-6">')).toBe(true);
+    expect(paintsStage('<div className="flex size-full items-center">')).toBe(false);
+    expect(paintsStage('<span className="absolute inset-0 bg-(--em-ink-800)" />')).toBe(false);
+    expect(paintsStage('<i className="size-full rounded-full bg-(--em-ink-800)" />')).toBe(false);
   });
 });

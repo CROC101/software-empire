@@ -60,9 +60,19 @@ const lamp = ({ opening }: Room, i: number) =>
     backgroundPosition: placeOf(opening),
   }) as CSSProperties;
 
-/** The page behind the stage only gives the scroll its length, so a jump there shows no movement. */
+/**
+ * The page behind the stage only gives the scroll its length, so a jump there shows no movement. Where
+ * the scroll drives the camera (house.css) it would jump as well, so it flies there from where it was.
+ */
 const jump = (step: string) => {
+  const cam = document.querySelector(".house-cam");
+  const { animationName, transform } = getComputedStyle(cam ?? document.body);
   document.getElementById(step)?.scrollIntoView({ behavior: "instant" });
+  if (animationName === "none") return;
+  // in the next frame, when the camera knows the new scroll; the open end follows a finger meanwhile
+  requestAnimationFrame(() => {
+    cam?.animate([{ transform }, {}], { duration: 700, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+  });
 };
 
 /**
@@ -124,7 +134,8 @@ export function HouseStage({
     const go = () => {
       setWarm(true);
     };
-    const timer = setTimeout(go, 3000);
+    // a reload in the middle of the house comes back already scrolled, with no scroll event
+    const timer = setTimeout(go, scrollY > 0 ? 0 : 3000);
     window.addEventListener("scroll", go, { once: true, passive: true });
     return () => {
       clearTimeout(timer);

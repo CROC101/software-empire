@@ -35,7 +35,7 @@ export const WORK: {
     slug: "toolboxes",
     tag: "Tools",
     title: "Toolboxes",
-    pitch: "เครื่องมือ 121 ชิ้นสำหรับนักพัฒนาและคนทั่วไป ใช้ในเบราว์เซอร์ได้เลย",
+    pitch: "เครื่องมือ 123 ชิ้นสำหรับนักพัฒนาและคนทั่วไป ใช้ในเบราว์เซอร์ได้เลย",
     detail:
       "JSON, QR, รหัสผ่าน, ภาษี, เกรดเฉลี่ย งานหนักย้ายไปทำใน Web Worker หน้าจอเลยไม่ค้าง และข้อมูลไม่ออกจากเครื่องคุณ",
     shots: ["/previews/m-tools.webp", "/previews/m-toolboxes.webp"],

@@ -70,7 +70,7 @@ function pixelsOf(img: HTMLImageElement, max: number) {
   return { canvas, ctx, image: ctx.getImageData(0, 0, canvas.width, canvas.height) };
 }
 
-const READ_ERROR = 'อ่านพิกเซลของรูปนี้ไม่ได้ — ลองอัปโหลดรูปนี้ใหม่จากเครื่องแล้วลบพื้นหลังอีกครั้ง';
+const READ_ERROR = 'อ่านพิกเซลของรูปนี้ไม่ได้, ลองอัปโหลดรูปนี้ใหม่จากเครื่องแล้วลบพื้นหลังอีกครั้ง';
 
 export function BgRemovePanel() {
   const el = useSelectedImage();
@@ -180,7 +180,7 @@ function BgRemoveBody({ el }: { el: ImageElement }) {
 
         const out = smartRef.current?.render(pixelsAt(img, SMART_OUTPUT_MAX));
 
-        if (!out) throw new Error('ยังไม่พบวัตถุ — ตีกรอบรอบวัตถุหรือทาแปรงเก็บก่อน');
+        if (!out) throw new Error('ยังไม่พบวัตถุ, ตีกรอบรอบวัตถุหรือทาแปรงเก็บก่อน');
 
         canvas = document.createElement('canvas');
         canvas.width = out.width;
@@ -232,7 +232,7 @@ function BgRemoveBody({ el }: { el: ImageElement }) {
     toast('คืนพื้นหลังเดิมแล้ว');
   };
 
-  const warn = smart || ratio === null ? null : ratio < 0.02 ? 'แทบไม่พบพื้นหลัง — ลองเพิ่มความไว หรือจิ้มเลือกสีพื้นหลังเอง' : ratio > 0.95 ? 'ลบไปเกือบทั้งรูป — ลองลดความไว' : null;
+  const warn = smart || ratio === null ? null : ratio < 0.02 ? 'แทบไม่พบพื้นหลัง, ลองเพิ่มความไว หรือจิ้มเลือกสีพื้นหลังเอง' : ratio > 0.95 ? 'ลบไปเกือบทั้งรูป, ลองลดความไว' : null;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -257,7 +257,7 @@ function BgRemoveBody({ el }: { el: ImageElement }) {
 
         {smart ? (
           <>
-            <p className="mb-3 text-cv-caption text-muted">ระบบหาวัตถุในรูปให้เอง แยกเป็นชิ้น แล้วตัดขอบตามเส้นในรูปจริง — ชี้แก้ได้ทุกจุดด้านล่าง</p>
+            <p className="mb-3 text-cv-caption text-muted">ระบบหาวัตถุในรูปให้เอง แยกเป็นชิ้น แล้วตัดขอบตามเส้นในรูปจริง, ชี้แก้ได้ทุกจุดด้านล่าง</p>
             {image && !error && (
               <SmartCutoutView
                 image={image}

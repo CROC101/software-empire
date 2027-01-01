@@ -10,12 +10,14 @@ import { Part } from "@/registry/parts";
  */
 export function ScaledFrame({ width = 1024, children }: { width?: number; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0);
+  const [{ scale, height }, setFit] = useState({ scale: 0, height: 0 });
   useEffect(() => {
     const el = box.current;
     if (!el) return;
     const ro = new ResizeObserver(([e]) => {
-      if (e) setScale(e.contentRect.width / width);
+      if (!e) return;
+      const next = e.contentRect.width / width;
+      setFit({ scale: next, height: next ? e.contentRect.height / next : 0 });
     });
     ro.observe(el);
     return () => {
@@ -27,8 +29,9 @@ export function ScaledFrame({ width = 1024, children }: { width?: number; childr
       {scale > 0 && (
         <div
           inert
-          className="pointer-events-none absolute top-0 left-0 origin-top-left"
-          style={{ width, transform: `scale(${String(scale)})` }}
+          className="pointer-events-none absolute top-0 left-0 origin-top-left [&>:only-child]:min-h-[inherit]"
+          // a part that fills its parent needs a height to fill, or its thumbnail is empty
+          style={{ width, minHeight: height, transform: `scale(${String(scale)})` }}
         >
           {children}
         </div>

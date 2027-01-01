@@ -64,7 +64,7 @@ function CameraBody({ onClose }: { onClose: () => void }) {
 
     if (!navigator.mediaDevices?.getUserMedia) {
       queueMicrotask(() =>
-        setCameraError("เบราว์เซอร์นี้เปิดกล้องบนหน้านี้ไม่ได้ — เลือกรูปจากคลังแทน"),
+        setCameraError("เบราว์เซอร์นี้เปิดกล้องบนหน้านี้ไม่ได้, เลือกรูปจากคลังแทน"),
       );
       return;
     }
@@ -105,10 +105,10 @@ function CameraBody({ onClose }: { onClose: () => void }) {
 
         setCameraError(
           name === "NotAllowedError"
-            ? "ยังไม่ได้อนุญาตให้ใช้กล้อง — อนุญาตที่ไอคอนกุญแจข้างแถบที่อยู่ หรือเลือกรูปจากคลังแทน"
+            ? "ยังไม่ได้อนุญาตให้ใช้กล้อง, อนุญาตที่ไอคอนกุญแจข้างแถบที่อยู่ หรือเลือกรูปจากคลังแทน"
             : name === "NotFoundError" || name === "OverconstrainedError"
-              ? "ไม่พบกล้องในเครื่องนี้ — เลือกรูปจากคลังแทน"
-              : "เปิดกล้องไม่สำเร็จ — กล้องอาจถูกโปรแกรมอื่นใช้อยู่",
+              ? "ไม่พบกล้องในเครื่องนี้, เลือกรูปจากคลังแทน"
+              : "เปิดกล้องไม่สำเร็จ, กล้องอาจถูกโปรแกรมอื่นใช้อยู่",
         );
       });
 
@@ -187,7 +187,7 @@ function CameraBody({ onClose }: { onClose: () => void }) {
 
       setGallery({ bitmap, url: URL.createObjectURL(file) });
     } catch {
-      setError("เปิดรูปนี้ไม่ได้ — ลองไฟล์ JPG หรือ PNG");
+      setError("เปิดรูปนี้ไม่ได้, ลองไฟล์ JPG หรือ PNG");
     }
   }
 
@@ -255,7 +255,7 @@ function CameraBody({ onClose }: { onClose: () => void }) {
     );
 
     if (!blob) {
-      setError("บันทึกภาพไม่สำเร็จ — ลองอีกครั้ง");
+      setError("บันทึกภาพไม่สำเร็จ, ลองอีกครั้ง");
       return;
     }
 

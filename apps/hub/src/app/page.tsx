@@ -41,6 +41,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { appUrl } from "@/lib/apps";
 import { byChapter, chapterAt, CHAPTERS, type SectionKey } from "@/lib/chapters";
+import { cameraKeyframes } from "@/lib/house";
 import { subsystems } from "@/lib/subsystems";
 import { SYSTEMS_DO, SYSTEMS_FOR } from "@/lib/systems-do";
 import { BANNER_SLIDES, getContent, HUB_HOME, HUB_SUBSYSTEMS } from "@/lib/cms";
@@ -384,6 +385,12 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(siteJsonLd()) }}
       />
+      <a
+        href="#content"
+        className="sr-only z-50 rounded-md border bg-background px-4 py-3 focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+      >
+        ข้ามไปเนื้อหา
+      </a>
       <BuildTour auto={false} skipLabel="ข้ามการสร้าง" />
       <SiteGuide />
       <header
@@ -437,7 +444,8 @@ export default async function HomePage() {
         </div>
       </header>
 
-      <main data-tour-root>
+      <main id="content" tabIndex={-1} data-tour-root>
+        <style>{cameraKeyframes()}</style>
         <HouseStage
           lines={[home.text("hero.line1"), home.text("hero.line2")]}
           promise={home.text("hero.promise")}
@@ -477,7 +485,10 @@ export default async function HomePage() {
       <TideReveal />
       <EdgeNav items={walk.map(({ label, href }) => ({ label, href }))} />
       <BackToTop />
-      <CrocAssistant facts={CROC_FACTS} className="house-helper" />
+      <CrocAssistant
+        facts={CROC_FACTS}
+        className="house-helper max-sm:bottom-3 max-sm:left-3 max-sm:[&>button]:size-12 max-sm:[&>button>svg]:size-12"
+      />
       <div data-tour-root className="deep">
         {/* its own boundary: the footer's code loads and hydrates after the hero, not with it */}
         <Suspense>

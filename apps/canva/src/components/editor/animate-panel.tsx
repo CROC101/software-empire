@@ -68,7 +68,7 @@ export function AnimatePanel() {
         ) : (
           <>
             <p className="mb-4 text-cv-caption text-muted">
-              {selected.length > 0 ? `ใช้กับ ${targets.length} ชิ้นที่เลือก — เล่นตอนพรีเซนต์ วิดีโอ และ GIF` : 'ยังไม่ได้เลือกชิ้นงาน: ใช้กับทุกชิ้นในหน้านี้'}
+              {selected.length > 0 ? `ใช้กับ ${targets.length} ชิ้นที่เลือก, เล่นตอนพรีเซนต์ วิดีโอ และ GIF` : 'ยังไม่ได้เลือกชิ้นงาน: ใช้กับทุกชิ้นในหน้านี้'}
             </p>
             {tab === 'entry' && (
               <KindGrid<AnimationKind>
@@ -152,7 +152,9 @@ function KindGrid<K extends string>({
   return (
     <div className="grid grid-cols-3 gap-3">
       <Tile label="ไม่มี" selected={current === null} onClick={() => onPick(null)}>
-        <span aria-hidden className="text-cv-body text-muted">—</span>
+        <span aria-hidden className="text-cv-body text-muted">
+          -
+        </span>
       </Tile>
       {kinds.map((item) => (
         <Tile key={item.key} label={item.label} selected={current === item.key} onClick={() => onPick(item.key)}>
@@ -404,12 +406,15 @@ function TransitionTab() {
   return (
     <div className="flex flex-col gap-5">
       <p className="text-cv-caption text-muted">
-        {prev ? `เล่นตอนเปลี่ยนจากหน้า ${pageIndex} มาหน้า ${pageIndex + 1}` : 'หน้าแรก: เล่นเมื่อย้อนกลับมาจากหน้าถัดไปตอนพรีเซนต์'} — ในพรีเซนต์ วิดีโอ และ GIF
+        {prev ? `เล่นตอนเปลี่ยนจากหน้า ${pageIndex} มาหน้า ${pageIndex + 1}` : 'หน้าแรก: เล่นเมื่อย้อนกลับมาจากหน้าถัดไปตอนพรีเซนต์'}
+        , ในพรีเซนต์ วิดีโอ และ GIF
       </p>
       {prev && current && <TransitionPreview prev={prev} page={page} kind={current.kind} duration={duration} />}
       <div className="grid grid-cols-3 gap-3">
         <Tile label="ไม่มี" selected={!current} onClick={() => set(null)}>
-          <span aria-hidden className="text-cv-body text-muted">—</span>
+          <span aria-hidden className="text-cv-body text-muted">
+            -
+          </span>
         </Tile>
         {TRANSITIONS.map((item) => (
           <Tile key={item.key} label={item.label} selected={current?.kind === item.key} onClick={() => set(item.key)}>

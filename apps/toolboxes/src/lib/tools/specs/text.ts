@@ -384,6 +384,7 @@ export const textTools: SpecTool[] = [
       textarea("input", "รายการ (หนึ่งรายการต่อบรรทัด)", {
         mono: false,
         placeholder: "มะลิ\nธนา\nปิยะ\nกานดา",
+        defaultValue: "มะลิ\nธนา\nปิยะ\nกานดา",
       }),
       select("mode", "แบบ", [
         ["pick", "สุ่มเลือก"],

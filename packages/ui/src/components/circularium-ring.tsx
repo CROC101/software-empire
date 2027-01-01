@@ -214,6 +214,7 @@ export function CirculariumRing({
     const dayTotals = Array.from({ length: 7 }, () => 0);
     const hourTotals = Array.from({ length: 24 }, () => 0);
     for (let d = 0; d < 7; d++) {
+      if ((filter === "weekdays" && d > 4) || (filter === "weekend" && d < 5)) continue;
       for (let h = 0; h < 24; h++) {
         const v = data[d]?.[h] ?? 0;
         total += v;
@@ -222,13 +223,14 @@ export function CirculariumRing({
       }
     }
     const peakHour = hourTotals.indexOf(Math.max(...hourTotals));
+    // days the filter hides stay at 0, so they never win
     const bestDay = dayTotals.indexOf(Math.max(...dayTotals));
     return {
       total,
       peak: `${pad2(peakHour)}:00–${pad2((peakHour + 1) % 24)}:00`,
       best: days[bestDay] ?? "",
     };
-  }, [data, days]);
+  }, [data, days, filter]);
 
   const spec = React.useMemo(() => {
     const boxes: RingBox[] = [];

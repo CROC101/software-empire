@@ -179,7 +179,7 @@ function RoomsWorkspace() {
   const error = queryError
     ? queryError instanceof ApiError
       ? queryError.message
-      : "โหลดรายการห้องไม่สำเร็จ — หลังบ้านรันอยู่ไหม"
+      : "โหลดรายการห้องไม่สำเร็จ, หลังบ้านรันอยู่ไหม"
     : null;
 
   const firstText = categories.find(
@@ -214,7 +214,7 @@ function RoomsWorkspace() {
   }
 
   return (
-    <div className="flex h-[calc(100dvh-6.25rem-env(safe-area-inset-bottom))] lg:h-dvh">
+    <div className="flex h-[calc(100dvh-6.25rem-env(safe-area-inset-bottom))] max-lg:-mb-20 lg:h-dvh">
       <div
         data-pane="channels"
         className={`flex w-60 shrink-0 flex-col border-r border-border bg-muted/40 max-md:w-full max-md:border-r-0 ${

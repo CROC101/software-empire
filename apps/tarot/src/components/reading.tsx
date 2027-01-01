@@ -142,7 +142,7 @@ export function Reading({
                       </Button>
                     </div>
                     <p className="mt-3 text-base leading-[1.85] text-pretty whitespace-pre-line">
-                      {interpret(d, topic)}
+                      {interpret(d, topic, cards.slice(0, i))}
                     </p>
                     <p className="mt-3 text-base leading-[1.85] text-pretty">
                       <span className="mr-2 font-semibold">คำแนะนำ</span>

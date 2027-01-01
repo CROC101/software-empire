@@ -113,12 +113,19 @@ export default async function SellPage() {
                 <Button asChild variant="outline" size="sm">
                   <Link href={`/sell/${s.id}`}>แก้ไข</Link>
                 </Button>
-                <form action={deleteService}>
-                  <input type="hidden" name="serviceId" value={s.id} />
-                  <Button type="submit" variant="ghost" size="sm" className="text-destructive">
+                {/* a second press inside the page: deleting cannot be undone */}
+                <details>
+                  <summary className="cursor-pointer list-none rounded-md px-3 py-1.5 text-sm text-destructive hover:bg-muted">
                     ลบ
-                  </Button>
-                </form>
+                  </summary>
+                  <form action={deleteService} className="mt-2 flex items-center gap-2 text-sm">
+                    <input type="hidden" name="serviceId" value={s.id} />
+                    ลบแล้วกู้คืนไม่ได้
+                    <Button type="submit" variant="outline" size="sm" className="text-destructive">
+                      ยืนยันลบ
+                    </Button>
+                  </form>
+                </details>
               </span>
             </li>
           ))}

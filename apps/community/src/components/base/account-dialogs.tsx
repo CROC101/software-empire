@@ -94,7 +94,7 @@ export function SwitchAccountDialog({
         </div>
 
         <p className="px-6 pb-5 text-center text-xs leading-relaxed text-muted-foreground">
-          รหัสผ่านและบัญชีทั้งหมดอยู่ที่ศูนย์กลาง crocwork — ระบบนี้ไม่ได้เก็บรหัสผ่านของคุณ
+          รหัสผ่านและบัญชีทั้งหมดอยู่ที่ศูนย์กลาง crocwork, ระบบนี้ไม่ได้เก็บรหัสผ่านของคุณ
         </p>
       </DialogContent>
     </Dialog>
@@ -127,7 +127,7 @@ export function ReportProblemDialog({
       await api.post("/reports", {
         targetKind: "SYSTEM",
         targetId: "app",
-        reason: `${text.trim()}\n\n— หน้า: ${window.location.pathname} · ${navigator.userAgent}`,
+        reason: `${text.trim()}\n\nหน้า: ${window.location.pathname} · ${navigator.userAgent}`,
       });
       setDone(true);
       setText("");
@@ -172,7 +172,7 @@ export function ReportProblemDialog({
             }}
           >
             <DialogDescription className="text-sm text-muted-foreground">
-              อธิบายสิ่งที่เกิดขึ้น และสิ่งที่คุณคาดว่าควรเกิด —
+              อธิบายสิ่งที่เกิดขึ้น และสิ่งที่คุณคาดว่าควรเกิด:
               ระบบแนบหน้าที่เปิดอยู่และเบราว์เซอร์ให้เอง
             </DialogDescription>
 

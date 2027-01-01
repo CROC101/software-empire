@@ -18,7 +18,7 @@ export default function NotFound() {
         <h1 className="mt-4 text-xl font-semibold">ไม่พบหน้าที่ต้องการ</h1>
 
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          หน้านี้อาจถูกย้าย ถูกลบ หรือลิงก์ที่ได้มาพิมพ์ผิด — ลองกลับไปที่ฟีดแล้วหาจากตรงนั้นดูครับ
+          หน้านี้อาจถูกย้าย ถูกลบ หรือลิงก์ที่ได้มาพิมพ์ผิด. ลองกลับไปที่ฟีดแล้วหาจากตรงนั้นดูครับ
         </p>
 
         <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">

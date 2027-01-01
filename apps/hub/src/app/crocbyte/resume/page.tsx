@@ -41,9 +41,15 @@ export default function ResumePage() {
             </p>
           </div>
           <ul className="text-right text-[12px]">
-            <li>{email}</li>
-            <li>{`${SITE_URL.replace("https://", "")}/crocbyte`}</li>
-            <li>{REPO_URL.replace("https://", "")}</li>
+            <li>
+              <a href={`mailto:${email}`}>{email}</a>
+            </li>
+            <li>
+              <a href={`${SITE_URL}/crocbyte`}>{`${SITE_URL.replace("https://", "")}/crocbyte`}</a>
+            </li>
+            <li>
+              <a href={REPO_URL}>{REPO_URL.replace("https://", "")}</a>
+            </li>
             <li>{OWNER.city}</li>
           </ul>
         </header>
@@ -88,7 +94,10 @@ export default function ResumePage() {
               <ul className="mt-2 text-[12px]">
                 {links.map((c) => (
                   <li key={c.label}>
-                    {c.label}: {c.href.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, "")}
+                    {c.label}:{" "}
+                    <a href={c.href}>
+                      {c.href.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, "")}
+                    </a>
                   </li>
                 ))}
               </ul>

@@ -3,7 +3,7 @@
   python film-encode.py quick <master.mkv> <film.mp4>                                one file to look at
   python film-encode.py deliver <master.mkv> <night|dawn|day|dusk> <wide|tall> <folder>
   python film-encode.py check                                                        do the colours survive?
-`deliver` looks for the smallest file that nobody can tell from the master, or else for the best one within the limit."""
+`deliver` makes the files that public/intro-boot.js asks for. Copy them to public/intro, and name the film in its table."""
 
 import io
 import sys
@@ -17,18 +17,22 @@ import cv2
 import numpy as np
 from PIL import Image
 
-# After the mood in the name: codec, width, height, frames per second, at most so many MB.
+# After the mood in the name: codec, width, height, crf, at most so many MB. The crf was chosen by eye on the night films,
+# one point of the film on one point of the screen; a film that gets larger than the limit takes the next one.
+# -hd is for devices whose chip plays HEVC (every iPhone since 2017, nearly every phone and most computers), the other
+# one for the rest, for weak computers and for slow lines. public/intro-boot.js picks, and knows these numbers too.
 FILES = {
-    "wide": [("", "h264", 1920, 1080, 30, 4.5), ("-hd", "av1", 1920, 1080, 60, 4.5), ("-lite", "h264", 1280, 720, 30, 1.6)],
-    "tall": [("-tall", "h264", 864, 1872, 30, 2.6), ("-tall-hd", "av1", 1080, 2340, 60, 3.4)],
+    "wide": [("-hd", "hevc", 1920, 1080, 30, 5.0), ("", "h264", 1600, 900, 31, 3.5)],
+    "tall": [("-tall-hd", "hevc", 1080, 2340, 33, 4.0), ("-tall", "h264", 720, 1560, 32, 2.7)],
 }
+FPS = 60
 FIRST_SECOND = 500_000
-GOOD = 0.985  # SSIM of the brightness in the worst second
+# The quick ways between the stations (path.ts: TIMES, here in frames) are streaks anyway: their bits go to the stations.
+ZONES = "zones=84,143,b=0.7/222,297,b=0.5/378,437,b=0.6"
 CODECS = {
-    # One key frame: the film starts at its start, and nobody seeks. The quick ways between the
-    # stations (path.ts: TIMES, here in frames, 30 a second) are streaks anyway: their bits go to the stations.
-    "h264": ("libx264", "yuv420p", range(16, 41), {"preset": "veryslow", "profile": "high", "level": "4.0", "g": "900", "x264-params": "ref=4:zones=42,71,b=0.7/111,148,b=0.5/189,218,b=0.6"}),
-    "av1": ("libsvtav1", "yuv420p10le", range(20, 61), {"preset": "4", "g": "900", "svtav1-params": "tune=0"}),
+    # One key frame: the film starts at its start, and nobody seeks.
+    "h264": ("libx264", "yuv420p", {"preset": "veryslow", "profile": "high", "level": "4.2", "g": "900", "x264-params": f"ref=4:{ZONES}"}),
+    "hevc": ("libx265", "yuv420p10le", {"preset": "slow", "g": "900", "x265-params": f"log-level=error:{ZONES}"}),
 }
 
 R, B = 0.2126, 0.0722
@@ -70,6 +74,8 @@ def write(path, pictures, fps, codec, pixels, options):
                 c = stream.codec_context
                 c.width, c.height, c.pix_fmt = frame.width, frame.height, pixels
                 c.color_primaries = c.color_trc = c.colorspace = c.color_range = 1
+                if codec == "libx265":
+                    c.codec_tag = "hvc1"  # Apple plays no other
             frame = frame.reformat(format=pixels)
             frame.pts, frame.time_base = i, Fraction(1) / fps
             box.mux(stream.encode(frame))
@@ -128,31 +134,21 @@ def weigh(path):
 
 
 def deliver(path, mood, shape, folder):
-    for name, kind, w, h, fps, limit in FILES[shape]:
-        codec, pixels, crfs, options = CODECS[kind]
+    for name, kind, w, h, crf, limit in FILES[shape]:
+        codec, pixels, options = CODECS[kind]
+        out = Path(folder) / f"world-{mood}{name}.mp4"
         with tempfile.TemporaryDirectory(dir=folder) as tmp:
-            source, tries = Path(tmp) / "source.mkv", {}
-            write(source, fitted(path, w, h, fps), fps, "libx264", pixels, {"preset": "ultrafast", "qp": "0"})
-            low, high = crfs[0], crfs[-1]
-            while low <= high:
-                crf = (low + high) // 2
-                film = Path(tmp) / f"{crf}.mp4"
-                write(film, frames(source), fps, codec, pixels, {**options, "crf": str(crf)})
+            source, film = Path(tmp) / "source.mkv", Path(tmp) / out.name
+            write(source, fitted(path, w, h, FPS), FPS, "libx264", pixels, {"preset": "ultrafast", "qp": "0"})
+            while True:
+                write(film, frames(source), FPS, codec, pixels, {**options, "crf": str(crf)})
                 size, first = weigh(film)
-                fits = size <= limit * 1e6 and first <= FIRST_SECOND
-                mean, worst = judge(source, film, fps) if fits else (0, 0)
-                tries[crf] = fits and (worst, mean, size, first)
-                if fits and worst < GOOD:
-                    high = crf - 1
-                else:
-                    low = crf + 1
-            fit = [c for c in tries if tries[c]]
-            if not fit:
-                raise SystemExit(f"{name or 'wide'}: no setting stays within {limit} MB and {FIRST_SECOND} bytes for the first second")
-            crf = max([c for c in fit if tries[c][0] >= GOOD], default=min(fit))
-            worst, mean, size, first = tries[crf]
-            out = (Path(tmp) / f"{crf}.mp4").replace(Path(folder) / f"world-{mood}{name}.mp4")
-            print(f"{out.name}: {codec} crf {crf}, {size / 1e6:.2f} MB, first second {first / 1e3:.0f} KB, SSIM {mean:.4f}, worst second {worst:.4f}", flush=True)
+                if size <= limit * 1e6 and first <= FIRST_SECOND:
+                    break
+                crf += 1
+            mean, worst = judge(source, film, FPS)
+            film.replace(out)
+        print(f"{out.name}: {codec} crf {crf}, {size / 1e6:.2f} MB, first second {first / 1e3:.0f} KB, SSIM {mean:.3f}, worst second {worst:.3f}", flush=True)
 
 
 def quick(path, out):

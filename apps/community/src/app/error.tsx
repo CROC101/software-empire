@@ -34,7 +34,7 @@ export default function AppError({
           <h1 className="mt-4 text-lg font-semibold">หน้านี้ทำงานผิดพลาด</h1>
 
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            ไม่ใช่ความผิดของคุณ — ลองโหลดใหม่ดูก่อน ถ้ายังเป็นอยู่ ให้แจ้งผู้ดูแลพร้อมรหัสด้านล่าง
+            ไม่ใช่ความผิดของคุณ, ลองโหลดใหม่ดูก่อน ถ้ายังเป็นอยู่ ให้แจ้งผู้ดูแลพร้อมรหัสด้านล่าง
           </p>
 
           <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-center">

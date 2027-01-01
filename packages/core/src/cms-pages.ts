@@ -53,7 +53,7 @@ export const COMMERCE_HOME: CmsPage = {
       label: "ส่วนบนสุด",
       movable: false,
       fields: {
-        eyebrow: { kind: "text", label: "ป้ายเล็กบนหัว", default: "ระบบย่อย 2 · Software Empire" },
+        eyebrow: { kind: "text", label: "ป้ายเล็กบนหัว", default: "crocwork · Commerce" },
         title: { kind: "text", label: "หัวข้อ", default: "จ้างฟรีแลนซ์ จ่ายตรงถึงคนทำงาน" },
         intro: {
           kind: "text",

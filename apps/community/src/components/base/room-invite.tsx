@@ -253,7 +253,7 @@ function InvitePanel({ channel, onClose }: { channel: Channel; onClose: () => vo
         {!searching && !loadingSuggestions && people.length === 0 && (
           <p className="px-6 py-4 text-sm leading-6 text-muted-foreground">
             {longEnough
-              ? "ไม่พบบัญชี — ค้นได้เฉพาะคนที่เคยใช้งานระบบนี้แล้ว"
+              ? "ไม่พบบัญชี, ค้นได้เฉพาะคนที่เคยใช้งานระบบนี้แล้ว"
               : "พิมพ์อย่างน้อย 2 ตัวอักษรเพื่อค้นหาคน"}
           </p>
         )}

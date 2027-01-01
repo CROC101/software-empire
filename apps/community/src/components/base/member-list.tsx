@@ -179,7 +179,7 @@ export function MemberList({
       {!isPending && !error && (
         <>
           <Section
-            label={`ออนไลน์ — ${data?.onlineTotal ?? online.length}`}
+            label={`ออนไลน์: ${data?.onlineTotal ?? online.length}`}
             members={online}
             dim={false}
             channel={channel}
@@ -187,7 +187,7 @@ export function MemberList({
             onAction={onAction}
           />
           <Section
-            label={`ออฟไลน์ — ${data?.offlineTotal ?? offline.length}`}
+            label={`ออฟไลน์: ${data?.offlineTotal ?? offline.length}`}
             members={offline}
             dim
             channel={channel}

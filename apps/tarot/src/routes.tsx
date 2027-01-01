@@ -1,6 +1,7 @@
 import { createBrowserRouter } from "react-router";
 import { HistoryPage } from "@/components/history-page";
 import { HomePage } from "@/components/home-page";
+import { Crashed } from "@/components/crashed";
 import { MePage } from "@/components/me-page";
 import { NotFound } from "@/components/not-found";
 import { ReadPage } from "@/components/read-page";
@@ -12,6 +13,7 @@ const title = (name: string) => <title>{`${name} · crocwork tarot`}</title>;
 export const router = createBrowserRouter([
   {
     element: <Shell />,
+    errorElement: <Crashed />,
     children: [
       {
         path: "/",

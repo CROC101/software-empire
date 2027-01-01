@@ -10,6 +10,12 @@ import { ListState } from "./list-state";
 
 const PAGE = 40;
 
+// On a phone the list replaces the parts further down the page, so bring its head back into view.
+const reveal = (heading: HTMLHeadingElement | null) => {
+  heading?.focus({ preventScroll: true });
+  heading?.parentElement?.scrollIntoView({ block: "nearest" });
+};
+
 export function Picker({
   slot: { slot, kind, label },
   build,
@@ -42,7 +48,7 @@ export function Picker({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="grid gap-3 border-b border-[color-mix(in_oklab,var(--foreground)_8%,transparent)] p-4">
-        <div className="flex items-center gap-2">
+        <div className="flex scroll-mt-20 items-center gap-2">
           <button
             type="button"
             onClick={onBack}
@@ -51,7 +57,9 @@ export function Picker({
           >
             <ArrowLeft size={18} strokeWidth={1.5} aria-hidden />
           </button>
-          <h2 className="flex-1 font-semibold">เลือก{label}</h2>
+          <h2 ref={reveal} tabIndex={-1} className="flex-1 font-semibold outline-none">
+            เลือก{label}
+          </h2>
           {part && (
             <a
               href={compareHash(kind, [part.id])}

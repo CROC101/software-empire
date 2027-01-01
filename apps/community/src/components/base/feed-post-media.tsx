@@ -198,7 +198,7 @@ function MediaItem({
     return (
       <div
         role="img"
-        aria-label={`${label} — โหลดไม่ขึ้น`}
+        aria-label={`${label}, โหลดไม่ขึ้น`}
         className="grid size-full place-items-center bg-muted text-muted-foreground"
       >
         {broken ? <ImageOff className="size-8" aria-hidden /> : null}

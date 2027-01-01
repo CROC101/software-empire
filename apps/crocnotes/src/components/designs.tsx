@@ -1,7 +1,13 @@
 import { tr } from "../lib/lang";
-import { CARD, DESIGN_KEYS, DESIGNS, drawCard, toCard, type Card } from "@/lib/card";
+import { CARD, DESIGN_KEYS, DESIGNS, drawCard, occasion, toCard, type Card } from "@/lib/card";
 
-const SMALL = DESIGN_KEYS.map((design) => ({
+// the New Year design leads in its season (a stable sort keeps the rest as they are)
+const ORDER =
+  occasion() === "newyear"
+    ? [...DESIGN_KEYS].sort((a, b) => Number(b === "newyear") - Number(a === "newyear"))
+    : DESIGN_KEYS;
+
+const SMALL = ORDER.map((design) => ({
   design,
   src: `data:image/svg+xml,${encodeURIComponent(drawCard(toCard({ design })).svg)}`,
 }));

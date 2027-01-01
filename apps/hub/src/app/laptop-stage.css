@@ -427,7 +427,8 @@ html[data-theme="dark"] .lap-day {
     margin-top: 0.125rem;
   }
   .lap-facts {
-    margin-inline: auto;
+    /* auto would take the side space away as long as the row is as wide as the screen */
+    margin-inline: max(1rem, (100% - 82rem) / 2);
   }
 }
 @media (min-width: 80rem) {

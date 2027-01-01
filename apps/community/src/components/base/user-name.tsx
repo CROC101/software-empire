@@ -84,19 +84,31 @@ function scheduleFlush() {
   }, 20);
 }
 
+/// เจ้าของเพิ่งเปลี่ยนชื่อตัวเอง: ทุกที่ที่โชว์ชื่อนี้ต้องเปลี่ยนตามโดยไม่ต้องรีโหลด
+export function rememberName(coreUserId: string, displayName: string) {
+  const known = cache.get(coreUserId);
+
+  if (known) cache.set(coreUserId, { ...known, displayName });
+
+  for (const notify of listeners) notify();
+}
+
 export function useProfile(coreUserId: string): ProfileSummary {
   const [, force] = useState(0);
 
   useEffect(() => {
     // รหัสว่าง = ไม่มีเจ้าของ (เช่นแจ้งเตือนจากระบบ) — ไม่ต้องถามหลังบ้าน
-    if (!coreUserId || cache.has(coreUserId)) return;
+    if (!coreUserId) return;
 
-    waiting.add(coreUserId);
-    scheduleFlush();
-
+    // มีชื่อในแคชแล้วก็ยังต้องฟัง: เจ้าของเปลี่ยนชื่อได้ระหว่างที่หน้านี้เปิดอยู่
     const notify = () => force((n) => n + 1);
 
     listeners.add(notify);
+
+    if (!cache.has(coreUserId)) {
+      waiting.add(coreUserId);
+      scheduleFlush();
+    }
 
     return () => {
       listeners.delete(notify);

@@ -85,7 +85,7 @@ function VersionHistoryInner() {
 
       if (version.data.width !== state.baseWidth || version.data.height !== state.baseHeight) state.resize(version.data.width, version.data.height);
       state.replaceDocument(normalizeDocument(version.data.document));
-      toast('กู้คืนเวอร์ชันนี้แล้ว — งานก่อนกู้คืนเก็บไว้ในประวัติเวอร์ชันด้วย');
+      toast('กู้คืนเวอร์ชันนี้แล้ว, งานก่อนกู้คืนเก็บไว้ในประวัติเวอร์ชันด้วย');
       close();
     } catch (error) {
       toast(errorMessage(error), 'error');
@@ -165,7 +165,7 @@ function VersionHistoryInner() {
           ) : list.isError ? (
             <ErrorState message={errorMessage(list.error)} onRetry={() => void list.refetch()} />
           ) : list.data!.items.length === 0 ? (
-            <p className="px-3 py-4 text-cv-caption text-muted">ยังไม่มีเวอร์ชันเก่า — ระบบเก็บให้อัตโนมัติทุก 10 นาทีที่แก้งาน หรือกด “บันทึก” ในเมนูไฟล์</p>
+            <p className="px-3 py-4 text-cv-caption text-muted">ยังไม่มีเวอร์ชันเก่า, ระบบเก็บให้อัตโนมัติทุก 10 นาทีที่แก้งาน หรือกด “บันทึก” ในเมนูไฟล์</p>
           ) : (
             list.data!.items.map((v) => (
               <VersionRow key={v.id} active={selected === v.id} title={formatTime(v.createdAt)} detail={`${AUTHOR[v.author]} · ${v.pageCount} หน้า`} onClick={() => setSelected(v.id)} />

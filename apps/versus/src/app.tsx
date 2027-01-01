@@ -25,7 +25,7 @@ export function App() {
 
   return (
     <div className="flex min-h-dvh flex-col text-[var(--foreground)]">
-      <header className="vt-top sticky top-0 z-30 border-b border-[color-mix(in_oklab,var(--foreground)_8%,transparent)] bg-[color-mix(in_oklab,var(--background)_88%,transparent)]">
+      <header className="vt-top sticky top-0 z-30 border-b border-[color-mix(in_oklab,var(--foreground)_8%,transparent)] bg-[color-mix(in_oklab,var(--background)_97%,transparent)]">
         <div className="mx-auto flex w-full max-w-[77rem] items-center gap-2 px-4 py-2">
           <HubSwitcher
             hubUrl={env.hubUrl}
@@ -39,6 +39,14 @@ export function App() {
         </div>
       </header>
       <main id="content" className="flex-1">
+        {location.pathname !== "/" && (
+          <p role="status" className="p-6">
+            ไม่พบหน้าที่เปิด จึงแสดงหน้านี้แทน{" "}
+            <a href="/" className="underline underline-offset-4">
+              กลับหน้าแรก
+            </a>
+          </p>
+        )}
         <div className="vs-hero">
           <Flock />
           <div className="vs-head">

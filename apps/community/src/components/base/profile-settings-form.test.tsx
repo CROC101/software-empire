@@ -153,6 +153,17 @@ describe("แก้ไขโปรไฟล์", () => {
     );
   });
 
+  it("เปลี่ยนชื่อที่แสดงได้", async () => {
+    apiPatch.mockResolvedValue(mine({ displayName: "ชื่อใหม่" }));
+    renderForm();
+
+    await userEvent.clear(screen.getByLabelText("ชื่อที่แสดง"));
+    await userEvent.type(screen.getByLabelText("ชื่อที่แสดง"), "ชื่อใหม่");
+    await userEvent.click(screen.getByRole("button", { name: "ส่ง" }));
+
+    expect(apiPatch).toHaveBeenCalledWith("/profiles/me", { bio: "เดิม", displayName: "ชื่อใหม่" });
+  });
+
   it('สวิตช์ "แสดงการแนะนำบัญชีบนโปรไฟล์" บันทึกไปที่การตั้งค่าความเป็นส่วนตัวตอนกด "ส่ง"', async () => {
     apiPatch.mockResolvedValue(mine());
     const save = vi.fn().mockResolvedValue(undefined);

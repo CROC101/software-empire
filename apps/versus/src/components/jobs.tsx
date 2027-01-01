@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { JOBS, MODELS, type Bench, type Job } from "@/lib/bench";
 import { benchOf, guessModel, level, need, ranking, score, type Ready } from "@/lib/compare";
 import { nameOf } from "@/lib/sample";
@@ -33,6 +33,7 @@ export function Jobs({ a, b }: { a: Pc; b: Pc }) {
     { pc: b, model: modelOf(b), tone: "g" },
   ];
   const job = JOBS[picked];
+  const answer = useRef<HTMLDivElement>(null);
 
   return (
     <section aria-labelledby="h-job" className="vs-part">
@@ -75,6 +76,8 @@ export function Jobs({ a, b }: { a: Pc; b: Pc }) {
                 aria-pressed={i === picked}
                 onClick={() => {
                   setPicked(i);
+                  // on a phone the answer is below all the jobs; side by side this moves nothing
+                  requestAnimationFrame(() => answer.current?.scrollIntoView({ block: "nearest" }));
                 }}
               >
                 <span>
@@ -99,7 +102,9 @@ export function Jobs({ a, b }: { a: Pc; b: Pc }) {
             คือยังไม่พบสนามสอบตรงสาย จึงใช้สนามใกล้เคียง
           </p>
         </div>
-        <div className="vs-sheet">{job && <Detail job={job} sides={sides} />}</div>
+        <div className="vs-sheet" ref={answer}>
+          {job && <Detail job={job} sides={sides} />}
+        </div>
       </div>
     </section>
   );

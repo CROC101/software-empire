@@ -17,7 +17,7 @@ export function Buy({ build }: { build: Build }) {
       <ul className="grid grid-cols-1 gap-3">
         {parts.map((p) => (
           <li key={p.slot} className="text-sm">
-            <p className="truncate">
+            <p className="line-clamp-2">
               <span className="text-[var(--muted-foreground)]">{p.label}</span> {p.name}
             </p>
             <p className="mt-1 flex flex-wrap gap-1">
@@ -28,7 +28,7 @@ export function Buy({ build }: { build: Build }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`${shop} ${p.name}`}
-                  className="neon rounded-full px-2.5 py-1 text-xs"
+                  className="neon rounded-full px-2.5 py-2 text-xs"
                 >
                   {shop}
                 </a>

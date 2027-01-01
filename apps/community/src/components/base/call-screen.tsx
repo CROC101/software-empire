@@ -291,7 +291,7 @@ export function CallScreen(props: CallScreenProps) {
             label={
               presenting
                 ? "หยุดแชร์ภาพ"
-                : "แชร์ภาพหน้าจอ — มือถือแชร์จอสดไม่ได้ แคปหน้าจอแล้วเลือกมาแชร์เป็นสไลด์"
+                : "แชร์ภาพหน้าจอ: มือถือแชร์จอสดไม่ได้ แคปหน้าจอแล้วเลือกมาแชร์เป็นสไลด์"
             }
             tone={presenting ? "on" : "plain"}
             pressed={presenting}

@@ -17,6 +17,9 @@
   --cy: calc(var(--stage) * 0.46);
   --house-ease: cubic-bezier(0.22, 1, 0.36, 1);
   display: grid;
+  /* the scroll from the first step to the last, under the header: it moves the camera */
+  view-timeline: --house block;
+  view-timeline-inset: 4rem 0;
 }
 @media (max-aspect-ratio: 1/1) {
   .house {
@@ -25,6 +28,12 @@
     --hx: calc(50cqw - 0.44 * var(--w));
     --cx: 50cqw;
     --cy: calc(1rem + var(--k) * var(--w) * 0.3125);
+  }
+}
+/* a tablet held upright: the words above the picture need more than a phone's */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) {
+  .house {
+    --w: min(139cqw, calc((var(--stage) - 22rem) * 1.308));
   }
 }
 
@@ -201,7 +210,7 @@ html.em-intro .house-life {
   aspect-ratio: 2400 / 1835;
   transform-origin: 0 0;
   transform: translate(var(--hx), var(--hy)) scale(1);
-  transition: transform 0.9s var(--house-ease);
+  transition: transform 0.5s var(--house-ease);
 }
 /* in a room: --bl --bt --bw --bh (0 to 1) are its view box, which now fills the frame */
 .house[data-indoors] .house-cam {
@@ -247,7 +256,7 @@ html.em-intro .house-life {
 .house-off {
   background-image: var(--house-off);
   opacity: 0;
-  transition: opacity 0.6s;
+  transition: opacity 0.25s;
 }
 .house[data-indoors] .house-off {
   opacity: 1;
@@ -264,7 +273,7 @@ html[data-house="night"] .house-close {
 }
 .house-close[data-on] {
   opacity: 1;
-  transition: opacity 0.5s 0.4s;
+  transition: opacity 0.2s;
 }
 
 /* From outside every window is a way in */
@@ -307,9 +316,12 @@ html[data-house="night"] .house-close {
 .house-frame {
   border-radius: 1rem;
   outline: 1px solid color-mix(in oklab, var(--house-ink) 32%, transparent);
-  box-shadow: 0 0 0 100vmax var(--house-dim);
+  /* the narrow one hides what the camera pushes over the edge while it comes nearer (NEAR in lib/house.ts) */
+  box-shadow:
+    0 0 0 calc(var(--k) * var(--w) * 0.025) var(--house-dim),
+    0 0 0 100vmax var(--house-dim);
   opacity: 0;
-  transition: opacity 0.6s;
+  transition: opacity 0.25s;
   pointer-events: none;
 }
 .house[data-indoors] .house-frame {
@@ -467,7 +479,6 @@ html[data-house="night"] .house-close {
 .house-panel[data-on] {
   opacity: 1;
   pointer-events: auto;
-  transition: opacity 0.45s 0.25s;
 }
 .house-title {
   font-family: var(--font-heading);
@@ -796,27 +807,88 @@ html[data-house="night"] .house-close {
   }
 }
 
-/* The steps: nothing but heights and names */
+/*
+ * The steps: nothing but heights and names. The one in the middle of the screen says which room it is.
+ * src/lib/house.ts counts with the same heights; a jump lands on the middle of a step, 4.5rem of which
+ * is the scroll-padding of the page.
+ */
 .house-steps {
   grid-area: 1 / 1;
   pointer-events: none;
 }
 .house-steps > * {
   height: 60svh;
-  scroll-margin-top: 20svh;
+  scroll-margin-top: calc(20svh - 4.5rem);
 }
 .house-steps > :first-child {
-  height: var(--stage);
+  height: calc(var(--stage) - 20svh);
   scroll-margin-top: 0;
 }
 .house-steps > :last-child {
   height: 100svh;
 }
 
+/*
+ * The camera follows the finger: the scroll itself runs the keyframes of cameraKeyframes() in
+ * src/lib/house.ts, without a script and without waiting for one. A browser that cannot do that
+ * keeps the flight from step to step above.
+ */
+@keyframes house-leave {
+  to {
+    transform: translateY(-90svh);
+    opacity: 0;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .house-cam,
+    .house-life canvas {
+      transition: none;
+      animation: house-camera linear both;
+      animation-timeline: --house;
+      /* a length, not 100%: the bar of a phone's browser comes and goes and changes the screen */
+      animation-range: contain 0% contain 800svh;
+    }
+    /* it lies over the stage and not in the picture: the same way, from where the picture stands */
+    .house-life canvas {
+      transform-origin: var(--hx) var(--hy);
+      translate: calc(-1 * var(--hx)) calc(-1 * var(--hy));
+    }
+    /* on the way into the hall the lower end of the picture comes up into the stage: the canal goes on below it */
+    .house-lit::after {
+      content: "";
+      position: absolute;
+      inset: 92% 0 -45%;
+      background: linear-gradient(transparent, var(--house-sky-2) 15%);
+    }
+    /* the words outside stand on the house: they go up with it, and at the end come down with it */
+    .house-panel:first-child,
+    .house-panel:last-child {
+      animation: house-leave linear both;
+      animation-timeline: --house;
+      animation-range: contain 0% contain 30svh;
+    }
+    .house-panel:last-child {
+      animation-direction: reverse;
+      animation-range: contain 750svh contain 780svh;
+    }
+    /* a moving picture is drawn at the size of the screen: a room needs its own layer to be sharp */
+    .house-close {
+      will-change: transform;
+    }
+  }
+}
+
 /* A slow computer or a reader who wants no movement gets cuts, not flights */
 .house[data-calm] .house-cam,
 .house[data-calm] .house-shot {
   transition: none;
+}
+/* a phone moves a finished picture without effort: there calm only stops the canal */
+@media (hover: hover) {
+  .house[data-calm] :is(.house-cam, .house-panel) {
+    animation: none;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .house *,
@@ -897,17 +969,20 @@ house-film[data-playing] > div::after {
   content: "";
   position: absolute;
   inset: auto 0 0;
-  height: 60%;
-  background: linear-gradient(to top, rgb(0 0 0 / 0.72), rgb(0 0 0 / 0.4) 45%, transparent);
+  height: 45%;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.66), rgb(0 0 0 / 0.5) 50%, transparent);
 }
 house-film p {
   position: absolute;
   left: var(--pad);
+  /* beside the button */
+  right: calc(var(--pad) + 8rem);
   bottom: calc(1.5rem + 4svh);
   font-family: var(--font-heading);
   font-size: clamp(1.875rem, 3.6vw, 3.25rem);
   font-weight: 600;
   line-height: 1.25;
+  text-shadow: 0 1px 1.5rem rgb(0 0 0 / 0.6);
   opacity: 0;
   transform: translateY(0.75rem);
   transition:
@@ -946,31 +1021,29 @@ house-film button:focus-visible {
   outline-offset: 2px;
 }
 @media (max-aspect-ratio: 1/1) {
+  /* above the button */
   house-film p {
+    right: var(--pad);
     bottom: calc(5.5rem + 4svh);
-  }
-  /* a phone sees a slice of the wide film: over Thailand while the globe turns, then the middle */
-  house-film video {
-    position: absolute;
-    left: 50%;
-    width: auto;
-    max-width: none;
-    aspect-ratio: 16 / 9;
-    transform: translateX(-50%);
-  }
-  house-film[data-playing] video {
-    animation: house-pan 1.8s 2.2s cubic-bezier(0.65, 0, 0.35, 1) backwards;
-  }
-}
-@keyframes house-pan {
-  from {
-    transform: translateX(-70%);
   }
 }
 
 /* the crocodile that answers questions waits until the house stands there */
 html.em-intro .house-helper {
   visibility: hidden;
+}
+/* the rooms' own pictures and the dark house: nothing is fetched and decoded under the film */
+html.em-intro .house-close,
+html.em-intro .house-off {
+  display: none;
+}
+/* the light switch gets its water after the film (after-intro.tsx): until then a grey drop at its place */
+html.em-intro .nt-fill,
+html.em-intro .nt-knob {
+  filter: grayscale(1);
+}
+html.em-intro .nt-knob {
+  transform: none !important;
 }
 html.em-intro-go house-film {
   pointer-events: none;
@@ -983,7 +1056,11 @@ html.em-intro-go house-film > div {
 html.em-intro-go house-film button {
   pointer-events: auto;
 }
-html.em-intro-go .house-veil {
+/* the words of the eyes come when those of the film are gone */
+html.em-intro-go house-film p[data-on] {
+  transition-delay: 0.35s;
+}
+html.em-intro .house-veil {
   display: block;
   position: absolute;
   inset: 0;
@@ -1019,7 +1096,7 @@ html.em-intro-go .house-veil {
     opacity: 0;
   }
 }
-html.em-intro-go .house-lid {
+html.em-intro .house-lid {
   animation: house-wake 1.5s both;
 }
 @keyframes house-wake {
@@ -1041,7 +1118,7 @@ html.em-intro-go .house-lid {
     opacity: 1;
   }
 }
-html.em-intro-go .house-pupil {
+html.em-intro .house-pupil {
   animation: house-look 1.3s 1.4s cubic-bezier(0.65, 0, 0.35, 1);
 }
 @keyframes house-look {
@@ -1054,13 +1131,21 @@ html.em-intro-go .house-pupil {
     transform: translateX(120%);
   }
 }
+/* near by, the big picture is too coarse: the roof once more, sharp, until the camera is far enough */
+html.em-intro .house-eyes::before {
+  content: "";
+  position: absolute;
+  inset: 0 22% 66% 10%;
+  background: var(--house-near) 0 0 / 100% 100% no-repeat;
+  animation: house-lift 0.7s 2.3s both;
+}
 /* the camera starts between the eyes: 43.9 % from the left of the picture, 9.4 % from its top */
-html.em-intro-go .house-cam {
+html.em-intro .house-cam {
   --z: 2.4;
   animation: house-pull 1.8s 2.3s var(--house-ease) backwards;
 }
 @media (max-aspect-ratio: 1/1) {
-  html.em-intro-go .house-cam {
+  html.em-intro .house-cam {
     --z: 1.45;
   }
 }
@@ -1073,10 +1158,10 @@ html.em-intro-go .house-cam {
       scale(var(--z));
   }
 }
-html.em-intro-go .house-water {
+html.em-intro .house-water {
   animation: house-lift 0.9s 2.3s reverse backwards;
 }
-html.em-intro-go .house-panels {
+html.em-intro .house-panels {
   animation: house-words 0.8s 3.4s backwards;
 }
 @keyframes house-words {
@@ -1107,6 +1192,22 @@ html.em-intro-lamps .house-lamp {
     opacity: 0.3;
   }
 }
+/* All of it stands ready from the beginning, drawn and still, under the first picture of the film: to draw it
+   only when the eyes open would hold them up for a quarter of a second.
+   Last of the film rules, because an `animation` further down would start again what is paused here. */
+html.em-intro:not(.em-intro-go) .house-stage *,
+html.em-intro:not(.em-intro-go) .house-stage *::before,
+html.em-intro:not(.em-intro-go) .house-stage *::after {
+  animation-play-state: paused;
+}
+/* a wide window draws it when the eyes open: made earlier, it stops the camera in the middle of its way */
+@media not all and (max-aspect-ratio: 1/1) {
+  html.em-intro:not(.em-intro-go) .house-stage *,
+  html.em-intro:not(.em-intro-go) .house-stage *::before,
+  html.em-intro:not(.em-intro-go) .house-stage *::after {
+    animation: none;
+  }
+}
 
 /* The header stands in the same sky, and gets as dark as the stage while somebody is inside */
 .site-bar {
@@ -1121,7 +1222,7 @@ html.em-intro-lamps .house-lamp {
   inset: 0;
   background: var(--house-dim);
   opacity: 0;
-  transition: opacity 0.6s;
+  transition: opacity 0.25s;
 }
 html:has(.house[data-over]) .site-bar {
   border-color: transparent;

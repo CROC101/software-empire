@@ -43,6 +43,11 @@ export default function ReactBitsPage() {
           และลดความละเอียดเองเมื่อเฟรมเริ่มตก ค่าย React Bits คือของจริงจาก reactbits.dev
           กดพรีวิวแล้วเปิดหน้าเขาในกรอบ โค้ดอยู่ที่เว็บเขาเท่านั้น
         </p>
+        <p className="mt-3">
+          <a href="#camp-react-bits" className="inline-block py-1 underline underline-offset-4">
+            ค้นหาคอมโพเนนต์ในค่าย React Bits ↓
+          </a>
+        </p>
       </header>
 
       <section aria-labelledby="camp-crocwork">

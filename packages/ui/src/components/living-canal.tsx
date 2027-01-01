@@ -15,7 +15,8 @@
 
 import { Geometry, Mesh, Program, Renderer, RenderTarget, Texture, Transform, Triangle } from "ogl";
 import { useEffect, useRef, useState } from "react";
-import { ambientSkip } from "../lib/ambient";
+import { AMBIENT_MS, ambientSkip } from "../lib/ambient";
+import { built } from "../lib/gl-built";
 
 type Rgb = [number, number, number];
 
@@ -229,6 +230,9 @@ void main() {
   float veil = max(glow.r, max(glow.g, glow.b));
   color = vec4(glow, veil) + color * (1.0 - veil);
 
+  // the picture ends in a straight line: water, mist and light end softly before it
+  color *= 1.0 - smoothstep(0.92, 1.0, q.y);
+
   // no visible steps in the soft light
   color.rgb += (hash(gl_FragCoord.xy * 0.017 + fract(t)) - 0.5) / 255.0;
   color.rgb = max(color.rgb, 0.0);
@@ -324,8 +328,7 @@ const load = async (url: string) => {
  * then it comes out of the cache; without this the page stands still for a fifth of a second.
  */
 const build = async (gl: WebGL2RenderingContext, vertex: string, fragment: string) => {
-  const ext = gl.getExtension("KHR_parallel_shader_compile");
-  if (!ext) return;
+  if (!gl.getExtension("KHR_parallel_shader_compile")) return;
   const program = gl.createProgram();
   for (const [type, source] of [
     [gl.VERTEX_SHADER, vertex],
@@ -338,9 +341,7 @@ const build = async (gl: WebGL2RenderingContext, vertex: string, fragment: strin
     gl.attachShader(program, shader);
   }
   gl.linkProgram(program);
-  while (!gl.isContextLost() && !gl.getProgramParameter(program, ext.COMPLETION_STATUS_KHR)) {
-    await new Promise((resolve) => setTimeout(resolve, 30));
-  }
+  await built(gl, program);
 };
 
 export function LivingCanal({
@@ -393,6 +394,7 @@ export function LivingCanal({
 
     let gone = false;
     let raf = 0;
+    let rest = 0;
     let drawn = 0;
     let time = 0;
     const watch = new ResizeObserver(() => {
@@ -437,8 +439,12 @@ export function LivingCanal({
       renderer.render({ scene });
     };
 
-    const lost = () => {
+    const stop = () => {
       cancelAnimationFrame(raf);
+      clearTimeout(rest);
+    };
+    const lost = () => {
+      stop();
       watch.disconnect();
       setRun(null);
     };
@@ -447,8 +453,10 @@ export function LivingCanal({
     let seen = 0;
     let busy = 0;
     let last = 0;
-    const frame = (now: number) => {
+    const next = () => {
       raf = requestAnimationFrame(frame);
+    };
+    const frame = (now: number) => {
       // the first second is the test: a computer that cannot keep up gets the still picture back
       if (busy < 1000) {
         busy += Math.min(now - (last || now), 100);
@@ -459,11 +467,18 @@ export function LivingCanal({
           return;
         }
       }
-      if (ambientSkip(now, drawn)) return;
-      time += Math.min(now - drawn, 100) / 1000;
-      drawn = now;
-      uniforms.uTime.value = time;
-      renderer.render({ scene });
+      const skip = ambientSkip(now, drawn);
+      const near = skip && now - drawn < AMBIENT_MS;
+      if (!skip) {
+        time += Math.min(now - drawn, 100) / 1000;
+        drawn = now;
+        uniforms.uTime.value = time;
+        renderer.render({ scene });
+      }
+      // a frame that is asked for makes the browser go through the whole page, even if nothing is
+      // drawn: so rest until the next picture is near, also while the page scrolls
+      if (busy < 1000 || near) next();
+      else rest = window.setTimeout(next, AMBIENT_MS - 8);
     };
 
     const start = async () => {
@@ -527,8 +542,8 @@ export function LivingCanal({
 
       watch.observe(stage);
       setRun(() => (on: boolean) => {
-        cancelAnimationFrame(raf);
-        if (on) raf = requestAnimationFrame(frame);
+        stop();
+        if (on) next();
       });
     };
     canvas.addEventListener("webglcontextlost", lost);
@@ -537,7 +552,7 @@ export function LivingCanal({
 
     return () => {
       gone = true;
-      cancelAnimationFrame(raf);
+      stop();
       watch.disconnect();
       canvas.removeEventListener("webglcontextlost", lost);
       gl.getExtension("WEBGL_lose_context")?.loseContext();

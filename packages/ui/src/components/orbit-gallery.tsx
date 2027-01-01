@@ -40,7 +40,7 @@ export function OrbitGallery({
       <div
         key={images.join("|")}
         aria-hidden
-        className="em-orbit vt-live absolute top-1/2 left-1/2 -z-20 size-0"
+        className="em-orbit vt-live absolute top-1/2 left-1/2 -z-20 size-0 max-sm:opacity-25"
       >
         {images.map((src, i) => {
           const a = (i * 360) / images.length;

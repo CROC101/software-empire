@@ -135,7 +135,7 @@ export function MagicSwitch({ onClose }: { onClose: () => void }) {
       }
 
       setCreated(made);
-      toast(`สร้างงานใหม่ ${made.length} ขนาดแล้ว — งานเดิมไม่เปลี่ยน`);
+      toast(`สร้างงานใหม่ ${made.length} ขนาดแล้ว, งานเดิมไม่เปลี่ยน`);
     } catch (error) {
       setCreated(made);
       toast(errorMessage(error), 'error');
@@ -160,7 +160,7 @@ export function MagicSwitch({ onClose }: { onClose: () => void }) {
       });
 
       setCreated([{ id: design.id, label: `เอกสาร A4 · ${document.pages.length} หน้า` }]);
-      toast('แปลงเป็นเอกสารแล้ว — เปิดได้จากรายการด้านล่าง');
+      toast('แปลงเป็นเอกสารแล้ว, เปิดได้จากรายการด้านล่าง');
     } catch (error) {
       toast(errorMessage(error), 'error');
     } finally {

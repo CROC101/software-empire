@@ -169,7 +169,12 @@ export function csvToJson(text: string, delimiter = ",", inferTypes = true): str
 
   const typed = (v: string): unknown => {
     if (!inferTypes) return v;
-    if (/^-?\d+(\.\d+)?$/u.test(v) && !/^0\d/u.test(v)) return Number(v);
+    if (
+      /^-?\d+(\.\d+)?$/u.test(v) &&
+      !/^0\d/u.test(v) &&
+      Math.abs(Number(v)) <= Number.MAX_SAFE_INTEGER
+    )
+      return Number(v);
     if (v === "true" || v === "false") return v === "true";
     if (v === "") return null;
 
@@ -305,7 +310,7 @@ export const UNIT_GROUPS: Record<
       mps: { label: "เมตร/วินาที", factor: 1 },
       kmh: { label: "กิโลเมตร/ชั่วโมง", factor: 1 / 3.6 },
       mph: { label: "ไมล์/ชั่วโมง", factor: 0.44704 },
-      knot: { label: "นอต", factor: 0.514444 },
+      knot: { label: "นอต", factor: 1852 / 3600 },
     },
   },
 };

@@ -252,7 +252,7 @@ export function StickerPopover({
             <ImagePlay aria-hidden className="size-7" strokeWidth={1.9} />
           </span>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            ส่งไฟล์ .gif จากเครื่องของคุณ — ระบบนี้ไม่มีคลัง GIF ออนไลน์
+            ส่งไฟล์ .gif จากเครื่องของคุณ, ระบบนี้ไม่มีคลัง GIF ออนไลน์
           </p>
           <input
             ref={fileRef}

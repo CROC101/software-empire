@@ -106,7 +106,7 @@ function RatingDialog({ call, onDone }: { call: EndedCall; onDone: () => void })
       setError(
         caught instanceof Error && caught.message
           ? caught.message
-          : "ส่งคะแนนไม่สำเร็จ — ลองอีกครั้ง",
+          : "ส่งคะแนนไม่สำเร็จ, ลองอีกครั้ง",
       );
     }
   }

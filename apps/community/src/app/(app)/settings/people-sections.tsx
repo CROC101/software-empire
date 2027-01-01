@@ -150,7 +150,7 @@ export function CloseFriendsSection() {
         <SettingsLoading />
       ) : ids.length === 0 ? (
         <p className="py-10 text-center text-nx-label text-muted-foreground">
-          คุณยังไม่ได้ติดตามใคร — ติดตามคนอื่นก่อนแล้วค่อยเพิ่มเป็นเพื่อนสนิท
+          คุณยังไม่ได้ติดตามใคร, ติดตามคนอื่นก่อนแล้วค่อยเพิ่มเป็นเพื่อนสนิท
         </p>
       ) : (
         <>

@@ -910,7 +910,7 @@
     position: absolute;
     translate: -50% -50%;
     cursor: grab;
-    touch-action: none;
+    touch-action: pan-y;
     user-select: none;
     animation: cv-put-down 520ms var(--cv-ease-standard) backwards;
     animation-delay: calc(var(--i, 0) * 40ms);
@@ -923,9 +923,14 @@
   }
   .cv-loose .cv-pick {
     rotate: var(--turn);
-    touch-action: none;
+    touch-action: pan-y;
   }
   @media (min-width: 64rem) {
+    /* one screen tall from here up: a finger drag may move a sheet in every direction */
+    .cv-loose,
+    .cv-loose .cv-pick {
+      touch-action: none;
+    }
     .cv-welcome {
       --u: min(100vw / 6900, 100dvh / 4300);
     }

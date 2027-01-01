@@ -15,7 +15,7 @@ const STEPS: GuideStep[] = [
   {
     target: ["header .lgn-launch"],
     title: "ทางลัด",
-    body: "เปิดทุกระบบของผมได้จากปุ่มนี้ หรือกด Ctrl K แล้วพิมพ์ค้นหาส่วนที่อยากไป",
+    body: "เปิดทุกระบบของผมได้จากปุ่มนี้ แล้วพิมพ์ค้นหาส่วนที่อยากไป บนคอมกด Ctrl K ก็ได้",
   },
   {
     target: ["[data-guide=theme]"],

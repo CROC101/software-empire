@@ -101,7 +101,7 @@ function MobileBar() {
             <BarLink href="/" icon={House} label="หน้าหลัก" />
           </li>
           <li>
-            <BarLink href="/projects" icon={Files} label="งานของคุณ" />
+            <BarLink href="/projects" icon={Files} label="โปรเจกต์" />
           </li>
           <li className="flex justify-center">
             <button type="button" aria-label="สร้าง" onClick={() => openCreate()} className="inline-flex size-12 items-center justify-center rounded-xl bg-primary text-on-inverse transition-transform active:translate-y-px">

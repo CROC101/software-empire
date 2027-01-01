@@ -64,10 +64,13 @@ export function HomePage() {
       </header>
 
       <main id="content">
-        <OrbitGallery images={ring} className="flex min-h-[34rem] items-center sm:min-h-[40rem]">
+        <OrbitGallery
+          images={ring}
+          className="flex min-h-[34rem] items-center sm:min-h-[40rem] max-sm:[&_.em-orbit]:opacity-10"
+        >
           <div className="st-rise relative mx-auto flex max-w-6xl flex-col items-center px-4 py-16 text-center sm:py-24">
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--muted-foreground)]">
-              Stream tools · {TOOLS.length + 1}
+              Stream tools · {TOOLS.length}
             </p>
             <p className="mt-4 font-heading text-[clamp(2.25rem,9.5vw,7rem)] font-black leading-[0.9]">
               crocwork <span className="text-[var(--primary)]">stream</span>

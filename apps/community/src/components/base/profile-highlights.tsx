@@ -415,7 +415,7 @@ export function HighlightEditor({
               <div className="px-6 py-16 text-center">
                 <p className="text-base font-semibold">ยังไม่มีสตอรี่ในคลัง</p>
                 <p className="mt-1 text-nx-label text-muted-foreground">
-                  ไฮไลต์สร้างจากสตอรี่ที่คุณเคยลง — ลงสตอรี่ก่อนแล้วกลับมาที่นี่
+                  ไฮไลต์สร้างจากสตอรี่ที่คุณเคยลง, ลงสตอรี่ก่อนแล้วกลับมาที่นี่
                 </p>
                 <Link
                   href="/feed"

@@ -70,7 +70,7 @@ export function ConnectivityCheck() {
           ? caught.message
           : caught instanceof Error
             ? `ตรวจไม่สำเร็จ: ${caught.message}`
-            : "ตรวจไม่สำเร็จ — ลองใหม่อีกครั้ง",
+            : "ตรวจไม่สำเร็จ, ลองใหม่อีกครั้ง",
       );
     } finally {
       setBusy(false);

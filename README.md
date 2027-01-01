@@ -40,7 +40,7 @@ An enterprise-style portfolio by one developer: a Core Hub with single sign-on, 
 | [`hub`](apps/hub)             | Next.js 16         | Portfolio, login, `/admin` CMS for every app |
 | [`community`](apps/community) | Vite SPA           | Chat, feed, reels, meetings                  |
 | [`commerce`](apps/commerce)   | Next.js 16         | Freelance market with PromptPay              |
-| [`toolboxes`](apps/toolboxes) | Vite SPA           | 121 browser tools                            |
+| [`toolboxes`](apps/toolboxes) | Vite SPA           | 123 browser tools                            |
 | [`canva`](apps/canva)         | Vite SPA           | Graphics editor                              |
 | [`crocbyte`](apps/crocbyte)   | Next.js + Firebase | Client-work site                             |
 

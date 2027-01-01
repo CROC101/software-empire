@@ -319,7 +319,7 @@ export function SavedPicker({
       <p className="px-6 py-16 text-center text-nx-label text-muted-foreground">
         {exclude?.size
           ? "ของที่บันทึกไว้ทุกชิ้นอยู่ในคอลเลกชันนี้แล้ว"
-          : "ยังไม่มีอะไรบันทึกไว้ — กดไอคอนบันทึกที่กระทู้หรือคลิปก่อน"}
+          : "ยังไม่มีอะไรบันทึกไว้, กดไอคอนบันทึกที่กระทู้หรือคลิปก่อน"}
       </p>
     );
   }

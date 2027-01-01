@@ -595,7 +595,7 @@ function listTemplates({ query }: Ctx): Promise<Result> {
   const category = query.get("category");
   const items = BUILTIN_TEMPLATES.filter(
     (t) =>
-      (!q || `${t.title} ${t.description}`.toLocaleLowerCase("th").includes(q)) &&
+      (!q || `${t.title} ${t.description} ${t.designType}`.toLocaleLowerCase("th").includes(q)) &&
       (!designType || t.designType === designType) &&
       (!category || t.category === category) &&
       (!flag(query, "starred") || starred.has(t.id)),

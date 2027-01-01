@@ -266,7 +266,7 @@ export function EmojiPanel({
 
         {failed && (
           <p className="px-4 py-10 text-center text-sm text-muted-foreground">
-            โหลดอีโมจิไม่สำเร็จ — ลองเปิดใหม่อีกครั้ง
+            โหลดอีโมจิไม่สำเร็จ, ลองเปิดใหม่อีกครั้ง
           </p>
         )}
 

@@ -30,7 +30,8 @@ export default function Home() {
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-muted-foreground">
             คอมโพเนนต์ บล็อกหน้าเว็บ และเทมเพลตทั้งหน้า ลองปรับค่าดูของจริง คัดลอกโค้ด หรือคัดลอก
-            prompt ไปให้ AI สร้างใหม่ในโปรเจกต์ของเรา กด Ctrl K เพื่อค้นหาได้ทุกหน้า
+            prompt ไปให้ AI สร้างใหม่ในโปรเจกต์ของเรา ค้นหาได้ทุกหน้าจากปุ่มค้นหา บนคอมกด Ctrl K
+            ก็ได้
           </p>
           <a
             href="#parts"

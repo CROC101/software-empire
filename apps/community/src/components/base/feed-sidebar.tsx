@@ -188,7 +188,7 @@ export function FeedSidebar() {
 
       {people.length === 0 ? (
         <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-          ยังไม่มีคำแนะนำ — ติดตามเพื่อนสักคนจากหน้าค้นหา แล้วระบบจะแนะนำคนที่เพื่อนติดตามอยู่
+          ยังไม่มีคำแนะนำ, ติดตามเพื่อนสักคนจากหน้าค้นหา แล้วระบบจะแนะนำคนที่เพื่อนติดตามอยู่
         </p>
       ) : (
         <ul className="mt-3 space-y-3.5">
@@ -272,7 +272,7 @@ export function FeedSidebar() {
             </span>
           ))}
         </nav>
-        <p>© 2569 crocwork community · crocwork</p>
+        <p>© {new Date().getFullYear()} crocwork community · crocwork</p>
       </footer>
     </aside>
   );

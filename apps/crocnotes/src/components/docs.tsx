@@ -5,7 +5,7 @@ import { Files, ImageDown, PenLine, Plus } from "lucide-react";
 import { useDeferredValue, useMemo, useState, type CSSProperties } from "react";
 import { Lights } from "@/components/lights";
 import { Strip } from "@/components/strip";
-import { CHRISTMAS_END, countdown, DESIGN_KEYS, drawCard, toCard } from "@/lib/card";
+import { CHRISTMAS_END, countdown, occasionWords, DESIGN_KEYS, drawCard, toCard } from "@/lib/card";
 import { MAX_TEXT, newDoc, titleOf, type Doc } from "@/lib/doc";
 import { liveDocs, MAX_DOCS, type Shelf } from "@/lib/docs";
 import { builtInGlyph, LETTERS, pageOf, write, type Hand } from "@/lib/ink";
@@ -164,10 +164,10 @@ export function Home({
         <Strip doc={sheet} hand={hand} height={560} />
       </form>
 
-      <section className="gn-banner" aria-label={tr("การ์ดคริสต์มาส", "Christmas cards")}>
+      <section className="gn-banner" aria-label={occasionWords()[0]}>
         <div>
           <h2>
-            {tr("ส่งการ์ดคริสต์มาส", "Send a Christmas card")}
+            {occasionWords()[1]}
             <br />
             {tr("ด้วยลายมือของคุณ", "in your handwriting")}
           </h2>

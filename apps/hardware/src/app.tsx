@@ -108,6 +108,14 @@ export function App() {
         <SunMoonThemeToggle cookieDomain={import.meta.env.VITE_COOKIE_DOMAIN} />
       </header>
       <main id="content" className="flex flex-1 flex-col">
+        {location.pathname !== "/" && (
+          <p role="status" className="p-6">
+            ไม่พบหน้าที่เปิด จึงแสดงหน้านี้แทน{" "}
+            <a href="/" className="underline underline-offset-4">
+              กลับหน้าแรก
+            </a>
+          </p>
+        )}
         {route.view === "build" ? (
           <Builder
             build={build}

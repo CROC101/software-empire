@@ -184,7 +184,7 @@ export default function MemberList() {
 
         {!isAdmin && (
           <p className="mt-2 text-xs text-muted-foreground">
-            คุณดูได้แต่แก้ไม่ได้ — การเปลี่ยนสิทธิ์และโควตาสงวนให้ผู้ดูแลระดับองค์กร
+            คุณดูได้แต่แก้ไม่ได้, การเปลี่ยนสิทธิ์และโควตาสงวนให้ผู้ดูแลระดับองค์กร
           </p>
         )}
 
@@ -279,7 +279,7 @@ export default function MemberList() {
                     className="flex items-center gap-1 text-[10px] text-muted-foreground"
                     title={
                       member.layer2RoleExplicit
-                        ? "ผู้ดูแลตั้งค่านี้ด้วยมือ — ระบบจะไม่เขียนทับ"
+                        ? "ผู้ดูแลตั้งค่านี้ด้วยมือ, ระบบจะไม่เขียนทับ"
                         : "ค่านี้แปลงมาจากสิทธิ์ระดับองค์กรอัตโนมัติ และจะปรับตามถ้า Core เปลี่ยน"
                     }
                   >

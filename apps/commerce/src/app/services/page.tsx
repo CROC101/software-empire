@@ -1,8 +1,9 @@
-import { Input } from "@empire/ui";
+import { Button, Input } from "@empire/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { CATEGORIES, isCategory } from "@/lib/market";
+import { EmptyShop } from "../empty-shop";
 import { ServiceCard } from "../service-card";
 
 export const metadata: Metadata = { title: "บริการทั้งหมด" };
@@ -38,10 +39,13 @@ export default async function ServicesPage({ searchParams }: PageProps<"/service
           aria-label="ค้นหาบริการ"
           className="max-w-sm"
         />
+        <Button type="submit" variant="outline">
+          ค้นหา
+        </Button>
       </form>
       <nav aria-label="หมวดหมู่" className="flex flex-wrap gap-2">
         <Link
-          href="/services"
+          href={{ pathname: "/services", query: q ? { q } : {} }}
           className={`rounded-full border px-3 py-1.5 text-sm ${category ? "bg-card" : "border-primary bg-secondary text-primary"}`}
         >
           ทั้งหมด
@@ -49,7 +53,7 @@ export default async function ServicesPage({ searchParams }: PageProps<"/service
         {Object.entries(CATEGORIES).map(([key, label]) => (
           <Link
             key={key}
-            href={`/services?category=${key}`}
+            href={{ pathname: "/services", query: q ? { category: key, q } : { category: key } }}
             className={`rounded-full border px-3 py-1.5 text-sm ${key === category ? "border-primary bg-secondary text-primary" : "bg-card"}`}
           >
             {label}
@@ -65,7 +69,18 @@ export default async function ServicesPage({ searchParams }: PageProps<"/service
           ))}
         </ul>
       ) : (
-        <p className="py-16 text-center text-muted-foreground">ไม่พบบริการที่ตรงกับเงื่อนไข</p>
+        <div className="flex flex-col items-center gap-3 py-16 text-center text-muted-foreground">
+          {q || category ? (
+            <>
+              <p>ไม่พบบริการที่ตรงกับเงื่อนไข</p>
+              <Link href="/services" className="py-1 underline underline-offset-4">
+                ดูบริการทั้งหมด
+              </Link>
+            </>
+          ) : (
+            <EmptyShop />
+          )}
+        </div>
       )}
     </main>
   );

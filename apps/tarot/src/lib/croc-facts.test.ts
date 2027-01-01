@@ -11,12 +11,15 @@ describe("croc assistant in tarot", () => {
   it("points everyday questions at the right page", () => {
     expect(ask("อยากดูดวงความรัก")?.href).toBe("/read?spread=love");
     expect(ask("ใช่หรือไม่")?.href).toBe("/read?spread=yesno");
-    expect(ask("เหรียญไม่พอ")?.q).toBe("ได้เหรียญยังไง");
+    for (const q of ["เหรียญไม่พอ", "เหรียญหมด", "ซื้อเหรียญ"]) {
+      expect(ask(q)?.q, q).toBe("ได้เหรียญยังไง");
+    }
     expect(ask("ดวงราศี")?.href).toBe("/zodiac");
     expect(ask("ดูประวัติ")?.href).toBe("/history");
     expect(ask("เปิดแจ้งเตือน")?.href).toBe("/me");
     expect(ask("ไพ่วันนี้")?.href).toBe("/");
     expect(ask("ติดต่อยังไง")?.href).toBe("https://hub.test/#contact");
+    expect(ask("กระดานไหนใช้กี่เหรียญ")?.a).toContain(SPREADS.celtic.label);
     expect(ask("พยากรณ์อากาศพรุ่งนี้")).toBeNull();
   });
 

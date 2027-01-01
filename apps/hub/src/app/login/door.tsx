@@ -1,3 +1,4 @@
+import { subsystems } from "@empire/core/subsystems";
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -29,7 +30,7 @@ export function Door({ children }: { children: ReactNode }) {
         <LineHouse lit />
         <div>
           <p>บัญชีเดียว เปิดได้ทุกระบบ</p>
-          <p>Community · Commerce · Toolboxes · Canvas · Tarot · Design · Stream · CrocByte</p>
+          <p>{subsystems.map((s) => s.name).join(" · ")}</p>
           <footer>crocwork.studio</footer>
         </div>
       </blockquote>

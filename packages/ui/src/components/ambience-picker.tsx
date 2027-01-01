@@ -15,6 +15,7 @@ import {
   Sunrise,
   Sunset,
   X,
+  Ban,
 } from "lucide-react";
 import {
   currentAmbience,
@@ -173,7 +174,7 @@ const SECTIONS: { title: string; note: string; icon: typeof Star; options: Optio
   {
     title: "ปิดพื้นหลัง",
     note: "ไม่มีเอฟเฟกต์ ประหยัดแบต",
-    icon: X,
+    icon: Ban,
     options: [
       {
         id: "off",

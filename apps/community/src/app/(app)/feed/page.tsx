@@ -194,8 +194,8 @@ function FeedView() {
             {!loading && !error && posts.length === 0 && (
               <p className="py-10 text-center text-sm text-muted-foreground">
                 {feed === "following"
-                  ? "ยังไม่มีโพสต์จากคนที่คุณติดตาม — ลองกด “ติดตาม” คนในคอลัมน์ขวา"
-                  : "ยังไม่มีโพสต์ — เริ่มโพสต์แรกได้เลย"}
+                  ? "ยังไม่มีโพสต์จากคนที่คุณติดตาม, ลองกด “ติดตาม” คนในคอลัมน์ขวา"
+                  : "ยังไม่มีโพสต์, เริ่มโพสต์แรกได้เลย"}
               </p>
             )}
 
@@ -239,6 +239,7 @@ function Composer({ onCreated }: { onCreated: (post: PostView) => void }) {
 
   return (
     <>
+      <h1 className="sr-only">ฟีด</h1>
       <div className="mx-auto mt-5 flex max-w-[29.5rem] items-center gap-3 nx-surface px-3 py-2.5">
         <Avatar coreUserId={me.id} size={36} showOnline={false} />
         <button

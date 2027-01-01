@@ -101,7 +101,7 @@ export default async function HomePage() {
             ))}
           </ul>
         ) : (
-          <p className="text-muted-foreground">ยังไม่มีบริการ — เป็นคนแรกที่เปิดขายได้เลย</p>
+          <p className="text-muted-foreground">ยังไม่มีบริการ เป็นคนแรกที่เปิดขายได้เลย</p>
         )}
       </section>
     </main>

@@ -554,7 +554,7 @@ function ImageTools({ el }: { el: ImageElement }) {
           <Quote aria-hidden className="size-4.5" /> ใส่เครดิตภาพ
         </ToolbarButton>
       )}
-      <ToolbarButton label="ยางลบพิกเซล — ลากบนรูปเพื่อลบส่วนนั้น" wide disabled={el.locked} onClick={() => useEditorUi.getState().set({ imageErase: { id: el.id, size: 40 } })}>
+      <ToolbarButton label="ยางลบพิกเซล, ลากบนรูปเพื่อลบส่วนนั้น" wide disabled={el.locked} onClick={() => useEditorUi.getState().set({ imageErase: { id: el.id, size: 40 } })}>
         <Eraser aria-hidden className="size-4.5" /> ยางลบ
       </ToolbarButton>
       <ToolbarDivider />

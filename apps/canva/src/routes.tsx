@@ -64,6 +64,23 @@ function NotFound() {
   );
 }
 
+/// หน้าที่พังระหว่างวาด ต้องมีภาษาคนและทางกลับ ไม่ใช่ข้อความ error ของ React
+function RouteError() {
+  return (
+    <div role="alert" className="px-4 pt-12 text-center">
+      <title>เปิดหน้านี้ไม่ได้ · Empire Canvas</title>
+      <h1 className="text-cv-h3 font-semibold text-ink">เปิดหน้านี้ไม่สำเร็จ</h1>
+      <p className="mt-2 text-body">ลองโหลดใหม่อีกครั้ง หรือกลับไปเริ่มที่หน้าหลัก</p>
+      <a
+        href={import.meta.env.BASE_URL}
+        className="mt-4 inline-flex min-h-tap items-center underline underline-offset-4"
+      >
+        กลับหน้าหลัก
+      </a>
+    </div>
+  );
+}
+
 export const router = createBrowserRouter([
   {
     element: (
@@ -71,6 +88,7 @@ export const router = createBrowserRouter([
         <Outlet />
       </Providers>
     ),
+    errorElement: <RouteError />,
     children: [
       { path: "design/:id", element: <DesignRoute /> },
       {

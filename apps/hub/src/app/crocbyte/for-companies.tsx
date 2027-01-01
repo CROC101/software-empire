@@ -39,7 +39,7 @@ export function ForCompanies({ email }: { email: string }) {
       </p>
       <div className="mt-8 mb-16 flex flex-wrap items-center gap-x-6 gap-y-3">
         <a href="/crocbyte/resume" className="cw-btn h-12 px-6">
-          ประวัติย่อ (PDF)
+          ประวัติย่อ
         </a>
         <a
           href={`mailto:${email}?subject=${encodeURIComponent("ติดต่อเรื่องฝึกงาน/งาน")}`}

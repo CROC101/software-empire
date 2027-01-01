@@ -248,7 +248,7 @@ export function useVoiceRecorder(onLimit: (clip: VoiceClip) => void) {
       teardown();
       setError(
         caught instanceof DOMException
-          ? "เข้าถึงไมโครโฟนไม่ได้ — อนุญาตในเบราว์เซอร์แล้วลองอีกครั้ง"
+          ? "เข้าถึงไมโครโฟนไม่ได้, อนุญาตในเบราว์เซอร์แล้วลองอีกครั้ง"
           : caught instanceof Error
             ? caught.message
             : "เริ่มอัดเสียงไม่สำเร็จ",
@@ -401,7 +401,7 @@ export function VoiceMessage({
 
       <span className="w-9 shrink-0 text-right text-xs tabular-nums opacity-80">
         {error
-          ? "—"
+          ? "-"
           : formatDuration(((playing || position > 0 ? position : duration) ?? 0) * 1000)}
       </span>
 

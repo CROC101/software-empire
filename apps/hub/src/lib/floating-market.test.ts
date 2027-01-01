@@ -39,6 +39,11 @@ void test("a tap anywhere on the picture ends with the raft at rest", () => {
       }
 });
 
+void test("a negative step where he already is leaves him there", () => {
+  const at = dock({ x: 140, y: 292 });
+  assert.deepEqual(sail(at, { ...at }, -0.01, SLOTS), at);
+});
+
 void test("he looks where he is going", () => {
   assert.equal(facing(0, 1), 0);
   assert.equal(facing(1, 0), 2);
