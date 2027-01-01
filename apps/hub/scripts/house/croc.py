@@ -44,7 +44,7 @@ def bend(a, b, l, side):
     return a + d / 2 + s.normalized() * math.sqrt(max(l * l - d.length_squared / 4, 0)), a + d
 
 
-def croc(left=(-0.5, -0.2, 0.62), right=(0.5, -0.2, 0.62), sit=False, look=0, tilt=0, nod=0, swing=1, smile=6, wear=None):
+def croc(left=(-0.5, -0.2, 0.62), right=(0.5, -0.2, 0.62), sit=False, look=0, tilt=0, nod=0, swing=1, smile=6, wear=None, grown=True):
     """Looks at the viewer (-y), feet on z = 0. left / right = where the hands go, in his own space; swing = side of the tail."""
     top, cream, claw = vinyl(SLATE, spots=True), vinyl(BELLY), paint("#e9e1cf", 0.3, coat=0.5)
     low = -0.24 if sit else 0.0
@@ -97,7 +97,8 @@ def croc(left=(-0.5, -0.2, 0.62), right=(0.5, -0.2, 0.62), sit=False, look=0, ti
             cyl(0.017, 0.012, paint("#1d2830", 0.8), s * 0.078, -0.762, 0.062, lean=80, b=0.002, seg=14)
             with at(s * 0.165, -0.51, -0.045):
                 lathe([(0, -0.062), (0.012, -0.045), (0.02, 0), (0, 0.01)], claw, seg=12, sharp=80)
-            tube([(s * a, b, c) for a, b, c in ((0.0, -0.762, -0.018), (0.075, -0.79, -0.05), (0.18, -0.765, -0.05), (0.265, -0.71, 0.0), (0.285, -0.69, 0.075), (0.235, -0.7, 0.105), (0.205, -0.71, 0.07))], 0.052, paint(BROWN, 0.5, coat=0.3, grit=0.6), ends=(0.75, 1.15, 0.95, 0.6, 0.36, 0.24, 0.12))
+            if grown:  # the moustache
+                tube([(s * a, b, c) for a, b, c in ((0.0, -0.762, -0.018), (0.075, -0.79, -0.05), (0.18, -0.765, -0.05), (0.265, -0.71, 0.0), (0.285, -0.69, 0.075), (0.235, -0.7, 0.105), (0.205, -0.71, 0.07))], 0.052, paint(BROWN, 0.5, coat=0.3, grit=0.6), ends=(0.75, 1.15, 0.95, 0.6, 0.36, 0.24, 0.12))
         if wear:
             wear()
         stack.pop()

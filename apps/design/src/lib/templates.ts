@@ -5,8 +5,8 @@ export type Template = {
   name: string;
   about: string;
   stack: "Next.js" | "Vite";
-  /** the product it was modelled on; its mark lives in public/brands (see NOTICE.txt). No url = not linked */
-  inspired: { name: string; url?: string; icon?: string };
+  /** the product it was modelled on; its mark lives in public/brands (see NOTICE.txt). No url = not linked, left out = our own brand */
+  inspired?: { name: string; url?: string; icon?: string };
 };
 
 export const templates: readonly Template[] = [
@@ -86,6 +86,13 @@ export const templates: readonly Template[] = [
     about: "เว็บแนะนำเครื่องมือโอเพนซอร์ส หน้าสตูดิโอ ราคา ช่วยเหลือ",
     stack: "Vite",
     inspired: { name: "ArtCraft", url: "https://getartcraft.com" },
+  },
+  {
+    slug: "rush-store",
+    name: "RUSH",
+    about:
+      "ร้านเสื้อผ้าสตรีต เลือกไซซ์ ตะกร้า คูปอง คลิป และหน้าสั่งซื้อ เป็นร้านสมมติ การจ่ายเงินและไลฟ์เป็นระบบจำลอง",
+    stack: "Next.js",
   },
 ];
 

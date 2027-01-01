@@ -1,8 +1,8 @@
 {
-  "generated": "2026-12-02",
+  "generated": "2027-01-01",
   "first": "2026-10-15",
-  "commits": 387,
-  "pullRequests": 173,
+  "commits": 536,
+  "pullRequests": 222,
   "apps": [
     { "slug": "canva", "since": "2026-10-15" },
     { "slug": "community", "since": "2026-10-15" },
@@ -12,6 +12,9 @@
     { "slug": "crocbyte", "since": "2026-10-24" },
     { "slug": "tarot", "since": "2026-11-06" },
     { "slug": "stream", "since": "2026-11-18" },
-    { "slug": "design", "since": "2026-11-19" }
+    { "slug": "design", "since": "2026-11-19" },
+    { "slug": "hardware", "since": "2026-12-23" },
+    { "slug": "versus", "since": "2026-12-23" },
+    { "slug": "crocnotes", "since": "2026-12-24" }
   ]
 }

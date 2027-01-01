@@ -1,0 +1,167 @@
+import Image from "next/image";
+import Link from "next/link";
+import { appUrl } from "@/lib/apps";
+
+// The remade apps of the Design Registry (apps/design/src/lib/templates.ts), cut into rows of 2 and 3.
+// The pictures in public/made are screenshots of the previews themselves.
+const REMADE = [
+  { slug: "lumora", name: "Lumora", from: "Netflix", span: "lg:col-span-7" },
+  { slug: "sonora", name: "Sonora", from: "Spotify", span: "lg:col-span-5" },
+  { slug: "viewtube", name: "ViewTube", from: "YouTube", span: "lg:col-span-4" },
+  { slug: "pulse", name: "Pulse", from: "TikTok", span: "lg:col-span-4" },
+  { slug: "lumigram", name: "Lumigram", from: "Instagram", span: "lg:col-span-4" },
+  { slug: "canvas-studio", name: "Canvas Studio", from: "Canva", span: "lg:col-span-5" },
+  {
+    slug: "crocwork-freelance",
+    name: "crocwork freelance",
+    from: "Fastwork",
+    span: "lg:col-span-7",
+  },
+  { slug: "crafted-ui", name: "Crafted UI", from: "21st.dev", span: "lg:col-span-4" },
+  { slug: "motion-bits", name: "Motion Bits", from: "React Bits", span: "lg:col-span-4" },
+  { slug: "craft-everything", name: "Craft Everything", from: "ArtCraft", span: "lg:col-span-4" },
+];
+
+const FRAME =
+  "relative block overflow-hidden rounded-xl border border-foreground/10 bg-[var(--em-ink-975)]";
+const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring";
+
+/** A wide screenshot; `phone` places the phone view on its lower corner. */
+function Shots({ name, alt, phone }: { name: string; alt: string; phone?: string }) {
+  return (
+    <div className={`relative ${phone ? "pb-10 sm:pb-12" : ""}`}>
+      <div className={`${FRAME} aspect-[16/10]`}>
+        <Image
+          src={`/made/${name}.webp`}
+          alt={alt}
+          fill
+          sizes="(min-width: 64rem) 46rem, 100vw"
+          className="object-cover object-top"
+        />
+      </div>
+      {phone && (
+        <div
+          className={`absolute bottom-0 aspect-[390/844] w-[22%] overflow-hidden rounded-lg border-4 border-background bg-background sm:rounded-2xl ${phone}`}
+        >
+          <Image src={`/made/${name}-m.webp`} alt="" fill sizes="12rem" className="object-cover" />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** What has been made so far, each one open to try: RUSH, CrocByte and the remade apps. */
+export function Made() {
+  const design = appUrl("design")?.replace(/\/$/, "");
+  const rush = (
+    <Shots
+      name="rush"
+      alt="หน้าแรกของ RUSH ร้านเสื้อผ้าสตรีต มีแบนเนอร์ Street Mode และแถวคลิปแต่งตัว"
+      phone="right-4 sm:right-8"
+    />
+  );
+
+  return (
+    <section id="made" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-24 sm:px-6">
+      <h2 className="text-4xl font-semibold tracking-tight sm:text-6xl">
+        ทำอะไรไปแล้วบ้าง
+        <br />
+        <span className="cw-blue">กดเข้าไปลองได้ทุกชิ้น</span>
+      </h2>
+
+      <article className="mt-12 grid items-center gap-x-12 gap-y-6 lg:grid-cols-12">
+        <div className="lg:col-span-8">
+          {design ? (
+            <a href={`${design}/tpl/rush-store/`} className={`block rounded-xl ${FOCUS}`}>
+              {rush}
+            </a>
+          ) : (
+            rush
+          )}
+        </div>
+        <div className="lg:col-span-4">
+          <h3 className="text-3xl font-semibold tracking-tight">RUSH</h3>
+          <p className="mt-3 text-muted-foreground">
+            ร้านเสื้อผ้าสตรีต เลือกไซซ์ ใส่ตะกร้า ดูคลิปแต่งตัว แล้วไปถึงหน้าสั่งซื้อ
+          </p>
+          <p className="mt-3 text-sm text-muted-foreground">
+            เป็นร้านสมมติ ภาพแฟชั่นสร้างด้วย AI การจ่ายเงินและไลฟ์เป็นระบบจำลอง
+          </p>
+          {design && (
+            <a href={`${design}/tpl/rush-store/`} className={`cw-btn mt-6 h-12 px-6 ${FOCUS}`}>
+              เข้าร้าน RUSH
+            </a>
+          )}
+        </div>
+      </article>
+
+      <article className="mt-20 grid items-center gap-x-12 gap-y-6 lg:grid-cols-12">
+        <div className="lg:order-last lg:col-span-8">
+          <Link href="/crocbyte" className={`block rounded-xl ${FOCUS}`}>
+            <Shots name="croc" alt="หน้าแรกของ CrocByte จระเข้นั่งอ่านหนังสือใต้โคมไฟกลางคืน" />
+          </Link>
+        </div>
+        <div className="lg:col-span-4">
+          <h3 className="text-3xl font-semibold tracking-tight">CrocByte</h3>
+          <p className="mt-3 text-muted-foreground">
+            พอร์ตของเจ้าของบ้าน เล่าตั้งแต่โต๊ะหนังสือตัวเดียวจนเป็นบ้าน 11 ห้อง
+            ฉากในเรื่องปั้นเองใน Blender
+          </p>
+          <Link href="/crocbyte" className={`cw-btn mt-6 h-12 px-6 ${FOCUS}`}>
+            อ่านเรื่อง CrocByte
+          </Link>
+        </div>
+      </article>
+
+      <h3 className="mt-24 text-3xl font-semibold tracking-tight sm:text-4xl">
+        แอปที่คุ้นตา ทำขึ้นใหม่ {REMADE.length} ตัว
+      </h3>
+      <p className="mt-3 max-w-xl text-muted-foreground">
+        หน้าตาและวิธีใช้ได้แรงบันดาลใจจากแอปจริง ไม่เกี่ยวข้องกับเจ้าของแบรนด์
+        เปิดเล่นและโหลดโค้ดได้ใน Design Registry
+      </p>
+      <ul className="mt-8 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-12">
+        {REMADE.map(({ slug, name, from, span }) => {
+          const card = (
+            <>
+              <span
+                className={`${FRAME} h-52 sm:h-56 ${span.endsWith("4") ? "lg:h-55" : "lg:h-64"}`}
+              >
+                <Image
+                  src={`/made/${slug}.webp`}
+                  alt=""
+                  fill
+                  sizes="(min-width: 64rem) 40rem, (min-width: 40rem) 50vw, 100vw"
+                  className="object-cover object-top"
+                />
+              </span>
+              <span className="mt-3 flex items-baseline justify-between gap-4">
+                <span className="font-medium">{name}</span>
+                <span className="text-sm text-muted-foreground">จาก {from}</span>
+              </span>
+            </>
+          );
+          return (
+            <li key={slug} className={span}>
+              {design ? (
+                <a href={`${design}/tpl/${slug}/`} className={`block rounded-xl ${FOCUS}`}>
+                  {card}
+                </a>
+              ) : (
+                card
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {design && (
+        <a
+          href={`${design}/templates`}
+          className={`mt-10 inline-block underline underline-offset-4 ${FOCUS}`}
+        >
+          ดูทั้งหมดใน Design Registry
+        </a>
+      )}
+    </section>
+  );
+}

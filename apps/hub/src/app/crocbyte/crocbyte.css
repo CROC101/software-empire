@@ -1,133 +1,4 @@
-/* /crocbyte: one working day in the room with the desk, then the desk itself. */
-
-.workday {
-  --side: 1.25rem;
-}
-.workday-stage {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  background: var(--background);
-}
-.workday-room {
-  position: relative;
-  aspect-ratio: 8 / 5;
-  overflow: hidden;
-}
-.workday-room img {
-  object-fit: cover;
-  opacity: 0;
-  transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.workday-room img[data-on] {
-  opacity: 1;
-}
-.workday-hours {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  border-bottom: 1px solid var(--border);
-  font-size: 0.875rem;
-}
-.workday-hours a {
-  display: flex;
-  min-height: 2.75rem;
-  align-items: center;
-  justify-content: center;
-  color: var(--muted-foreground);
-}
-.workday-hours a:hover,
-.workday-hours a[aria-current] {
-  color: var(--foreground);
-}
-.workday-hours a:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: -4px;
-}
-.workday-now {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 25%;
-  height: 2px;
-  background: var(--lamp);
-  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.workday-words {
-  padding-inline: var(--side);
-}
-.workday-open {
-  padding-block: 2rem 4rem;
-}
-.workday-step {
-  display: flex;
-  min-height: 56svh;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2rem;
-  /* the picture stays on top of a phone's screen */
-  scroll-margin-top: calc(62.5vw + 3rem);
-}
-.workday-step h2 {
-  font-family: var(--font-heading);
-  font-size: clamp(1.75rem, 2.6vw, 2.5rem);
-  font-weight: 600;
-  line-height: 1.3;
-}
-.workday-step p {
-  max-width: 26rem;
-  margin-top: 0.5rem;
-  font-size: 1.125rem;
-  line-height: 1.7;
-  color: var(--muted-foreground);
-  text-wrap: balance;
-}
-
-@media (min-width: 64rem) {
-  .workday {
-    display: grid;
-    grid-template-columns: 38fr 62fr;
-  }
-  .workday-stage {
-    order: 1;
-    background: none;
-    align-self: start;
-    display: grid;
-    height: 100svh;
-    align-content: center;
-  }
-  .workday-room {
-    max-height: calc(100svh - 6rem);
-    width: 100%;
-    border-radius: 0.75rem 0 0 0.75rem;
-  }
-  .workday-words {
-    padding-inline: max(4vw, calc(50vw - 50rem)) 3rem;
-  }
-  .workday-open {
-    display: flex;
-    min-height: calc(100svh - 4rem);
-    flex-direction: column;
-    justify-content: center;
-    padding-block: 0 4rem;
-  }
-  .workday-step {
-    min-height: 80svh;
-    scroll-margin-top: 10svh;
-  }
-}
-
-/* the author card keeps its books and its letter; the bar of the page has its links */
-.desk-card .ea-hero > header {
-  display: none;
-}
-.desk-card .ea-hero > .ea-stage {
-  grid-row: 2; /* the row that takes the rest of the height, the header had the first */
-}
-.desk-card .ea-socials {
-  flex-wrap: wrap;
-}
-
+/* room pictures in the list of systems */
 .room-thumb {
   position: relative;
   aspect-ratio: 8 / 5;
@@ -136,9 +7,360 @@
   background: var(--muted);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .workday-room img,
-  .workday-now {
+/* the story: a film of the house that the scroll moves (story.tsx) */
+.story {
+  /* the night sky of the first frame, whatever the theme */
+  --night: #020a1c;
+  --moon: oklch(0.96 0.012 250);
+  --moon-quiet: oklch(0.82 0.03 250);
+  position: relative;
+  height: calc(var(--chapters) * 90svh + 100svh);
+  background: var(--night);
+}
+
+.story-bar {
+  --foreground: oklch(0.96 0.012 250);
+  --background: #020a1c;
+  --muted-foreground: oklch(0.82 0.03 250);
+  --border: oklch(0.96 0.012 250 / 14%);
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  color: var(--foreground);
+}
+
+.story-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.story-film,
+.story-film canvas,
+.story-film img,
+.story-still,
+.story-still img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.story-film img,
+.story-still img {
+  object-fit: cover;
+  object-position: 70% 60%;
+}
+
+.story-film canvas {
+  opacity: 0;
+}
+
+.story-film canvas[data-on] {
+  opacity: 1;
+}
+
+.story-still {
+  display: none;
+}
+
+.story-chapter {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 5rem max(4%, calc(50% - 50rem)) 6rem;
+  color: var(--moon);
+  pointer-events: none;
+  opacity: 0;
+  translate: 0 1.5rem;
+  transition:
+    opacity 260ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    translate 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.story-chapter[data-on] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.story-chapter[data-on] .story-words {
+  pointer-events: auto;
+}
+
+.story-words {
+  --foreground: oklch(0.96 0.012 250);
+  --background: #020a1c;
+  position: relative;
+  z-index: 1;
+  width: min(42rem, 44vw);
+}
+
+.story-chapter[data-paper] .story-words {
+  /* paper stays paper in the dark theme: most of these scenes are in daylight */
+  --foreground: var(--em-ink-900);
+  --background: var(--em-ink-0);
+  --muted-foreground: var(--em-ink-500);
+  width: min(27rem, 31vw);
+  padding: 1.75rem;
+  border-radius: 0.875rem;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* the dusk sky is too light for white words, so the night lies over the free side of it */
+.story-chapter:not([data-paper])::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: -2rem 0;
+  background: linear-gradient(90deg, rgb(2 10 28 / 68%), rgb(2 10 28 / 50%) 32%, transparent 58%);
+}
+
+.story-when,
+.story-quiet,
+.story-more {
+  color: var(--moon-quiet);
+}
+
+[data-paper] :is(.story-when, .story-quiet, .story-more) {
+  color: var(--muted-foreground);
+}
+
+.story-when {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.story-hero {
+  margin-top: 0.75rem;
+  font-family: var(--font-heading);
+  font-size: clamp(2.25rem, 3.9vw, 4.25rem);
+  font-weight: 600;
+  line-height: 1.24;
+}
+
+/* the whole house leaves less room than the desk did */
+#story-home .story-hero {
+  font-size: clamp(2rem, 3.5vw, 3.75rem);
+}
+
+#story-home .story-words {
+  width: 31vw;
+}
+
+.story-hero span {
+  display: block;
+}
+
+.story-title {
+  margin-top: 0.5rem;
+  font-family: var(--font-heading);
+  font-size: clamp(1.625rem, 2.3vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.32;
+  text-wrap: balance;
+}
+
+.story-text {
+  margin-top: 1rem;
+  max-width: 32rem;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+.story-text + .story-text {
+  margin-top: 0.25rem;
+}
+
+.story-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.story-rooms {
+  margin-top: 1.25rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.story-rooms :is(a, b, p:first-child) {
+  font-weight: 600;
+}
+
+.story-rooms a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.story-rooms .story-quiet {
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+.story-more {
+  margin-top: 0.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+/* the signature: one window for every room, lit when the room lands */
+.story-lights {
+  position: absolute;
+  bottom: 1.75rem;
+  left: max(4%, calc(50% - 50rem));
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: 0.5rem;
+  background: #020a1c;
+  padding: 0.5rem 0.75rem;
+  color: var(--moon);
+  font-size: 0.875rem;
+}
+
+.story-lights span > span {
+  width: 0.625rem;
+  height: 0.875rem;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px oklch(0.96 0.012 250 / 45%);
+  transition: background-color 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.story-lights [data-lit] {
+  background: oklch(0.82 0.14 78);
+  box-shadow: none;
+}
+
+/* upright screens: the sky is above the house, so the words go there */
+@media (max-aspect-ratio: 1/1) {
+  .story-film img,
+  .story-still img {
+    object-position: 50% 70%;
+  }
+
+  .story-chapter {
+    align-items: flex-start;
+    padding: 5.5rem 1.25rem 0;
+  }
+
+  .story-chapter:not([data-paper])::before {
+    background: linear-gradient(rgb(2 10 28 / 68%), rgb(2 10 28 / 50%) 32%, transparent 52%);
+  }
+
+  /* room for the page links under the bar */
+  #story-desk {
+    padding-top: 7.5rem;
+  }
+
+  .story-words,
+  #story-home .story-words,
+  .story-chapter[data-paper] .story-words {
+    width: min(100%, 36rem);
+  }
+
+  .story-chapter[data-paper] .story-words {
+    padding: 1.25rem;
+  }
+
+  .story-rooms {
+    margin-top: 0.75rem;
+    gap: 0.5rem;
+  }
+
+  .story-lights {
+    left: 1.25rem;
+    bottom: 1.25rem;
+  }
+}
+
+@media (max-aspect-ratio: 1/1) and (max-width: 40rem), (max-height: 30rem) {
+  .story-more {
+    display: none;
+  }
+}
+
+/* a phone on its side */
+@media (max-height: 30rem) and (min-aspect-ratio: 1/1) {
+  .story-chapter {
+    padding-block: 4rem 3.5rem;
+  }
+
+  /* the seasonal garland hangs under the bar */
+  #story-desk {
+    padding-top: 6.5rem;
+  }
+
+  .story-bar > nav + nav {
+    display: none;
+  }
+
+  .story-hero,
+  #story-home .story-hero {
+    margin-top: 0.25rem;
+    font-size: 1.75rem;
+  }
+
+  .story-title {
+    font-size: 1.25rem;
+  }
+
+  .story-text {
+    margin-top: 0.5rem;
+    font-size: 0.9375rem;
+  }
+
+  .story-chapter[data-paper] .story-words {
+    width: 34vw;
+    padding: 1rem;
+  }
+
+  .story-rooms {
+    margin-top: 0.5rem;
+    gap: 0.25rem;
+  }
+
+  .story-lights {
+    bottom: 0.5rem;
+  }
+}
+
+/* without motion or scripts every chapter is a page with its own picture */
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .story,
+  .story-stage {
+    position: relative;
+    height: auto;
+  }
+
+  .story-film,
+  .story-lights {
+    display: none;
+  }
+
+  .story-still {
+    display: block;
+  }
+
+  .story-chapter:not([data-paper])::before {
+    inset: 0;
+  }
+
+  .story-chapter {
+    position: relative;
+    min-height: 100svh;
+    opacity: 1;
+    translate: none;
     transition: none;
+  }
+
+  .story-words {
+    pointer-events: auto;
   }
 }

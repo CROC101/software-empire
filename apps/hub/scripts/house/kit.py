@@ -335,7 +335,7 @@ def light(kind, power, color, x, y, z, to=None, **props):
     return o
 
 
-def shoot(path, samples, exposure=0.0):
+def cycles(samples, exposure=0.0):
     s, c = bpy.context.scene, bpy.context.scene.cycles
     s.render.engine = "CYCLES"
     prefs = bpy.context.preferences.addons["cycles"].preferences
@@ -350,5 +350,10 @@ def shoot(path, samples, exposure=0.0):
     s.render.image_settings.file_format, s.render.image_settings.color_mode = "PNG", "RGBA"
     s.view_settings.view_transform, s.view_settings.look = "AgX", "AgX - Medium High Contrast"
     s.view_settings.exposure = exposure
+
+
+def shoot(path, samples, exposure=0.0):
+    cycles(samples, exposure)
+    s = bpy.context.scene
     s.render.filepath = os.path.abspath(path)
     bpy.ops.render.render(write_still=True)
