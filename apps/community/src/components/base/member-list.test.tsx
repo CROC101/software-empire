@@ -99,15 +99,13 @@ describe("MemberList", () => {
     me.current = { id: "u1", email: "u1@core.local", coreRole: "member", subsystemRole: "GUEST" };
   });
 
-  it('แยก "ออนไลน์ — n" กับ "ออฟไลน์ — n" ใช้ชื่อเล่นถ้ามี และคลิกแล้วเปิดโปรไฟล์', async () => {
+  it('แยก "ออนไลน์: n" กับ "ออฟไลน์: n" ใช้ชื่อเล่นถ้ามี และคลิกแล้วเปิดโปรไฟล์', async () => {
     const onOpenUser = vi.fn();
 
     renderList({ onOpenUser });
 
-    const online = (await screen.findByRole("heading", { name: "ออนไลน์ — 1" })).closest(
-      "section",
-    )!;
-    const offline = screen.getByRole("heading", { name: "ออฟไลน์ — 2" }).closest("section")!;
+    const online = (await screen.findByRole("heading", { name: "ออนไลน์: 1" })).closest("section")!;
+    const offline = screen.getByRole("heading", { name: "ออฟไลน์: 2" }).closest("section")!;
 
     expect(within(online).getByText("ชื่อ-u1")).toBeInTheDocument();
     expect(within(online).getByLabelText("ผู้ดูแลห้อง")).toBeInTheDocument();
@@ -129,7 +127,7 @@ describe("MemberList", () => {
   it("ผู้ดูแลห้องเห็นปุ่มนำคนอื่นออก และปุ่มออกจากห้องที่แถวของตัวเอง → ยืนยันแล้วยิง DELETE", async () => {
     renderList({ channel: room(), header: <p>หัวแผง</p> });
 
-    await screen.findByRole("heading", { name: "ออนไลน์ — 1" });
+    await screen.findByRole("heading", { name: "ออนไลน์: 1" });
 
     expect(screen.getByText("หัวแผง")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "ออกจากห้อง" })).toBeInTheDocument();
@@ -148,7 +146,7 @@ describe("MemberList", () => {
 
     renderList({ channel: room({ myRole: "MEMBER" }), onLeft });
 
-    await screen.findByRole("heading", { name: "ออนไลน์ — 1" });
+    await screen.findByRole("heading", { name: "ออนไลน์: 1" });
 
     expect(screen.queryByRole("button", { name: /^นำ .* ออกจากห้อง$/ })).not.toBeInTheDocument();
 

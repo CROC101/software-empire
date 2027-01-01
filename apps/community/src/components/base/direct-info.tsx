@@ -424,7 +424,7 @@ export function ReportUserDialog({
         targetId: coreUserId,
         reason: reason.trim(),
       });
-      setDone("ส่งรายงานแล้ว — ผู้ดูแลระบบจะตรวจสอบ");
+      setDone("ส่งรายงานแล้ว, ผู้ดูแลระบบจะตรวจสอบ");
     } catch (caught) {
       // เช่น "รายงานเรื่องนี้ไว้แล้ว" (409) — บอกตามจริง
       setError(caught instanceof Error ? caught.message : "ส่งรายงานไม่สำเร็จ");
@@ -453,7 +453,7 @@ export function ReportUserDialog({
             }}
           >
             <DialogDescription className="text-xs text-muted-foreground">
-              เล่าว่าเกิดอะไรขึ้น อย่างน้อย 10 ตัวอักษร เพื่อให้ผู้ดูแลตัดสินได้ —
+              เล่าว่าเกิดอะไรขึ้น อย่างน้อย 10 ตัวอักษร เพื่อให้ผู้ดูแลตัดสินได้,
               อีกฝ่ายจะไม่รู้ว่าใครรายงาน
             </DialogDescription>
             <label htmlFor={id} className="sr-only">

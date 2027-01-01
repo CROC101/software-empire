@@ -2,17 +2,18 @@
 // shortcut: static list; move to table hub.subsystems when the registry gets health checks (Phase 2)
 // accent = a palette token from @empire/ui, so every tile stays inside the Aurora theme
 // every app has tile artwork in hub public/logos/<slug>-light.webp + -dark.webp (SubsystemLogo)
+// signIn = the hub sends a guest to the login page (login = true in migration hub_every_app)
 export const subsystems = [
   {
     slug: "community",
     name: "Community",
-    summary: "โซเชียลเต็มรูปแบบ — ฟีด รีลส์ สตอรี่ และแชตเรียลไทม์",
+    summary: "โซเชียลเต็มรูปแบบ: ฟีด รีลส์ สตอรี่ และแชตเรียลไทม์",
     accent: "var(--em-violet-600)",
   },
   {
     slug: "commerce",
     name: "Commerce",
-    summary: "ตลาดงานฟรีแลนซ์พร้อม escrow จำลอง",
+    summary: "ตลาดงานฟรีแลนซ์ โอนตรงให้ผู้ขาย",
     accent: "var(--em-gold-500)",
   },
   {
@@ -56,6 +57,7 @@ export const subsystems = [
     name: "Versus",
     summary: "เทียบ Claude Code สองเครื่อง ปลั๊กอิน MCP และสกิลต่างกันตรงไหน",
     accent: "var(--em-blue-600)",
+    signIn: true,
   },
   {
     slug: "crocnotes",
@@ -68,6 +70,7 @@ export const subsystems = [
     name: "Hardware",
     summary: "ประกอบคอมแบบ 3 มิติ เช็คว่าใส่กันได้ และเทียบสเป็กโน้ตบุ๊ก พีซี กับชิ้นส่วน",
     accent: "var(--em-teal-400)",
+    signIn: true,
   },
 ] as const;
 

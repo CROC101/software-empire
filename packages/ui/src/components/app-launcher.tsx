@@ -276,7 +276,7 @@ export function AppLauncher({
               className="relative min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
             />
           </span>
-          <kbd className="lgn-kbd">Ctrl K</kbd>
+          {hotkey && <kbd className="lgn-kbd">Ctrl K</kbd>}
         </form>
 
         {current && !query && (
@@ -329,9 +329,11 @@ export function AppLauncher({
                       aria-current={s.href === `#${now ?? ""}` ? "location" : undefined}
                       className="lgn-hit lgn-row"
                     >
-                      <span aria-hidden className="lgn-ico">
-                        {s.icon}
-                      </span>
+                      {s.icon && (
+                        <span aria-hidden className="lgn-ico">
+                          {s.icon}
+                        </span>
+                      )}
                       <span className="truncate">{s.label}</span>
                     </a>
                   </li>
@@ -356,7 +358,9 @@ export function AppLauncher({
                       >
                         {app.icon}
                       </span>
-                      <span className="line-clamp-1 text-[11px] font-semibold">{app.name}</span>
+                      <span className="line-clamp-2 text-center text-[11px] leading-tight font-semibold break-words">
+                        {app.name}
+                      </span>
                       {app.soon && (
                         <span className="-mt-1 text-[9px] text-muted-foreground">{soonLabel}</span>
                       )}
@@ -391,9 +395,11 @@ export function AppLauncher({
                 {shownLinks.map((l) => (
                   <li key={l.href}>
                     <a href={l.href} onClick={(e) => opened(l.href, e)} className="lgn-hit lgn-row">
-                      <span aria-hidden className="lgn-ico">
-                        {l.icon}
-                      </span>
+                      {l.icon && (
+                        <span aria-hidden className="lgn-ico">
+                          {l.icon}
+                        </span>
+                      )}
                       <span className="truncate">{l.label}</span>
                     </a>
                   </li>

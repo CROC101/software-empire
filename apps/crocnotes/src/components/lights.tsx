@@ -1,7 +1,10 @@
+import { occasion } from "@/lib/card";
+
 const BULBS = ["#d9534a", "#f6b73c", "#4e7a5a", "#5b7fc4"];
 
-/** A hand-drawn string of Christmas lights; decoration only. */
+/** A hand-drawn string of Christmas lights; decoration only, up to Christmas Day. */
 export function Lights() {
+  if (occasion() !== "christmas") return null;
   return (
     <svg
       className="gn-lights"

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { countdown, DESIGN_KEYS, drawCard, MAX_GREETING, toCard } from "./card";
+import { countdown, occasion, DESIGN_KEYS, drawCard, MAX_GREETING, toCard } from "./card";
 
 /** Where the letters end up on the card. */
 function letters(svg: string) {
@@ -62,4 +62,10 @@ test("the countdown leaves out a part that is zero", () => {
   expect(countdown(24 * hour)).toBe("คริสต์มาสปีนี้เหลืออีก 1 วัน");
   expect(countdown(25 * hour)).toBe("คริสต์มาสปีนี้เหลืออีก 1 วัน 1 ชั่วโมง");
   expect(countdown(5 * hour)).toBe("คริสต์มาสปีนี้เหลืออีก 5 ชั่วโมง");
+});
+
+test("the season follows the date", () => {
+  expect(occasion(new Date(2026, 11, 24))).toBe("christmas");
+  expect(occasion(new Date(2027, 0, 1))).toBe("newyear");
+  expect(occasion(new Date(2027, 2, 1))).toBeNull();
 });

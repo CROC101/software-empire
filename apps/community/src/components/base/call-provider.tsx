@@ -450,14 +450,14 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
         },
         onFailed: () => {
           if (!callRef.current?.turnAvailable) {
-            setError("ต่อสายไม่ติด — เครือข่ายนี้ต้องมี TURN server ซึ่งยังไม่ได้ตั้ง");
+            setError("ต่อสายไม่ติด, เครือข่ายนี้ต้องมี TURN server ซึ่งยังไม่ได้ตั้ง");
           }
         },
         // สายกลุ่ม: คนหนึ่งหลุดไม่ใช่ข่าวของทั้งห้อง ช่องของเขาบอกเองอยู่แล้ว
         onOfferRejected: (_coreUserId, message) => {
           if (!callRef.current?.group) setError(message ?? "ส่งสัญญาณเสียงไม่ถึงอีกฝ่าย");
         },
-        onOfferFailed: () => setError("เปิดการเชื่อมต่อเสียงไม่สำเร็จ — ลองวางแล้วโทรใหม่"),
+        onOfferFailed: () => setError("เปิดการเชื่อมต่อเสียงไม่สำเร็จ, ลองวางแล้วโทรใหม่"),
       });
 
       meshRef.current = mesh;
@@ -565,7 +565,7 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
           ),
         );
       } catch {
-        setError("เปลี่ยนไมโครโฟนไม่สำเร็จ — อุปกรณ์อาจถูกโปรแกรมอื่นใช้อยู่");
+        setError("เปลี่ยนไมโครโฟนไม่สำเร็จ, อุปกรณ์อาจถูกโปรแกรมอื่นใช้อยู่");
       }
     },
     [pushToast, setError],
@@ -616,7 +616,7 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
     } catch (caught) {
       setError(
         caught instanceof DOMException
-          ? "เข้าถึงกล้องไม่ได้ — อนุญาตในเบราว์เซอร์แล้วลองอีกครั้ง"
+          ? "เข้าถึงกล้องไม่ได้, อนุญาตในเบราว์เซอร์แล้วลองอีกครั้ง"
           : caught instanceof Error
             ? caught.message
             : "เปิดกล้องไม่สำเร็จ",
@@ -666,7 +666,7 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
         track.onended = () => void stopCamera();
         setCameraStream(newStream([track]) ?? current);
       } catch {
-        setError("เปลี่ยนกล้องไม่สำเร็จ — กล้องอาจถูกโปรแกรมอื่นใช้อยู่");
+        setError("เปลี่ยนกล้องไม่สำเร็จ, กล้องอาจถูกโปรแกรมอื่นใช้อยู่");
       } finally {
         setCameraBusy(false);
       }
@@ -708,7 +708,7 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
 
       stopAll(stream);
     } catch {
-      setError("เข้าถึงกล้องไม่ได้ — อนุญาตในเบราว์เซอร์แล้วลองอีกครั้ง");
+      setError("เข้าถึงกล้องไม่ได้, อนุญาตในเบราว์เซอร์แล้วลองอีกครั้ง");
     }
 
     await refreshDevices();
@@ -799,7 +799,7 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
     async (channelId: string, peer: string | readonly string[], options?: StartCallOptions) => {
       // กันโทรซ้อนสายที่คุยอยู่ — ไม่งั้นสายเก่าถูกทับทิ้งโดยไม่ถูกปิด
       if (callRef.current) {
-        setError("กำลังอยู่ในสายอยู่แล้ว — วางสายก่อนถึงจะโทรใหม่ได้");
+        setError("กำลังอยู่ในสายอยู่แล้ว, วางสายก่อนถึงจะโทรใหม่ได้");
 
         return;
       }
@@ -814,7 +814,7 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
 
       if (members.length + 1 > MAX_CALL_PARTICIPANTS) {
         setError(
-          `โทรกลุ่มได้สูงสุด ${MAX_CALL_PARTICIPANTS} คน — ห้องนี้มี ${members.length + 1} คน`,
+          `โทรกลุ่มได้สูงสุด ${MAX_CALL_PARTICIPANTS} คน, ห้องนี้มี ${members.length + 1} คน`,
         );
 
         return;
@@ -972,7 +972,7 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
       }
 
       if (failed.length > 0) {
-        setError(`โทรหาบางคนไม่ได้ — ${failed[0].ack.error ?? "ส่งเสียงกริ่งไม่สำเร็จ"}`);
+        setError(`โทรหาบางคนไม่ได้, ${failed[0].ack.error ?? "ส่งเสียงกริ่งไม่สำเร็จ"}`);
       }
 
       armRingTimeout();
@@ -985,7 +985,7 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
       if (joinedSessionId) await leaveSession(joinedSessionId);
 
       if (caught instanceof DOMException) {
-        setError("เข้าถึงไมโครโฟนไม่ได้ — อนุญาตในเบราว์เซอร์แล้วลองอีกครั้ง");
+        setError("เข้าถึงไมโครโฟนไม่ได้, อนุญาตในเบราว์เซอร์แล้วลองอีกครั้ง");
       } else {
         setError(caught instanceof ApiError ? caught.message : "โทรไม่สำเร็จ");
       }

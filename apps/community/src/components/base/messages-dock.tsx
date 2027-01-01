@@ -199,7 +199,7 @@ export function MessagesDock() {
           <div className="relative min-h-0 flex-1 overflow-y-auto pb-20">
             {inbox.length === 0 ? (
               <p className="px-6 py-10 text-center text-nx-label text-muted-foreground">
-                ยังไม่มีข้อความ — กดปุ่มดินสอเพื่อเริ่มคุยกับเพื่อน
+                ยังไม่มีข้อความ, กดปุ่มดินสอเพื่อเริ่มคุยกับเพื่อน
               </p>
             ) : (
               <InboxList

@@ -119,7 +119,7 @@ export function QrPanel() {
                 )}
               </FormField>
               {security !== 'nopass' && (
-                <FormField label="รหัสผ่าน Wi-Fi" hint="เก็บไว้ในรูป QR ของงานนี้ — ใครสแกนก็เห็น">
+                <FormField label="รหัสผ่าน Wi-Fi" hint="เก็บไว้ในรูป QR ของงานนี้, ใครสแกนก็เห็น">
                   {(f) => <input {...f} value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} autoComplete="off" />}
                 </FormField>
               )}

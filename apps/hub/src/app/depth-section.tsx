@@ -36,7 +36,8 @@ export function DepthSection() {
           ),
         },
         {
-          depth: 40,
+          // no deeper than the towers, or they cut the last line while it is still being read
+          depth: 10,
           className: "flex flex-col items-center justify-center gap-3 px-4 text-center",
           node: (
             <>

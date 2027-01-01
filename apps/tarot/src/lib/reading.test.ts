@@ -51,6 +51,7 @@ describe("draw", () => {
     expect(interpret(drawn, "general")).toBe(cardAt(0).up);
     expect(interpret(drawn, "love")).toContain(cardAt(0).up);
     expect(interpret(drawn, "love").length).toBeGreaterThan(cardAt(0).up.length);
+    expect(interpret(drawn, "love", [drawn])).toBe(cardAt(0).up);
   });
 });
 

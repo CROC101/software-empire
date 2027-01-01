@@ -306,11 +306,14 @@ function ShakeSwitch() {
       ? (DeviceMotionEvent as { requestPermission?: () => Promise<"granted" | "denied"> })
       : undefined;
   if (!motion?.requestPermission || answer === "granted") return null;
-  if (answer) return <p className="self-center text-sm">เขย่าไม่ได้ ใช้นิ้วลากแทนได้เลย</p>;
+  if (answer)
+    return (
+      <p className="self-center text-sm pointer-fine:hidden">เขย่าไม่ได้ ใช้นิ้วลากแทนได้เลย</p>
+    );
   return (
     <Button
       variant="outline"
-      className="h-11 bg-card px-5"
+      className="h-11 bg-card px-5 pointer-fine:hidden"
       onClick={() => {
         motion.requestPermission?.().then(setAnswer, () => {
           setAnswer("denied");

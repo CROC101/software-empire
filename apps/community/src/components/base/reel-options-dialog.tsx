@@ -64,7 +64,7 @@ export function ReelOptionsDialog({
     <FeedModal open={open} onClose={close} label="ตัวเลือกคลิป" className="max-w-sm">
       {canDelete && (
         <SheetButton tone="danger" onClick={() => void remove()} disabled={busy}>
-          {confirming ? "ยืนยันลบคลิป — กู้คืนไม่ได้" : "ลบ"}
+          {confirming ? "ยืนยันลบคลิป, กู้คืนไม่ได้" : "ลบ"}
         </SheetButton>
       )}
 

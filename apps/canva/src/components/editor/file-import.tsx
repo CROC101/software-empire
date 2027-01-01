@@ -209,10 +209,10 @@ export function useFileImport() {
         try {
           uploads.push(await convertToPng(file));
         } catch {
-          problems.push(`เปิดรูป “${file.name}” ในเบราว์เซอร์นี้ไม่ได้ — บันทึกเป็น JPG หรือ PNG ก่อน`);
+          problems.push(`เปิดรูป “${file.name}” ในเบราว์เซอร์นี้ไม่ได้, บันทึกเป็น JPG หรือ PNG ก่อน`);
         }
       } else if (!insert) {
-        problems.push(`“${file.name}” เป็นข้อความ/ตาราง ไม่ต้องอัปโหลด — ลากไปวางบนหน้าได้เลย`);
+        problems.push(`“${file.name}” เป็นข้อความ/ตาราง ไม่ต้องอัปโหลด, ลากไปวางบนหน้าได้เลย`);
       } else {
         const text = await file.text();
 
@@ -297,7 +297,7 @@ export function useFileImport() {
 
       await importFiles([new File([blob], /\.[a-z0-9]+$/i.test(name) ? name : `${name}.${ext}`, { type: blob.type })], withOrigin);
     } catch {
-      toast('ดึงรูปจากเว็บนั้นไม่ได้ (เว็บต้นทางไม่อนุญาต) — บันทึกรูปลงเครื่องแล้วลากไฟล์มาวางแทน', 'error');
+      toast('ดึงรูปจากเว็บนั้นไม่ได้ (เว็บต้นทางไม่อนุญาต), บันทึกรูปลงเครื่องแล้วลากไฟล์มาวางแทน', 'error');
     }
   };
 

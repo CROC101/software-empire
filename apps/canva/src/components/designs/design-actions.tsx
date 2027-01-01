@@ -75,7 +75,7 @@ export function ShareDialog({ design, onClose }: { design: Pick<DesignSummary, '
           <span className="text-cv-caption font-semibold text-ink">เจ้าของ</span>
         </div>
         <p className="rounded-lg bg-surface-muted px-3 py-2 text-cv-caption text-muted">
-          การเพิ่มคนทีละคนด้วยชื่อหรืออีเมลยังทำไม่ได้ เพราะระบบกลาง Software Empire ยังไม่เปิดให้ระบบย่อยค้นรายชื่อผู้ใช้ — ใช้การแชร์ด้วยลิงก์แทน
+          การเพิ่มคนทีละคนด้วยชื่อหรืออีเมลยังทำไม่ได้ เพราะระบบกลาง Software Empire ยังไม่เปิดให้ระบบย่อยค้นรายชื่อผู้ใช้, ใช้การแชร์ด้วยลิงก์แทน
         </p>
         <div className="h-px bg-line" />
         <div>
@@ -166,8 +166,8 @@ export function ShareDialog({ design, onClose }: { design: Pick<DesignSummary, '
           className="w-full"
           onClick={() => {
             void copyDesignLink(design.id)
-              .then(() => toast(isLink ? 'คัดลอกลิงก์แล้ว ส่งให้เพื่อนได้เลย' : 'คัดลอกลิงก์แล้ว — ตอนนี้เปิดได้เฉพาะคุณ'))
-              .catch(() => toast('คัดลอกไม่สำเร็จ — เบราว์เซอร์ไม่อนุญาตให้เขียนคลิปบอร์ด', 'error'));
+              .then(() => toast(isLink ? 'คัดลอกลิงก์แล้ว ส่งให้เพื่อนได้เลย' : 'คัดลอกลิงก์แล้ว, ตอนนี้เปิดได้เฉพาะคุณ'))
+              .catch(() => toast('คัดลอกไม่สำเร็จ, เบราว์เซอร์ไม่อนุญาตให้เขียนคลิปบอร์ด', 'error'));
           }}
         >
           <Link2 aria-hidden className="size-4" /> คัดลอกลิงก์
@@ -313,7 +313,7 @@ function TagEditor({ design }: { design: DesignSummary }) {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {tags.length === 0 && !adding && <p className="w-full text-cv-caption text-muted">ยังไม่มีแท็ก — ใช้แท็กช่วยจัดหมวดดีไซน์ของคุณเอง</p>}
+      {tags.length === 0 && !adding && <p className="w-full text-cv-caption text-muted">ยังไม่มีแท็ก, ใช้แท็กช่วยจัดหมวดดีไซน์ของคุณเอง</p>}
       {tags.map((tag) => (
         <span key={tag} className="inline-flex min-h-9 items-center gap-1 rounded-full bg-primary-soft pr-1 pl-3 text-cv-caption text-primary">
           {tag}

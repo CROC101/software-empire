@@ -22,7 +22,7 @@ export function plainImageUrl(text: string): string | null {
 }
 
 const NOT_EDITABLE: ReceiveResult = { ok: false, message: 'งานนี้เปิดแบบดูหรือแสดงความคิดเห็นได้อย่างเดียว ใส่ภาพไม่ได้' };
-const NO_IMAGE: ReceiveResult = { ok: false, message: 'ไม่พบภาพในสิ่งที่วาง — คลิกขวาที่ภาพแล้วเลือก “คัดลอกรูปภาพ” ก่อน' };
+const NO_IMAGE: ReceiveResult = { ok: false, message: 'ไม่พบภาพในสิ่งที่วาง, คลิกขวาที่ภาพแล้วเลือก “คัดลอกรูปภาพ” ก่อน' };
 
 export function useReceiveImport() {
   const { importFiles, importImageUrl } = useFileImport();
@@ -37,7 +37,7 @@ export function useReceiveImport() {
 
     if (state.doc !== before) return { ok: true, message: `ใส่ลงหน้า ${state.pageIndex + 1} แล้ว` };
 
-    return { ok: false, message: 'ใส่ภาพนี้ไม่สำเร็จ — ดูเหตุผลในหน้าแก้ไข หรือบันทึกรูปลงเครื่องแล้วลากไฟล์มาวาง' };
+    return { ok: false, message: 'ใส่ภาพนี้ไม่สำเร็จ, ดูเหตุผลในหน้าแก้ไข หรือบันทึกรูปลงเครื่องแล้วลากไฟล์มาวาง' };
   };
 
   const fromTransfer = async (data: DataTransfer | null): Promise<ReceiveResult> => {
@@ -64,7 +64,7 @@ export function useReceiveImport() {
     try {
       items = await navigator.clipboard.read();
     } catch {
-      return { ok: false, message: 'เบราว์เซอร์ไม่อนุญาตให้อ่านคลิปบอร์ด — คลิกในกรอบนี้แล้วกด Ctrl+V แทน' };
+      return { ok: false, message: 'เบราว์เซอร์ไม่อนุญาตให้อ่านคลิปบอร์ด, คลิกในกรอบนี้แล้วกด Ctrl+V แทน' };
     }
 
     const files: File[] = [];

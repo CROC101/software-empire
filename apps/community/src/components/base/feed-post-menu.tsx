@@ -177,7 +177,7 @@ export function ReportForm({
         targetId: targetId,
         reason: reason.trim(),
       });
-      toast("ส่งรายงานแล้ว — ผู้ดูแลระบบจะตรวจสอบ");
+      toast("ส่งรายงานแล้ว, ผู้ดูแลระบบจะตรวจสอบ");
       onDone();
     } catch (caught) {
       // เช่น "รายงานเรื่องนี้ไว้แล้ว" (409) — บอกตามจริง

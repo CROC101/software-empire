@@ -74,7 +74,7 @@ function AnalyticsDialog({ onClose }: { onClose: () => void }) {
           <p className="text-cv-caption text-muted">
             {stats.data?.lastViewedAt ? `เปิดดูล่าสุด ${new Date(stats.data.lastViewedAt).toLocaleString('th-TH')}` : 'ยังไม่มีใครเปิดดูผ่านลิงก์'} · นับเฉพาะคนอื่นที่เข้าสู่ระบบแล้วเปิดงานผ่านลิงก์ ไม่นับเจ้าของ
           </p>
-          {linkAccess === 'NONE' && <p className="rounded-lg bg-warning-bg px-3 py-2 text-cv-caption text-warning">งานนี้ยังเปิดได้เฉพาะคุณ — เปลี่ยนการแชร์เป็น “ทุกคนที่มีลิงก์” ก่อน จึงจะมีผู้เข้าชม</p>}
+          {linkAccess === 'NONE' && <p className="rounded-lg bg-warning-bg px-3 py-2 text-cv-caption text-warning">งานนี้ยังเปิดได้เฉพาะคุณ, เปลี่ยนการแชร์เป็น “ทุกคนที่มีลิงก์” ก่อน จึงจะมีผู้เข้าชม</p>}
           <div>
             <Button
               onClick={() => {
@@ -142,7 +142,7 @@ function MoveFolderDialog({ onClose }: { onClose: () => void }) {
               </button>
             </li>
           ))}
-          {folders.data?.items.length === 0 && <li className="px-3 py-2 text-cv-caption text-muted">ยังไม่มีโฟลเดอร์ — สร้างได้ที่หน้าโปรเจกต์</li>}
+          {folders.data?.items.length === 0 && <li className="px-3 py-2 text-cv-caption text-muted">ยังไม่มีโฟลเดอร์, สร้างได้ที่หน้าโปรเจกต์</li>}
         </ul>
       )}
     </Dialog>

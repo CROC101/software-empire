@@ -56,8 +56,9 @@ export function Cast({
         width={w}
         height={h}
         className="absolute left-0 overflow-visible blur-[3px]"
-        // positions count from the top of the page, above the header
-        style={{ top: w < 1024 ? -56 : -64 }}
+        // positions count from the top of the page, above the header and its 1px border. One pixel
+        // short and the window gets scrollbars, which resize the page, which removes them, for ever
+        style={{ top: w < 1024 ? -57 : -65 }}
       >
         {things.map((thing, i) => (
           <g key={i}>

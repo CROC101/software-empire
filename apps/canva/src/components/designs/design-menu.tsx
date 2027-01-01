@@ -139,7 +139,7 @@ export function DesignMenu({ design }: { design: DesignSummary }) {
                 className={item}
                 onClick={run(() =>
                   void copyDesignLink(design.id)
-                    .then(() => toast(design.linkAccess === 'NONE' ? 'คัดลอกลิงก์แล้ว — ตอนนี้เปิดได้เฉพาะคุณ (เปิดแชร์ได้ที่เมนูแชร์)' : 'คัดลอกลิงก์แล้ว'))
+                    .then(() => toast(design.linkAccess === 'NONE' ? 'คัดลอกลิงก์แล้ว, ตอนนี้เปิดได้เฉพาะคุณ (เปิดแชร์ได้ที่เมนูแชร์)' : 'คัดลอกลิงก์แล้ว'))
                     .catch(() => toast('คัดลอกไม่สำเร็จ', 'error')),
                 )}
               >

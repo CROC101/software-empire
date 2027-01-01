@@ -56,7 +56,7 @@ export function StoryRow() {
     );
 
     if (index >= 0) setOpen({ tray: index, storyId: wantedStory });
-    else toast("สตอรี่นี้ไม่มีให้ดูแล้ว — อาจหมดอายุหรือถูกลบ");
+    else toast("สตอรี่นี้ไม่มีให้ดูแล้ว, อาจหมดอายุหรือถูกลบ");
   }
 
   /// signed URL หมดอายุ → ดึงแถวใหม่ครั้งเดียว ไม่วนซ้ำ
@@ -119,7 +119,7 @@ export function StoryRow() {
 
       {trays.length === 0 && !error && (
         <p className="text-xs text-muted-foreground">
-          ยังไม่มีสตอรี่ — โพสต์ของคุณเอง หรือไปติดตามคนอื่นเพื่อเห็นของเขา
+          ยังไม่มีสตอรี่, โพสต์ของคุณเอง หรือไปติดตามคนอื่นเพื่อเห็นของเขา
         </p>
       )}
 

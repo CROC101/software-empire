@@ -123,3 +123,57 @@ export const EYES: readonly Box[] = [
   [22.55, 2.4, 10.2, 13.2],
   [55, 2.4, 10.2, 13.2],
 ];
+
+/** Scroll in hundredths of the screen: into the first room and out of the last, and through each. house.css has the same. */
+export const LEAVE = 30;
+export const STEP = 60;
+
+/** The camera comes a little nearer while it stays in a room, so the picture always answers the finger. */
+export const NEAR = 1.04;
+
+const num = (n: number) => String(Number(n.toFixed(4)));
+
+/** A room fills the frame: where the picture stands and its zoom, in the lengths of house.css. */
+const lens = ({ view: [left, top, width, height] }: Room, near: number) => ({
+  x: `var(--cx) - ${num(((left + width / 2) / width) * near)} * var(--k) * var(--w)`,
+  y: `var(--cy) - ${num((((top + height / 2) * RATIO) / width) * near)} * var(--k) * var(--w)`,
+  zoom: (100 / width) * near,
+});
+
+const inside = (room: Room, near: number) => {
+  const { x, y, zoom } = lens(room, near);
+  return `translate(calc(${x}), calc(${y})) scale(calc(${num(zoom)} * var(--k)))`;
+};
+
+/** Between outside (0) and a room (1). The canal keeps to the lower edge: a phone would see it end. */
+const door = (room: Room, t: number) => {
+  const { x, y, zoom } = lens(room, 1);
+  const size = `${num(1 - t)} + ${num(t * zoom)} * var(--k)`;
+  const left = `${num(1 - t)} * var(--hx) + ${num(t)} * (${x})`;
+  const top = `${num(1 - t)} * var(--hy) + ${num(t)} * (${y})`;
+  const low = `var(--stage) - (${size}) * ${String(RATIO)} * var(--w)`;
+  return `translate(calc(${left}), max(${top}, ${low})) scale(calc(${size}))`;
+};
+
+/**
+ * The way of the camera for the scroll through the whole house, as keyframes. It stays in a room for
+ * the middle half of its step and is half way to the next one where the step ends. In the first room
+ * it stays from the start and in the last to the end, for there the frame comes and goes.
+ */
+export const cameraKeyframes = () => {
+  const outside = "translate(var(--hx), var(--hy)) scale(1)";
+  const out = LEAVE + ROOMS.length * STEP;
+  const end = out + 50;
+  const stops: [scroll: number, transform: string][] = [[0, outside]];
+  ROOMS.forEach((room, i) => {
+    const from = LEAVE + i * STEP;
+    if (i === 0) stops.push([from * 0.75, door(room, 0.75)]);
+    stops.push(
+      [i === 0 ? from : from + STEP / 4, inside(room, 1)],
+      [i === ROOMS.length - 1 ? out : from + (STEP * 3) / 4, inside(room, NEAR)],
+    );
+  });
+  stops.push([out + LEAVE, outside], [end, outside]);
+  const lines = stops.map(([at, to]) => `${num((100 * at) / end)}% { transform: ${to} }`);
+  return `@keyframes house-camera {\n${lines.join("\n")}\n}`;
+};

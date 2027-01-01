@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { bahtText, convertUnit } from "./convert";
-import { decodeJwt, formatJson, parseJson } from "./developer";
+import { decodeJwt, formatJson, formatSql, minifyCss, parseJson } from "./developer";
 import { gpa, loan, thaiIncomeTax, vat } from "./finance";
 import {
   generatePassword,
@@ -25,7 +25,7 @@ import {
 import { cidrInfo, compressIPv6, expandIPv6, maskToPrefix, parseIPv4 } from "./network";
 import { parseMarkdown, safeHref } from "./markdown";
 import { addToDate, calendarDiff, describeCron, nextCronRuns, workingDays } from "./time";
-import { slugify } from "./text";
+import { convertCase, slugify } from "./text";
 import { parseYaml, toYaml } from "./yaml";
 import { metaTags, robotsTxt, sitemapXml, utmUrl } from "./seo";
 import { parseUserAgent } from "./reference";
@@ -267,7 +267,41 @@ describe("convert", () => {
   });
 });
 
+describe("convertCase", () => {
+  it("ไม่ตัดสระและวรรณยุกต์ไทย", () => {
+    expect(convertCase("สวัสดี ชาวโลก", "kebab")).toBe("สวัสดี-ชาวโลก");
+  });
+});
+
+describe("slugify", () => {
+  it("สระอำยังเป็นตัวเดียว", () => {
+    expect(slugify("น้ำผึ้ง", { separator: "-", keepThai: true, lowercase: true })).toBe("น้ำผึ้ง");
+  });
+});
+
 describe("developer", () => {
+  it("ย่อ CSS โดยไม่ทำ calc() และข้อความในคำพูดพัง", () => {
+    expect(
+      minifyCss('.a :hover { width: calc(100% - 20px + 1em); content: "a : b /* c */" }'),
+    ).toBe('.a :hover{width:calc(100% - 20px + 1em);content:"a : b /* c */"}');
+  });
+
+  it("จัด JSON โดยเลขยาวไม่เปลี่ยน", () => {
+    expect(formatJson('{"id":12345678901234567890,"p":1.50,"s":"1.50"}', "minify")).toBe(
+      '{"id":12345678901234567890,"p":1.50,"s":"1.50"}',
+    );
+  });
+
+  it("จัด SQL ให้ LEFT JOIN อยู่บรรทัดเดียว", () => {
+    expect(formatSql("select * from a left join b")).toBe("SELECT *\nFROM a\nLEFT JOIN b");
+  });
+
+  it("จัด SQL โดยไม่แตะคำใน comment", () => {
+    expect(formatSql("select a -- from where\n, b /* order by */ from t")).toBe(
+      "SELECT a -- from where\n,\n  b /* order by */\nFROM t",
+    );
+  });
+
   it("JSON ผิดบอกบรรทัด", () => {
     expect(() => parseJson('{\n  "a": 1,\n}')).toThrow(/บรรทัด 3/u);
     expect(formatJson('{"b":1,"a":2}', "sort")).toBe('{\n  "a": 2,\n  "b": 1\n}');

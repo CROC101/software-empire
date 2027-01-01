@@ -109,7 +109,7 @@ export function NotificationsSection() {
         <>
           {prefs.saveError && (
             <SettingsError>
-              {errorText(prefs.saveError, "บันทึกไม่สำเร็จ — ค่าถูกย้อนกลับแล้ว")}
+              {errorText(prefs.saveError, "บันทึกไม่สำเร็จ, ค่าถูกย้อนกลับแล้ว")}
             </SettingsError>
           )}
 

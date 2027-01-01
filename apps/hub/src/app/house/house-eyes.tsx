@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { at, EYES } from "@/lib/house";
+import { useIdle } from "@/lib/use-idle";
 
 /**
  * The eyes of the house. While somebody stands in front of it the pupils follow the pointer, and the
@@ -9,10 +10,12 @@ import { at, EYES } from "@/lib/house";
  */
 export function HouseEyes({ awake }: { awake: boolean }) {
   const eyes = useRef<HTMLSpanElement>(null);
+  // never while the film runs
+  const idle = useIdle({ wait: !awake });
 
   useEffect(() => {
     const el = eyes.current;
-    if (!awake || !el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!awake || !idle || !el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let timer = 0;
     const wait = () => {
@@ -44,7 +47,7 @@ export function HouseEyes({ awake }: { awake: boolean }) {
       delete el.dataset.shut;
       window.removeEventListener("pointermove", look);
     };
-  }, [awake]);
+  }, [awake, idle]);
 
   return (
     <span ref={eyes} className="house-eyes">

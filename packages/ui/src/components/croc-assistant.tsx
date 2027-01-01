@@ -62,6 +62,10 @@ function remember(on: boolean) {
   }
 }
 
+// a question typed only in Latin letters gets the "do not know" in English
+const UNKNOWN_EN = "I don't know that one yet. Please ask the site owner directly.";
+const inEnglish = (q: string) => /[a-z]/i.test(q) && !/[\u0E00-\u0E7F]/.test(q);
+
 /** The croc's head at the waterline, drawn from numbers, coloured by palette tokens. */
 export function CrocHead({ className }: { className?: string }) {
   const id = React.useId();
@@ -247,7 +251,7 @@ export function CrocAssistant({
       ? { from: "croc", text: said, href: fact?.href }
       : fact
         ? { from: "croc", text: fact.a, href: fact.href }
-        : { from: "croc", text: unknown, href: contactHref };
+        : { from: "croc", text: inEnglish(q) ? UNKNOWN_EN : unknown, href: contactHref };
     setMsgs((m) => [...m, reply]);
     setBusy(false);
   }
@@ -256,7 +260,7 @@ export function CrocAssistant({
   // than one); after an unknown one, near matches are noise, so go back to the opening ones
   const said = new Set(msgs.map((m) => m.text));
   const last = msgs.findLast((m) => m.from === "me")?.text;
-  const lost = msgs.at(-1)?.text === unknown;
+  const lost = [unknown, UNKNOWN_EN].includes(msgs.at(-1)?.text ?? "");
   const chips = (last && !lost ? nearestFacts(facts, last, 6) : facts)
     .filter((f) => !said.has(f.q) && !said.has(f.a))
     .slice(0, 3);
@@ -306,7 +310,11 @@ export function CrocAssistant({
                       onClick={() => m.href?.startsWith("#") && setOpen(false)}
                       className="mt-1 block text-xs font-medium underline underline-offset-2"
                     >
-                      {more}
+                      {m.text === UNKNOWN_EN
+                        ? "Contact the owner"
+                        : m.text === unknown
+                          ? "ติดต่อเจ้าของเว็บ"
+                          : more}
                     </a>
                   )}
                 </div>
@@ -367,7 +375,7 @@ export function CrocAssistant({
                 <button
                   type="button"
                   onClick={() => void startGemini(true)}
-                  className="py-1 text-left font-medium text-foreground underline-offset-2 hover:underline"
+                  className="min-h-8 py-1 text-left pointer-coarse:min-h-11 font-medium text-foreground underline-offset-2 hover:underline"
                 >
                   {gemini === "ready"
                     ? "ใช้ Gemini ใน Chrome ของคุณ"
@@ -378,7 +386,7 @@ export function CrocAssistant({
                 <button
                   type="button"
                   onClick={() => void startWebAI(true)}
-                  className="py-1 text-left font-medium text-foreground underline-offset-2 hover:underline"
+                  className="min-h-8 py-1 text-left pointer-coarse:min-h-11 font-medium text-foreground underline-offset-2 hover:underline"
                 >
                   เปิด AI ในเว็บ (ครั้งแรกโหลดประมาณ {WEB_MODEL_MB} MB เก็บไว้ในเครื่อง)
                 </button>
@@ -386,7 +394,7 @@ export function CrocAssistant({
               <button
                 type="button"
                 onClick={() => void connect(true)}
-                className="py-1 text-left hover:text-foreground"
+                className="min-h-8 py-1 text-left pointer-coarse:min-h-11 hover:text-foreground"
               >
                 มี Ollama ในเครื่อง? กดเพื่อเชื่อม
               </button>
@@ -402,9 +410,9 @@ export function CrocAssistant({
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         aria-label={open ? "ปิดแชตจระเข้" : "ถามจระเข้ผู้ช่วย"}
-        className="grid size-14 place-items-center overflow-hidden rounded-full border border-border bg-background shadow-lg transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="grid size-14 max-sm:size-11 place-items-center overflow-hidden rounded-full border border-border bg-background shadow-lg transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
-        <CrocHead className="size-14" />
+        <CrocHead className="size-14 max-sm:size-11" />
       </button>
     </div>
   );

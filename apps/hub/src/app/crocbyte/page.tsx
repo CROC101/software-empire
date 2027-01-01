@@ -106,10 +106,10 @@ export default async function CrocbytePage() {
       </PageBar>
 
       <Workday steps={[[step(0), step(1)], [step(2)], [step(3)], [step(4)]]}>
-        <h1 className={TITLE}>
+        <h2 className={TITLE}>
           <span className="inline-block">หนึ่งวัน</span>
           <span className="inline-block">ในห้องทำงานของผม</span>
-        </h1>
+        </h2>
         <p className="mt-5 max-w-104 text-lg leading-[1.7] text-muted-foreground">
           พอร์ตโฟลิโอและช่องทางติดต่อของ Sarawut Phusee ผู้ทำ crocwork คนเดียวทั้งระบบ
         </p>
@@ -124,6 +124,7 @@ export default async function CrocbytePage() {
 
       <div className="desk-card border-t">
         <Elias
+          splash={{ once: true }}
           name={{ first: "Sarawut", last: "Phusee", fit: { first: 0.56 } }}
           intro={{
             roles: ["Developer", "Designer", "AI Engineer"],

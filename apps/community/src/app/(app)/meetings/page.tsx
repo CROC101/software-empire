@@ -278,7 +278,7 @@ function Scheduler({
         onChange={(event) => setChannelId(event.target.value)}
         className="w-full rounded-lg border border-input bg-background px-2 py-1.5 text-sm"
       >
-        <option value="">— เลือกห้อง —</option>
+        <option value="">เลือกห้อง</option>
         {eligible.map((channel) => (
           <option key={channel.id} value={channel.id}>
             {channel.name ?? channel.id}

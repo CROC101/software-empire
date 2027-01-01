@@ -83,7 +83,7 @@ function OtherNote({ note, onClick }: { note: Note; onClick?: () => void }) {
       label={profile.displayName}
       text={note.text}
       onClick={onClick}
-      actionLabel={`โน้ตของ ${profile.displayName}: ${note.text} — กดเพื่อส่งข้อความ`}
+      actionLabel={`โน้ตของ ${profile.displayName}: ${note.text}, กดเพื่อส่งข้อความ`}
     />
   );
 }

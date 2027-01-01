@@ -21,8 +21,8 @@ function Title() {
           <span key={line} className="block">
             <ShinyTextOriginal
               text={line}
-              color={i === 1 ? "var(--em-blue-500)" : "var(--em-ink-300)"}
-              shineColor="var(--em-ink-0)"
+              color={i === 1 ? "#2b7fff" : "#c9c7d1"}
+              shineColor="#ffffff"
               speed={3}
             />
           </span>

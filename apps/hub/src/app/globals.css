@@ -731,6 +731,12 @@ a.sw-app:focus-visible .sw-tile {
   /* firmer than .cw-glass: it sits over dark bands and busy sections and must stay readable */
   background: color-mix(in oklab, var(--background) 90%, transparent);
 }
+/* on a phone the card sits above the strip with "next room" while a room is on screen */
+@media (max-width: 639px) {
+  :root:has(.house[data-indoors]) .cw-cookie {
+    bottom: 4.75rem;
+  }
+}
 @media (min-width: 640px) {
   .cw-cookie {
     left: 1.5rem;

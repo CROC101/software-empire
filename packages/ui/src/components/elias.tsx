@@ -161,6 +161,8 @@ export interface EliasSplash {
   openDuration: number;
   /** The longest the splash waits for the display font, in seconds */
   fontTimeout: number;
+  /** Show the splash only once per browser session */
+  once?: boolean;
 }
 
 type Overrides<T> = { [K in keyof T]?: T[K] extends object ? Partial<T[K]> : T[K] };
@@ -234,6 +236,8 @@ const DEFAULT_MOTION: EliasMotion = {
   spotlight: { radius: 145, readyAfter: 2.1 },
   cursor: { dot: 10, ring: 44, disc: 72, readLabel: "Click" },
 };
+
+const SEEN = "em-elias-seen";
 
 const DEFAULT_SPLASH: EliasSplash = {
   drawAt: 0.1,
@@ -743,6 +747,11 @@ const InkSplash = ({ onOpen }: InkSplashProps) => {
 
     openedRef.current = true;
     onOpen();
+    try {
+      if (SPLASH.once) sessionStorage.setItem(SEEN, "1");
+    } catch {
+      // storage is blocked: the splash shows again next time
+    }
 
     // Grows until the hole passes the screen's corners
     const radius = Math.hypot(window.innerWidth, window.innerHeight) / 2 + 24;
@@ -751,6 +760,18 @@ const InkSplash = ({ onOpen }: InkSplashProps) => {
       setDone(true),
     );
   }, [hole, onOpen]);
+
+  useEffect(() => {
+    try {
+      if (!SPLASH.once || !sessionStorage.getItem(SEEN)) return;
+    } catch {
+      return;
+    }
+    openedRef.current = true;
+    onOpen();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setDone(true);
+  }, [SPLASH.once, onOpen]);
 
   // Waits for the display font so the outlines trace the real letters, but never longer than fontTimeout
   useEffect(() => {
@@ -775,8 +796,10 @@ const InkSplash = ({ onOpen }: InkSplashProps) => {
   }, [tracing, open]);
 
   // Holds the page still while the splash covers it, and lets any key skip straight to the opening
+  const splash = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (done) return;
+    // a thumbnail is inert and covers nothing; two of them locking at once left the page frozen
+    if (done || splash.current?.closest("[inert]")) return;
 
     const root = document.documentElement;
     const previous = root.style.overflow;
@@ -794,6 +817,7 @@ const InkSplash = ({ onOpen }: InkSplashProps) => {
 
   return (
     <m.div
+      ref={splash}
       aria-hidden
       className="ea-splash bg-ea-ink fixed top-0 left-0 z-50 flex h-svh w-full flex-col"
       style={{ maskImage, WebkitMaskImage: maskImage }}
@@ -2512,6 +2536,23 @@ const BLOCK_CSS = `/* crocwork: Thai copy, no letter-spacing */
   flex-direction: column;
 }
 
+/* this paper is white in both themes, so what is written on it must not follow the dark one */
+.ea-letter-sheet,
+.ea-book-page,
+.ea-envelope,
+.ea-book-cover-inside {
+  --color-ea-ink: var(--em-ink-900);
+  --color-ea-muted: var(--em-ink-500);
+  --color-ea-accent: var(--em-blue-600);
+  color: var(--em-ink-900);
+}
+
+.ea-letter-sheet,
+.ea-book-page,
+.ea-book-cover-inside {
+  --color-ea-page: var(--em-ink-0);
+}
+
 .ea-letter-sheet {
   padding: 24px 22px 18px;
   border-radius: 4px;
@@ -3109,6 +3150,12 @@ const BLOCK_CSS = `/* crocwork: Thai copy, no letter-spacing */
   overflow: visible;
 }
 
+/* A second visit: the host page marks <html> before the first paint, so the splash does not cover the page
+   while the script that would remove it is still on its way */
+:root[data-elias-seen] .ea-splash {
+  display: none;
+}
+
 /* With reduced motion the splash never shows, even for the moment before the script decides to skip it */
 @media (prefers-reduced-motion: reduce) {
   .ea-splash {
@@ -3398,7 +3445,7 @@ const Elias = ({
     <EliasContext.Provider value={value}>
       <LazyMotion features={domAnimation}>
         <style>{BLOCK_CSS}</style>
-        <main
+        <div
           data-slot="elias"
           className={cn("bg-ea-page", className)}
           style={{
@@ -3409,7 +3456,7 @@ const Elias = ({
           }}
         >
           <HeroSection />
-        </main>
+        </div>
       </LazyMotion>
     </EliasContext.Provider>
   );

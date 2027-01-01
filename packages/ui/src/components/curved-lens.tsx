@@ -112,6 +112,8 @@ export function CurvedLens({
   const [i, setI] = useState(0);
   const start = useRef(0);
   const stage = useRef<HTMLDivElement>(null);
+  // letting go of a drag also sends a click to the card under the pointer
+  const dragged = useRef(false);
 
   const settle = (to: number) => {
     setI(wrap(to, n));
@@ -135,7 +137,10 @@ export function CurvedLens({
       aria-label={name}
       tabIndex={0}
       onKeyDown={(e) => {
-        if (e.key === "ArrowRight") step(1);
+        const href = slides[i]?.href;
+        // Enter on the arrow buttons keeps its own meaning
+        if (e.key === "Enter" && e.target === e.currentTarget && href) window.location.assign(href);
+        else if (e.key === "ArrowRight") step(1);
         else if (e.key === "ArrowLeft") step(-1);
       }}
       className={cn(
@@ -153,7 +158,11 @@ export function CurvedLens({
       <motion.div
         ref={stage}
         className="relative min-h-80 flex-1 touch-pan-y [perspective:1100px] select-none"
+        onPointerDownCapture={() => {
+          dragged.current = false;
+        }}
         onPanStart={() => {
+          dragged.current = true;
           start.current = pos.get();
           pos.stop();
         }}
@@ -176,6 +185,7 @@ export function CurvedLens({
               pos={pos}
               bend={bend}
               onPick={(to) => {
+                if (dragged.current) return;
                 if (to === i && slides[to]?.href) window.location.assign(slides[to].href);
                 else settle(Math.round(pos.get()) + Math.round(dist(to, pos.get(), n)));
               }}

@@ -10,6 +10,7 @@ import {
   CARD_KEY,
   CHRISTMAS_END,
   countdown,
+  occasionWords,
   DESIGNS,
   drawCard,
   MAX_GREETING,
@@ -44,7 +45,7 @@ export default function Landing({
       <Lights />
       <section>
         <h1>
-          {tr("การ์ดคริสต์มาส", "Christmas cards")}
+          {occasionWords()[0]}
           <br />
           {tr("ในลายมือคุณ", "in your handwriting")}
         </h1>

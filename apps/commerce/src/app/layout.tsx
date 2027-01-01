@@ -9,18 +9,18 @@ import { CommerceCroc, HubKit } from "./hub-kit";
 import "./globals.css";
 
 const DESCRIPTION =
-  "ตลาดงานฟรีแลนซ์ของ Software Empire: จ้างแล้วโอนตรงเข้าพร้อมเพย์ของผู้ขาย ระบบไม่ถือเงินใคร";
+  "ตลาดงานฟรีแลนซ์ของ crocwork: จ้างแล้วโอนตรงเข้าพร้อมเพย์ของผู้ขาย ระบบไม่ถือเงินใคร";
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.siteUrl),
-  title: { default: "Empire Commerce", template: "%s · Empire Commerce" },
+  title: { default: "crocwork Commerce", template: "%s · crocwork Commerce" },
   description: DESCRIPTION,
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "th_TH",
-    siteName: "Empire Commerce",
-    title: "Empire Commerce",
+    siteName: "crocwork Commerce",
+    title: "crocwork Commerce",
     description: DESCRIPTION,
   },
 };
@@ -54,7 +54,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               className="flex items-center gap-2 font-heading font-bold tracking-tight"
             >
               <BrandMark className="size-8" />
-              <span className="hidden sm:inline">Empire Commerce</span>
+              <span className="hidden sm:inline">crocwork Commerce</span>
             </Link>
             <div className="flex flex-1 items-center gap-1 text-sm">
               <Link
@@ -94,7 +94,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           </nav>
         </header>
         {children}
-        <footer className="mx-auto max-w-6xl px-4 py-10 text-sm text-muted-foreground sm:px-6">
+        <footer className="mx-auto max-w-6xl px-4 pt-10 pb-28 text-sm text-muted-foreground sm:px-6">
           ผู้ซื้อโอนเงินตรงเข้าพร้อมเพย์ของผู้ขายแต่ละคน ระบบนี้ไม่รับ ไม่ถือ และไม่โอนเงินของใคร
         </footer>
         <CommerceCroc hubUrl={hubUrl} />

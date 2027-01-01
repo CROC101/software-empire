@@ -72,7 +72,9 @@ function ToolRoute() {
     <>
       {title(tool.name)}
       <RememberRecent slug={tool.slug} />
-      <Suspense fallback={<Loading />}>{Page ? <Page /> : <ImageTool toolId={toolId} />}</Suspense>
+      <Suspense fallback={<Loading />}>
+        {Page ? <Page /> : <ImageTool key={toolId} toolId={toolId} />}
+      </Suspense>
     </>
   );
 }

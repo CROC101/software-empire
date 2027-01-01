@@ -1,3 +1,4 @@
+import { Lock } from "lucide-react";
 import { contacts } from "@empire/core/subsystems";
 import { BrandIcon } from "./brand-icon";
 import { useId, type ReactNode } from "react";
@@ -102,8 +103,14 @@ export function HubSwitcher({
                       className="size-6 shrink-0 rounded-md"
                     />
                     {app.name}
+                    {"signIn" in app && (
+                      <>
+                        <Lock aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+                        <span className="sr-only">ต้องเข้าสู่ระบบ</span>
+                      </>
+                    )}
                   </span>
-                  <span className="line-clamp-2 text-xs text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     {here ? "คุณอยู่ที่นี่" : app.summary}
                   </span>
                 </a>

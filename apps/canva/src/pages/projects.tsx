@@ -97,7 +97,8 @@ function Projects() {
             <ChevronLeft aria-hidden className="size-4.5" /> โปรเจกต์ทั้งหมด
           </Link>
         )}
-        {!isMobile && <h1 className="text-cv-h1 font-semibold text-ink md:text-cv-display">{title}</h1>}
+        <h1 className={isMobile ? "sr-only" : "text-cv-h1 font-semibold text-ink md:text-cv-display"}
+        >{title}</h1>
         {view !== 'uploads' && (
           <>
             <form role="search" onSubmit={(e) => e.preventDefault()} className="mx-auto mt-5 max-w-2xl md:mt-6">
@@ -204,13 +205,11 @@ function QuotaChip() {
   if (!data) return null;
 
   return (
-    <Link
-      href="/account/storage"
-      className="absolute top-5 right-5 hidden min-h-tap items-center gap-2 rounded-full bg-surface px-4 text-cv-caption font-semibold text-ink shadow-cv-sm hover:shadow-cv-md sm:inline-flex"
+    <div className="absolute top-5 right-5 hidden min-h-tap items-center gap-2 rounded-full bg-surface px-4 text-cv-caption font-semibold text-ink shadow-cv-sm sm:inline-flex"
     >
       <CloudUpload aria-hidden className="size-4 text-ink" />
       พื้นที่คงเหลือ {formatBytes(Math.max(0, data.quotaBytes - data.usedBytes))}
-    </Link>
+    </div>
   );
 }
 

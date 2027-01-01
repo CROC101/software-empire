@@ -58,7 +58,7 @@ function Feed({ active }: { active: number }) {
 const CHIPS = [
   // tops are below the headline, beside the phone
   { text: "Community · แชตเรียลไทม์", side: "left", top: "calc(100% + 5rem)", depth: 1 },
-  { text: "Toolboxes · 121 เครื่องมือ", side: "right", top: "calc(100% + 9rem)", depth: 2 },
+  { text: "Toolboxes · 123 เครื่องมือ", side: "right", top: "calc(100% + 9rem)", depth: 2 },
   { text: "Empire Canvas · หลายเลเยอร์", side: "left", top: "calc(100% + 15rem)", depth: 3 },
   { text: "Commerce · จ่ายตรงเข้าพร้อมเพย์", side: "right", top: "calc(100% + 19rem)", depth: 1 },
   { text: "Stream · ดูพร้อมเพื่อน", side: "left", top: "calc(100% + 23rem)", depth: 2 },

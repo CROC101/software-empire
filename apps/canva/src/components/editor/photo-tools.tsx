@@ -336,7 +336,7 @@ export function EffectsView({ image, apply }: { image: PhotoImage; apply: Apply 
       <section className="mb-6">
         <SectionTitle>เอฟเฟกต์ที่ใช้อยู่</SectionTitle>
         {effects.length === 0 ? (
-          <p className="text-cv-caption text-muted">ยังไม่มีเอฟเฟกต์ — กดเลือกจากรายการด้านล่าง ใส่ได้หลายชั้นและสลับลำดับได้</p>
+          <p className="text-cv-caption text-muted">ยังไม่มีเอฟเฟกต์, กดเลือกจากรายการด้านล่าง ใส่ได้หลายชั้นและสลับลำดับได้</p>
         ) : (
           <ol className="flex flex-col gap-2">
             {effects.map((effect, i) => {
@@ -843,12 +843,12 @@ export function StylesView({ image, apply, owner }: { image: PhotoImage; apply: 
   const store = (next: ImageStylePreset[], message: string) => {
     setPersonal(next);
     if (savePersonalStyles(next)) toast(message);
-    else toast('บันทึกในเบราว์เซอร์นี้ไม่ได้ (อาจเป็นโหมดส่วนตัวหรือพื้นที่เต็ม) — สไตล์จะหายเมื่อปิดหน้า', 'error');
+    else toast('บันทึกในเบราว์เซอร์นี้ไม่ได้ (อาจเป็นโหมดส่วนตัวหรือพื้นที่เต็ม), สไตล์จะหายเมื่อปิดหน้า', 'error');
   };
 
   return (
     <>
-      <p className="mb-4 text-cv-caption text-muted">กดครั้งเดียวได้ทั้งฟิลเตอร์ เอฟเฟกต์ และการปรับ — แก้ต่อได้ทุกค่า</p>
+      <p className="mb-4 text-cv-caption text-muted">กดครั้งเดียวได้ทั้งฟิลเตอร์ เอฟเฟกต์ และการปรับ, แก้ต่อได้ทุกค่า</p>
       <div className="mb-6 grid grid-cols-3 gap-3">
         {IMAGE_STYLES.map((preset) => (
           <PresetTile key={preset.key} label={preset.label} selected={false} onClick={() => applyStyle(preset, apply, owner)}>
@@ -859,7 +859,7 @@ export function StylesView({ image, apply, owner }: { image: PhotoImage; apply: 
       <section className="mb-6">
         <SectionTitle>สไตล์ของฉัน</SectionTitle>
         {personal.length === 0 ? (
-          <p className="mb-3 text-cv-caption text-muted">ยังไม่มี — แต่งรูปให้ถูกใจแล้วบันทึกเป็นสไตล์ไว้ใช้กับรูปอื่น (เก็บในเบราว์เซอร์เครื่องนี้)</p>
+          <p className="mb-3 text-cv-caption text-muted">ยังไม่มี, แต่งรูปให้ถูกใจแล้วบันทึกเป็นสไตล์ไว้ใช้กับรูปอื่น (เก็บในเบราว์เซอร์เครื่องนี้)</p>
         ) : (
           <ul className="mb-4 grid grid-cols-3 gap-3">
             {personal.map((preset) => (
@@ -902,7 +902,7 @@ export function StylesView({ image, apply, owner }: { image: PhotoImage; apply: 
             บันทึกค่าปัจจุบันเป็นสไตล์
           </button>
           {!hasImageEdits(image) && <p className="text-cv-caption text-muted">ยังไม่ได้แต่งรูปนี้ จึงยังไม่มีอะไรให้บันทึก</p>}
-          {personal.length >= PERSONAL_LIMIT && <p className="text-cv-caption text-muted">เก็บได้สูงสุด {PERSONAL_LIMIT} สไตล์ — ลบสไตล์เก่าก่อน</p>}
+          {personal.length >= PERSONAL_LIMIT && <p className="text-cv-caption text-muted">เก็บได้สูงสุด {PERSONAL_LIMIT} สไตล์, ลบสไตล์เก่าก่อน</p>}
         </form>
       </section>
     </>
@@ -931,7 +931,7 @@ export function LayerStyleControls({ el, apply }: { el: Pick<ImageElement, 'laye
     <section className="mb-6">
       <SectionTitle>สไตล์เลเยอร์</SectionTitle>
       <p className="mb-2 text-cv-caption text-muted">
-        {el.bgRemoved ? 'ตามรูปร่างของรูปที่ลบพื้นหลังแล้ว' : 'ตามรูปร่างส่วนที่ทึบของรูป — ได้ผลดีที่สุดหลังลบพื้นหลัง'}
+        {el.bgRemoved ? 'ตามรูปร่างของรูปที่ลบพื้นหลังแล้ว' : 'ตามรูปร่างส่วนที่ทึบของรูป, ได้ผลดีที่สุดหลังลบพื้นหลัง'}
       </p>
       <Toggle label="เส้นขอบสติกเกอร์" checked={Boolean(style.outline)} onChange={(on) => set('outline', on ? LAYER_DEFAULTS.outline : null)} />
       {style.outline && (

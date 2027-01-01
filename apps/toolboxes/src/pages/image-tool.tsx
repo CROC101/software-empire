@@ -180,10 +180,7 @@ export default function ImageTool({ toolId }: { toolId: string }) {
       canvas.width = outWidth;
       canvas.height = outHeight;
       if (format === "image/jpeg") {
-        context.fillStyle =
-          getComputedStyle(document.documentElement)
-            .getPropertyValue("--color-surface-container")
-            .trim() || "white";
+        context.fillStyle = "#fff"; // the file must not take the page theme
         context.fillRect(0, 0, outWidth, outHeight);
       }
       context.drawImage(

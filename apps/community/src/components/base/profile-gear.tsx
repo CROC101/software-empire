@@ -100,7 +100,7 @@ export function ProfileNoteBubble() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label={mine ? `โน้ตของคุณ: ${mine.text} — แก้ไขโน้ต` : "แชร์โน้ต"}
+        aria-label={mine ? `โน้ตของคุณ: ${mine.text}, แก้ไขโน้ต` : "แชร์โน้ต"}
         className="absolute -top-3 left-0 z-10 max-w-[120px] -translate-x-1/4 animate-in fade-in-0 zoom-in-95 md:-top-4 md:left-2 md:max-w-[150px] md:translate-x-0"
       >
         <span

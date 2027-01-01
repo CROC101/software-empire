@@ -145,7 +145,10 @@ export const developerTools: SpecTool[] = [
     keywords: ["json", "format", "beautify", "minify", "validate", "prettify"],
     live: true,
     fields: [
-      textarea("input", "JSON", { placeholder: '{"name":"CS Toolboxes","tools":100}', rows: 12 }),
+      textarea("input", "JSON", {
+        placeholder: '{"name":"crocwork Toolboxes","tools":100}',
+        rows: 12,
+      }),
       select("mode", "รูปแบบ", [
         ["pretty", "อ่านง่าย"],
         ["minify", "ย่อบรรทัดเดียว"],
@@ -191,7 +194,7 @@ export const developerTools: SpecTool[] = [
       text("path", "JSONPath", {
         defaultValue: "$",
         mono: true,
-        help: "รองรับ $ . [n] [*] .. และ [start:end]",
+        help: "รองรับ $ . [n] [*] และ ..",
       }),
     ],
     run: (v) =>
@@ -282,7 +285,7 @@ export const developerTools: SpecTool[] = [
     live: true,
     fields: [
       textarea("input", "ข้อมูล", {
-        placeholder: "name: CS Toolboxes\ntools:\n  - json\n  - yaml",
+        placeholder: "name: crocwork Toolboxes\ntools:\n  - json\n  - yaml",
       }),
       select("direction", "ทิศทาง", [
         ["yaml-json", "YAML → JSON"],

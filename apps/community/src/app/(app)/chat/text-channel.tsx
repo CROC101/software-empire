@@ -429,7 +429,7 @@ export function TextChannel({
 
       if (!node) {
         if (!loading)
-          showToast("ข้อความนี้เก่ากว่าที่โหลดไว้ — เลื่อนขึ้นเพื่อโหลดก่อนหน้า", "error");
+          showToast("ข้อความนี้เก่ากว่าที่โหลดไว้, เลื่อนขึ้นเพื่อโหลดก่อนหน้า", "error");
         else pendingJump.current = messageId;
 
         return;
@@ -576,7 +576,7 @@ export function TextChannel({
     if (!content && assetIds.length === 0) return;
 
     if (useAttachments && attachments.uploading) {
-      setError("ยังอัปโหลดไฟล์ไม่เสร็จ — รอสักครู่");
+      setError("ยังอัปโหลดไฟล์ไม่เสร็จ, รอสักครู่");
 
       return;
     }
@@ -813,7 +813,7 @@ export function TextChannel({
           </header>
           {threads.length === 0 ? (
             <p className="px-6 py-8 text-center text-sm text-muted-foreground">
-              ยังไม่มีเธรดในข้อความที่โหลดไว้ — ชี้ที่ข้อความ กด ⋯ แล้วเลือก “สร้างเธรด”
+              ยังไม่มีเธรดในข้อความที่โหลดไว้, ชี้ที่ข้อความ กด ⋯ แล้วเลือก “สร้างเธรด”
             </p>
           ) : (
             <ul className="min-h-0 flex-1 overflow-y-auto p-2">
@@ -1328,7 +1328,7 @@ function ThreadPanel({
           </p>
         ) : replies.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            ยังไม่มีคำตอบ — พิมพ์ในช่องด้านล่างเพื่อเริ่ม
+            ยังไม่มีคำตอบ, พิมพ์ในช่องด้านล่างเพื่อเริ่ม
           </p>
         ) : (
           replies.map((reply) => <ThreadRow key={reply.id} message={reply} now={now} />)

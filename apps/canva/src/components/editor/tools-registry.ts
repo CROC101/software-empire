@@ -134,7 +134,7 @@ async function copyPageImage() {
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
 
   if (!blob || typeof ClipboardItem === 'undefined' || !navigator.clipboard?.write) {
-    notifyAction('เบราว์เซอร์นี้คัดลอกรูปไม่ได้ — ใช้ดาวน์โหลดแทน', null, true);
+    notifyAction('เบราว์เซอร์นี้คัดลอกรูปไม่ได้, ใช้ดาวน์โหลดแทน', null, true);
     return;
   }
 
@@ -158,7 +158,7 @@ export const TOOLS: ToolDef[] = [
   { id: 'paste-style', label: 'วางสไตล์', group: 'แก้ไข', icon: Paintbrush, keys: 'Mod+Alt+V', edits: true, blocked: (c) => (!c.state.styleClipboard ? 'ยังไม่ได้คัดลอกสไตล์' : needSelection(c)), run: (c) => ed().pasteStyle(ids(c.editable)) },
   { id: 'find', label: 'ค้นหาและแทนที่ข้อความ', group: 'แก้ไข', icon: FileSearch, keys: 'Mod+F', keywords: 'replace', edits: true, run: () => ui().set({ overlay: 'find' }) },
   { id: 'lock', label: 'ล็อก / ปลดล็อก', group: 'แก้ไข', icon: Lock, keys: 'Alt+Shift+L', edits: true, blocked: (c) => (c.selected.length ? null : 'เลือกชิ้นงานก่อน'), run: (c) => { const locked = c.selected.every((el) => el.locked); ed().updateElements(ids(c.selected), () => ({ locked: !locked })); notifyAction(locked ? 'ปลดล็อกแล้ว' : 'ล็อกแล้ว'); } },
-  { id: 'hide', label: 'ซ่อนชิ้นที่เลือก', group: 'แก้ไข', icon: EyeOff, keywords: 'hidden มองไม่เห็น', edits: true, blocked: needSelection, run: (c) => { ed().updateElements(ids(c.editable), () => ({ hidden: true })); ed().select([]); notifyAction('ซ่อนแล้ว — แสดงกลับได้ที่แผงเลเยอร์'); } },
+  { id: 'hide', label: 'ซ่อนชิ้นที่เลือก', group: 'แก้ไข', icon: EyeOff, keywords: 'hidden มองไม่เห็น', edits: true, blocked: needSelection, run: (c) => { ed().updateElements(ids(c.editable), () => ({ hidden: true })); ed().select([]); notifyAction('ซ่อนแล้ว, แสดงกลับได้ที่แผงเลเยอร์'); } },
   { id: 'show-all', label: 'แสดงชิ้นที่ซ่อนทั้งหมดในหน้า', group: 'แก้ไข', icon: Eye, edits: true, blocked: (c) => (currentPage(c.state).elements.some((el) => el.hidden) ? null : 'หน้านี้ไม่มีชิ้นที่ซ่อน'), run: (c) => { const hidden = currentPage(c.state).elements.filter((el) => el.hidden); ed().updateElements(ids(hidden), () => ({ hidden: false })); notifyAction(`แสดง ${hidden.length} ชิ้น`); } },
   { id: 'group', label: 'จัดกลุ่ม', group: 'แก้ไข', icon: Group, keys: 'Mod+G', edits: true, blocked: needTwo, run: () => ed().groupSelected() },
   { id: 'ungroup', label: 'แยกกลุ่ม', group: 'แก้ไข', icon: Ungroup, keys: 'Mod+Shift+G', edits: true, blocked: (c) => (c.selected.some((el) => el.groupId) ? null : 'เลือกกลุ่มก่อน'), run: () => ed().ungroupSelected() },

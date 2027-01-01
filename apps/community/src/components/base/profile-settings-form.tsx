@@ -2,7 +2,7 @@ import { useId, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ExternalLink, ImagePlus, Loader2, X } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { Avatar, shownName } from "@/components/base/user-name";
+import { Avatar, rememberName, shownName } from "@/components/base/user-name";
 import { profileKey, type ProfileData } from "@/components/base/profile-data";
 import { useCharacterLimit } from "@/components/ui/dialog-utils/use-character-limit";
 import { useImageUpload } from "@/components/ui/dialog-utils/use-image-upload";
@@ -16,9 +16,7 @@ import type { MyProfile } from "@/lib/backend/types";
 ///   บัตรตัวตน (รูป · ชื่อผู้ใช้ · ปุ่ม "เปลี่ยนรูปภาพ") → เว็บไซต์ → แนะนำตัว n/300
 ///   → รูปปก → "แสดงการแนะนำบัญชีบนโปรไฟล์" → ปุ่ม "ส่ง"
 ///
-/// **แก้ได้เฉพาะของที่เป็นของระบบย่อยนี้** — รูปโปรไฟล์ ชื่อที่แสดง และชื่อผู้ใช้
-/// เป็นตัวตนของบัญชีกลาง (Blueprint หน้า 10) ระบบย่อยห้ามเก็บ ปุ่ม "เปลี่ยนรูปภาพ"
-/// จึงพาไปจัดการที่บัญชีกลาง ไม่มีช่องอัปโหลดรูปโปรไฟล์ที่นี่
+/// ชื่อที่แสดงเป็นของโปรไฟล์ชุมชนเอง (RLS ให้เจ้าของแถวแก้ได้) ส่วนรูปโปรไฟล์เปลี่ยนผ่านปุ่ม "เปลี่ยนรูปภาพ"
 ///
 /// ไม่มี "เพศ" · ป้าย Threads · สวิตช์โปรไฟล์ AI ของ Instagram เพราะระบบนี้ไม่มี
 
@@ -100,6 +98,8 @@ export function ProfileSettingsForm({
   const [removeCover, setRemoveCover] = useState(false);
   /// ค่าที่บันทึกล่าสุด — ใช้ตัดสินว่า "มีอะไรเปลี่ยนไหม" หลังส่งไปแล้วรอบหนึ่ง
   const [savedBio, setSavedBio] = useState(profile.bio ?? "");
+  const [savedName, setSavedName] = useState(profile.displayName);
+  const [name, setName] = useState(profile.displayName);
   const [savedWebsite, setSavedWebsite] = useState(profile.website ?? "");
   const [website, setWebsite] = useState(profile.website ?? "");
   const [suggest, setSuggest] = useState<boolean | null>(null);
@@ -116,6 +116,7 @@ export function ProfileSettingsForm({
   const dirty =
     bio.value !== savedBio ||
     website.trim() !== savedWebsite.trim() ||
+    name.trim() !== savedName ||
     cover.file !== null ||
     removeCover ||
     suggestChanged;
@@ -147,6 +148,7 @@ export function ProfileSettingsForm({
       const websiteChanged = website.trim() !== savedWebsite.trim();
       const next = await api.patch<WithWebsite>("/profiles/me", {
         bio: bio.value,
+        ...(name.trim() !== savedName ? { displayName: name.trim() } : {}),
         ...(websiteChanged ? { website: websiteCheck.value } : {}),
         ...(coverAssetId !== undefined ? { coverAssetId: coverAssetId } : {}),
       });
@@ -158,7 +160,10 @@ export function ProfileSettingsForm({
         profile: next,
         mine: next,
       });
+      rememberName(next.coreUserId, next.displayName);
 
+      setSavedName(next.displayName);
+      setName(next.displayName);
       setSavedBio(next.bio ?? "");
       setSavedWebsite(next.website ?? "");
       setWebsite(next.website ?? "");
@@ -181,7 +186,7 @@ export function ProfileSettingsForm({
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          if (dirty && !busy && !websiteCheck.error) void save();
+          if (dirty && !busy && !websiteCheck.error && name.trim()) void save();
         }}
       >
         {/* ─── บัตรตัวตน ─── */}
@@ -207,6 +212,22 @@ export function ProfileSettingsForm({
             เปลี่ยนรูปภาพ
           </button>
         </div>
+
+        {/* ─── ชื่อที่แสดง ─── */}
+        <label htmlFor={`${id}-name`} className="mt-8 block text-base font-bold">
+          ชื่อที่แสดง
+        </label>
+        <input
+          id={`${id}-name`}
+          value={name}
+          maxLength={60}
+          required
+          onChange={(event) => {
+            setName(event.target.value);
+            touch();
+          }}
+          className="mt-3 h-11 w-full rounded-xl border border-border bg-transparent px-4 text-nx-body"
+        />
 
         {/* ─── เว็บไซต์ ─── */}
         <label htmlFor={`${id}-website`} className="mt-8 block text-base font-bold">
@@ -355,8 +376,8 @@ export function ProfileSettingsForm({
         <p className="mt-8 text-nx-caption text-muted-foreground">
           {locked.length > 0 && (
             <>
-              ระบบกลางเป็นเจ้าของ: {locked.join(" · ")} — แก้ที่บัญชีกลางแล้วระบบนี้จะซิงก์ตามภายใน
-              6 ชั่วโมง{" "}
+              ระบบกลางเป็นเจ้าของ: {locked.join(" · ")}, แก้ที่บัญชีกลางแล้วระบบนี้จะซิงก์ตามภายใน 6
+              ชั่วโมง{" "}
             </>
           )}
           {CORE_HOME && (
@@ -388,7 +409,7 @@ export function ProfileSettingsForm({
 
           <button
             type="submit"
-            disabled={!dirty || busy !== null || Boolean(websiteCheck.error)}
+            disabled={!dirty || busy !== null || Boolean(websiteCheck.error) || !name.trim()}
             className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary text-nx-label font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-40 sm:w-[250px]"
           >
             {busy && <Loader2 aria-hidden className="size-4 animate-spin" />}
@@ -412,7 +433,7 @@ export function ChangePhotoDialog({ onClose }: { onClose: () => void }) {
         <div className="px-6 pb-5 pt-7 text-center">
           <DialogTitle className="text-xl font-semibold">เปลี่ยนรูปโปรไฟล์</DialogTitle>
           <DialogDescription className="mt-2">
-            รูปโปรไฟล์เป็นของบัญชีกลาง crocwork และใช้ร่วมกันทุกระบบ —
+            รูปโปรไฟล์เป็นของบัญชีกลาง crocwork และใช้ร่วมกันทุกระบบ,
             เปลี่ยนที่นั่นแล้วระบบนี้จะแสดงรูปใหม่เอง
           </DialogDescription>
         </div>

@@ -361,7 +361,8 @@ export function FloatingMarket({ shops }: { shops: Shop[] }) {
           </>
         ) : (
           <p className="text-sm text-muted-foreground">
-            กดที่ร้านหรือกดผืนน้ำ ใช้ปุ่มลูกศรบนคีย์บอร์ดก็ได้
+            กดที่ร้านหรือกดผืนน้ำ
+            <span className="pointer-coarse:hidden"> ใช้ปุ่มลูกศรบนคีย์บอร์ดก็ได้</span>
           </p>
         )}
       </div>

@@ -41,7 +41,7 @@ import {
 } from "@/lib/doc";
 import { place, withItems, type Item } from "@/lib/items";
 import { INKS, MARKERS, millimetres, pageOf, a4, write, type Spot, type Hand } from "@/lib/ink";
-import { NAME } from "@/lib/name";
+import { fileName } from "@/lib/name";
 import {
   download,
   erase,
@@ -1010,7 +1010,7 @@ export function Paper({
                   onClick={() => {
                     toPng(composed(page), size).then(
                       (blob) => {
-                        download(blob, `${NAME}-${page + 1}.png`);
+                        download(blob, `${fileName(doc.text)}-${page + 1}.png`);
                       },
                       () => {
                         onMessage({
@@ -1032,7 +1032,7 @@ export function Paper({
                   onClick={() => {
                     download(
                       new Blob([composed(page)], { type: "image/svg+xml" }),
-                      `${NAME}-${page + 1}.svg`,
+                      `${fileName(doc.text)}-${page + 1}.svg`,
                     );
                   }}
                 >
@@ -1113,8 +1113,11 @@ function Export({
     setBusy(true);
     try {
       if (format === "txt" || format === "md")
-        download(new Blob([text], { type: "text/plain;charset=utf-8" }), `${NAME}.${format}`);
-      else await exportSvg(chosen.map(composed), size, format, NAME);
+        download(
+          new Blob([text], { type: "text/plain;charset=utf-8" }),
+          `${fileName(text)}.${format}`,
+        );
+      else await exportSvg(chosen.map(composed), size, format, fileName(text));
     } catch {
       onMessage({
         text: tr(

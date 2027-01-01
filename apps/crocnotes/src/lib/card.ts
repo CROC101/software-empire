@@ -1,3 +1,4 @@
+import { festivalFor } from "@empire/core/festivals";
 import { tr } from "./lang";
 /** Greeting cards: a drawn scene with the crocodile on top, the handwritten words below. */
 import front from "@/art/front.webp?inline";
@@ -368,6 +369,29 @@ export const PLACE = {
 export const CARD_KEY = "goodnotes-card";
 export const stamped = (card: Card): Card => ({ ...card, updatedAt: Date.now() });
 
+/** What the day calls for, by the festival calendar the whole monorepo uses. */
+export function occasion(now = new Date()): "christmas" | "newyear" | null {
+  const day = now.getDate();
+  const id = festivalFor(now.getMonth(), day, now.getFullYear());
+  if (id === "christmas" && day <= 25) return "christmas";
+  return id === "christmas" || id === "newyear" ? "newyear" : null;
+}
+
+/** The front page's title and the banner's line, for the day. */
+export function occasionWords(): [string, string] {
+  switch (occasion()) {
+    case "christmas":
+      return [
+        tr("การ์ดคริสต์มาส", "Christmas cards"),
+        tr("ส่งการ์ดคริสต์มาส", "Send a Christmas card"),
+      ];
+    case "newyear":
+      return [tr("การ์ดปีใหม่", "New Year cards"), tr("ส่งการ์ดปีใหม่", "Send a New Year card")];
+    default:
+      return [tr("การ์ดอวยพร", "Greeting cards"), tr("ส่งการ์ดอวยพร", "Send a greeting card")];
+  }
+}
+
 /** The end of 25 December 2026 in Thailand. */
 export const CHRISTMAS_END = Date.parse("2026-12-26T00:00:00+07:00");
 export function countdown(left: number) {
@@ -388,7 +412,9 @@ export function toCard(value: unknown): Card {
   const within = (field: unknown, { min, max, usual }: typeof GAP | typeof ROUGH) =>
     typeof field === "number" && field >= min && field <= max ? field : usual;
   return {
-    design: DESIGN_KEYS.find((key) => key === raw.design) ?? "tree",
+    design:
+      DESIGN_KEYS.find((key) => key === raw.design) ??
+      (occasion() === "newyear" ? "newyear" : "tree"),
     text: words(raw.text, MAX_GREETING),
     seed: Number.isSafeInteger(raw.seed) ? (raw.seed ?? 1) : 1,
     to: words(raw.to, MAX_NAME),

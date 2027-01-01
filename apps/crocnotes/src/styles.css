@@ -3122,3 +3122,26 @@ body:has(.gn-home, .gn-login) {
     background: none;
   }
 }
+
+/* Phone: the paper comes straight after the text box, the folded groups below it. */
+@media screen and (max-width: 59.99rem) {
+  .gn-write {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .gn-panel {
+    display: contents;
+  }
+  .gn-panel > * {
+    margin-inline: 1rem;
+  }
+  .gn-panel > .gn-fold-set {
+    order: 1;
+  }
+}
+
+.gn-legal a {
+  display: inline-block;
+  padding-block: 0.5rem;
+}

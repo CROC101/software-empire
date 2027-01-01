@@ -1,7 +1,6 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArchiveRestore, Trash2 } from 'lucide-react';
-import { Link } from '@/lib/router';
 import { useState } from 'react';
 import { Button, Dialog, ErrorState, Spinner, cx, errorMessage, useToast } from '@/components/base/primitives';
 import { PERMANENT_DELETE_NOTICE } from '@/lib/moderation';
@@ -213,7 +212,6 @@ function TrashEmpty({ what }: { what: string }) {
       <p className="mt-3 text-cv-h3 font-semibold text-ink">{what}ใดๆ ก็ตามที่คุณลบลงถังขยะจะอยู่ที่นี่</p>
       <p className="text-cv-caption text-body">
         คุณมีเวลา 30 วันในการกู้คืนรายการ ก่อนที่ระบบจะลบรายการออกจากถังขยะโดยอัตโนมัติ{' '}
-        <Link href="/help/projects-trash" className="font-medium text-primary underline">ดูข้อมูลเพิ่มเติม</Link>
       </p>
     </div>
   );

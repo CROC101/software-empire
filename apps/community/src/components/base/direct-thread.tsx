@@ -796,7 +796,7 @@ function ThreadView({
 
     // ไฟล์ยังอัปไม่เสร็จ ถ้าปล่อยส่ง ไฟล์นั้นจะหลุดหายไปเงียบ ๆ
     if (!voice && attachments.uploading) {
-      setError("ยังอัปโหลดไฟล์ไม่เสร็จ — รอสักครู่");
+      setError("ยังอัปโหลดไฟล์ไม่เสร็จ, รอสักครู่");
 
       return false;
     }
@@ -967,7 +967,7 @@ function ThreadView({
     const row = listRef.current?.querySelector<HTMLElement>(`[data-message-id="${messageId}"]`);
 
     if (!row) {
-      showToast("ข้อความนี้เก่ากว่าที่โหลดไว้ — เลื่อนขึ้นเพื่อดู", "error");
+      showToast("ข้อความนี้เก่ากว่าที่โหลดไว้, เลื่อนขึ้นเพื่อดู", "error");
 
       return;
     }
@@ -1005,7 +1005,7 @@ function ThreadView({
       void navigator.clipboard
         ?.writeText(message.content ?? "")
         .then(() => showToast("คัดลอกแล้ว"))
-        .catch(() => showToast("คัดลอกไม่ได้ — เบราว์เซอร์ไม่อนุญาต", "error"));
+        .catch(() => showToast("คัดลอกไม่ได้, เบราว์เซอร์ไม่อนุญาต", "error"));
 
       return;
     }
@@ -1514,7 +1514,7 @@ function PinnedBanner({
     <button
       type="button"
       onClick={() => onJump(message.id)}
-      aria-label={`ข้อความที่ปักหมุด: ${messagePreview(message)} — กดเพื่อไปที่ข้อความ`}
+      aria-label={`ข้อความที่ปักหมุด: ${messagePreview(message)}, กดเพื่อไปที่ข้อความ`}
       className="flex shrink-0 items-center gap-2 border-b border-border px-4 py-2 text-left text-sm transition-colors hover:bg-accent animate-in fade-in-0 duration-150"
     >
       <Pin aria-hidden className="size-4 shrink-0 rotate-45 fill-current text-muted-foreground" />

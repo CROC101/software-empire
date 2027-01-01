@@ -164,7 +164,10 @@ export function PhosphorNotFound({
     if ("filter" in g) {
       g.filter = `blur(${String(cell * 0.9)}px)`;
       g.globalCompositeOperation = "lighter";
-      dots(0.55);
+      // the finished layer is filtered once: a filter on each dot fills the graphics memory
+      g.globalAlpha = 0.55;
+      g.drawImage(layer, 0, 0, st.W, st.H);
+      g.globalAlpha = 1;
       g.filter = "none";
       g.globalCompositeOperation = "source-over";
     }

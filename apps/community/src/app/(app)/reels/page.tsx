@@ -123,7 +123,7 @@ function ReelsView() {
   const error = queryError
     ? queryError instanceof ApiError
       ? queryError.message
-      : "โหลดคลิปไม่สำเร็จ — หลังบ้านรันอยู่ไหม"
+      : "โหลดคลิปไม่สำเร็จ, หลังบ้านรันอยู่ไหม"
     : null;
   const empty = !loading && !error && reels.length === 0;
 
@@ -430,8 +430,13 @@ function ReelsView() {
               "relative pb-1 text-nx-body font-semibold transition-colors",
               "max-lg:drop-shadow-md",
               feed === value
-                ? "text-white after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:bg-current lg:text-foreground"
-                : "text-white/60 hover:text-white lg:text-muted-foreground lg:hover:text-foreground",
+                ? cn(
+                    "after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:bg-current",
+                    reels.length ? "text-white lg:text-foreground" : "text-foreground",
+                  )
+                : reels.length
+                  ? "text-white/60 hover:text-white lg:text-muted-foreground lg:hover:text-foreground"
+                  : "text-muted-foreground hover:text-foreground",
             )}
           >
             {value === "all" ? "ทั้งหมด" : "คนที่ติดตาม"}

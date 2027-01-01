@@ -50,17 +50,16 @@ export const seoTools: SpecTool[] = [
     live: true,
     fields: [
       text("title", "ชื่อหน้า (title)", {
-        defaultValue: "CS Toolboxes — เครื่องมือออนไลน์ฟรี 100+ ชิ้น",
+        defaultValue: "crocwork Toolboxes — เครื่องมือออนไลน์ฟรี 100+ ชิ้น",
       }),
       textarea("description", "คำอธิบาย (description)", {
         rows: 3,
         mono: false,
-        defaultValue:
-          "รวมเครื่องมือสำหรับนักศึกษาและบุคลากร ทำงานในเบราว์เซอร์ ข้อมูลไม่ออกจากเครื่อง",
+        defaultValue: "รวมเครื่องมือสำหรับทุกคน ทำงานในเบราว์เซอร์ ข้อมูลไม่ออกจากเครื่อง",
       }),
       text("url", "URL ของหน้า (canonical)", { mono: true, placeholder: "https://…" }),
       text("image", "URL รูปตัวอย่าง (1200×630)", { mono: true, placeholder: "https://…/og.png" }),
-      text("siteName", "ชื่อเว็บไซต์", { defaultValue: "CS Toolboxes" }),
+      text("siteName", "ชื่อเว็บไซต์", { defaultValue: "crocwork Toolboxes" }),
       select("locale", "ภาษา", [
         ["th_TH", "ไทย (th_TH)"],
         ["en_US", "อังกฤษ (en_US)"],
@@ -107,7 +106,9 @@ export const seoTools: SpecTool[] = [
     keywords: ["serp", "google preview", "snippet", "seo"],
     live: true,
     fields: [
-      text("title", "Title", { defaultValue: "CS Toolboxes — เครื่องมือออนไลน์ฟรีสำหรับนักศึกษา" }),
+      text("title", "Title", {
+        defaultValue: "crocwork Toolboxes — เครื่องมือออนไลน์ฟรีสำหรับนักศึกษา",
+      }),
       text("url", "URL", { defaultValue: "https://example.com/tools", mono: true }),
       textarea("description", "Description", {
         rows: 3,
@@ -134,7 +135,7 @@ export const seoTools: SpecTool[] = [
     keywords: ["open graph", "og preview", "facebook", "line", "share"],
     live: true,
     fields: [
-      text("title", "og:title", { defaultValue: "CS Toolboxes" }),
+      text("title", "og:title", { defaultValue: "crocwork Toolboxes" }),
       textarea("description", "og:description", {
         rows: 2,
         mono: false,

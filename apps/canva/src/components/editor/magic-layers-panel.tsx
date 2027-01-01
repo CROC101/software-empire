@@ -135,7 +135,7 @@ function MagicLayersBody({ el }: { el: ImageElement }) {
         if (!cancelled) setImage(img);
       })
       .catch(() => {
-        if (!cancelled) setError('อ่านพิกเซลของรูปนี้ไม่ได้ — ลองอัปโหลดรูปนี้ใหม่จากเครื่องแล้วแยกเลเยอร์อีกครั้ง');
+        if (!cancelled) setError('อ่านพิกเซลของรูปนี้ไม่ได้, ลองอัปโหลดรูปนี้ใหม่จากเครื่องแล้วแยกเลเยอร์อีกครั้ง');
       });
 
     return () => {
@@ -151,7 +151,7 @@ function MagicLayersBody({ el }: { el: ImageElement }) {
     if (!image || !snap?.result) return;
 
     if (snap.result.objects.length === snap.excluded.size && snap.texts.length === 0) {
-      toast('ยังไม่มีวัตถุหรือข้อความให้แยก — ตีกรอบรอบวัตถุ ทาแปรงเก็บ หรือลากกรอบรอบข้อความก่อน', 'error');
+      toast('ยังไม่มีวัตถุหรือข้อความให้แยก, ตีกรอบรอบวัตถุ ทาแปรงเก็บ หรือลากกรอบรอบข้อความก่อน', 'error');
       return;
     }
 
@@ -211,7 +211,7 @@ function MagicLayersBody({ el }: { el: ImageElement }) {
       state.addElements(layers, { select: true });
       state.endGesture();
 
-      toast(`แยกเป็น ${pieces.length} วัตถุ${split.texts.length ? ` · ${split.texts.length} ข้อความ` : ''} + พื้นหลัง — ลากย้ายหรือแก้ได้ทีละชิ้น`);
+      toast(`แยกเป็น ${pieces.length} วัตถุ${split.texts.length ? ` · ${split.texts.length} ข้อความ` : ''} + พื้นหลัง, ลากย้ายหรือแก้ได้ทีละชิ้น`);
       close();
     } catch (err) {
       toast(errorMessage(err), 'error');
@@ -232,7 +232,7 @@ function MagicLayersBody({ el }: { el: ImageElement }) {
           <SmartCutoutView layers image={image} previewMax={360} softness={softness} onSoftness={setSoftness} handleRef={handle} onStatus={setObjects} />
         )}
         <p className="mt-4 rounded-lg bg-surface-muted px-3 py-2 text-cv-caption text-muted">
-          ระบบอ่านตัวอักษรในรูปไม่ได้ (ไม่ใช้ AI/OCR) — กล่องข้อความที่ได้จะใช้สีและขนาดตามของเดิม แล้วพิมพ์ข้อความใหม่ลงไป
+          ระบบอ่านตัวอักษรในรูปไม่ได้ (ไม่ใช้ AI/OCR), กล่องข้อความที่ได้จะใช้สีและขนาดตามของเดิม แล้วพิมพ์ข้อความใหม่ลงไป
         </p>
       </div>
       <div className="shrink-0 border-t border-line p-3">

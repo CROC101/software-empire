@@ -206,7 +206,7 @@ function ForwardBody({ message, onClose }: { message: Message; onClose: () => vo
             )}
             {!searching && people.length === 0 && (
               <p className="px-6 py-4 text-sm text-muted-foreground">
-                ไม่พบบัญชี — ค้นได้เฉพาะคนที่เคยใช้งานระบบนี้แล้ว
+                ไม่พบบัญชี, ค้นได้เฉพาะคนที่เคยใช้งานระบบนี้แล้ว
               </p>
             )}
             <ul aria-label="ผลการค้นหา">
@@ -226,7 +226,7 @@ function ForwardBody({ message, onClose }: { message: Message; onClose: () => vo
             <p className="px-6 pb-1 pt-2 text-sm font-semibold">แชทล่าสุด</p>
             {recent.length === 0 && (
               <p className="px-6 py-4 text-sm text-muted-foreground">
-                ยังไม่มีแชท — พิมพ์ชื่อเพื่อค้นหาคน
+                ยังไม่มีแชท, พิมพ์ชื่อเพื่อค้นหาคน
               </p>
             )}
             <ul aria-label="แชทล่าสุด">

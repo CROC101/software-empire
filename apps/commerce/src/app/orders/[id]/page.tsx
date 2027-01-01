@@ -298,7 +298,7 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
         {review && (
           <p className="rounded-2xl border bg-card p-4 text-sm">
             รีวิวของผู้ซื้อ: <span className="text-warning">{"★".repeat(review.rating)}</span>
-            {review.body ? ` — ${review.body}` : ""}
+            {review.body ? `: ${review.body}` : ""}
           </p>
         )}
       </aside>

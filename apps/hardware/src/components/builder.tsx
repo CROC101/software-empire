@@ -259,8 +259,8 @@ export function Builder({
               )}
             </div>
             {ready && (
-              <details className="rise neon mx-4 mb-3 rounded-xl p-3" open>
-                <summary className="cursor-pointer text-sm font-semibold">
+              <details className="rise neon mx-4 mb-3 rounded-xl p-3">
+                <summary className="cursor-pointer py-1.5 text-sm font-semibold">
                   ประกอบครบแล้ว ซื้อที่ไหนดี
                 </summary>
                 <div className="mt-3">

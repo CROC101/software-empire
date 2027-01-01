@@ -33,6 +33,11 @@ describe("api routing", () => {
     });
   });
 
+  it("ค้นเทมเพลตด้วยชื่อชนิดภาษาอังกฤษได้", async () => {
+    const found = await api.list<TemplateSummary>("/templates?q=poster");
+    expect(found.items.length).toBeGreaterThan(0);
+  });
+
   it("lists built-in templates with search, filters and paging", async () => {
     const all = await api.list<TemplateSummary>("/templates?limit=100");
     expect(all.items.length).toBeGreaterThan(0);

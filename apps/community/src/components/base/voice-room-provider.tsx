@@ -268,7 +268,7 @@ export function VoiceRoomProvider({ children }: { children: React.ReactNode }) {
       if (joiningRef.current) return;
 
       if (callActive) {
-        setError("กำลังอยู่ในสายโทร — วางสายก่อนถึงจะเข้าห้องเสียงได้");
+        setError("กำลังอยู่ในสายโทร, วางสายก่อนถึงจะเข้าห้องเสียงได้");
 
         return;
       }
@@ -412,7 +412,7 @@ export function VoiceRoomProvider({ children }: { children: React.ReactNode }) {
           caught instanceof ApiError
             ? caught.message
             : caught instanceof DOMException
-              ? "เข้าถึงไมโครโฟนไม่ได้ — อนุญาตในเบราว์เซอร์แล้วลองอีกครั้ง"
+              ? "เข้าถึงไมโครโฟนไม่ได้, อนุญาตในเบราว์เซอร์แล้วลองอีกครั้ง"
               : "เข้าห้องเสียงไม่สำเร็จ",
         );
       } finally {
@@ -502,7 +502,7 @@ export function VoiceRoomProvider({ children }: { children: React.ReactNode }) {
       report({ video: true });
       await meshRef.current?.offerAll();
     } catch {
-      setError("เข้าถึงกล้องไม่ได้ — อนุญาตในเบราว์เซอร์แล้วลองอีกครั้ง");
+      setError("เข้าถึงกล้องไม่ได้, อนุญาตในเบราว์เซอร์แล้วลองอีกครั้ง");
     }
   }, [report, stopCamera]);
 

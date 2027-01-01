@@ -42,6 +42,14 @@ export function crocFacts(hubUrl: string): CrocFact[] {
       tags: "เหรียญ เช็กอิน รับเหรียญ สะสม เหรียญไม่พอ coin check in",
     },
     {
+      q: "กระดานไหนใช้กี่เหรียญ",
+      a: Object.values(SPREADS)
+        .map((s) => `${s.label} ${price(s.cost)}`)
+        .join(", "),
+      href: "/read",
+      tags: "กระดานไหน กี่เหรียญ ราคา ค่าเปิด ใช้เหรียญ price cost",
+    },
+    {
       q: "ไพ่ประจำราศี",
       a: "หน้าราศีเปิดไพ่ประจำราศีวันนี้ตามวันเกิดของคุณ",
       href: "/zodiac",

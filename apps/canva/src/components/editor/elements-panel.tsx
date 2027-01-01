@@ -683,7 +683,7 @@ function PhotoGrid({ photos, onPick }: { photos: LibraryPhoto[]; onPick: (item: 
             onDragStart={(event) => setImageDragData(event.dataTransfer, { src: photoSrc(p.id), assetId: null, naturalWidth: p.w, naturalHeight: p.h, name: 'ภาพถ่าย' })}
             onClick={() => onPick({ id: `photo:${p.id}`, w: p.w, h: p.h })}
             aria-label={`เพิ่มภาพ ${p.title}`}
-            title={`${p.title} — ${p.credit} (Cleveland Museum of Art, CC0)`}
+            title={`${p.title}, ${p.credit} (Cleveland Museum of Art, CC0)`}
             className="block w-full overflow-hidden rounded-lg bg-surface-muted hover:shadow-cv-md"
             style={{ aspectRatio: `${p.w} / ${p.h}` }}
           >

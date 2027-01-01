@@ -256,7 +256,7 @@ function SearchBox({ tool }: { tool: (typeof TOOLS)[number] }) {
         defaultValue={q}
         maxLength={100}
         enterKeyHint="search"
-        placeholder={`ค้นหาใน${tool.label}`}
+        placeholder={`ค้นหาใน ${tool.label}`}
         className="min-h-11 w-full min-w-0 rounded-md border border-[color-mix(in_oklab,var(--foreground)_14%,transparent)] bg-[color-mix(in_oklab,var(--foreground)_6%,transparent)] pl-9 pr-10 text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:border-[var(--primary)] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
       />
       {q && (

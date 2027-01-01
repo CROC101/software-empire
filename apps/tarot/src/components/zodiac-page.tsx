@@ -7,7 +7,7 @@ import { ELEMENT_TH, elementOf, type Element } from "@/lib/deck";
 import { moonAt } from "@/lib/moon";
 import { wheelPose } from "@/lib/poses";
 import { bangkokDay, dailyCard, interpret, type Drawn } from "@/lib/reading";
-import { useSession } from "@/lib/session";
+import { signInUrl, useSession } from "@/lib/session";
 import { datesOf, degreeOf, harmony, SIGNS, signOf, type Sign } from "@/lib/zodiac";
 import { Cast } from "./cast";
 import { ElementMark, SignGlyph } from "./glyphs";
@@ -150,7 +150,19 @@ export function ZodiacPage() {
     <SignText sign={sign}>
       {((ready && !user) || (loaded && !own)) && (
         <p className="mt-5 max-w-prose text-sm text-balance text-muted-foreground">
-          วันนี้ดวงอาทิตย์อยู่ราศี{signOf(today).th} หมุนวงล้อไปที่ราศีของคุณ หรือใส่วันเกิดไว้ที่{" "}
+          วันนี้ดวงอาทิตย์อยู่ราศี{signOf(today).th} หมุนวงล้อไปที่ราศีของคุณ หรือ
+          {!user && (
+            <>
+              <a
+                href={signInUrl(window.location.href)}
+                className="whitespace-nowrap text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground"
+              >
+                เข้าสู่ระบบ
+              </a>{" "}
+              แล้ว
+            </>
+          )}
+          ใส่วันเกิดไว้ที่{" "}
           <Link
             to="/me"
             className="whitespace-nowrap text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground"

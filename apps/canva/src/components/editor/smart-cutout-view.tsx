@@ -355,11 +355,11 @@ export function SmartCutoutView({
 
   const TOOLS: { key: Tool; label: string; icon: React.ReactNode; hint: string }[] = [
     { key: 'select', label: 'เลือกวัตถุ', icon: <MousePointerClick aria-hidden className="size-4" />, hint: 'คลิกวัตถุที่มีเส้นรอบเพื่อสลับ เก็บ/ตัดทิ้ง (สีแดง = ตัดทิ้ง)' },
-    { key: 'rect', label: 'ตีกรอบ', icon: <SquareDashed aria-hidden className="size-4" />, hint: 'ลากกรอบรอบวัตถุที่ต้องการ — นอกกรอบจะถูกลบทั้งหมด' },
+    { key: 'rect', label: 'ตีกรอบ', icon: <SquareDashed aria-hidden className="size-4" />, hint: 'ลากกรอบรอบวัตถุที่ต้องการ, นอกกรอบจะถูกลบทั้งหมด' },
     { key: 'keep', label: 'แปรงเก็บ', icon: <Brush aria-hidden className="size-4" />, hint: 'ทาส่วนของวัตถุที่หายไป ระบบจะคำนวณใหม่ให้ติดกับวัตถุ' },
     { key: 'remove', label: 'แปรงลบ', icon: <Eraser aria-hidden className="size-4" />, hint: 'ทาพื้นหลังที่ยังติดอยู่ ระบบจะตัดออกให้' },
     ...(layers
-      ? [{ key: 'text' as const, label: 'ข้อความ', icon: <Type aria-hidden className="size-4" />, hint: 'ลากกรอบรอบข้อความในรูป — ระบบลบข้อความออกจากรูปแล้ววางกล่องข้อความที่แก้ได้แทน' }]
+      ? [{ key: 'text' as const, label: 'ข้อความ', icon: <Type aria-hidden className="size-4" />, hint: 'ลากกรอบรอบข้อความในรูป, ระบบลบข้อความออกจากรูปแล้ววางกล่องข้อความที่แก้ได้แทน' }]
       : []),
   ];
 
@@ -390,12 +390,12 @@ export function SmartCutoutView({
       </div>
 
       {layers && texts.length > 0 && (
-        <p className="mt-2 text-cv-caption text-muted">กรอบข้อความ {texts.length} กรอบ — จะกลายเป็นกล่องข้อความที่พิมพ์แก้ได้</p>
+        <p className="mt-2 text-cv-caption text-muted">กรอบข้อความ {texts.length} กรอบ, จะกลายเป็นกล่องข้อความที่พิมพ์แก้ได้</p>
       )}
       {result && !busy && (
         <p className="mt-2 text-cv-caption text-muted">
           {result.objects.length === 0
-            ? 'ไม่พบวัตถุที่เด่นจากพื้นหลัง — ลองตีกรอบรอบวัตถุ หรือใช้แปรงเก็บทาบนวัตถุ'
+            ? 'ไม่พบวัตถุที่เด่นจากพื้นหลัง, ลองตีกรอบรอบวัตถุ หรือใช้แปรงเก็บทาบนวัตถุ'
             : `พบวัตถุ ${result.objects.length} ชิ้น · เก็บ ${result.objects.length - excluded.size} ชิ้น`}
         </p>
       )}

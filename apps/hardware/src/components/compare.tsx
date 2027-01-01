@@ -58,7 +58,7 @@ export function Compare({
   return (
     <div className="mx-auto w-full max-w-[90rem] px-4 py-6 lg:px-8">
       <h1 className="text-2xl font-semibold">เทียบสเป็ก</h1>
-      <nav aria-label="ประเภท" className="mt-4 flex gap-1 overflow-x-auto pb-2">
+      <nav aria-label="ประเภท" className="mt-4 flex gap-1 overflow-x-auto pb-2 lg:flex-wrap">
         {KINDS.map((k) => (
           <a
             key={k.kind}
@@ -274,7 +274,7 @@ function Chart({
           return (
             <li key={p.id}>
               <div className="flex items-baseline justify-between gap-4 text-sm">
-                <span className="truncate">{title(p)}</span>
+                <span className="line-clamp-2 min-w-0">{title(p)}</span>
                 <span
                   className={cn(
                     "shrink-0 text-base font-semibold tabular-nums",
@@ -363,7 +363,7 @@ function Finder({
               className="flex min-h-12 w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-[var(--muted)] disabled:opacity-50"
             >
               <span className="grid min-w-0 flex-1">
-                <span className="truncate text-sm">{title(p)}</span>
+                <span className="line-clamp-2 text-sm">{title(p)}</span>
                 <span className="truncate text-xs tabular-nums text-[var(--muted-foreground)]">
                   {brief(kind, p)}
                 </span>

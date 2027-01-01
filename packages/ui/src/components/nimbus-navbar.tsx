@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { built } from "../lib/gl-built";
+import { afterIntro } from "./after-intro";
 
 /**
  * Nimbus liquid navbar ("Waterline"): a pill of water. The active drop stretches toward the item
@@ -119,7 +121,7 @@ function makeState() {
   };
 }
 
-function initGL(canvas: HTMLCanvasElement): GLC | null {
+async function initGL(canvas: HTMLCanvasElement): Promise<GLC | null> {
   const gl = canvas.getContext("webgl", {
     premultipliedAlpha: true,
     alpha: true,
@@ -131,7 +133,7 @@ function initGL(canvas: HTMLCanvasElement): GLC | null {
     if (!s) return null;
     gl.shaderSource(s, src);
     gl.compileShader(s);
-    return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+    return s;
   };
   const vs = sh(gl.VERTEX_SHADER, VERT);
   const fs = sh(gl.FRAGMENT_SHADER, FRAG);
@@ -140,6 +142,7 @@ function initGL(canvas: HTMLCanvasElement): GLC | null {
   gl.attachShader(p, vs);
   gl.attachShader(p, fs);
   gl.linkProgram(p);
+  await built(gl, p);
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
   gl.useProgram(p);
   const buf = gl.createBuffer();
@@ -406,11 +409,15 @@ export function NimbusNavbar({
     const cv = canvasRef.current;
     // shaders compile the first time the bar is on screen: hidden below lg, it never pays for them
     let started = false;
-    const start = () => {
+    let gone = false;
+    const start = async () => {
       if (started) return;
       started = true;
-      s.glc = cv ? initGL(cv) : null;
-      if (!s.glc) setGl("off");
+      const glc = cv && (await initGL(cv));
+      if (gone) return;
+      s.glc = glc;
+      if (glc) loop();
+      else setGl("off");
     };
     const lost = (e: Event) => {
       e.preventDefault();
@@ -421,17 +428,22 @@ export function NimbusNavbar({
     const io = new IntersectionObserver(([e]) => {
       s.visible = e?.isIntersecting ?? true;
       if (!s.visible) return;
-      start();
+      void start();
       loop();
     });
-    if (navRef.current) io.observe(navRef.current);
+    const nav = navRef.current;
+    const unwait = afterIntro(() => {
+      if (nav) io.observe(nav);
+    });
     const vis = () => {
       s.visible = document.visibilityState === "visible";
       if (s.visible) loop();
     };
     document.addEventListener("visibilitychange", vis);
     return () => {
+      gone = true;
       cv?.removeEventListener("webglcontextlost", lost);
+      unwait();
       io.disconnect();
       document.removeEventListener("visibilitychange", vis);
       cancelAnimationFrame(s.raf);

@@ -46,7 +46,8 @@ export function Diff({
   const [max, setMax] = useState(PAGE);
   const diff = compare(a.scan[kind], b.scan[kind]);
   const query = find.trim().toLowerCase();
-  const rows = diff[side].filter(({ item }) => item.name.toLowerCase().includes(query));
+  const hits = (s: Side) => diff[s].filter(({ item }) => item.name.toLowerCase().includes(query));
+  const rows = hits(side);
   const sides: [Side, string][] = [
     ["a", `มีแค่ ${a.label}`],
     ["b", `มีแค่ ${b.label}`],
@@ -133,7 +134,8 @@ export function Diff({
                   setMax(PAGE);
                 }}
               >
-                {text} {diff[id].length}
+                {text}
+                {query && ` (${String(hits(id).length)})`} {diff[id].length}
               </button>
             ))}
           </div>

@@ -483,7 +483,7 @@ function Stat({
           </span>
           <span className="text-[14px]">{unit}</span>
         </div>
-        <div className="mt-0.5 truncate text-[12px]" style={{ color: MUTED }}>
+        <div className="mt-0.5 text-[12px]" style={{ color: MUTED }}>
           {sub}
         </div>
       </div>
@@ -1370,9 +1370,9 @@ export function ContributionSkyline({
 
   const { stats } = model;
   const range = (a: string | null, b: string | null, withYear = false) => {
-    if (!a || !b) return "—";
+    if (!a || !b) return "-";
     const f = withYear ? dfy : df;
-    return `${f.format(dayMs(a))} — ${f.format(dayMs(b))}`;
+    return `${f.format(dayMs(a))} – ${f.format(dayMs(b))}`;
   };
   const is3d = view === "3d";
   const corners = showStats && width >= 560;
@@ -1389,7 +1389,7 @@ export function ContributionSkyline({
       label: L.busiest,
       value: nf.format(stats.busiest.count),
       unit: noun(stats.busiest.count),
-      sub: stats.busiest.date ? df.format(dayMs(stats.busiest.date)) : "—",
+      sub: stats.busiest.date ? df.format(dayMs(stats.busiest.date)) : "-",
     },
     {
       label: L.longest,

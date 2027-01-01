@@ -39,17 +39,17 @@ const formatClock = (ms: number) => {
 /// แยกเป็นฟังก์ชันล้วนเพื่อทดสอบได้โดยไม่ต้องมีไฟล์วิดีโอจริง
 export function reelFileProblem(file: { size: number }, durationMs: number | null): string | null {
   if (file.size > REEL_MAX_BYTES) {
-    return `ไฟล์ใหญ่ ${formatBytes(file.size)} เกินเพดาน ${formatBytes(REEL_MAX_BYTES)} — ลดความละเอียดหรือตัดให้สั้นลงก่อน`;
+    return `ไฟล์ใหญ่ ${formatBytes(file.size)} เกินเพดาน ${formatBytes(REEL_MAX_BYTES)}, ลดความละเอียดหรือตัดให้สั้นลงก่อน`;
   }
 
   if (durationMs === null) {
     // เบราว์เซอร์อ่านไฟล์ไม่ออก = เพื่อนก็เปิดดูไม่ได้เหมือนกัน
     // มักเป็น .mov ที่บีบอัดด้วย HEVC ซึ่ง Chrome บน Windows เล่นไม่ได้
-    return 'เบราว์เซอร์เปิดคลิปนี้ไม่ได้ (มักเป็นไฟล์ HEVC จาก iPhone) — แปลงเป็น MP4 (H.264) ก่อน หรือตั้งกล้องเป็น "ใช้ได้กับทุกเครื่องมากที่สุด"';
+    return 'เบราว์เซอร์เปิดคลิปนี้ไม่ได้ (มักเป็นไฟล์ HEVC จาก iPhone), แปลงเป็น MP4 (H.264) ก่อน หรือตั้งกล้องเป็น "ใช้ได้กับทุกเครื่องมากที่สุด"';
   }
 
   if (durationMs > REEL_MAX_MS) {
-    return `คลิปยาว ${formatClock(durationMs)} นาที เกิน 1:00 — ตัดให้เหลือไม่เกิน 60 วินาทีก่อน`;
+    return `คลิปยาว ${formatClock(durationMs)} นาที เกิน 1:00, ตัดให้เหลือไม่เกิน 60 วินาทีก่อน`;
   }
 
   return null;
@@ -182,7 +182,7 @@ export function ReelUploader({
       });
 
       if (!put.ok) {
-        throw new Error(`อัปโหลดไฟล์ไม่สำเร็จ (HTTP ${put.status}) — ลองใหม่อีกครั้ง`);
+        throw new Error(`อัปโหลดไฟล์ไม่สำเร็จ (HTTP ${put.status}), ลองใหม่อีกครั้ง`);
       }
 
       setStep("กำลังตรวจไฟล์…");

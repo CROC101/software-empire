@@ -21,7 +21,7 @@ export function BackToTop() {
       aria-label="กลับขึ้นด้านบน"
       tabIndex={show ? 0 : -1}
       aria-hidden={!show}
-      className={`vt-top cw-btn-blue fixed bottom-6 right-6 z-40 grid size-12 place-items-center shadow-lg ring-2 ring-background transition-[opacity,transform] duration-500 ${
+      className={`vt-top cw-btn-blue fixed bottom-6 right-6 z-40 grid size-12 max-sm:right-3 max-sm:bottom-3 max-sm:size-11 place-items-center shadow-lg ring-2 ring-background transition-[opacity,transform] duration-500 ${
         show ? "opacity-100" : "pointer-events-none translate-y-4 opacity-0"
       }`}
     >

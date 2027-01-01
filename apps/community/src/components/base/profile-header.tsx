@@ -236,7 +236,7 @@ function StatButton({
       <button
         type="button"
         onClick={onClick}
-        aria-label={`${label} ${count(value)} คน — ดูรายชื่อ`}
+        aria-label={`${label} ${count(value)} คน, ดูรายชื่อ`}
         className="flex flex-col text-left text-nx-label hover:opacity-80 md:flex-row md:gap-1 md:text-base"
       >
         <b className="font-semibold tabular-nums md:order-2">{count(value)}</b>
@@ -412,7 +412,7 @@ function MoreMenu({ profile }: { profile: ProfileDetail }) {
         targetId: profile.coreUserId,
         reason: reason.trim(),
       });
-      setMessage("ส่งรายงานแล้ว — ผู้ดูแลระบบจะตรวจสอบ และคุณดูสถานะได้ภายหลัง");
+      setMessage("ส่งรายงานแล้ว, ผู้ดูแลระบบจะตรวจสอบ และคุณดูสถานะได้ภายหลัง");
       setMode("done");
     } catch (caught) {
       // เช่น "รายงานเรื่องนี้ไว้แล้ว" (409) — บอกตามจริง

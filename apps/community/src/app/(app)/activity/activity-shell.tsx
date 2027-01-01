@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { Link } from "@/lib/router";
 import { usePathname } from "@/lib/router";
 import {
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   History,
@@ -195,12 +194,7 @@ export function ActivityFooter() {
         )}
       </ul>
       <p className="mt-4 flex items-center justify-center gap-1">
-        <span className="inline-flex items-center gap-0.5">
-          ภาษาไทย
-          <ChevronDown aria-hidden className="size-3" />
-        </span>
-        <span aria-hidden>·</span>
-        <span>© 2026 crocwork community</span>
+        <span>© {new Date().getFullYear()} crocwork community</span>
         <span aria-hidden>·</span>
         <span>crocwork</span>
       </p>

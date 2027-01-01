@@ -944,11 +944,14 @@
     width: 15.5rem;
   }
 
-  .nx-rail {
+  /* the exclusions stay on these selectors: the production minifier merges them with the slot rule
+     above into :is(), which gives them its weight and let them beat the compact rail */
+  .nx-rail:not([data-compact="true"]:not([data-expanded="true"])):not(:has([data-rail-panel])) {
     width: 15.5rem;
   }
 
-  .nx-rail .nx-rail-label {
+  .nx-rail:not([data-compact="true"]:not([data-expanded="true"])):not(:has([data-rail-panel]))
+    .nx-rail-label {
     visibility: visible;
     opacity: 1;
   }

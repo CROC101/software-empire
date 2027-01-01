@@ -47,7 +47,7 @@ function wordsOf(input: string): string[] {
       .trim()
       .replace(/([a-z0-9])([A-Z])/gu, "$1 $2")
       .replace(/([A-Z]+)([A-Z][a-z])/gu, "$1 $2")
-      .match(/[\p{L}\p{N}]+/gu) ?? []
+      .match(/[\p{L}\p{M}\p{N}]+/gu) ?? []
   );
 }
 
@@ -74,7 +74,7 @@ export function convertCase(input: string, style: CaseStyle): string {
     case "lower":
       return input.toLocaleLowerCase();
     case "title":
-      return input.replace(/[\p{L}\p{N}]+/gu, (w) => cap(w));
+      return input.replace(/[\p{L}\p{M}\p{N}]+/gu, (w) => cap(w));
     case "sentence":
       return input
         .toLocaleLowerCase()
@@ -212,7 +212,11 @@ export function slugify(
   input: string,
   options: { separator: string; keepThai: boolean; lowercase: boolean },
 ): string {
-  let text = input.normalize("NFKD").replace(/[̀-ͯ]/gu, "");
+  let text = input
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/gu, "")
+    // NFKD splits sara am into two signs: join them again
+    .replace(/\u0E4D([\u0E48-\u0E4C]?)\u0E32/gu, "$1\u0E33");
 
   if (options.lowercase) text = text.toLocaleLowerCase();
 

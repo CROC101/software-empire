@@ -40,7 +40,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 <MobileTopBar />
 
                 {/* pb ล่างเว้นที่ให้แถบล่างของมือถือไม่ทับบรรทัดสุดท้าย */}
-                <main className="relative min-w-0 flex-1 overflow-y-auto pb-[calc(3rem+env(safe-area-inset-bottom))] lg:pb-0">
+                <main className="relative min-w-0 flex-1 overflow-y-auto pb-[calc(8rem+env(safe-area-inset-bottom))] lg:pb-0">
                   {children}
                 </main>
               </div>

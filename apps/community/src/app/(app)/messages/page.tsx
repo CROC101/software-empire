@@ -159,7 +159,7 @@ function MessagesInbox() {
   const error = queryError
     ? queryError instanceof ApiError
       ? queryError.message
-      : "โหลดรายการข้อความไม่สำเร็จ — หลังบ้านรันอยู่ไหม"
+      : "โหลดรายการข้อความไม่สำเร็จ, หลังบ้านรันอยู่ไหม"
     : null;
 
   function open(channel: Channel) {
@@ -196,7 +196,8 @@ function MessagesInbox() {
   return (
     // จอแคบหักทั้งแถบบน (3.25rem) และแถบล่าง (3rem + ขอบล่างของเครื่อง) —
     // ถ้าหักแค่แถบบน ช่องพิมพ์จะจมอยู่ใต้แถบล่างพอดี ต้องเลื่อนหน้าก่อนถึงจะพิมพ์ได้
-    <div className="flex h-[calc(100dvh-6.25rem-env(safe-area-inset-bottom))] lg:h-dvh">
+    // -mb-20 คืนที่ว่างล่าง 5rem ของ layout ซึ่งมีไว้ให้หน้าที่เลื่อนได้เท่านั้น
+    <div className="flex h-[calc(100dvh-6.25rem-env(safe-area-inset-bottom))] max-lg:-mb-20 lg:h-dvh">
       {/* ── คอลัมน์ซ้าย: รายการบทสนทนา ── */}
       <section
         aria-label="รายการข้อความ"
@@ -210,7 +211,7 @@ function MessagesInbox() {
               type="button"
               onClick={() => setSwitching(true)}
               aria-haspopup="dialog"
-              aria-label={`${accountName} — สลับบัญชี`}
+              aria-label={`${accountName}, สลับบัญชี`}
               className="flex min-w-0 items-center gap-1 text-xl font-bold"
             >
               <span className="truncate">{accountName}</span>
@@ -316,7 +317,7 @@ function MessagesInbox() {
         {view === "requests" && (
           <div className="shrink-0 border-b border-border px-6 pb-3 max-md:px-4">
             <p className="text-xs leading-relaxed text-muted-foreground">
-              คำขอข้อความมาจากคนที่คุณไม่ได้ติดตาม — เขาจะไม่รู้ว่าคุณเห็นข้อความแล้ว
+              คำขอข้อความมาจากคนที่คุณไม่ได้ติดตาม, เขาจะไม่รู้ว่าคุณเห็นข้อความแล้ว
               จนกว่าคุณจะยอมรับหรือตอบกลับ
             </p>
             <button
@@ -353,8 +354,8 @@ function MessagesInbox() {
                   : view === "hidden"
                     ? "ไม่มีคำขอที่ซ่อนไว้"
                     : tab === "GENERAL"
-                      ? "ยังไม่มีแชทในทั่วไป — ย้ายแชทมาที่นี่ได้จากเมนู ⋯ ของแต่ละแชท"
-                      : "ยังไม่มีบทสนทนา — กดไอคอนดินสอเพื่อเริ่มคุย"}
+                      ? "ยังไม่มีแชทในทั่วไป, ย้ายแชทมาที่นี่ได้จากเมนู ⋯ ของแต่ละแชท"
+                      : "ยังไม่มีบทสนทนา, กดไอคอนดินสอเพื่อเริ่มคุย"}
             </p>
           )}
 

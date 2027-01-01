@@ -2,6 +2,8 @@
 
 import * as React from "react";
 import { cn } from "../lib/cn";
+import { built } from "../lib/gl-built";
+import { afterIntro } from "./after-intro";
 
 /**
  * Liquid toggle, "Surface Tension": the knob is a drop of the same water as the Nimbus navbar.
@@ -164,7 +166,8 @@ function makeState() {
     moving: false,
     split: false,
     ready: false,
-    visible: true,
+    /** the observer below says so: until then one picture is enough, nothing runs under the opening film */
+    visible: false,
     reduce: false,
     raf: 0,
     last: 0,
@@ -190,7 +193,7 @@ const UNIFORMS = [
   "uK",
 ];
 
-function initGL(canvas: HTMLCanvasElement): GLC | null {
+async function initGL(canvas: HTMLCanvasElement): Promise<GLC | null> {
   const gl = canvas.getContext("webgl", {
     premultipliedAlpha: true,
     alpha: true,
@@ -202,7 +205,7 @@ function initGL(canvas: HTMLCanvasElement): GLC | null {
     if (!s) return null;
     gl.shaderSource(s, src);
     gl.compileShader(s);
-    return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+    return s;
   };
   const vs = sh(gl.VERTEX_SHADER, VERT);
   const fs = sh(gl.FRAGMENT_SHADER, FRAG);
@@ -211,6 +214,7 @@ function initGL(canvas: HTMLCanvasElement): GLC | null {
   gl.attachShader(p, vs);
   gl.attachShader(p, fs);
   gl.linkProgram(p);
+  await built(gl, p);
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
   gl.useProgram(p);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -528,11 +532,15 @@ export function LiquidToggle({
     // shaders compile the first time the toggle is on screen: a hidden copy (desktop header on a phone,
     // a closed menu) never pays for it, and a visible one pays in its own task, not during hydration
     let started = false;
-    const start = () => {
+    let gone = false;
+    const start = async () => {
       if (started) return;
       started = true;
-      s.glc = cv ? initGL(cv) : null;
-      setGl(s.glc ? "on" : "off");
+      const glc = cv && (await initGL(cv));
+      if (gone) return;
+      s.glc = glc;
+      setGl(glc ? "on" : "off");
+      loop();
     };
     const lost = (e: Event) => {
       e.preventDefault();
@@ -543,17 +551,22 @@ export function LiquidToggle({
     const io = new IntersectionObserver(([e]) => {
       s.visible = Boolean(e?.isIntersecting);
       if (!s.visible) return;
-      start();
+      void start();
       loop();
     });
-    if (btnRef.current) io.observe(btnRef.current);
+    const btn = btnRef.current;
+    const unwait = afterIntro(() => {
+      if (btn) io.observe(btn);
+    });
     const vis = () => {
       s.visible = document.visibilityState === "visible";
       if (s.visible) loop();
     };
     document.addEventListener("visibilitychange", vis);
     return () => {
+      gone = true;
       cv?.removeEventListener("webglcontextlost", lost);
+      unwait();
       io.disconnect();
       document.removeEventListener("visibilitychange", vis);
       cancelAnimationFrame(s.raf);

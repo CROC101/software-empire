@@ -99,7 +99,7 @@ async function commit(asset: string) {
   if (row.status === "BLOCKED") {
     ok(await db().from("assets").delete().eq("id", asset));
     await purge([row.object_path]);
-    throw badRequest(`ไฟล์ถูกปฏิเสธ: ${row.blocked_reason ?? "ตรวจไม่ผ่าน"} — ไฟล์ถูกลบทิ้งแล้ว`);
+    throw badRequest(`ไฟล์ถูกปฏิเสธ: ${row.blocked_reason ?? "ตรวจไม่ผ่าน"}, ไฟล์ถูกลบทิ้งแล้ว`);
   }
   return toAsset(row);
 }
@@ -417,7 +417,7 @@ async function listCollections(query: URLSearchParams) {
   return { data: rows.map(toCollection), meta: meta(page, limit, count ?? 0) };
 }
 
-const notSavedYet = () => badRequest("ใส่ได้เฉพาะของที่บันทึกไว้แล้ว — กดบันทึกก่อน");
+const notSavedYet = () => badRequest("ใส่ได้เฉพาะของที่บันทึกไว้แล้ว, กดบันทึกก่อน");
 
 async function insertItems(collection: string, refs: ReturnType<typeof target>[]) {
   if (refs.length === 0) return;

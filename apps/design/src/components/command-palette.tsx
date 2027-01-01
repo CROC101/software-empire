@@ -60,6 +60,11 @@ export function CommandPalette() {
     };
   }, []);
 
+  // the arrow keys move the choice past the edge of the list
+  useEffect(() => {
+    document.getElementById(`pal-${String(at)}`)?.scrollIntoView({ block: "nearest" });
+  }, [at]);
+
   const go = (href: string) => {
     // full load on purpose: Next 16 export writes /c/<slug> RSC payloads where client navigation does not look (404)
     window.location.assign(href);
@@ -70,6 +75,7 @@ export function CommandPalette() {
       <button
         type="button"
         onClick={open}
+        aria-label="ค้นหาทั้งเว็บ"
         className="ml-auto flex items-center gap-2 rounded-lg border bg-card px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
       >
         <Search aria-hidden className="size-4" />

@@ -70,7 +70,9 @@ export function installCommand(pm: Pm, base: string, slug: string): string {
   }
 }
 
-const propLine = (c: Entry["controls"][number]) =>
+const literal = (v: unknown) => (typeof v === "string" ? `"${v}"` : String(v));
+
+const propLine = (c: Entry["controls"][number], set: unknown) =>
   `- ${c.key}: ${
     c.type === "range"
       ? `number ${String(c.min)}-${String(c.max)}`
@@ -79,12 +81,19 @@ const propLine = (c: Entry["controls"][number]) =>
         : c.type === "toggle"
           ? "boolean"
           : "string"
-  }, default ${typeof c.value === "string" ? `"${c.value}"` : String(c.value)}`;
+  }, default ${literal(c.value)}${set === undefined || set === c.value ? "" : `, use ${literal(set)}`}`;
 
 /** what "Copy prompt for AI" puts on the clipboard: everything an agent needs to install and use the part */
 export function aiPrompt(
   e: Entry,
-  o: { base: string; dependencies: readonly string[]; usage?: string; brief: string },
+  o: {
+    base: string;
+    dependencies: readonly string[];
+    usage?: string;
+    brief: string;
+    /** what the visitor set in the playground */
+    values?: Values;
+  },
 ): string {
   const url = `${o.base}/r/${e.slug}.json`;
   return [
@@ -94,10 +103,27 @@ export function aiPrompt(
     `<install>npx shadcn@latest add ${url}</install>`,
     `<dependencies>${o.dependencies.join(", ") || "react only"}</dependencies>`,
     "<props>",
-    ...(e.controls.length ? e.controls.map(propLine) : ["none"]),
+    ...(e.controls.length ? e.controls.map((c) => propLine(c, o.values?.[c.key])) : ["none"]),
     "</props>",
     ...(o.usage ? ["<usage>", o.usage, "</usage>"] : []),
     `<brief>${o.brief}</brief>`,
     "</component>",
   ].join("\n");
+}
+
+/** A part whose own box fills the stage with a solid colour hides whatever is chosen behind it.
+ *  shortcut: read from the class list; a part that paints in another way keeps its buttons. */
+export function paintsStage(code: string): boolean {
+  return [...code.matchAll(/className="([^"]*)"/g)].some(([, list = ""]) => {
+    const names = list.split(/\s+/);
+    return (
+      names.includes("size-full") &&
+      !names.includes("rounded-full") &&
+      names.some((n) =>
+        /^bg-(?!clip|none|transparent|linear|radial|conic)[^/]+$|^bg-(linear|radial|conic)-/.test(
+          n,
+        ),
+      )
+    );
+  });
 }

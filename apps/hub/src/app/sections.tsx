@@ -337,11 +337,11 @@ export function StatusSection({
               <span className="size-3 rounded-full bg-[var(--em-coral-500)]" />
               <span className="size-3 rounded-full bg-[var(--em-gold-300)]" />
               <span className="size-3 rounded-full bg-[var(--em-success)]" />
-              <span className="mx-auto pr-12">crocwork@studio — zsh</span>
+              <span className="mx-auto pr-12">crocwork@studio · zsh</span>
             </div>
             <div className="flex flex-col gap-1 p-5">
               <p>$ crocwork status</p>
-              <p className="text-[var(--em-ink-400)]">กำลังเช็กระบบที่ผมดูแล…</p>
+              <p className="text-[var(--em-ink-400)]">สถานะตามการตั้งค่าของระบบที่ผมดูแล</p>
               {subsystems.map((s) => {
                 const on = Boolean(appUrl(s.slug));
                 return (
@@ -650,7 +650,7 @@ export function ShotsSection({ summaries }: { summaries: Record<string, string> 
           </h2>
         </div>
         <p className="text-sm text-muted-foreground">
-          ขยับเมาส์บนภาพพิมพ์เพื่อดูของจริง · แตะภาพเพื่อเปลี่ยน
+          ชี้บนภาพพิมพ์เพื่อดูของจริง · กดภาพสไลด์ด้านล่างเพื่อดูภาพถัดไป
         </p>
       </div>
       <PrintedScreen />
@@ -1237,6 +1237,9 @@ export function FaqSection() {
 
 /* ── contact + footer ───────────────────────────────────────── */
 
+// the negative margins make the whole chip the target, not only the line of text
+const CHIP_LINK = "-mx-3 -my-1 block px-3 py-1 underline underline-offset-4";
+
 export function ContactSection() {
   const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? contactEmail;
   const live = subsystems.filter((s) => appUrl(s.slug)).length;
@@ -1264,8 +1267,16 @@ export function ContactSection() {
         level={share}
         levelLabel={`ระดับน้ำ = ระบบที่เปิดใช้แล้ว ${String(live)} จาก ${String(subsystems.length)} (${String(Math.round(share * 100))}%)`}
         details={[
-          ...(email ? [`อีเมล ${email}`] : []),
-          "GitHub CROC101/software-empire",
+          ...(email
+            ? [
+                <a key="mail" href={`mailto:${email}`} className={CHIP_LINK}>
+                  อีเมล {email}
+                </a>,
+              ]
+            : []),
+          <a key="github" href={GITHUB} className={CHIP_LINK}>
+            GitHub CROC101/software-empire
+          </a>,
           "ตอบภายใน 1 วันทำการ",
           "ไทย / English",
         ]}

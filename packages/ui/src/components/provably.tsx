@@ -2111,7 +2111,9 @@ const KineticText = ({ text }: { text: string }) => {
       root.dataset.locked = "false";
       chars.forEach((char) => (char.style.width = ""));
 
-      const widths = chars.map((char) => char.getBoundingClientRect().width);
+      // inside a scaled thumbnail the measured boxes are scaled too; style.width must not be
+      const scale = root.getBoundingClientRect().width / root.offsetWidth || 1;
+      const widths = chars.map((char) => char.getBoundingClientRect().width / scale);
 
       chars.forEach((char, index) => (char.style.width = `${widths[index]}px`));
       root.dataset.locked = "true";

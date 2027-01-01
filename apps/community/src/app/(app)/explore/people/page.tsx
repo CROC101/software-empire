@@ -49,7 +49,7 @@ export default function SuggestedPeoplePage() {
 
       {!query.isPending && !query.isError && rows.length === 0 && (
         <p className="py-16 text-center text-nx-label text-muted-foreground">
-          ยังไม่มีคำแนะนำ — ติดตามเพื่อนสักคนจากหน้าค้นหา แล้วระบบจะแนะนำคนที่เพื่อนติดตามอยู่
+          ยังไม่มีคำแนะนำ, ติดตามเพื่อนสักคนจากหน้าค้นหา แล้วระบบจะแนะนำคนที่เพื่อนติดตามอยู่
         </p>
       )}
 

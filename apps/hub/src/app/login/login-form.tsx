@@ -129,6 +129,10 @@ function GoogleMark() {
 /** Once the server asks for a code, show the code screen; "เปลี่ยนอีเมล" comes back here. */
 function useCodeStep(state: AuthState, next: string) {
   const [left, setLeft] = useState<AuthState | null>(null);
+  // back from the code screen: the button that had focus is gone with it
+  useEffect(() => {
+    if (left) document.querySelector<HTMLInputElement>('input[type="email"]')?.focus();
+  }, [left]);
   if (!state.verify || !state.email || left === state) return null;
   return (
     <VerifyCode
@@ -344,7 +348,7 @@ export function Field({
       <Label htmlFor={htmlFor}>{label}</Label>
       {children}
       {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
-      <p id={`${htmlFor}-error`} role="alert" className="text-sm text-destructive empty:hidden">
+      <p id={`${htmlFor}-error`} role="alert" className="text-sm text-destructive empty:sr-only">
         {error}
       </p>
     </div>

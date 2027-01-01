@@ -172,18 +172,13 @@ describe("รายการล่าสุด", () => {
 });
 
 describe("ท้ายหน้าสำรวจ", () => {
-  it("**ลิงก์เฉพาะของที่มีจริง** (เอกสาร API) ที่เหลือเป็นตัวหนังสือ · บรรทัดลิขสิทธิ์", () => {
+  it("ไม่มีลิงก์ที่กดแล้วไม่ไปไหน", () => {
     render(<ExploreFooter />);
 
-    const links = screen.getAllByRole("link");
-
-    expect(links).toHaveLength(1);
-    expect(links[0]).toHaveTextContent("API");
-    expect(links[0]).toHaveAttribute("href", "/api/docs");
-
-    for (const label of ["เกี่ยวกับ", "ความช่วยเหลือ", "ความเป็นส่วนตัว", "ข้อกำหนด", "ภาษา ไทย"]) {
-      expect(screen.getByText(label)).toBeInTheDocument();
-    }
-    expect(screen.getByText("© 2026 crocwork community · crocwork")).toBeInTheDocument();
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
+    expect(screen.queryByText("ข้อกำหนด")).not.toBeInTheDocument();
+    expect(
+      screen.getByText(`© ${new Date().getFullYear()} crocwork community · crocwork`),
+    ).toBeInTheDocument();
   });
 });

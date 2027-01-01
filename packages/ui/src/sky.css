@@ -3,6 +3,9 @@
  * (festive.tsx), and the two seasons of the temperate zones. Falling particles share the
  * .em-ambience frame and keyframes at the end of this file. Part of styles.css; apps with their
  * own theme import it alone: @import "@empire/ui/sky.css";
+ *
+ * Every coloured gradient here is mixed `in srgb`: for oklch colours Chrome otherwise builds a shader
+ * of its own, which stops the page for 0.2 s the first time it paints, right after the opening film.
  */
 .em-sky {
   --sky-top: oklch(0.93 0.045 235);
@@ -17,7 +20,12 @@
   pointer-events: none;
   contain: strict;
   opacity: 0.75;
-  background: linear-gradient(to bottom, var(--sky-top), var(--sky-mid) 42%, var(--sky-low) 88%);
+  background: linear-gradient(
+    to bottom in srgb,
+    var(--sky-top),
+    var(--sky-mid) 42%,
+    var(--sky-low) 88%
+  );
   animation: em-sky-in 900ms ease-out;
 }
 .em-sky[data-rich] {
@@ -64,7 +72,7 @@
   content: "";
   position: absolute;
   inset: 55% 0 0;
-  background: linear-gradient(to top, var(--sky-air), transparent);
+  background: linear-gradient(to top in srgb, var(--sky-air), transparent);
   opacity: 0.5;
 }
 .em-sky[data-season="bloom"] {
@@ -94,8 +102,8 @@
 .em-sky-sun {
   width: 7rem;
   height: 7rem;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--sky-orb) 0 38%, transparent 70%);
+  /* no border-radius: the gradient ends inside the box, and rounding it costs Chrome one more shader */
+  background: radial-gradient(circle in srgb, var(--sky-orb) 0 38%, transparent 70%);
   opacity: 0.8;
 }
 .em-sky[data-rich] .em-sky-sun {
@@ -120,12 +128,12 @@
   inset: 0;
   opacity: 0.55;
   background-image:
-    radial-gradient(1px 1px at 22px 34px, var(--star), transparent),
-    radial-gradient(1px 1px at 128px 92px, var(--star), transparent),
-    radial-gradient(1.4px 1.4px at 204px 26px, var(--star), transparent),
-    radial-gradient(1px 1px at 266px 148px, var(--star), transparent),
-    radial-gradient(1px 1px at 76px 188px, var(--star), transparent),
-    radial-gradient(1.4px 1.4px at 168px 226px, var(--star), transparent);
+    radial-gradient(1px 1px at 22px 34px in srgb, var(--star), transparent),
+    radial-gradient(1px 1px at 128px 92px in srgb, var(--star), transparent),
+    radial-gradient(1.4px 1.4px at 204px 26px in srgb, var(--star), transparent),
+    radial-gradient(1px 1px at 266px 148px in srgb, var(--star), transparent),
+    radial-gradient(1px 1px at 76px 188px in srgb, var(--star), transparent),
+    radial-gradient(1.4px 1.4px at 168px 226px in srgb, var(--star), transparent);
   background-size: 300px 260px;
   mask-image: linear-gradient(to bottom, black, transparent 80%);
   animation: em-twinkle 7s ease-in-out infinite alternate;
@@ -137,7 +145,7 @@
   animation-direction: alternate-reverse;
 }
 .em-sky-cloud {
-  --puff: radial-gradient(closest-side, var(--sky-cloud) 30%, transparent);
+  --puff: radial-gradient(closest-side in srgb, var(--sky-cloud) 30%, transparent);
   top: var(--cy);
   left: 0;
   width: 26rem;
@@ -258,7 +266,7 @@
   scale: var(--s);
   border-radius: 50%;
   background: radial-gradient(
-    circle,
+    circle in srgb,
     oklch(0.75 0.02 100) 18%,
     oklch(0.85 0.02 100 / 0.5) 22% 100%
   );
@@ -266,7 +274,7 @@
 }
 .dark .em-ambience.em-ambience--summer > span > i {
   background: radial-gradient(
-    circle,
+    circle in srgb,
     oklch(0.93 0.17 115) 25%,
     oklch(0.85 0.17 125 / 0.35) 40%,
     transparent 70%
@@ -280,11 +288,11 @@
   height: 14px;
   scale: var(--s);
   border-radius: 0 80% 20% 80%;
-  background: linear-gradient(135deg, oklch(0.72 0.17 60), oklch(0.55 0.17 35));
+  background: linear-gradient(135deg in srgb, oklch(0.72 0.17 60), oklch(0.55 0.17 35));
   animation: em-tumble 5s linear var(--d) infinite;
 }
 .em-ambience.em-ambience--leaves > span:nth-of-type(3n) > i {
-  background: linear-gradient(135deg, oklch(0.84 0.15 88), oklch(0.68 0.16 65));
+  background: linear-gradient(135deg in srgb, oklch(0.84 0.15 88), oklch(0.68 0.16 65));
 }
 
 @keyframes em-sky-in {
@@ -357,6 +365,12 @@ html.em-intro .em-garland {
   overflow: hidden;
   contain: strict;
 }
+/* phones: text runs the whole width, so what drifts over it is faint */
+@media (max-width: 40rem) {
+  .em-ambience {
+    opacity: 0.45;
+  }
+}
 .em-ambience > span {
   position: absolute;
   left: var(--x);
@@ -372,7 +386,7 @@ html.em-intro .em-garland {
 .em-ambience--rain > span > i {
   width: 1px;
   height: calc(70px * var(--s));
-  background: linear-gradient(to bottom, transparent, oklch(0.62 0.12 245 / 0.55));
+  background: linear-gradient(to bottom in srgb, transparent, oklch(0.62 0.12 245 / 0.55));
   transform: rotate(12deg);
 }
 .em-ambience--rain > span {
@@ -403,7 +417,7 @@ html.em-intro .em-garland {
   width: calc(11px * var(--s));
   height: calc(7px * var(--s));
   border-radius: 80% 10% 80% 10%;
-  background: linear-gradient(135deg, oklch(0.88 0.16 92), oklch(0.78 0.17 75));
+  background: linear-gradient(135deg in srgb, oklch(0.88 0.16 92), oklch(0.78 0.17 75));
   animation: em-tumble 4s linear var(--d) infinite;
 }
 .em-ambience--bloom > span {
@@ -420,8 +434,9 @@ html.em-intro .em-garland {
   width: calc(160px * var(--s));
   height: 1.5px;
   border-radius: 9999px;
-  background: linear-gradient(
-    90deg,
+  /* radial from the head: a linear gradient of three colours costs Chrome one more shader */
+  background: radial-gradient(
+    circle farthest-side at 0 50% in srgb,
     oklch(0.98 0.02 230),
     oklch(0.75 0.12 240 / 0.6) 30%,
     transparent
@@ -496,7 +511,7 @@ html.em-intro .em-garland {
   height: calc(18px * var(--s));
   border-radius: 45% 45% 20% 20%;
   background: radial-gradient(
-    circle at 50% 75%,
+    circle at 50% 75% in srgb,
     oklch(0.97 0.08 95),
     oklch(0.8 0.16 65) 60%,
     oklch(0.62 0.17 45)
@@ -553,7 +568,7 @@ html.em-intro .em-garland {
   height: calc(9px * var(--s));
   border-radius: 0 50% 50% 50%;
   transform: rotate(45deg);
-  background: linear-gradient(135deg, oklch(0.95 0.04 220), oklch(0.7 0.13 235));
+  background: linear-gradient(135deg in srgb, oklch(0.95 0.04 220), oklch(0.7 0.13 235));
   box-shadow: inset -1px -1px 2px oklch(1 0 0 / 0.7);
   opacity: 0.85;
 }

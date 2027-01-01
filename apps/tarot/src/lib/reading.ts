@@ -192,10 +192,12 @@ const LENS: Record<Suit, Record<Exclude<Topic, "general">, [string, string]>> = 
   },
 };
 
-/** The text shown for one drawn card under a topic. */
-export function interpret({ card, reversed }: Drawn, topic: Topic): string {
+/** The text shown for one drawn card under a topic. `earlier` are the cards already in the reading:
+ *  one topic sentence belongs to a suit and a direction, and is said only the first time. */
+export function interpret({ card, reversed }: Drawn, topic: Topic, earlier: Drawn[] = []): string {
   const base = reversed ? card.rev : card.up;
   if (topic === "general") return base;
+  if (earlier.some((e) => e.card.suit === card.suit && e.reversed === reversed)) return base;
   const [up, rev] = LENS[card.suit][topic];
   return `${base}\n${reversed ? rev : up}`;
 }

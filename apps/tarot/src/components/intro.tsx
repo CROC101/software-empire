@@ -33,7 +33,7 @@ const FEATURES = [
   {
     icon: <CardIcon className="size-[18px]" />,
     title: "ไพ่ประจำวัน",
-    text: "วันละหนึ่งใบสำหรับคุณ เปิดดูได้ทุกเช้า",
+    text: "วันละหนึ่งใบ เปิดดูได้ทุกเช้า",
   },
   {
     icon: <FanIcon className="size-[18px]" />,
@@ -43,12 +43,12 @@ const FEATURES = [
   {
     icon: <Coin className="size-[18px]" />,
     title: "เช็กอินรับเหรียญ",
-    text: "แวะมาทุกวันรับเหรียญ ใช้เปิดกระดานไพ่พิเศษ",
+    text: "เข้าสู่ระบบแล้วแวะมาทุกวันรับเหรียญ ใช้เปิดกระดานไพ่พิเศษ",
   },
   {
     icon: <BookOpen className="size-[18px]" strokeWidth={1.5} aria-hidden />,
     title: "เก็บประวัติ",
-    text: "ทุกครั้งที่เปิดไพ่ ย้อนกลับมาอ่านได้เสมอ",
+    text: "เข้าสู่ระบบแล้ว ทุกครั้งที่เปิดไพ่ย้อนกลับมาอ่านได้",
   },
 ];
 
