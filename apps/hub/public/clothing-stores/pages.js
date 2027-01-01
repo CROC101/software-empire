@@ -172,7 +172,7 @@ const pic = (l) => `<canvas class="pic" role="img" aria-label="${product(l.id).n
 const draw = (box, lines) =>
   $$(".pic", box).forEach((cv, i) => thumb(cv, product(lines[i].id), look(lines[i])));
 const sums = (t, code) =>
-  `<dl class="sums"><dt>เสื้อผ้า ${t.pieces} ชิ้น</dt><dd>${baht(t.sub)}</dd>${t.off ? `<dt>คูปอง ${code}</dt><dd>−${baht(t.off)}</dd>` : ""}<dt>ค่าส่ง</dt><dd>${t.ship ? baht(t.ship) : "ฟรี"}</dd><dt class="all">รวม</dt><dd class="all">${baht(t.sum)}</dd></dl>`;
+  `<dl class="sums"><dt>เสื้อผ้า ${t.pieces} ชิ้น</dt><dd>${baht(t.sub)}</dd>${t.off ? `<dt>คูปอง ${esc(code)}</dt><dd>−${baht(t.off)}</dd>` : ""}<dt>ค่าส่ง</dt><dd>${t.ship ? baht(t.ship) : "ฟรี"}</dd><dt class="all">รวม</dt><dd class="all">${baht(t.sum)}</dd></dl>`;
 const coupon = (t) => {
   const c = COUPONS.find((x) => x.code === my.codes[0]);
   return !c
@@ -279,7 +279,7 @@ export function openDone() {
     rest = order.t.pieces - 1,
     box = $("#done");
   box.innerHTML = `<canvas role="img" aria-label="ชิ้นผ้าของ${p.name}ถูกตัดแล้วเย็บเป็นตัว"></canvas><div class="slip"><h1>กำลังตัดตัวของคุณ</h1><p class="said">${p.name} ${about(first)}${rest ? ` กับอีก ${rest} ชิ้น` : ""}</p>
-<ol>${["ตัดผ้าตามแพตเทิร์น", "เย็บเข้าตัว", "ตรวจแล้วแพ็กลงถุง", "ส่งถึงบ้าน"].map((s) => `<li>${s}</li>`).join("")}</ol>${sums(order.t, order.code)}<p class="note">ออเดอร์ตัวอย่าง จ่ายแบบ${order.pay} ไม่มีการตัดเงินและไม่มีของส่งจริง</p><a class="cta" href="#/">ตัดอีกตัว</a></div>`;
+<ol>${["ตัดผ้าตามแพตเทิร์น", "เย็บเข้าตัว", "ตรวจแล้วแพ็กลงถุง", "ส่งถึงบ้าน"].map((s) => `<li>${s}</li>`).join("")}</ol>${sums(order.t, order.code)}<p class="note">ออเดอร์ตัวอย่าง จ่ายแบบ${esc(order.pay)} ไม่มีการตัดเงินและไม่มีของส่งจริง</p><a class="cta" href="#/">ตัดอีกตัว</a></div>`;
   const made = table($("canvas", box), p, look(first)),
     li = $$("li", box),
     start = performance.now(),
