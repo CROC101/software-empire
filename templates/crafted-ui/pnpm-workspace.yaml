@@ -1,0 +1,7 @@
+# This folder is its own project, also inside the software-empire workspace
+packages:
+  - .
+
+overrides:
+  "@ts-morph/common>minimatch": "^11.0.10"
+  cross-spawn: "^7.1.0"

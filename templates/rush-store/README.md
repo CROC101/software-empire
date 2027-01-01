@@ -10,10 +10,10 @@ does stays in their own browser. Where the pictures, clips and fonts come from: 
 ## Run it
 
 ```sh
-npm ci
-npm run dev
-npm test
+pnpm install
+pnpm dev
+pnpm test
 ```
 
-`npm run build` writes a static site to `out/`. Set `TEMPLATE_BASE=/some/path` before the build to
+`pnpm build` writes a static site to `out/`. Set `TEMPLATE_BASE=/some/path` before the build to
 serve it under a sub-path (that is how the preview runs under `/tpl/rush-store`).

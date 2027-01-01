@@ -1,0 +1,7 @@
+# This folder is its own project, also inside the software-empire workspace
+packages:
+  - .
+
+overrides:
+  "next>postcss": "^8.5.33"
+  "@ts-morph/common>minimatch": "^11.0.10"
