@@ -46,24 +46,24 @@ export default function HomePage() {
       <section className="hero-bg overflow-hidden">
         <div className="container-fw grid items-center gap-8 py-10 md:grid-cols-[1.2fr_1fr] md:py-16">
           <div>
-            <h1 className="font-display text-3xl font-bold leading-tight text-white md:text-5xl">
+            <h1 className="font-display text-3xl font-bold leading-tight md:text-5xl">
               จ้างฟรีแลนซ์มืออาชีพ
               <br />
               <span className="inline-flex h-[1.25em] overflow-hidden align-bottom">
                 <AnimatePresence mode="wait">
-                  <motion.span key={wordIdx} initial={{ y: '100%', opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: '-100%', opacity: 0 }} transition={{ duration: 0.35 }} className="text-[#ffd84d]">
+                  <motion.span key={wordIdx} initial={{ y: '100%', opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: '-100%', opacity: 0 }} transition={{ duration: 0.35 }} className="text-brand">
                     {heroWords[wordIdx]}
                   </motion.span>
                 </AnimatePresence>
               </span>
             </h1>
-            <p className="mt-3 max-w-xl text-base text-white/85">{brand.tagline}</p>
+            <p className="mt-3 max-w-xl text-base text-black/65">{brand.tagline}</p>
             <div className="mt-6 max-w-xl">
               <SearchBox size="hero" />
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
               {trendingKeywords.slice(0, 6).map((k) => (
-                <Link key={k} href={`/search/?q=${encodeURIComponent(k)}`} className="rounded-pill border border-white/40 px-3 py-1 text-sm text-white transition hover:bg-white hover:text-brand">
+                <Link key={k} href={`/search/?q=${encodeURIComponent(k)}`} className="rounded-pill border border-black/15 px-3 py-1 text-sm transition hover:bg-white hover:text-brand">
                   {k}
                 </Link>
               ))}

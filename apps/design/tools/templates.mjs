@@ -2,8 +2,9 @@
 // sandboxed, see public/_headers) and zips each template's source to /tpl/<slug>.zip.
 //   node apps/design/tools/templates.mjs [slug...]   build all or some
 //   node apps/design/tools/templates.mjs --self-test zip writer round trip
-// Each template is a standalone npm project: installed with --ignore-scripts, never part of the
-// pnpm workspace. public/tpl is not in git; deploy.yml runs this before the design build.
+// Each template is a standalone pnpm project (its own pnpm-workspace.yaml and lockfile): installed
+// with --ignore-scripts, never part of the root workspace. public/tpl is not in git; deploy.yml runs
+// this before the design build.
 import { execFileSync } from "node:child_process";
 import {
   cpSync,
@@ -120,16 +121,15 @@ function htmlFiles(dir) {
 function build(slug) {
   const dir = join(src, slug);
   const base = `/tpl/${slug}`;
-  const npm = process.platform === "win32" ? "npm.cmd" : "npm";
   const run = (args) =>
-    execFileSync(npm, args, {
+    execFileSync("pnpm", args, {
       cwd: dir,
       stdio: "inherit",
       shell: process.platform === "win32",
       env: { ...process.env, TEMPLATE_BASE: base, NEXT_TELEMETRY_DISABLED: "1" },
     });
   if (!existsSync(join(dir, "node_modules")))
-    run(["ci", "--ignore-scripts", "--no-audit", "--no-fund"]);
+    run(["install", "--frozen-lockfile", "--ignore-scripts"]);
   // next/font/google fetches the font CSS at build time; from CI runners Google sometimes
   // answers with something it cannot parse ("reading '1'"), so one retry after a pause
   try {

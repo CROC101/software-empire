@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="th" data-type="software">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lingua — เรียนภาษารอบโลก</title>
+<meta name="description" content="ค้นหาภาษาทั่วโลก เรียนคำทักทาย ฝึกฟัง เปิดบัตรคำ และเล่นเกมจับคู่ พร้อมคำแปลภาษาไทย">
+<meta name="theme-color" content="#fffdf5">
+<meta property="og:title" content="Lingua — เรียนภาษารอบโลก">
+<meta property="og:description" content="ลองพูดคำแรกของคุณในภาษาใหม่ พร้อมบัตรคำและเกมสั้น ๆ">
+<meta property="og:image" content="/images/globe.webp">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<link rel="icon" href="/images/logo.svg">
+<link rel="preload" as="font" href="/fonts/NotoSansThai-Variable.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="/images/globe.webp">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">ข้ามไปเนื้อหา</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#home"><img src="/images/logo.svg" alt="">Lingua</a>
+    <nav aria-label="เมนูหลัก"></nav>
+    <a href="#profile" class="profile" aria-label="โปรไฟล์และสถิติ">
+      <span class="streak">
+        <svg viewBox="0 0 32 36" aria-hidden="true"><path d="M12 2c2 7-10 12-10 21C2 39 30 39 30 22c0-6-3-10-5-12 0 3-1 5-3 6C22 10 19 5 12 2Z" fill="#ff6b28" stroke="#102344" stroke-linejoin="round" stroke-width="2.1"/><path d="M16 17c0 5-6 6-6 11 0 7 12 7 12 0 0-4-3-9-6-11Z" fill="#ffdf49"/></svg>
+        <b>0 วัน</b>
+      </span>
+      <span class="avatar"><img src="/images/cat.svg" alt=""></span>
+    </a>
+  </div>
+</header>
+<main class="wrap" id="main" tabindex="-1">
+  <section class="hero" data-enter>
+    <div class="heroText">
+      <h1>เก่งภาษา<br>ไปได้<span>ทั่วโลก!<svg viewBox="0 0 245 22" preserveAspectRatio="none" aria-hidden="true"><path d="M3 16Q86 -4 239 8Q243 9 242 14Q128 9 5 22Z" fill="#3261f2"/></svg></span></h1>
+      <p>ฝึกฟัง จำคำศัพท์ แล้วเล่นเกมในภาษาที่ชอบ</p>
+      <div class="ctas">
+        <a class="btn primary" id="start" href="#explore"><span>เริ่มเรียนเลย</span><svg class="ic"><use href="/images/icons.svg#ArrowRight"/></svg></a>
+        <a class="btn" href="#map"><svg class="ic"><use href="/images/icons.svg#Map"/></svg>แผนที่ภาษา</a>
+      </div>
+    </div>
+    <img class="heroArt" width="1536" height="1024" src="/images/globe.webp" alt="มาสคอตโลกเดินทางพร้อมคำทักทาย Hello! こんにちは Hola!">
+  </section>
+  <section class="popular">
+    <div class="sectionTitle"><h2><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M22 4 Q25 1 27 6L30 14L39 16Q43 18 39 21L32 27 32 37Q32 41 28 39L19 34 10 38Q5 39 7 34L9 25 3 18Q0 14 5 14L14 13Z" stroke="currentColor" stroke-linejoin="round" stroke-width="2.65" fill="#ffd638"/><path d="M18 19v3m8-2v3" stroke="currentColor" stroke-linecap="round" stroke-width="3"/></svg>ภาษายอดนิยม</h2>
+    <a href="#explore" class="more">ดูภาษาทั้งหมด <svg class="ic"><use href="/images/icons.svg#ArrowRight"/></svg></a></div>
+    <div class="cards"></div>
+  </section>
+  <div id="homeExtra"></div>
+</main>
+<footer class="wrap"><span>Lingua</span><a href="#about">ที่มาข้อมูลและวิธีเรียน</a></footer>
+<dialog aria-labelledby="formTitle"></dialog>
+<div id="notice" role="status"></div>
+<noscript>กรุณาเปิด JavaScript เพื่อใช้บทเรียนและเกม</noscript>
+</body>
+</html>

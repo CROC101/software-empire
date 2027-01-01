@@ -63,7 +63,7 @@ const rest: Hit[] = [
     name: t.name,
     sub: `เทมเพลตแอป · ${t.stack}`,
     href: `/templates${q(t.name)}`,
-    text: [t.name, t.slug, t.about, t.stack, t.inspired.name, "template เทมเพลต แอป"],
+    text: [t.name, t.slug, t.about, t.stack, t.inspired?.name ?? "", "template เทมเพลต แอป"],
   })),
 ];
 

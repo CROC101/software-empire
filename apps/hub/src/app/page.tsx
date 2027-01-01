@@ -8,6 +8,7 @@ import {
   SubsystemLogo,
 } from "@empire/ui";
 import {
+  AppWindow,
   ArrowUp,
   Blocks,
   BriefcaseBusiness,
@@ -51,6 +52,7 @@ import { WORK } from "@/lib/work";
 import { Banners } from "./banners";
 import { Band } from "./chapter";
 import { ClientWork } from "./client-work";
+import { Made } from "./made";
 import { MobileMenu } from "./mobile-menu";
 import { GuideButton, SiteGuide } from "./site-guide";
 import { BackToTop } from "./nav-spy";
@@ -131,6 +133,12 @@ const LAUNCHER = {
       label: `ผลงาน ${String(subsystems.length)} ระบบ`,
       icon: <Blocks />,
       keywords: "work portfolio",
+    },
+    {
+      href: "#made",
+      label: "ทำอะไรไปแล้วบ้าง",
+      icon: <AppWindow />,
+      keywords: "rush rosso lingua crocbyte templates preview พรีวิว เว็บ ผลงาน",
     },
     {
       href: "#market",
@@ -248,6 +256,7 @@ const DEFER: Record<string, { id?: string; height: readonly [number, number] }> 
   banners: { id: "news", height: [524, 552] },
   croc: { height: [1371, 1466] },
   about: { id: "about", height: [1349, 938] },
+  made: { id: "made", height: [5519, 4028] },
   "work-reel": { height: [1857, 1980] },
   work: { id: "subsystems", height: [7368, 4886] },
   market: { id: "market", height: [912, 1126] },
@@ -346,6 +355,7 @@ export default async function HomePage() {
       />
     ),
     about: <AboutSection />,
+    made: <Made />,
     "work-reel": <WorkReel />,
     work: <WorkSection summaries={summaries} />,
     market: (

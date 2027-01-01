@@ -166,7 +166,7 @@ jobs:
         if: matrix.kind == 'next'
         run: pnpm --filter @empire/${{ matrix.app }} cf:build
 
-      # the clone templates are not in git as builds: each is its own npm project (installed with
+      # the clone templates are not in git as builds: each is its own pnpm project (installed with
       # --ignore-scripts), built under /tpl/<slug> into public/tpl with a zip of its source
       - name: clone templates (design)
         if: matrix.app == 'design'

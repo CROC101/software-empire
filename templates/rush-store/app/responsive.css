@@ -1,0 +1,631 @@
+@media (min-width: 1900px) {
+  .campaign {
+    max-height: 860px;
+  }
+  .herocopy h1 {
+    margin: 24px 0 44px 12px;
+  }
+}
+@media (max-width: 1180px) {
+  :root {
+    --edge: 4vw;
+  }
+  .nav {
+    gap: 32px;
+  }
+  .nav nav {
+    gap: 20px;
+  }
+  .naventry > a {
+    font-size: 14px;
+  }
+  .nav .logo {
+    width: 112px;
+  }
+  .tools {
+    gap: 0;
+  }
+  .tools .searchbar {
+    width: 150px;
+    margin-right: 4px;
+  }
+  .campaign .herocopy h1 {
+    font-size: 100px;
+    margin: 16px 0 24px 8px;
+  }
+  .campaign .herocopy p {
+    font-size: 15px;
+  }
+  .reels,
+  .cats {
+    gap: 12px;
+  }
+  .reelName span {
+    font-size: 16px;
+  }
+  .detail {
+    gap: 4%;
+  }
+}
+@media (max-width: 1040px) {
+  .tools .searchbar {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+    background: none;
+    margin: 0;
+  }
+  .searchbar span {
+    display: none;
+  }
+  .tools .searchbar svg {
+    height: 22px;
+    width: 22px;
+  }
+  .header .nav {
+    gap: 28px;
+    height: 68px;
+  }
+  .nav nav {
+    gap: 16px;
+  }
+  .herocopy .herocta {
+    margin-top: 20px;
+    gap: 18px;
+  }
+  .herocta .btn {
+    min-height: 46px;
+    font-size: 15px;
+    padding: 10px 20px;
+    gap: 10px;
+  }
+  .block .reels,
+  .cats {
+    display: flex;
+    overflow: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    margin-right: calc(-1 * var(--edge));
+    padding-right: var(--edge);
+  }
+  .reels .reel,
+  .cats a {
+    flex: 0 0 21%;
+    scroll-snap-align: start;
+  }
+  .cats a {
+    padding: 24px 12px 16px;
+  }
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .footrow {
+    grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  }
+  .twocol {
+    gap: 32px;
+  }
+  .fields {
+    grid-template-columns: 1fr;
+  }
+  .fields label:nth-child(3) {
+    grid-column: auto;
+  }
+  .feed .rack {
+    width: 248px;
+  }
+}
+@media (max-width: 900px) {
+  .nav nav,
+  .nav .profile {
+    display: none;
+  }
+  .nav .mobile {
+    display: flex;
+    margin-left: -10px;
+  }
+  .header .nav {
+    gap: 12px;
+  }
+  .tools {
+    margin-right: -8px;
+  }
+  .campaign .cover {
+    object-position: 65% top;
+  }
+  .campaign .visual:after {
+    background: linear-gradient(90deg, #000b 0%, #0006 38%, transparent 75%);
+  }
+  .campaign .herocopy {
+    left: 0;
+  }
+  .campaign .herocopy h1 {
+    font-size: 90px;
+  }
+  .campaign .herocopy p {
+    max-width: 310px;
+  }
+  .campaign .pin0 {
+    left: 58%;
+  }
+  .campaign .pin1 {
+    left: 88%;
+  }
+  .campaign .pin1 span {
+    right: 0;
+  }
+  .campaign .pager {
+    left: 0;
+  }
+  .footrow {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .footrow > div:first-child {
+    grid-column: span 3;
+  }
+  .detail .actions {
+    flex-direction: column;
+  }
+  .detail .actions button {
+    width: 100%;
+  }
+  .twocol {
+    grid-template-columns: 1fr;
+  }
+  .bill {
+    position: static;
+  }
+  .feed .rack {
+    display: none;
+  }
+  .feed .film {
+    height: min(92dvh, 110vw);
+  }
+  .collections {
+    gap: 12px;
+  }
+  .collections a > span {
+    font-size: 18px;
+  }
+  .couponBand {
+    padding: 24px;
+    gap: 24px;
+    font-size: 16px;
+  }
+}
+@media (max-width: 700px) {
+  :root {
+    --edge: 5vw;
+  }
+  .header .nav {
+    height: 62px;
+    gap: 6px;
+  }
+  .nav .logo {
+    width: 100px;
+  }
+  .nav .icon,
+  .tools .searchbar {
+    width: 40px;
+  }
+  .icon > svg,
+  .tools .searchbar svg {
+    width: 21px;
+    height: 21px;
+  }
+  .promo {
+    font-size: 11px;
+    height: 32px;
+  }
+  .promo a {
+    gap: 6px;
+  }
+  .promo button {
+    right: 4px;
+  }
+  .promo a > svg:last-child {
+    display: none;
+  }
+  .campaign {
+    height: clamp(490px, 121vw, 620px);
+  }
+  .campaign .cover {
+    object-position: 81% top;
+    height: 81%;
+  }
+  .campaign:not(.scene0) .cover {
+    width: 100%;
+    height: 100%;
+    object-position: 50% 25%;
+    mask-image: none;
+  }
+  .campaign .visual:after {
+    background:
+      linear-gradient(0deg, #0e0e0e 19%, #0e0e0ead 40%, #0001 73%),
+      linear-gradient(90deg, #0005, transparent 65%);
+  }
+  .heroInner {
+    align-items: flex-end;
+  }
+  .campaign .herocopy {
+    margin: 0 0 60px;
+  }
+  .campaign .herocopy h1 {
+    font-size: clamp(68px, 15vw, 94px);
+    margin: 12px 0 16px 4px;
+  }
+  .campaign .herocopy p {
+    font-size: 14px;
+    max-width: none;
+  }
+  .edition {
+    font-size: 12px;
+    gap: 8px;
+  }
+  .edition span {
+    width: 20px;
+  }
+  .herocta .btn {
+    font-size: 14px;
+    min-height: 44px;
+    padding-inline: 18px;
+  }
+  .herocta .watch {
+    font-size: 14px;
+  }
+  .campaign .arrows {
+    gap: 8px;
+    bottom: 14px;
+  }
+  .arrows button,
+  .watch span {
+    height: 36px;
+    width: 36px;
+  }
+  .arrows svg {
+    height: 20px;
+    width: 20px;
+  }
+  .campaign .pager {
+    bottom: 18px;
+    gap: 8px;
+  }
+  .pager button {
+    width: 28px;
+  }
+  .campaign .pin {
+    width: 32px;
+    height: 32px;
+    top: 25%;
+    left: 30%;
+  }
+  .campaign .pin1 {
+    left: 78%;
+    top: 30%;
+  }
+  .pin span {
+    display: none;
+  }
+  .wrap.block {
+    margin-block: 40px;
+  }
+  .wrap.looks {
+    margin-top: 26px;
+  }
+  .sectionTitle {
+    margin-bottom: 16px;
+  }
+  .sectionTitle h2 {
+    font-size: 24px;
+    gap: 10px;
+  }
+  .sectionTitle a {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .sectionTitle h2 .frame {
+    width: 24px;
+    height: 20px;
+    border-radius: 5px;
+  }
+  .sectionTitle h2 .frame svg {
+    width: 12px;
+    height: 12px;
+  }
+  .reels .reel,
+  .cats a {
+    flex-basis: 41%;
+  }
+  .cats a {
+    flex-basis: 37%;
+    font-size: 13px;
+  }
+  .block .reels,
+  .cats {
+    gap: 10px;
+  }
+  .reel .play {
+    width: 28px;
+    height: 28px;
+    left: 10px;
+    top: 10px;
+  }
+  .reelName {
+    left: 12px;
+    bottom: 10px;
+  }
+  .reelName span {
+    font-size: 15px;
+  }
+  .grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px 12px;
+  }
+  .grid .info,
+  .grid .price {
+    font-size: 15px;
+  }
+  .info p {
+    font-size: 13px;
+  }
+  .productPic > button {
+    width: 32px;
+    height: 32px;
+    right: 6px;
+  }
+  .productPic .like {
+    top: 6px;
+  }
+  .productPic .quick {
+    bottom: 6px;
+  }
+  .productPic .icon svg {
+    width: 17px;
+    height: 17px;
+  }
+  .productPic .discount {
+    font-size: 11px;
+    top: 8px;
+    left: 8px;
+    padding: 2px 6px;
+  }
+  .couponBand {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 4px 12px;
+    padding: 20px;
+  }
+  .couponBand b {
+    font-size: 30px;
+  }
+  .couponBand span:first-of-type {
+    grid-column: 1/3;
+    grid-row: 2;
+    font-size: 14px;
+  }
+  .couponBand span:last-child {
+    font-size: 13px;
+  }
+  .page {
+    padding-top: 28px;
+  }
+  .page > h1 {
+    margin-bottom: 24px;
+  }
+  .options {
+    font-size: 12px;
+  }
+  .options button,
+  .options select,
+  .choices button {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  .options button.more {
+    padding: 0;
+  }
+  .catfilter {
+    flex-wrap: nowrap;
+    overflow: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+  }
+  .catfilter button {
+    flex-shrink: 0;
+  }
+  .collections {
+    grid-template-columns: 1fr;
+  }
+  .collections a {
+    aspect-ratio: 1.2;
+  }
+  .collections img {
+    object-position: 50% 24%;
+  }
+  .detail,
+  .account,
+  .coupons {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .detail .actions {
+    flex-direction: row;
+  }
+  .actions > .btn {
+    white-space: nowrap;
+    font-size: 14px;
+    padding: 10px;
+    gap: 6px;
+  }
+  .quickhead {
+    gap: 14px;
+  }
+  .quickhead img {
+    width: 84px;
+  }
+  .quickhead p {
+    font-size: 13px;
+  }
+  .panel {
+    padding: 16px 20px 24px;
+  }
+  .bill,
+  .coupons > div {
+    padding: 24px;
+  }
+  .cartline {
+    gap: 14px;
+  }
+  .cartline > a {
+    width: 24%;
+  }
+  .cartline .between {
+    font-size: 14px;
+  }
+  .cartline .qty button {
+    width: 32px;
+    height: 34px;
+  }
+  .feed .film {
+    height: 100dvh;
+    width: 100%;
+    border-radius: 0;
+  }
+  .film video {
+    object-position: 50% center;
+  }
+  .feed .step {
+    position: absolute;
+    right: 12px;
+    top: 12%;
+    gap: 6px;
+  }
+  .feed .closefeed {
+    left: auto;
+    right: 12px;
+    top: 12px;
+  }
+  .feedtitle {
+    right: 72px;
+    font-size: 14px;
+  }
+  .caption {
+    left: 14px;
+  }
+  .caption h1 {
+    font-size: 26px;
+  }
+  .options {
+    flex-wrap: wrap;
+  }
+  .options > div {
+    margin-left: auto;
+  }
+  .social {
+    right: 12px;
+    bottom: max(24px, env(safe-area-inset-bottom));
+  }
+  .footrow {
+    grid-template-columns: 1fr 1fr;
+    gap: 32px 16px;
+  }
+  .footrow > div:first-child {
+    grid-column: span 2;
+  }
+  footer {
+    margin-top: 56px;
+    padding-top: 36px;
+  }
+  .footbase {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  th,
+  td {
+    font-size: 13px;
+    padding: 8px;
+  }
+}
+@media (max-width: 380px) {
+  .herocta .btn {
+    padding-inline: 14px;
+  }
+  .campaign .pin0 {
+    left: 26%;
+    top: 24%;
+  }
+  .feedtitle {
+    font-size: 12px;
+    left: 12px;
+    gap: 4px;
+  }
+  .caption > div {
+    gap: 4px;
+  }
+  .social {
+    gap: 6px;
+  }
+  .promo a {
+    gap: 4px;
+    font-size: 10px;
+  }
+  .promo a > svg {
+    display: none;
+  }
+  .nav .logo {
+    width: 90px;
+  }
+  .campaign .herocopy p {
+    font-size: 13px;
+    text-wrap: balance;
+  }
+  .herocta .watch {
+    gap: 6px;
+  }
+  .sectionTitle h2 {
+    font-size: 21px;
+  }
+  .grid .info,
+  .grid .price {
+    font-size: 13px;
+  }
+  .actions > .btn {
+    font-size: 13px;
+    padding: 10px 6px;
+  }
+  .options > div,
+  .options button {
+    gap: 4px;
+  }
+  .options select,
+  .options button {
+    padding: 6px;
+  }
+}
+@media (max-width: 350px) {
+  .promo a {
+    margin-right: 22px;
+  }
+  .campaign .herocopy h1 {
+    font-size: 61px;
+  }
+  .campaign .cover {
+    height: 69%;
+    object-position: 80% top;
+    mask-image: linear-gradient(black 65%, transparent);
+  }
+  .campaign .pin0 {
+    left: 22%;
+  }
+  .sectionTitle h2 {
+    font-size: 19px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

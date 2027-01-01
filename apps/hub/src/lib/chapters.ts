@@ -28,6 +28,7 @@ export const CHAPTERS = [
       "about",
       "team",
       "skills",
+      "made",
       "work-reel",
       "work",
       "lens",
@@ -42,6 +43,7 @@ export const CHAPTERS = [
     ],
     links: [
       { href: "#about", label: "เกี่ยวกับผม" },
+      { href: "#made", label: "ทำอะไรไปแล้วบ้าง" },
       { href: "#subsystems", label: "ผลงาน" },
       { href: "#skills", label: "ของที่ใช้ทุกวัน" },
       { href: "/crocbyte", label: "พอร์ต CrocByte" },

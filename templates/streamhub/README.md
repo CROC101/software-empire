@@ -13,9 +13,9 @@ it, change it and use it in your own projects.
 ## Run it
 
 ```sh
-npm ci
-npm run dev
+pnpm install
+pnpm dev
 ```
 
-`npm run build` writes a static site to `out/`. Set `TEMPLATE_BASE=/some/path` before the build to
+`pnpm build` writes a static site to `out/`. Set `TEMPLATE_BASE=/some/path` before the build to
 serve it under a sub-path (that is how the preview runs under `/tpl/streamhub`).

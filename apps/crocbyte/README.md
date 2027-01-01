@@ -28,7 +28,7 @@
 2. **แอดมินเปิดหน้า `/admin` หนึ่งครั้ง** — หน้า admin สร้าง `leaderboard` จาก `users` ให้ครบ (ดูใน Firebase console ว่ามี collection `leaderboard`)
 3. **ค่อย deploy กฎ:**
    ```
-   npm i -g firebase-tools
+   pnpm add -g firebase-tools
    firebase login
    firebase deploy --only firestore:rules,storage --project crocbyte-system
    ```

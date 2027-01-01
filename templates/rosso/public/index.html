@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="th" data-type="place">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rosso Trattoria — อาหารอิตาเลียนและพาสต้าเส้นสด อารีย์ กรุงเทพฯ</title>
+  <meta name="description" content="ดูเมนูพาสต้าเส้นสด พิซซ่าเตาฟืน และของหวานของ Rosso Trattoria ย่านอารีย์ เช็กโต๊ะว่างและจองมื้อกลางวันหรือมื้อเย็น">
+  <meta name="theme-color" content="#fff9ed">
+  <meta name="page-type" content="place">
+  <meta name="page-kind" content="place">
+  <meta name="site-kind" content="other">
+  <meta property="og:title" content="Rosso Trattoria • Ari, Bangkok">
+  <meta property="og:description" content="พาสต้าเส้นสดจากครัวอิตาเลียนในซอยอารีย์ ดูเมนูและจองโต๊ะ">
+  <meta property="og:image" content="/images/hero.webp">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="icon.svg">
+  <link rel="preload" as="image" href="images/hero.webp">
+  <link rel="preload" href="fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="booking.css">
+  <script src="app.js" type="module"></script>
+  <script src="booking.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#main">ข้ามไปเนื้อหา</a>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M7.75 2.5v4m8.5-4v4M3 10h18m-13 4h.1m3.9 0h.1m3.9 0h.1M8 18h.1m3.9 0h.1"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+    <symbol id="upRight" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+    <symbol id="ticket" viewBox="0 0 24 24"><path d="M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4ZM15 5v2m0 4v2m0 4v2"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
+    <symbol id="copy-icon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></symbol>
+  </svg>
+  <header class="header">
+    <div class="wrap head-inner">
+      <a class="brand" href="#home" aria-label="Rosso หน้าแรก"><img src="images/logo.webp" width="600" height="200" alt="Rosso"></a>
+      <nav id="navigation" aria-label="เมนูหลัก">
+        <a href="#home" aria-current="location">หน้าแรก</a>
+        <a href="#menu">เมนูอาหาร</a>
+        <a href="#story">เรื่องของเรา</a>
+        <a href="#visit">ที่ตั้งและเวลาเปิด</a>
+        <button class="nav-lookup" data-lookup><svg class="icon"><use href="#ticket"/></svg>การจองของฉัน</button>
+      </nav>
+      <div class="head-actions">
+        <button class="lookup" data-lookup><svg class="icon"><use href="#ticket"/></svg>การจองของฉัน</button>
+        <button class="btn" data-book><svg class="icon"><use href="#calendar"/></svg>จองโต๊ะ</button>
+        <button class="burger" aria-expanded="false" aria-label="เปิดเมนู" aria-controls="navigation"><i></i><i></i></button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <section id="home" class="hero" data-enter>
+      <div class="photos">
+        <img class="active" fetchpriority="high" src="images/hero.webp" alt="ตัลยาเตลเลเส้นสดคลุกซอสรากูเนื้อ โรยพาร์เมซาน">
+        <img fetchpriority="low" src="images/pizza.webp" alt="พิซซ่ามาร์เกริตา มะเขือเทศ มอซซาเรลลา และโหระพาอิตาเลียน">
+        <img fetchpriority="low" src="images/dolce.webp" alt="ทีรามิสุครีมมาสคาร์โปเนโรยโกโก้">
+      </div>
+      <div class="wrap hero-inner">
+        <div class="intro">
+          <div class="eyebrow"><span class="tricolore"></span> TRATTORIA ITALIANA <span class="dot"></span> ARI, BANGKOK</div>
+          <div class="feature" aria-live="polite" aria-atomic="true">
+            <h1 lang="it"><span>Pasta</span> <em>Fresca</em></h1>
+            <p>พาสต้าเส้นสดทำมือทุกเช้า จากครัวอิตาเลียนในซอยอารีย์</p>
+          </div>
+          <div class="actions">
+            <button class="btn big" data-book><svg class="icon"><use href="#calendar"/></svg>จองโต๊ะ</button>
+            <a class="line-link" href="#menu">ดูเมนูอาหาร <svg class="icon"><use href="#upRight"/></svg></a>
+          </div>
+        </div>
+        <div class="controls">
+          <button class="circle prev" aria-label="จานก่อนหน้า"><svg class="icon flip"><use href="#arrow"/></svg></button>
+          <button class="circle next" aria-label="จานถัดไป"><svg class="icon"><use href="#arrow"/></svg></button>
+          <div class="counter"><span>01</span><i></i>03</div>
+        </div>
+        <img class="seal" width="440" height="440" src="images/seal.webp" alt="Fatto a mano • Rosso Bangkok">
+      </div>
+    </section>
+    <section id="menu" class="section">
+      <div class="wrap">
+        <div class="menu-top">
+          <div>
+            <div class="kicker">เมนูอาหาร</div>
+            <h2 lang="it">Il <em>Menu</em></h2>
+          </div>
+          <div class="categories" role="group" aria-label="หมวดอาหาร"></div>
+        </div>
+        <div class="menu-body">
+          <figure class="food"><img src="images/carbonara.webp" loading="lazy" alt="สปาเกตตีคาร์โบนารา"></figure>
+          <div class="menu-copy">
+            <div class="dishes" aria-live="polite"></div>
+            <p class="fine">ราคาเป็นบาท รวมภาษีและค่าบริการแล้ว</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="story" class="section">
+      <div class="wrap story-grid">
+        <div class="story-copy">
+          <div class="kicker">เรื่องของเรา</div>
+          <h2 lang="it">La nostra<br><em>cucina</em></h2>
+          <h3>ก่อนเปิดร้าน เราตากเส้นกันตรงหน้าต่าง</h3>
+          <p>ทุกเช้าเรานวดแป้งกับไข่ รีดทีละแผ่น แล้วใช้มีดซอยเป็นเส้น บางวันตัลยาเตลเลเลยกว้างกว่าปกตินิดหน่อย แต่ก็กว้างพอจะเก็บซอสรากูได้เต็มคำเสมอ</p>
+          <p>พอใกล้เที่ยง เราเก็บราวตากเส้น ปูผ้าขาว แล้วจัดโต๊ะสองที่ตรงหน้าต่างบานเดิม ถ้าชอบแดดอ่อน ๆ ช่วงบ่าย เลือกที่นั่งริมหน้าต่างตอนจองได้เลย</p>
+          <button class="line-link" data-book>เลือกโต๊ะของคุณ <svg class="icon"><use href="#arrow"/></svg></button>
+        </div>
+        <figure><img loading="lazy" src="images/kitchen.webp" alt="พ่อครัวหั่นแผ่นพาสต้าเป็นเส้นตัลยาเตลเลด้วยมือ"></figure>
+      </div>
+    </section>
+    <section id="visit" class="section">
+      <div class="wrap visit-grid">
+        <figure><img loading="lazy" src="images/room.webp" alt="โต๊ะริมหน้าต่างกับม้านั่งสีแดงในห้องอาหาร Rosso"></figure>
+        <div class="visit-copy">
+          <div class="kicker">ที่ตั้งและเวลาเปิด</div>
+          <h2 lang="it">A <em>tavola!</em></h2>
+          <h3>Rosso Trattoria</h3>
+          <p>ซอยอารีย์ พญาไท กรุงเทพฯ</p>
+          <a class="line-link" href="https://www.google.com/maps/search/?api=1&amp;query=Soi+Ari+Phaya+Thai+Bangkok" target="_blank" rel="noopener"><svg class="icon"><use href="#pin"/></svg>ดูย่านอารีย์บนแผนที่ <svg class="icon"><use href="#upRight"/></svg></a>
+          <div class="hours" data-assumed>
+            <h3>เปิดทุกวัน</h3>
+            <p>มื้อกลางวัน <span>11:30 – 14:30</span></p>
+            <p>มื้อเย็น <span>17:30 – 22:30</span></p>
+          </div>
+          <button class="btn big" data-book><svg class="icon"><use href="#calendar"/></svg>จองโต๊ะ</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="#home" aria-label="Rosso กลับด้านบน"><img width="600" height="200" src="images/logo.webp" alt="Rosso"></a>
+      <span>ร้านสมมติ ระบบจองเป็นตัวอย่าง ภาพสร้างด้วย AI</span>
+      <button data-lookup><svg class="icon"><use href="#ticket"/></svg>การจองของฉัน</button>
+      <a href="#home" class="circle" aria-label="กลับด้านบน"><svg class="icon"><use href="#arrow"/></svg></a>
+    </div>
+  </footer>
+  <dialog id="booking" aria-labelledby="book-title">
+    <div class="book-head">
+      <img src="images/logo.webp" width="600" height="200" alt="Rosso">
+      <button id="cross" class="circle" aria-label="ปิด"><svg class="icon"><use href="#close"/></svg></button>
+    </div>
+    <div class="book-panel"></div>
+  </dialog>
+</body>
+</html>

@@ -4,9 +4,9 @@ export type Template = {
   slug: string;
   name: string;
   about: string;
-  stack: "Next.js" | "Vite";
-  /** the product it was modelled on; its mark lives in public/brands (see NOTICE.txt). No url = not linked */
-  inspired: { name: string; url?: string; icon?: string };
+  stack: "Next.js" | "Vite" | "HTML, CSS, JavaScript";
+  /** the product it was modelled on; its mark lives in public/brands (see NOTICE.txt). No url = not linked, left out = our own brand */
+  inspired?: { name: string; url?: string; icon?: string };
 };
 
 export const templates: readonly Template[] = [
@@ -86,6 +86,27 @@ export const templates: readonly Template[] = [
     about: "เว็บแนะนำเครื่องมือโอเพนซอร์ส หน้าสตูดิโอ ราคา ช่วยเหลือ",
     stack: "Vite",
     inspired: { name: "ArtCraft", url: "https://getartcraft.com" },
+  },
+  {
+    slug: "rush-store",
+    name: "RUSH",
+    about:
+      "ร้านเสื้อผ้าสตรีต เลือกไซซ์ ตะกร้า คูปอง คลิป และหน้าสั่งซื้อ เป็นร้านสมมติ การจ่ายเงินและไลฟ์เป็นระบบจำลอง",
+    stack: "Next.js",
+  },
+  {
+    slug: "rosso",
+    name: "Rosso",
+    about:
+      "ร้านอาหารอิตาเลียน เมนูตามหมวดและระบบจองโต๊ะที่เลือกวัน เวลา และที่นั่งได้ เป็นร้านสมมติ การจองเก็บในเบราว์เซอร์ของผู้ใช้เอง",
+    stack: "HTML, CSS, JavaScript",
+  },
+  {
+    slug: "lingua",
+    name: "Lingua",
+    about:
+      "เว็บเรียนภาษา มีบทเรียนพื้นฐาน 80 ภาษา บัตรคำ เกมฝึก และแผนที่ภาษา สถิติและคำที่บันทึกเก็บในเบราว์เซอร์ของผู้ใช้เอง",
+    stack: "HTML, CSS, JavaScript",
   },
 ];
 

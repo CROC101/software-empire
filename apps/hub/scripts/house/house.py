@@ -428,35 +428,34 @@ def boxes():
     return out
 
 
-sky()
-water()
-shell()
-head()
-pier()
-tail()
-yard()
-
-
 def spot(name):
     a, b, f, _ = ROOMS[name]
     return at((a + b) / 2, 0 if f < 3 else -2.5, FLOOR[f])
 
 
-for room in ROOMS:
-    plain_room(room)
-    lamps(room)
-    with part(room), spot(room):
-        rooms.furnish(room, ROOMS[room][1] - ROOMS[room][0] - 0.16, LAMPS)
-if arg("boxes", ""):
-    json.dump(boxes(), open(arg("boxes", ""), "w"), indent=1)
-# "house" = all of it with the croc at the door; a room = its close-up with the croc at work there
-shots = list(ROOMS) if ROOM == "all" else (ROOM or "house").split(",")
-for shot in shots:
-    old = set(bpy.data.objects)
-    if shot not in ("lids", "face"):
-        with part("croc"), spot(shot) if shot in ROOMS else at(-1.65, -1.5, 0.45):
-            rooms.work(arg("act", "") or shot)
-    camera(shot, arg("width", 1200))
-    shoot(arg("out", "house.png").replace("%", shot), arg("samples", 48), arg("exposure", 0.0))
-    for o in set(bpy.data.objects) - old:
-        bpy.data.objects.remove(o)
+if __name__ == "__main__":
+    sky()
+    water()
+    shell()
+    head()
+    pier()
+    tail()
+    yard()
+    for room in ROOMS:
+        plain_room(room)
+        lamps(room)
+        with part(room), spot(room):
+            rooms.furnish(room, ROOMS[room][1] - ROOMS[room][0] - 0.16, LAMPS)
+    if arg("boxes", ""):
+        json.dump(boxes(), open(arg("boxes", ""), "w"), indent=1)
+    # "house" = all of it with the croc at the door; a room = its close-up with the croc at work there
+    shots = list(ROOMS) if ROOM == "all" else (ROOM or "house").split(",")
+    for shot in shots:
+        old = set(bpy.data.objects)
+        if shot not in ("lids", "face"):
+            with part("croc"), spot(shot) if shot in ROOMS else at(-1.65, -1.5, 0.45):
+                rooms.work(arg("act", "") or shot)
+        camera(shot, arg("width", 1200))
+        shoot(arg("out", "house.png").replace("%", shot), arg("samples", 48), arg("exposure", 0.0))
+        for o in set(bpy.data.objects) - old:
+            bpy.data.objects.remove(o)

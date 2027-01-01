@@ -10,7 +10,7 @@ import { RescueNote } from "./rescue-note";
 import { TemplatePreview } from "./template-preview";
 
 const stacks = ["Next.js", "Vite"] as const;
-const text = (t: Template) => [t.name, t.slug, t.about, t.stack, t.inspired.name];
+const text = (t: Template) => [t.name, t.slug, t.about, t.stack, t.inspired?.name ?? ""];
 
 /** The app templates with a search box and a stack bar; ?q= and ?stack= keep the view on reload. */
 export function TemplateList() {
@@ -98,27 +98,29 @@ export function TemplateList() {
                 <span className="font-mono text-xs text-muted-foreground">{t.stack}</span>
               </div>
               <p className="text-sm text-muted-foreground">{t.about}</p>
-              <p className="flex items-center gap-2 text-sm">
-                {t.inspired.icon && (
-                  // eslint-disable-next-line @next/next/no-img-element -- a 20px static svg
-                  <img src={`/brands/${t.inspired.icon}.svg`} alt="" className="size-5" />
-                )}
-                <span>
-                  แรงบันดาลใจจาก{" "}
-                  {t.inspired.url ? (
-                    <a
-                      href={t.inspired.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="underline underline-offset-4 hover:text-(--em-blue-600) dark:hover:text-(--em-sky-400)"
-                    >
-                      {t.inspired.name}
-                    </a>
-                  ) : (
-                    t.inspired.name
+              {t.inspired && (
+                <p className="flex items-center gap-2 text-sm">
+                  {t.inspired.icon && (
+                    // eslint-disable-next-line @next/next/no-img-element -- a 20px static svg
+                    <img src={`/brands/${t.inspired.icon}.svg`} alt="" className="size-5" />
                   )}
-                </span>
-              </p>
+                  <span>
+                    แรงบันดาลใจจาก{" "}
+                    {t.inspired.url ? (
+                      <a
+                        href={t.inspired.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="underline underline-offset-4 hover:text-(--em-blue-600) dark:hover:text-(--em-sky-400)"
+                      >
+                        {t.inspired.name}
+                      </a>
+                    ) : (
+                      t.inspired.name
+                    )}
+                  </span>
+                </p>
+              )}
               <div className="flex flex-wrap gap-2 text-sm">
                 <a
                   href={templateZip(t.slug)}
