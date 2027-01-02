@@ -139,7 +139,7 @@ const LAUNCHER = {
       label: "ทำอะไรไปแล้วบ้าง",
       icon: <AppWindow />,
       keywords:
-        "rush rosso lingua bytebzr bytebazaar croc chat pond chat backlot studio crocbyte templates preview พรีวิว เว็บ ผลงาน",
+        "rush rosso lingua bytebzr bytebazaar croc chat pond chat backlot bosona higgsfield studio crocbyte templates preview พรีวิว เว็บ ผลงาน",
     },
     {
       href: "#market",
@@ -257,7 +257,7 @@ const DEFER: Record<string, { id?: string; height: readonly [number, number] }> 
   banners: { id: "news", height: [524, 552] },
   croc: { height: [1371, 1466] },
   about: { id: "about", height: [1349, 938] },
-  made: { id: "made", height: [7830, 6340] },
+  made: { id: "made", height: [8440, 6920] },
   "work-reel": { height: [1857, 1980] },
   work: { id: "subsystems", height: [7368, 4886] },
   market: { id: "market", height: [912, 1126] },
