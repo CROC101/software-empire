@@ -144,6 +144,14 @@ export const templates: readonly Template[] = [
     stack: "Next.js",
     inspired: { name: "Higgsfield", url: "https://higgsfield.ai" },
   },
+  {
+    slug: "feemue",
+    name: "Feemue",
+    about:
+      "เว็บรับงานสำหรับฟรีแลนซ์ มีหน้าขาย บทความ หน้ารวมผลงาน โปรไฟล์ และสตูดิโอสำหรับใบเสนอราคา คำสั่งซื้อ แชต จัดหน้าตาม Fastwork ชื่อกับภาพวาดเป็นของเราเอง ไม่มีการรับเงินจริง",
+    stack: "Next.js",
+    inspired: { name: "Fastwork", url: "https://fastwork.co", icon: "fastwork" },
+  },
 ];
 
 export const templateBase = (slug: string) => `/tpl/${slug}/`;
