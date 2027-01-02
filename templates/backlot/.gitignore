@@ -1,0 +1,15 @@
+/node_modules/
+/.pnpm-store/
+/.pnpm-cache/
+/.next/
+/out/
+/.qa/
+/.taste-skill/
+/coverage/
+*.tsbuildinfo
+next-env.d.ts
+*.log
+*.zip
+.env*
+!.env.example
+.DS_Store

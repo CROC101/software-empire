@@ -201,6 +201,40 @@ export function Made() {
         open="เปิด Croc Chat"
       />
 
+      <Demo
+        className="mt-20"
+        design={design}
+        slug="pond-chat"
+        shots={
+          <Shots
+            name="pond-chat"
+            alt="Pond Chat หน้าแชตพื้นเข้ม มีเมนูประวัติฝั่งซ้าย และคำตอบของผู้ช่วยตรงกลาง"
+            phone="right-4 sm:right-8"
+          />
+        }
+        title="Pond Chat"
+        about="หน้าแชตผู้ช่วยอีกแบบ มีประวัติ โปรเจกต์ คลังรูป และสตูดิโอ สลับธีมสว่างกับมืดได้"
+        note="เป็นเทมเพลตหน้าจอ คำตอบเป็นตัวอย่างที่เขียนไว้ ไม่ได้ต่อ AI จริง"
+        open="เปิด Pond Chat"
+      />
+
+      <Demo
+        className="mt-20"
+        design={design}
+        slug="backlot"
+        shots={
+          <Shots
+            name="backlot"
+            alt="Backlot หน้าแรก ภาพจระเข้นั่งเขียนงานใต้โคมไฟบนท่าน้ำตอนกลางคืน"
+            phone="right-4 sm:right-8"
+          />
+        }
+        title="Backlot"
+        about="สตูดิโอถ่ายภาพ วิดีโอ และเสียง มีคลังเก็บทุกเทค และโต๊ะปรับสีที่เปิดรูปของคุณมาแต่งแล้วดาวน์โหลดได้"
+        note="ภาพและคลิปเราเรนเดอร์เอง ผลลัพธ์ในสตูดิโอเป็นตัวอย่าง ไม่ได้ต่อ AI จริง"
+        open="เปิด Backlot"
+      />
+
       <h3 className="mt-24 text-3xl font-semibold tracking-tight sm:text-4xl">
         แอปที่คุ้นตา ทำขึ้นใหม่ {REMADE.length} ตัว
       </h3>

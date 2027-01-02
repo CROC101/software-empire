@@ -122,6 +122,20 @@ export const templates: readonly Template[] = [
       "หน้าแชตสองภาษา มีประวัติ โปรเจกต์ และแผงแก้ไฟล์ข้างแชต คำตอบเป็นตัวอย่างในเครื่อง ไม่ได้ต่อ AI จริง",
     stack: "Next.js",
   },
+  {
+    slug: "pond-chat",
+    name: "Pond Chat",
+    about:
+      "หน้าแชตผู้ช่วยสองธีม มีประวัติ โปรเจกต์ คลังรูป และสตูดิโอ คำตอบเป็นตัวอย่างในเครื่อง ไม่ได้ต่อ AI จริง",
+    stack: "Next.js",
+  },
+  {
+    slug: "backlot",
+    name: "Backlot",
+    about:
+      "สตูดิโอถ่ายภาพ วิดีโอ และเสียง มีโต๊ะปรับสีที่ใช้กับรูปของคุณได้จริง ผลลัพธ์ในสตูดิโอเป็นตัวอย่าง ไม่ได้ต่อ AI จริง",
+    stack: "Next.js",
+  },
 ];
 
 export const templateBase = (slug: string) => `/tpl/${slug}/`;

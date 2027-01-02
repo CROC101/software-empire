@@ -1,0 +1,221 @@
+@media (min-width: 761px) and (max-width: 1024px) {
+  :root {
+    --rail: 231px;
+  }
+  .finishSetup {
+    font-size: 12px;
+    padding-inline: 7px;
+  }
+  .starterShelf {
+    margin-inline: 0;
+  }
+  .starterCards {
+    gap: 8px;
+  }
+  .starterCards > button {
+    font-size: 13px;
+    padding: 11px 10px;
+    border-radius: 18px;
+  }
+  .starterHead > span {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+}
+@media (min-width: 900px) and (max-width: 1180px) {
+  .sidebar:not(.collapsed) ~ .artv-panel:not(.artv-full) {
+    flex-basis: clamp(345px, calc(100vw - var(--rail) - 355px), 48%);
+  }
+  .main.split .share {
+    font-size: 0;
+    gap: 0;
+    padding-inline: 9px;
+  }
+}
+@media (max-height: 660px) and (min-width: 761px) {
+  .start {
+    margin-top: clamp(90px, calc(50dvh - 125px), 200px);
+    padding-bottom: 20px;
+  }
+  .starterShelf {
+    margin-top: 24px;
+  }
+}
+@media (max-width: 760px) {
+  .sidebar {
+    position: fixed;
+    z-index: 22;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition:
+      transform 0.18s,
+      visibility 0.18s;
+    width: min(310px, 89vw);
+  }
+  .sidebar.mobileOpen {
+    visibility: visible;
+    transform: translateX(0);
+  }
+  .sideContents {
+    width: 100%;
+  }
+  .sideScroll nav button,
+  .row,
+  .allChats,
+  .groupTitle {
+    height: 40px;
+  }
+  .sideTop,
+  .sideFoot {
+    height: 54px;
+  }
+  .mobileToggle,
+  .topBrand {
+    display: inline-flex;
+  }
+  .topBrand,
+  .topBrand.show {
+    font-size: 18px;
+    margin-inline: 4px;
+  }
+  .desktopToggle {
+    display: none;
+  }
+  .backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: #0008;
+  }
+  .topRow {
+    height: 54px;
+    padding: 0 10px;
+  }
+  .topRow .icon svg {
+    width: 21px;
+    height: 21px;
+  }
+  .topRow .chatTitle {
+    max-width: calc(100% - 100px);
+  }
+  .share {
+    font-size: 0;
+    gap: 0;
+    height: 35px;
+    padding: 0 10px;
+  }
+  .welcome {
+    padding-inline: 16px;
+  }
+  .start {
+    margin-top: clamp(98px, calc(45dvh - 84px), 350px);
+    padding-bottom: 30px;
+  }
+  .start h1 {
+    font-size: 22px;
+    line-height: 1.4;
+    margin-bottom: 26px;
+  }
+  .starterShelf {
+    margin: 32px -16px 0;
+  }
+  .starterShelf h2 {
+    padding-left: 21px;
+  }
+  .starterCards {
+    display: flex;
+    overflow: auto;
+    scrollbar-width: none;
+    gap: 10px;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 16px;
+    padding-inline: 16px;
+  }
+  .starterCards > button {
+    flex: none;
+    width: min(248px, 74vw);
+    scroll-snap-align: start;
+    border-radius: 21px;
+  }
+  .disclaimer {
+    padding-bottom: calc(13px + env(safe-area-inset-bottom));
+  }
+  .conversation {
+    padding: 14px 17px 23px;
+  }
+  .composerDock {
+    max-width: calc(100% - 24px);
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+  .composerDock > p {
+    margin-top: 8px;
+  }
+  .bubble {
+    font-size: 15px;
+  }
+  .answer {
+    font-size: 16px;
+  }
+  .dialogBox input:not([type='checkbox']),
+  .dialogBox textarea,
+  .dialogBox .searchBox input {
+    font-size: 16px;
+  }
+  .option,
+  .addPopup .option {
+    min-height: 40px;
+  }
+  .row > button:first-child {
+    padding-right: 34px;
+  }
+  .row .dots,
+  .groupTitle .icon {
+    opacity: 1;
+  }
+  .row .dots {
+    color: var(--muted);
+  }
+}
+@media (max-width: 480px) {
+  .starterCards > button {
+    width: 72vw;
+  }
+  .addPopup .option small {
+    font-size: 12px;
+  }
+  .addPopup .option {
+    gap: 9px;
+    padding-inline: 6px;
+  }
+}
+@media (max-height: 480px) {
+  .start {
+    margin-top: 75px;
+  }
+  .start h1 {
+    margin-bottom: 18px;
+    font-size: 20px;
+  }
+  .starterShelf {
+    margin-top: 20px;
+  }
+  .composerDock > p {
+    display: none;
+  }
+  .composerDock .field textarea {
+    max-height: 22dvh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
