@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Clapperboard, Download, ImagePlus, Maximize2, SlidersHorizontal, X } from 'lucide-react'
 import { CLIPS, fileOk, KINDS, LOOKS, MODELS, pick, PICTURES, RATIOS, seedOf, type Kind, type Ratio, type Take } from '@/lib/take'
-import { draw, load, Media, Tape, toBlob } from './ui'
+import { draw, Graded, load, Media, Tape, toBlob } from './ui'
 
 const IDEAS: Record<Kind, string[]> = {
   image: ['โคมลอยเหนือเมืองตอนพลบค่ำ', 'บ้านจระเข้ริมทะเลสาบ', 'โลกมองจากอวกาศ'],
@@ -93,7 +93,7 @@ export function Studio({ takes, add, open, grade, save }: Props) {
               <div className="seg" role="group" aria-label="สัดส่วนภาพ">{RATIOS.map((r) => <button type="button" key={r} aria-pressed={ratio === r} onClick={() => setRatio(r)}>{r}</button>)}</div>
             </div>
             <input ref={input} type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif" hidden onChange={(e) => { attach(e.target.files?.[0]); e.target.value = '' }} />
-            {ref ? <div className="refPic"><img src={ref.url} alt="" /><span>{ref.name}</span><button type="button" className="icon" aria-label="เอารูปอ้างอิงออก" onClick={() => setRef(null)}><X size={16} /></button></div>
+            {ref ? <div className="refPic"><Graded src={ref.url} look="raw" max={128} /><span>{ref.name}</span><button type="button" className="icon" aria-label="เอารูปอ้างอิงออก" onClick={() => setRef(null)}><X size={16} /></button></div>
               : <button type="button" className="plain" onClick={() => input.current?.click()}><ImagePlus size={16} />ใช้รูปของคุณเป็นฉาก</button>}
           </>
         )}
