@@ -1,0 +1,284 @@
+@media (min-width: 761px) and (max-width: 1024px) {
+  :root {
+    --rail: 245px;
+  }
+  .start h1 {
+    font-size: 34px;
+  }
+  .start .spark {
+    width: 32px;
+    height: 32px;
+  }
+  .split .details {
+    gap: 1px;
+  }
+  .split .metaButton {
+    font-size: 12px;
+    padding: 0 4px;
+  }
+  .split .projectSelect {
+    max-width: 28%;
+  }
+}
+@media (min-width: 761px) and (max-width: 1180px) {
+  .sidebar:not(.collapsed) ~ .artv-panel:not(.artv-full) {
+    flex-basis: clamp(345px, calc(100vw - var(--rail) - 355px), 48%);
+  }
+  .main.split .metaButton {
+    padding: 0 4px;
+    font-size: 12px;
+  }
+  .main.split .share {
+    font-size: 0;
+    gap: 0;
+  }
+  .main.split .projectSelect {
+    max-width: 28%;
+  }
+  .main.split .details {
+    padding-inline: 0;
+  }
+  .main.split .toolPill svg:first-child {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .sidebar {
+    position: fixed;
+    z-index: 22;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition:
+      transform 0.18s,
+      visibility 0.18s;
+    width: min(310px, 89vw);
+  }
+  .sidebar.mobileOpen {
+    visibility: visible;
+    transform: translateX(0);
+  }
+  .sideContents {
+    width: 100%;
+  }
+  .sideScroll nav button,
+  .row > button:first-child,
+  .row,
+  .allChats,
+  .groupName {
+    height: 38px;
+  }
+  .sideTop,
+  .sideFoot {
+    height: 53px;
+  }
+  .mobileToggle {
+    display: inline-flex;
+  }
+  .desktopToggle {
+    display: none;
+  }
+  .backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: #0006;
+  }
+  .topRow {
+    height: 50px;
+    padding: 0 12px;
+  }
+  .topRow .icon {
+    width: 36px;
+    height: 36px;
+  }
+  .topRow .icon svg {
+    width: 20px;
+    height: 20px;
+  }
+  .topRow .chatTitle {
+    max-width: calc(100% - 98px);
+  }
+  .share {
+    font-size: 0;
+    gap: 0;
+    height: 35px;
+  }
+  .welcome {
+    padding: 60px 16px calc(60px + 4vh);
+  }
+  .start h1 {
+    font-size: clamp(26px, 5.9vw, 36px);
+    line-height: 1.35;
+    letter-spacing: -1px;
+    margin-bottom: 26px;
+    gap: 7px;
+  }
+  .start .spark {
+    width: 29px;
+    height: 29px;
+  }
+  .details {
+    gap: 2px;
+    padding: 6px 0 0;
+  }
+  .metaButton {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+  .metaButton .effort {
+    font-size: 12px;
+  }
+  .projectSelect {
+    max-width: 32%;
+  }
+  .field textarea {
+    font-size: 16px;
+    max-height: 32dvh;
+  }
+  .fieldActions .icon {
+    width: 34px;
+    height: 34px;
+  }
+  .fieldActions .icon svg {
+    width: 19px;
+    height: 19px;
+  }
+  .fieldActions {
+    gap: 4px;
+  }
+  .conversation {
+    padding: 14px 17px 23px;
+  }
+  .composerDock {
+    max-width: calc(100% - 24px);
+    padding-bottom: calc(6px + env(safe-area-inset-bottom));
+  }
+  .composerDock p {
+    margin-top: 1px;
+  }
+  .composerDock .field textarea {
+    min-height: 41px;
+  }
+  .bubble {
+    font-size: 15px;
+  }
+  .answer {
+    font-size: 16px;
+  }
+  .directory {
+    padding: 16px 18px 56px;
+  }
+  .pageHead h1 {
+    font-size: 28px;
+  }
+  .pageHead .solid {
+    font-size: 13px;
+  }
+  .dialogBox {
+    padding: 17px;
+  }
+  .option {
+    min-height: 38px;
+  }
+  .folders {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chatRow > button:first-child {
+    padding-inline: 3px;
+  }
+  .row .dots {
+    display: inline-flex;
+  }
+}
+@media (max-width: 500px) {
+  .metaButton .beta {
+    display: none;
+  }
+  .start h1 {
+    font-size: clamp(22px, 6.65vw, 30px);
+  }
+  .start .spark {
+    width: 26px;
+    height: 26px;
+  }
+  .toolPill {
+    font-size: 11px;
+  }
+  .dialogBox input:not([type='checkbox']),
+  .dialogBox textarea,
+  .dialogBox .searchBox input {
+    font-size: 16px;
+  }
+}
+@media (max-width: 420px) {
+  .metaButton .effort {
+    display: none;
+  }
+  .metaButton .modelChevron {
+    display: block;
+  }
+  .metaButton {
+    padding: 0 5px;
+  }
+  .composer .details {
+    padding-inline: 1px;
+  }
+  .welcome {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .dialogBox .option {
+    font-size: 14px;
+  }
+}
+@media (max-width: 349px) {
+  .metaButton {
+    padding: 0 4px;
+    font-size: 12px;
+  }
+  .fieldActions {
+    gap: 1px;
+  }
+  .start .spark {
+    width: 22px;
+    height: 22px;
+  }
+  .start h1 {
+    font-size: 21px;
+  }
+  .toolPill svg:first-child {
+    display: none;
+  }
+}
+@media (max-height: 480px) {
+  .start h1 {
+    margin-bottom: 12px;
+    font-size: 26px;
+  }
+  .welcome {
+    padding-block: 50px 16px;
+  }
+  .composerDock .field textarea {
+    min-height: 36px;
+    max-height: 22dvh;
+  }
+  .composerDock > p {
+    display: none;
+  }
+  .composerDock .details {
+    padding-top: 1px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

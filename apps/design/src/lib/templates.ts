@@ -115,6 +115,13 @@ export const templates: readonly Template[] = [
       "หน้าร้านไอดีเกมสองภาษา ค้นหา กรอง รายการโปรด และตะกร้า เป็นร้านสมมติ ไม่มีการขายจริง และไม่เกี่ยวข้องกับเจ้าของเกม",
     stack: "Next.js",
   },
+  {
+    slug: "croc-chat",
+    name: "Croc Chat",
+    about:
+      "หน้าแชตสองภาษา มีประวัติ โปรเจกต์ และแผงแก้ไฟล์ข้างแชต คำตอบเป็นตัวอย่างในเครื่อง ไม่ได้ต่อ AI จริง",
+    stack: "Next.js",
+  },
 ];
 
 export const templateBase = (slug: string) => `/tpl/${slug}/`;
