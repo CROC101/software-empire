@@ -139,7 +139,7 @@ const LAUNCHER = {
       label: "ทำอะไรไปแล้วบ้าง",
       icon: <AppWindow />,
       keywords:
-        "rush rosso lingua bytebzr bytebazaar croc chat pond chat backlot bosona higgsfield studio crocbyte templates preview พรีวิว เว็บ ผลงาน",
+        "rush rosso lingua bytebzr bytebazaar croc chat pond chat backlot bosona higgsfield feemue fastwork studio crocbyte templates preview พรีวิว เว็บ ผลงาน",
     },
     {
       href: "#market",

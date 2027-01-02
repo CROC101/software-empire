@@ -41,7 +41,7 @@ function Shots({ name, alt, phone }: { name: string; alt: string; phone?: string
       </div>
       {phone && (
         <div
-          className={`absolute bottom-0 aspect-[390/844] w-[22%] overflow-hidden rounded-lg border-4 border-background bg-background sm:rounded-2xl ${phone}`}
+          className={`absolute bottom-0 aspect-[390/844] w-[22%] overflow-hidden rounded-lg border-4 border-background bg-background ring-1 ring-foreground/15 sm:rounded-2xl ${phone}`}
         >
           <Image src={`/made/${name}-m.webp`} alt="" fill sizes="12rem" className="object-cover" />
         </div>
@@ -250,6 +250,23 @@ export function Made() {
         about="แพลตฟอร์มสร้างภาพและวิดีโอแบบเต็มเว็บ มีสตูดิโอ แกลเลอรี ซีรีส์ ชุมชน และหน้าราคา"
         note="จัดหน้าตาม Higgsfield (higgsfield.ai) เป็นเทมเพลตที่เราทำขึ้นใหม่ ไม่ได้เกี่ยวข้องกับเขา ชื่อกับภาพเป็นของเราเอง และไม่ได้ต่อ AI จริง"
         open="เปิด Bosona"
+      />
+
+      <Demo
+        className="mt-20"
+        design={design}
+        slug="feemue"
+        shots={
+          <Shots
+            name="feemue"
+            alt="Feemue หน้าขายสำหรับฟรีแลนซ์ มีภาพวาดผลงานและโปรไฟล์ของคนทำงาน"
+            phone="right-4 sm:right-8"
+          />
+        }
+        title="Feemue"
+        about="เว็บรับงานสำหรับฟรีแลนซ์ มีหน้าขาย บทความ หน้ารวมผลงาน โปรไฟล์ และสตูดิโอสำหรับใบเสนอราคากับคำสั่งซื้อ"
+        note="จัดหน้าตาม Fastwork (fastwork.co) เป็นเทมเพลตที่เราทำขึ้นใหม่ ไม่ได้เกี่ยวข้องกับเขา ชื่อ ผู้คน และภาพวาดเป็นของเราเอง และไม่มีการรับเงินจริง"
+        open="เปิด Feemue"
       />
 
       <h3 className="mt-24 text-3xl font-semibold tracking-tight sm:text-4xl">
