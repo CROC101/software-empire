@@ -167,6 +167,23 @@ export function Made() {
         open="เปิด Lingua"
       />
 
+      <Demo
+        className="mt-20"
+        design={design}
+        slug="bytebazaar"
+        shots={
+          <Shots
+            name="bytebazaar"
+            alt="หน้าแรกของ BYTEBZR ร้านไอดีเกมพื้นเข้ม มีแบนเนอร์ใหญ่และรายการไอดีเรียงเป็นการ์ด"
+            phone="right-4 sm:right-8"
+          />
+        }
+        title="BYTEBZR"
+        about="หน้าร้านไอดีเกมภาษาไทยและอังกฤษ ค้นตามเกม กรองตามงบ แล้วลองใส่ตะกร้าจนถึงหน้าสรุปยอด"
+        note="เป็นร้านสมมติ ภาพสร้างด้วย AI ไม่มีการขายจริง และไม่เกี่ยวข้องกับเจ้าของเกม"
+        open="เข้าร้าน BYTEBZR"
+      />
+
       <h3 className="mt-24 text-3xl font-semibold tracking-tight sm:text-4xl">
         แอปที่คุ้นตา ทำขึ้นใหม่ {REMADE.length} ตัว
       </h3>

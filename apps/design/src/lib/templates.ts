@@ -108,6 +108,13 @@ export const templates: readonly Template[] = [
       "เว็บเรียนภาษา มีบทเรียนพื้นฐาน 80 ภาษา บัตรคำ เกมฝึก และแผนที่ภาษา สถิติและคำที่บันทึกเก็บในเบราว์เซอร์ของผู้ใช้เอง",
     stack: "HTML, CSS, JavaScript",
   },
+  {
+    slug: "bytebazaar",
+    name: "BYTEBZR",
+    about:
+      "หน้าร้านไอดีเกมสองภาษา ค้นหา กรอง รายการโปรด และตะกร้า เป็นร้านสมมติ ไม่มีการขายจริง และไม่เกี่ยวข้องกับเจ้าของเกม",
+    stack: "Next.js",
+  },
 ];
 
 export const templateBase = (slug: string) => `/tpl/${slug}/`;

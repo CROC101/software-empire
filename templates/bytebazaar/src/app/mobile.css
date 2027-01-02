@@ -1,0 +1,636 @@
+@media (min-width: 1161px) and (max-width: 1380px) {
+  .categories {
+    gap: 8px;
+  }
+  .categories button {
+    font-size: 13px;
+    padding-inline: 7px;
+    gap: 7px;
+  }
+  .gameCover {
+    width: 29px;
+    height: 29px;
+  }
+}
+@media (max-width: 1160px) {
+  :root {
+    --nav: 70px;
+  }
+  .wrap {
+    width: 93%;
+  }
+  .headerRow {
+    gap: 26px;
+  }
+  .siteLinks {
+    gap: 20px;
+    font-size: 14px;
+  }
+  .brand > span {
+    font-size: 22px;
+  }
+  .brand img {
+    width: 36px;
+  }
+  .utilities {
+    gap: 10px;
+  }
+  .hero {
+    min-height: 290px;
+  }
+  .categories button {
+    font-size: 13px;
+    padding: 0 12px;
+    min-height: 54px;
+  }
+  .categories {
+    gap: 8px;
+  }
+  .listings {
+    gap: 16px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .listingCopy {
+    padding: 14px;
+  }
+  .catalogTitle {
+    gap: 7px;
+  }
+  .catalogTitle span {
+    font-size: 13px;
+  }
+  .tools {
+    gap: 7px;
+  }
+  .control,
+  .search {
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 980px) {
+  .siteLinks {
+    display: none;
+  }
+  .headerRow {
+    position: relative;
+    gap: 9px;
+  }
+  .mobileMenu {
+    display: flex;
+    margin-left: -9px;
+  }
+  .mobileLinks {
+    display: block;
+    top: calc(100% + 1px);
+    left: 0;
+    width: min(340px, 100%);
+  }
+  .hero {
+    margin-top: 19px;
+    min-height: 270px;
+  }
+  .bloxType {
+    width: min(43vw, 394px);
+  }
+  .heroContent p,
+  .hero:lang(en) .heroContent p {
+    font-size: 15px;
+    max-width: 40vw;
+  }
+  .heroAction {
+    margin-top: 19px;
+    min-height: 44px;
+    font-size: 15px;
+  }
+  .heroArt {
+    object-position: 56% center;
+  }
+  .hero:before {
+    background: linear-gradient(90deg, #04101ded, #04101da8 39%, transparent 64%);
+  }
+  .toolbar {
+    margin-top: 28px;
+  }
+  .catalogTitle h2 {
+    font-size: 22px;
+  }
+  .catalogTitle span {
+    display: none;
+  }
+  .search {
+    width: 220px;
+  }
+  .sort span,
+  .sort svg:last-of-type,
+  .filterButton span {
+    display: none;
+  }
+  .sort,
+  .filterButton {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .step {
+    width: 36px;
+    height: 36px;
+  }
+  .switcher {
+    right: 16px;
+    bottom: 16px;
+  }
+  .specs span:nth-child(3) {
+    display: none;
+  }
+  .listingCopy {
+    padding: 12px;
+  }
+  .price strong {
+    font-size: 20px;
+  }
+  .price del {
+    font-size: 12px;
+  }
+  .listings {
+    gap: 14px;
+  }
+  .footLine {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 3px;
+  }
+}
+@media (max-width: 760px) {
+  :root {
+    --nav: 64px;
+    --radius: 12px;
+  }
+  .wrap {
+    width: calc(100% - 36px);
+  }
+  .hero {
+    aspect-ratio: auto;
+    min-height: 250px;
+    border-radius: 16px;
+    margin: 16px 0;
+  }
+  .switcher {
+    gap: 7px;
+    bottom: 12px;
+    right: 14px;
+  }
+  .tracks {
+    margin-right: 4px;
+  }
+  .heroArt {
+    object-position: 60% center;
+  }
+  h1 {
+    margin: 13px 0 9px;
+    font-size: 45px;
+  }
+  .bloxType {
+    width: 46vw;
+  }
+  .publisher {
+    font-size: 13px;
+  }
+  .heroContent p,
+  .hero:lang(en) .heroContent p {
+    font-size: 14px;
+  }
+  .heroAction {
+    padding-inline: 16px;
+    gap: 12px;
+  }
+  .listings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .categories {
+    margin-right: -18px;
+    padding-right: 18px;
+  }
+  .categories button {
+    min-height: 49px;
+  }
+  .toolbar {
+    margin: 23px 0 15px;
+    gap: 12px;
+  }
+  .catalogTitle h2 {
+    font-size: 20px;
+  }
+  .catalogTitle > svg {
+    width: 24px;
+  }
+  .search {
+    width: 190px;
+  }
+  .footHead {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-bottom: 15px;
+  }
+  .footHead > div {
+    order: 3;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    gap: 0 22px;
+    font-size: 13px;
+  }
+  .footLine {
+    padding: 17px 0 28px;
+  }
+}
+@media (max-width: 620px) {
+  :root {
+    --nav: 61px;
+  }
+  .wrap {
+    width: calc(100% - 32px);
+  }
+  .brand {
+    gap: 5px;
+  }
+  .brand > span {
+    font-size: 18px;
+    letter-spacing: -0.9px;
+    -webkit-text-stroke: 0.5px;
+  }
+  .brand img {
+    width: 29px;
+  }
+  .home {
+    height: 44px;
+  }
+  .utilities,
+  .headerRow {
+    gap: 4px;
+  }
+  .rule,
+  .cartButton span,
+  .langButton svg {
+    display: none;
+  }
+  .langButton {
+    font-size: 12px;
+    gap: 5px;
+    border-radius: 6px;
+    min-width: 44px;
+  }
+  .flag {
+    width: 18px;
+  }
+  .cartButton {
+    width: 44px;
+    min-height: 38px;
+    position: relative;
+    padding: 0;
+  }
+  .cartButton b {
+    font-size: 10px;
+    position: absolute;
+    right: -5px;
+    top: -6px;
+    min-width: 18px;
+    height: 18px;
+    background: var(--ink);
+    color: var(--dark);
+    border: 1px solid var(--base);
+  }
+  .favoriteButton {
+    width: 40px;
+  }
+  .favoriteButton > svg {
+    width: 20px;
+  }
+  .mobileMenu {
+    width: 38px;
+  }
+  .mobileMenu svg {
+    width: 22px;
+  }
+  .language {
+    right: -50px;
+  }
+  .hero {
+    min-height: 0;
+    aspect-ratio: 1.43;
+    margin-top: 14px;
+    align-items: end;
+  }
+  .heroArt {
+    object-position: 77% center;
+  }
+  .hero:not(.roblox) .heroArt {
+    width: 100% !important;
+    left: 0 !important;
+  }
+  .hero:before,
+  .hero:not(.roblox):before {
+    background: linear-gradient(20deg, #020d18 5%, #04101ded 24%, #04101d8c 44%, transparent 72%);
+  }
+  .heroContent {
+    margin: 0 0 20px 20px;
+    position: static;
+    animation: none;
+  }
+  .publisher {
+    font-size: 12px;
+    position: absolute;
+    top: 17px;
+    left: 16px;
+    letter-spacing: 1.7px;
+    text-shadow: 0 1px 4px #03121d;
+    gap: 7px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    background: #031523b8;
+  }
+  .hero h1 {
+    margin: 0 0 8px;
+    font-size: 39px;
+  }
+  .bloxType {
+    width: min(68vw, 325px);
+  }
+  .heroContent p,
+  .hero:lang(en) .heroContent p {
+    font-size: 13px;
+    max-width: 75vw;
+    line-height: 1.5;
+  }
+  .heroAction {
+    margin-top: 15px;
+    min-height: 42px;
+    font-size: 14px;
+    padding: 0 16px;
+  }
+  .switcher {
+    bottom: 20px;
+    right: 16px;
+    gap: 8px;
+  }
+  .tracks button {
+    width: 15px;
+  }
+  .tracks button[aria-pressed='true'] {
+    width: 27px;
+  }
+  .tracks button:before {
+    height: 3px;
+  }
+  .categories {
+    margin-right: -16px;
+    padding-right: 16px;
+  }
+  .categories button,
+  .categories .allGames {
+    font-size: 13px;
+    gap: 8px;
+    border-radius: 10px;
+  }
+  .gameCover {
+    width: 27px;
+    height: 27px;
+    border-radius: 7px;
+  }
+  .toolbar {
+    align-items: stretch;
+    flex-direction: column;
+    margin: 21px 0 14px;
+  }
+  .catalogTitle span {
+    display: inline;
+    font-size: 12px;
+    margin-left: 2px;
+  }
+  .catalogTitle h2 {
+    font-size: 21px;
+  }
+  .search {
+    flex: 1;
+    width: 0;
+    font-size: 13px;
+    gap: 8px;
+  }
+  .search input {
+    font-size: 16px;
+  }
+  .search input::placeholder {
+    font-size: 13px;
+  }
+  .tools {
+    gap: 8px;
+  }
+  .listings {
+    gap: 15px 11px;
+  }
+  .listingCopy {
+    padding: 10px 11px;
+  }
+  .badge {
+    font-size: 9px;
+    left: 8px;
+    top: 8px;
+    padding: 4px 6px;
+    gap: 3px;
+  }
+  .badge svg {
+    width: 11px;
+    height: 11px;
+  }
+  .heart {
+    top: 6px;
+    right: 6px;
+    width: 32px;
+    height: 32px;
+  }
+  .heart svg {
+    width: 16px;
+  }
+  .meta {
+    font-size: 11px;
+    gap: 6px;
+  }
+  .listing h3 {
+    font-size: 14px;
+    margin: 5px 0 7px;
+    line-height: 1.45;
+  }
+  .specs {
+    font-size: 11px;
+    gap: 4px;
+    margin-bottom: 10px;
+  }
+  .specs span + span:before {
+    margin-right: 4px;
+  }
+  .priceRow {
+    padding-top: 8px;
+  }
+  .price {
+    display: grid;
+    gap: 0;
+  }
+  .price strong {
+    font-size: 19px;
+  }
+  .price del {
+    margin-top: 0;
+    font-size: 11px;
+  }
+  .add {
+    width: 36px;
+    height: 36px;
+  }
+  .cover img {
+    aspect-ratio: 1.49;
+  }
+  footer {
+    margin-top: 42px;
+  }
+  .footHead .brand {
+    scale: 1;
+  }
+  .footHead > div {
+    gap: 0 15px;
+  }
+  .toast {
+    font-size: 13px;
+    padding: 6px 12px;
+    gap: 8px;
+  }
+}
+@media (max-width: 460px) {
+  .hero {
+    aspect-ratio: 1.25;
+    max-height: 315px;
+  }
+  .heroArt {
+    object-position: 76% center;
+  }
+  .heroContent {
+    margin: 0 0 18px 17px;
+  }
+  .switcher {
+    bottom: 18px;
+  }
+  .heroContent p,
+  .hero:lang(en) .heroContent p {
+    font-size: 12px;
+    max-width: 80vw;
+  }
+  .cover img {
+    aspect-ratio: 1.4;
+  }
+  .listingCopy {
+    padding: 9px;
+  }
+}
+@media (max-width: 380px) {
+  .wrap {
+    width: calc(100% - 24px);
+  }
+  .categories {
+    margin-right: -12px;
+    padding-right: 12px;
+  }
+  .utilities,
+  .headerRow {
+    gap: 1px;
+  }
+  .brand img {
+    width: 25px;
+  }
+  .brand > span {
+    font-size: 16px;
+  }
+  .langButton .flag {
+    display: none;
+  }
+  .cartButton {
+    width: 39px;
+  }
+  .mobileMenu {
+    margin-left: -6px;
+  }
+  .hero {
+    aspect-ratio: 1.13;
+  }
+  .heroContent {
+    margin-left: 14px;
+  }
+  .heroAction {
+    padding: 0 12px;
+  }
+  .hero h1 {
+    font-size: 34px;
+  }
+  .tracks {
+    display: none;
+  }
+  .listings {
+    gap: 12px 8px;
+  }
+  .listing h3 {
+    font-size: 13px;
+  }
+  .listingCopy {
+    padding: 8px;
+  }
+  .specs span + span {
+    display: none;
+  }
+  .price strong {
+    font-size: 17px;
+  }
+  .meta {
+    font-size: 10px;
+    gap: 5px;
+  }
+  .add {
+    width: 34px;
+  }
+  .footHead > div {
+    gap: 0 10px;
+  }
+  .hero:lang(en) .heroContent p {
+    font-size: 11px;
+    max-width: 85vw;
+  }
+}
+@media (max-width: 760px) {
+  .categories {
+    margin-right: 0;
+    padding-right: 0;
+  }
+}
+@media (max-width: 460px) {
+  .hero:lang(en) .tracks {
+    display: none;
+  }
+  .hero:lang(en) .heroAction {
+    font-size: 13px;
+    gap: 8px;
+    padding-inline: 12px;
+  }
+  .hero:lang(en) .heroContent p {
+    max-width: calc(100vw - 82px);
+  }
+}
+@media (max-width: 360px) {
+  .switcher {
+    right: 11px;
+    gap: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}

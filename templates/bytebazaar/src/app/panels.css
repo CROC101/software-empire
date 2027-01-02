@@ -1,0 +1,463 @@
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+dialog.panel {
+  --pad: 26px;
+  background: #141922;
+  color: var(--ink);
+  width: min(92vw, 508px);
+  max-width: none;
+  max-height: 90dvh;
+  border: 1px solid #333b48;
+  border-radius: 21px;
+  padding: 0;
+  box-shadow: 0 30px 100px #0009;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #46505e transparent;
+}
+dialog.panel[open] {
+  animation: come 0.2s ease-out both;
+}
+dialog.panel::backdrop {
+  background: #030508bc;
+  backdrop-filter: blur(6px);
+}
+.panel .panelBody {
+  padding: 0 var(--pad) var(--pad);
+}
+.panel .panelHead {
+  display: flex;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  background: #141922fa;
+  z-index: 4;
+  padding: 14px 0;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  gap: 6px;
+}
+.panelHead .dismiss {
+  margin-left: auto;
+  margin-right: -9px;
+  color: var(--muted);
+}
+.panelHead .share {
+  margin-left: auto;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.panelHead .share + .dismiss {
+  margin-left: 2px;
+}
+.manualLink {
+  width: 100%;
+  padding: 9px;
+  background: var(--base);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.panelHead .iconBtn:first-child {
+  margin-left: -10px;
+}
+.panelHead h2 {
+  font-size: 21px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+.panel .detailArt {
+  margin: 20px 0;
+  border-radius: 12px;
+  position: relative;
+}
+.detailArt img {
+  width: 100%;
+  height: auto;
+  max-height: 27vh;
+  object-fit: cover;
+}
+.detail .meta {
+  font-size: 13px;
+}
+.detail .meta small {
+  margin-left: auto;
+  font-size: 12px;
+}
+.panel .detail h3 {
+  font-size: 22px;
+  letter-spacing: -0.03em;
+  line-height: 1.4;
+  margin: 8px 0;
+}
+.detail p,
+.instructions p,
+.empty p,
+.note {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.panel .info {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 13px;
+  background: #0e131b;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #c1cbd9;
+  margin-top: 16px;
+  text-align: left;
+}
+.info svg {
+  margin-top: 2px;
+  color: var(--mint);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.chips span {
+  background: #1e2530;
+  color: #eef1f6;
+  padding: 7px 10px;
+  font-size: 13px;
+  border-radius: 7px;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.chips svg,
+.summaryBody b {
+  color: var(--mint);
+}
+.panelTotal {
+  border-top: 1px solid var(--line);
+  margin-top: 22px;
+  padding-top: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.panelTotal .price strong {
+  font-size: 25px;
+}
+.panel .primary.full {
+  width: 100%;
+  margin-top: 18px;
+  min-height: 48px;
+}
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 56px 14px;
+  gap: 10px;
+  min-height: 275px;
+}
+.empty > svg {
+  color: var(--mint);
+  margin-bottom: 6px;
+}
+.empty h3 {
+  font-size: 22px;
+  line-height: 1.45;
+}
+.empty button {
+  margin-top: 10px;
+}
+.panel .empty {
+  padding: 32px 4px;
+}
+.panel .success {
+  padding-bottom: 0;
+}
+.summaryRow,
+.lineItem {
+  display: flex;
+  align-items: center;
+}
+.summaryRow {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+  gap: 4px;
+}
+.summaryRow .lineItem {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  gap: 14px;
+  text-align: left;
+}
+.lineItem img {
+  object-fit: cover;
+  border-radius: 9px;
+}
+.lineItem span {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.lineItem strong {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.lineItem small,
+.orderHistory small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 550;
+}
+button.lineItem:hover strong {
+  color: var(--mint);
+}
+.summaryRow .iconBtn {
+  color: var(--mint);
+}
+.summaryRow .remove {
+  color: var(--muted);
+}
+.summaryRow .remove:hover {
+  color: #ff7882;
+}
+.summaryRow .lucide-heart {
+  color: #ff7882;
+}
+.totals {
+  margin-top: 20px;
+}
+.totals div,
+.orderLine {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  margin: 8px 0;
+  color: #bdc7d5;
+}
+.totals div:last-child {
+  font-size: 18px;
+  color: var(--ink);
+  font-weight: 700;
+}
+.totals strong {
+  font-size: 24px;
+  color: var(--mint);
+}
+.instructions h3 {
+  font-size: 17px;
+  padding: 10px 0 14px;
+}
+.instructions > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 17px;
+}
+.instructions > div > b {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  color: var(--mint);
+  background: #18352f;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+}
+.instructions p {
+  margin-top: 4px;
+}
+.panel details {
+  background: #1b222c;
+  border-radius: 11px;
+  margin-bottom: 9px;
+  padding: 0 15px;
+}
+.panel summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  min-height: 52px;
+  gap: 10px;
+  list-style: none;
+  font-weight: 650;
+}
+.panel summary::-webkit-details-marker {
+  display: none;
+}
+.panel details[open] {
+  padding-bottom: 12px;
+}
+.panel details[open] summary svg {
+  rotate: 180deg;
+}
+.orderHistory summary {
+  padding-block: 14px;
+}
+.orderHistory summary strong {
+  margin-left: auto;
+  color: var(--mint);
+}
+.panel .note {
+  margin: 16px 0;
+}
+.orderLine {
+  font-size: 13px;
+}
+.orderLine b {
+  color: var(--ink);
+}
+.filterForm fieldset {
+  padding: 0;
+  margin: 18px 0;
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.filterForm legend {
+  font-size: 15px;
+  font-weight: 700;
+  padding: 0 0 10px;
+}
+.filterForm fieldset button {
+  border: 1px solid #333c49;
+  background: #1b212b;
+  border-radius: 8px;
+  min-height: 42px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+.filterForm fieldset button:hover,
+.filterForm fieldset button[aria-pressed='true'] {
+  border-color: var(--mint);
+  color: var(--mint);
+}
+.range {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+}
+.range label {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.range input {
+  width: 100%;
+  padding: 10px 13px;
+  color: var(--ink);
+  border: 1px solid #333c49;
+  background: var(--base);
+  border-radius: 9px;
+  font-size: 16px;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  width: max-content;
+  min-height: 44px;
+}
+.check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--mint);
+  cursor: pointer;
+}
+.filterForm .error {
+  color: #ff8998;
+  font-size: 14px;
+}
+@media (max-width: 560px) {
+  dialog.panel {
+    --pad: 18px;
+    max-height: 92dvh;
+    border-radius: 16px;
+    width: 94vw;
+  }
+  .panel .panelHead {
+    padding-block: 9px;
+    margin-bottom: 8px;
+  }
+  .panelHead h2 {
+    font-size: 18px;
+  }
+  .panel .detail h3 {
+    font-size: 20px;
+  }
+  .panel .primary {
+    padding-inline: 14px;
+    font-size: 14px;
+  }
+  .panelTotal .price {
+    display: grid;
+    gap: 0;
+  }
+  .panelTotal .price strong {
+    font-size: 21px;
+  }
+  .panelTotal .price del {
+    margin-top: 0;
+  }
+  .lineItem img {
+    width: 65px;
+    height: 56px;
+  }
+  .summaryRow .lineItem {
+    gap: 10px;
+  }
+  .summaryRow .iconBtn {
+    width: 39px;
+  }
+  .panel .filterForm fieldset button {
+    font-size: 13px;
+    padding: 0 10px;
+  }
+  .panel .textLink {
+    font-size: 13px;
+  }
+}
+@media (max-width: 370px) {
+  .panelHead .share {
+    font-size: 12px;
+  }
+  .panelHead .share svg {
+    display: none;
+  }
+  .panel-detail .panelHead {
+    gap: 3px;
+  }
+  .panel-detail .panelHead h2 {
+    font-size: 15px;
+  }
+  .panel-favorites .lineItem img {
+    display: none;
+  }
+  .panelTotal {
+    flex-wrap: wrap;
+  }
+  .panel .info {
+    padding: 10px;
+  }
+  .panel .filterForm fieldset button {
+    padding: 0 8px;
+  }
+}
