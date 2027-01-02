@@ -1,0 +1,786 @@
+.popover {
+  position: fixed;
+  z-index: 60;
+  overflow: auto;
+  border-radius: 14px;
+  background: var(--menu);
+  border: 1px solid color-mix(in srgb, var(--line) 74%, var(--text) 8%);
+  padding: 5px;
+  box-shadow:
+    0 6px 24px #0003,
+    0 2px 5px #0001;
+  overscroll-behavior: contain;
+}
+.option {
+  display: flex;
+  justify-content: flex-start;
+  text-align: left;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 10px;
+  font-size: 14px;
+  line-height: 1.45;
+  border-radius: 8px;
+}
+.option > span {
+  flex: 1;
+  min-width: 0;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.option b {
+  font-weight: 500;
+}
+.option em {
+  display: block;
+  font-style: normal;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: normal;
+}
+.option small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.option svg {
+  width: 16px;
+  height: 16px;
+}
+.option:hover,
+.option:focus-visible {
+  background: color-mix(in srgb, var(--menu) 88%, var(--text));
+}
+.check {
+  color: var(--text);
+}
+.popover hr {
+  border: none;
+  border-top: 1px solid var(--rim);
+  margin: 4px 9px;
+}
+.menuLabel {
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 7px 10px;
+  color: var(--muted);
+}
+.toast {
+  z-index: 62;
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 92vw;
+  padding: 10px 16px;
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: 0 4px 20px #0002;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.danger {
+  color: color-mix(in srgb, #ff3e38 78%, var(--text));
+}
+dialog.dialog {
+  color: var(--text);
+  padding: 0;
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  width: min(468px, calc(100% - 28px));
+  border: 1px solid var(--line);
+  background: var(--menu);
+  border-radius: 22px;
+  box-shadow: 0 28px 70px #0004;
+  overscroll-behavior: contain;
+}
+.dialog::backdrop {
+  background: #0007;
+}
+.dialogBox {
+  padding: 21px 23px 23px;
+  overflow-wrap: anywhere;
+}
+.dialogBox header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 -6px 16px 0;
+}
+.dialogBox h2 {
+  font-size: 19px;
+  line-height: 1.45;
+  font-weight: 600;
+  margin-right: 14px;
+}
+.dialogBox p {
+  font-size: 14px;
+  line-height: 1.65;
+  margin-bottom: 14px;
+}
+.dialogBox .faint {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 8px 0 0;
+}
+.dialogBox pre {
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.dialogBox > label {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+.dialogBox input:not([type='checkbox']),
+.dialogBox textarea,
+.dialogBox select,
+.searchBox {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--rim);
+  border-radius: 12px;
+  padding: 10px 12px;
+  width: 100%;
+  outline: none;
+  display: block;
+  font-size: 14px;
+}
+.dialogBox label input:not([type='checkbox']),
+.dialogBox label textarea {
+  margin-top: 6px;
+}
+.dialogBox textarea {
+  resize: vertical;
+  min-height: 85px;
+}
+.dialogBox input:not([type='checkbox']):focus,
+.dialogBox textarea:focus,
+.dialogBox select:focus,
+.searchBox:focus-within {
+  border-color: var(--muted);
+}
+.dialogBox select {
+  width: auto;
+  min-width: 108px;
+  padding: 5px 9px;
+}
+.dialogBox .setting,
+.setting {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  border-bottom: 1px solid var(--line);
+  margin: 0;
+}
+.setting input[type='checkbox'] {
+  appearance: none;
+  margin: 0;
+  display: block;
+  flex-shrink: 0;
+  width: 34px;
+  height: 20px;
+  cursor: pointer;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--muted) 65%, var(--bg));
+  padding: 3px;
+}
+.setting input[type='checkbox']::after {
+  content: '';
+  display: block;
+  width: 14px;
+  height: 14px;
+  background: white;
+  border-radius: 100%;
+  transition: transform 0.15s;
+}
+.setting input[type='checkbox']:checked {
+  background: #a83a66;
+}
+.setting input[type='checkbox']:checked::after {
+  transform: translateX(14px);
+}
+.setting input[type='checkbox']:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+.setting kbd {
+  font: 12px var(--sans);
+  border-radius: 6px;
+  background: var(--field);
+  border: 1px solid var(--rim);
+  padding: 3px 7px;
+  color: var(--muted);
+}
+.dialogBox .linkBtn {
+  display: flex;
+  gap: 8px;
+  margin-block: 12px;
+  min-height: 38px;
+}
+.linkBtn:hover,
+.backlink:hover {
+  color: var(--accent);
+}
+.dialogBox label.searchBox,
+.searchBox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  margin: 0 0 18px;
+}
+.searchBox svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.searchBox input,
+.dialogBox label.searchBox input:not([type='checkbox']) {
+  margin: 0;
+  border: none;
+  padding: 0;
+  background: none;
+  outline: none;
+  width: 100%;
+  color: var(--text);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 20px;
+}
+.solid,
+.sub,
+.destroy {
+  padding: 7px 13px;
+  min-height: 36px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.solid {
+  background: var(--text);
+  color: var(--bg);
+}
+.destroy {
+  background: #b33836;
+  color: white;
+}
+.sub {
+  border-color: var(--rim);
+}
+.solid:hover,
+.destroy:hover {
+  opacity: 0.88;
+}
+.sub:hover {
+  background: var(--hover);
+}
+.directory {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  padding: 24px 28px 64px;
+}
+.inner {
+  max-width: 890px;
+  margin: 0 auto;
+}
+.backlink {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0 0 15px;
+}
+.pageHead,
+.summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.summary p {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.pageHead h1 {
+  font: 600 30px/1.35 var(--sans);
+  letter-spacing: -0.7px;
+  overflow-wrap: anywhere;
+}
+.folders {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: 14px;
+}
+.folders article {
+  position: relative;
+  border-radius: 15px;
+  background: var(--bg);
+  border: 1px solid var(--rim);
+}
+.folders article:hover {
+  background: var(--hover);
+}
+.folders article > button:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 19px;
+  width: 100%;
+  align-items: flex-start;
+  min-height: 160px;
+  height: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  border-radius: inherit;
+  overflow-wrap: anywhere;
+}
+.folders article > button:first-child svg {
+  width: 23px;
+  height: 23px;
+  color: var(--muted);
+}
+.folders b {
+  font-size: 17px;
+  font-weight: 550;
+}
+.folders p,
+.folders small {
+  color: var(--muted);
+}
+.folders small {
+  margin-top: auto;
+}
+.folders .dots {
+  position: absolute;
+  top: 11px;
+  right: 11px;
+}
+.emptyText {
+  padding: 22px 0;
+  color: var(--muted);
+  text-align: center;
+}
+.chatRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.chatRow > button:first-child {
+  flex: 1;
+  padding: 15px 10px;
+  text-align: left;
+  justify-content: flex-start;
+  gap: 13px;
+  border-radius: 9px;
+}
+.chatRow > button:first-child:hover {
+  background: var(--hover);
+}
+.chatRow small {
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+  color: var(--muted);
+}
+.chatRow button > span {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chatRow > svg,
+.chatRow button > svg {
+  color: var(--muted);
+}
+.dialogBox .chatRows {
+  max-height: 50dvh;
+  overflow: auto;
+}
+.dialogBox .chatRow > button:first-child {
+  padding: 11px 8px;
+}
+.dialogBox header h2 {
+  min-width: 0;
+}
+dialog.chatSearch,
+dialog.fileDialog {
+  width: min(635px, calc(100% - 28px));
+}
+.fileDialog .filePreview {
+  max-width: 100%;
+  margin-inline: auto;
+  max-height: 70dvh;
+  object-fit: contain;
+  border-radius: 12px;
+}
+.pageHead .solid,
+.summary .sub {
+  padding: 9px 15px;
+}
+.directory .searchBox {
+  border-radius: 999px;
+  padding: 11px 15px;
+  margin-bottom: 20px;
+}
+.directory .inner {
+  width: 100%;
+}
+.directory .summary p:empty {
+  display: none;
+}
+.folders b,
+.folders p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.folders .dots {
+  display: inline-flex;
+}
+.folders .emptyText {
+  grid-column: 1/-1;
+}
+.shelfFilters {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+  margin: 0 0 20px;
+}
+.shelfFilters button {
+  padding: 7px 15px;
+  border-radius: 50px;
+  font-weight: 500;
+}
+.shelfFilters button:hover {
+  background: var(--hover);
+}
+.shelfFilters button[aria-pressed='true'] {
+  background: var(--active);
+}
+.shelf {
+  grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
+  gap: 16px;
+}
+.shelf article {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.shelf article > button:first-child {
+  display: flex;
+  min-height: 0;
+  height: auto;
+  padding: 0;
+  gap: 0;
+  border-radius: 14px;
+}
+.shelfPaper {
+  width: 100%;
+  overflow: hidden;
+  height: 142px;
+  display: block;
+  background: var(--side);
+  padding: 18px 20px 0;
+}
+.shelfPaper > span {
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  white-space: pre-wrap;
+  color: var(--text);
+  font: 400 12px/1.65 var(--sans);
+  padding: 17px 18px;
+  border: 1px solid var(--line);
+  border-bottom: none;
+  box-shadow: 0 -2px 15px #00000008;
+  background: var(--bg);
+  border-radius: 10px 10px 0 0;
+}
+.shelfPaper .codeSnippet {
+  font:
+    12px/1.6 Consolas,
+    monospace;
+  color: var(--muted);
+}
+.shelfPaper:has(img) {
+  padding: 0;
+}
+.shelfPaper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.shelfMeta {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  align-items: center;
+  padding: 15px 14px;
+}
+.shelfMeta span {
+  min-width: 0;
+}
+.shelfMeta b,
+.shelfOrigin span,
+.shelfMeta small {
+  display: block;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.shelfMeta b {
+  font-size: 14px;
+  font-weight: 550;
+}
+.shelfOrigin {
+  color: var(--muted);
+  font-size: 12px;
+  align-self: stretch;
+  display: flex;
+  justify-content: flex-start;
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+}
+.shelfOrigin svg {
+  width: 15px;
+  height: 15px;
+}
+.shelfOrigin svg:last-child {
+  margin-left: auto;
+}
+.shelfOrigin:hover {
+  color: var(--text);
+  background: var(--active);
+}
+dialog.preferences {
+  width: min(770px, calc(100% - 32px));
+  border-radius: 22px;
+}
+.preferences .dialogBox {
+  display: grid;
+  grid-template-columns: 205px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  padding: 0;
+  background: var(--menu);
+  height: min(520px, calc(100dvh - 38px));
+}
+.preferences .dialogBox > header {
+  grid-column: 1;
+  display: flex;
+  flex-direction: row-reverse;
+  padding: 17px 12px 12px;
+  margin: 0;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.preferences .dialogBox > header h2 {
+  font-size: 15px;
+  font-weight: 500;
+  margin: 0;
+}
+.preferences .dialogBox > header .icon {
+  border-radius: 100%;
+}
+.prefTabs {
+  grid-column: 1;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: stretch;
+  padding: 3px 12px;
+  min-height: 0;
+  overflow: auto;
+}
+.prefTabs button {
+  gap: 11px;
+  justify-content: flex-start;
+  text-align: left;
+  min-height: 40px;
+  border-radius: 10px;
+  font-weight: 500;
+  padding: 8px 11px;
+}
+.prefTabs button:hover {
+  background: var(--hover);
+}
+.prefTabs button[aria-selected='true'] {
+  background: color-mix(in srgb, var(--text) 10%, var(--menu));
+}
+.prefPane {
+  grid-row: 1/3;
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 28px 20px 13px;
+  min-height: 0;
+}
+.prefPane h3 {
+  border-bottom: 1px solid var(--line);
+  font-size: 19px;
+  padding: 1px 0 15px;
+  font-weight: 600;
+}
+.prefBody {
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+}
+.prefPane .setting {
+  min-height: 54px;
+  gap: 12px;
+  padding: 8px 0;
+}
+.prefPane .setting select {
+  border-color: transparent;
+  background: transparent;
+  font-size: 14px;
+  text-align: right;
+  max-width: 50%;
+  min-width: min(106px, 50%);
+  padding: 6px;
+  cursor: pointer;
+}
+.prefPane .setting select option {
+  background: var(--menu);
+  color: var(--text);
+}
+.prefPane .setting select:hover {
+  background: var(--hover);
+}
+.prefPane .prefText {
+  display: block;
+  padding: 14px 0;
+}
+.prefPane .prefText :is(input, textarea) {
+  background: var(--menu);
+}
+.prefPane .prefText textarea {
+  resize: none;
+}
+.prefPane .prefExport {
+  margin-top: 18px;
+}
+.prefPane .faint {
+  font-size: 14px;
+  margin-top: 18px;
+}
+.prefPane .actions {
+  flex-wrap: nowrap;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0;
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+}
+.prefNote {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  max-width: 75%;
+}
+.prefPane .solid {
+  flex-shrink: 0;
+  min-width: 80px;
+  padding: 8px 16px;
+}
+@media (max-width: 690px) {
+  .directory {
+    padding: 16px 16px 52px;
+  }
+  .pageHead h1 {
+    font-size: 25px;
+  }
+  .pageHead .solid {
+    font-size: 13px;
+    padding: 8px 11px;
+  }
+  .shelfFilters button {
+    font-size: 13px;
+    padding: 7px 11px;
+  }
+  .shelf {
+    grid-template-columns: 1fr;
+  }
+  .preferences .dialogBox {
+    display: flex;
+    flex-direction: column;
+    height: min(630px, calc(100dvh - 36px));
+  }
+  .preferences .dialogBox > header {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 12px 14px 4px 19px;
+  }
+  .preferences .dialogBox > header h2 {
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .prefTabs {
+    flex-direction: row;
+    padding: 6px 12px;
+    flex-shrink: 0;
+  }
+  .prefTabs button {
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-size: 13px;
+    min-height: 36px;
+    padding: 6px 11px;
+  }
+  .prefTabs button svg {
+    display: none;
+  }
+  .prefPane {
+    flex: 1;
+    padding: 6px 18px 15px;
+  }
+  .prefPane h3 {
+    display: none;
+  }
+  .prefPane .actions {
+    padding-top: 12px;
+  }
+  .prefNote {
+    font-size: 11.5px;
+  }
+  .prefPane .setting select {
+    font-size: 14px;
+  }
+  .directory .searchBox input,
+  .dialogBox input:not([type='checkbox']),
+  .dialogBox textarea {
+    font-size: 16px;
+  }
+  .dialogBox {
+    padding: 17px;
+  }
+}
+@media (max-height: 440px) {
+  .preferences .dialogBox {
+    height: auto;
+  }
+  .prefBody {
+    overflow: visible;
+  }
+}

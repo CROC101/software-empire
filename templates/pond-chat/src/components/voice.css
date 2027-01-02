@@ -1,0 +1,102 @@
+.voice-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 4px 0 0;
+  font: 400 14px/1.55 var(--sans);
+  color: var(--text);
+}
+.voice-body p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.voice-body .voice-problem {
+  color: var(--accent);
+}
+.voice-controls,
+.voice-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.voice-actions {
+  justify-content: flex-end;
+}
+.voice-body button,
+.voice-controls select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 7px 14px;
+  min-height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--field);
+  color: var(--text);
+  font: 500 14px/1.5 var(--sans);
+  cursor: pointer;
+}
+.voice-controls select {
+  padding-inline: 9px;
+}
+.voice-body button:hover {
+  background: var(--hover);
+}
+.voice-body .voice-mic {
+  flex: 1 1 auto;
+}
+.voice-body .voice-mic[data-active='true'] {
+  background: color-mix(in srgb, var(--accent) 9%, var(--field));
+  border-color: var(--accent);
+}
+.voice-mic[data-active='true'] svg {
+  color: var(--accent);
+}
+.voice-input {
+  font-weight: 500;
+}
+.voice-input textarea {
+  width: 100%;
+  display: block;
+  resize: vertical;
+  min-height: 106px;
+  max-height: 32dvh;
+  padding: 12px;
+  margin-top: 7px;
+  font: 400 15px/1.55 var(--sans);
+  color: var(--text);
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.voice-input textarea:focus {
+  outline: 1px solid var(--muted);
+}
+.voice-input textarea::placeholder {
+  color: var(--muted);
+}
+.voice-actions button:last-child {
+  color: var(--bg);
+  background: var(--text);
+  border-color: var(--text);
+}
+.voice-actions button:last-child:not(:disabled):hover {
+  opacity: 0.88;
+}
+.voice-body :is(button, select):disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+@media (max-width: 480px) {
+  .voice-input textarea {
+    font-size: 16px;
+  }
+  .voice-body button,
+  .voice-controls select {
+    min-height: 42px;
+    padding-inline: 11px;
+  }
+}

@@ -1,0 +1,359 @@
+/* Assistant prose and local artifact reader. */
+.read-markdown,
+.artv-panel {
+  --read-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --read-border: 1px solid var(--line);
+  --read-wash: color-mix(in srgb, var(--text) 4%, transparent);
+}
+
+.read-markdown {
+  min-width: 0;
+  max-width: 100%;
+  color: var(--text);
+  font-family: var(--serif);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.read-markdown > * {
+  margin: 0.9em 0;
+}
+.read-markdown > :first-child {
+  margin-top: 0;
+}
+.read-markdown > :last-child {
+  margin-bottom: 0;
+}
+.read-markdown p,
+.read-markdown blockquote {
+  white-space: pre-wrap;
+}
+.read-markdown strong,
+.read-markdown th {
+  font-weight: 650;
+}
+.read-markdown :is(h1, h2, h3, h4, h5, h6) {
+  margin: 1.45em 0 0.45em;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  font-weight: 650;
+}
+.read-markdown h1 {
+  font-size: 1.55em;
+}
+.read-markdown h2 {
+  font-size: 1.3em;
+}
+.read-markdown h3 {
+  font-size: 1.13em;
+}
+.read-markdown :is(h4, h5, h6) {
+  font-size: 1em;
+}
+.read-markdown :is(ol, ul) {
+  padding-inline-start: 1.65em;
+}
+.read-markdown li {
+  padding-inline-start: 0.18em;
+  margin: 0.25em 0;
+}
+.read-markdown ul {
+  list-style: disc;
+}
+.read-markdown ol {
+  list-style: decimal;
+}
+.read-markdown blockquote {
+  border-inline-start: 3px solid color-mix(in srgb, var(--text) 23%, transparent);
+  padding-inline-start: 1em;
+  color: color-mix(in srgb, var(--text) 82%, var(--muted));
+}
+.read-markdown hr {
+  margin-block: 1.4em;
+  border: 0;
+  border-top: var(--read-border);
+}
+.read-markdown :not(pre) > code {
+  background: var(--read-wash);
+  border: var(--read-border);
+  padding: 0.11em 0.28em;
+  border-radius: 5px;
+  font: 0.86em/1.55 var(--read-mono);
+  color: color-mix(in srgb, var(--accent) 76%, var(--text));
+}
+.read-table,
+.read-snippet {
+  min-width: 0;
+  max-width: 100%;
+  overflow: auto;
+  border: var(--read-border);
+  border-radius: 12px;
+}
+.read-table table {
+  width: 100%;
+  border-spacing: 0;
+  font-size: 0.95em;
+}
+.read-table :is(th, td) {
+  min-width: 7em;
+  padding: 0.58em 0.9em;
+  vertical-align: top;
+  text-align: start;
+}
+.read-table th {
+  background: var(--read-wash);
+}
+.read-table td {
+  border-top: var(--read-border);
+}
+.read-snippet {
+  background: var(--field);
+}
+.read-snippet pre {
+  margin: 0;
+  padding: 16px 18px;
+  overflow: auto;
+  font: 14px/1.6 var(--read-mono);
+  tab-size: 2;
+}
+.read-snippet pre code,
+.artv-source code {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  white-space: pre;
+}
+.read-bar,
+.artv-toolbar,
+.artv-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: var(--read-border);
+  font: 500 13px/1.35 var(--sans);
+}
+.read-bar {
+  padding: 5px 9px 5px 16px;
+  color: var(--muted);
+}
+.read-copy,
+.artv-panel button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 6px;
+  border-radius: 7px;
+  padding: 0 9px;
+  min-height: 31px;
+  color: var(--muted);
+  font: 500 13px/1.35 var(--sans);
+  white-space: nowrap;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+.read-copy:hover,
+.artv-panel button:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+.read-copy svg,
+.artv-panel svg {
+  flex-shrink: 0;
+  stroke-width: 1.75px;
+}
+
+.artv-panel {
+  position: relative;
+  display: flex;
+  flex: 0 1 48%;
+  flex-direction: column;
+  max-width: 850px;
+  min-width: min(345px, 45vw);
+  height: 100dvh;
+  border-inline-start: var(--read-border);
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.5 var(--sans);
+  overflow: hidden;
+}
+.artv-panel:focus {
+  outline: none;
+}
+.artv-panel.artv-full {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  max-width: none;
+  border: none;
+}
+.artv-header {
+  flex-shrink: 0;
+  min-height: 57px;
+  padding: 9px 12px 9px 18px;
+}
+.artv-name,
+.artv-actions,
+.artv-switch {
+  display: flex;
+  align-items: center;
+}
+.artv-name {
+  gap: 10px;
+  min-width: 0;
+}
+.artv-name svg {
+  color: var(--muted);
+}
+.artv-name strong {
+  font-weight: 550;
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.artv-actions {
+  gap: 1px;
+}
+.artv-panel .artv-tool {
+  width: 32px;
+  padding: 0;
+}
+.artv-panel .artv-tool:last-child {
+  margin-inline-start: 5px;
+}
+.artv-toolbar {
+  flex-shrink: 0;
+  min-height: 49px;
+  color: var(--muted);
+  padding: 6px 16px 6px 20px;
+  font-size: 12px;
+}
+.artv-toolbar > span {
+  margin-inline-end: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.artv-panel .artv-save,
+.artv-panel .artv-save:hover {
+  background: var(--text);
+  color: var(--bg);
+}
+.artv-panel .artv-save:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.artv-switch {
+  background: var(--read-wash);
+  border-radius: 9px;
+  padding: 3px;
+  gap: 3px;
+}
+.artv-switch button {
+  font-size: 12px;
+  min-height: 27px;
+}
+.artv-switch button[aria-pressed='true'] {
+  background: var(--field);
+  color: var(--text);
+  box-shadow:
+    0 1px 3px #0002,
+    0 0 0 1px var(--line);
+}
+.artv-editor,
+.artv-frame,
+.artv-source,
+.artv-document {
+  flex: 1;
+  margin: 0;
+  min-height: 0;
+  width: 100%;
+  max-width: 100%;
+  border: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--text);
+  background: var(--bg);
+}
+.artv-frame {
+  background: white;
+  color-scheme: light;
+}
+.artv-editor,
+.artv-source {
+  resize: none;
+  padding: 22px;
+  font: 14px/1.65 var(--read-mono);
+  tab-size: 2;
+}
+.artv-panel :is(.artv-editor, .artv-source, .artv-document):focus-visible,
+.read-markdown :is(pre, .read-table):focus-visible {
+  outline: 2px solid var(--line);
+  outline-offset: -2px;
+}
+.artv-document {
+  padding: 32px clamp(21px, 3vw, 48px) 80px;
+}
+.artv-document .read-markdown {
+  width: min(100%, 720px);
+  margin: 0 auto;
+  font-size: 17px;
+}
+.artv-document .read-markdown h1 {
+  font-size: 1.9em;
+}
+
+@media (max-width: 899px) {
+  .artv-panel {
+    position: fixed;
+    z-index: 90;
+    inset: 0;
+    max-width: none;
+    border: 0;
+  }
+  .artv-editor {
+    font-size: 16px;
+  }
+}
+@media (max-width: 520px) {
+  .artv-header {
+    padding-inline: 12px 7px;
+    gap: 4px;
+  }
+  .artv-actions .read-copy {
+    width: 32px;
+    padding: 0;
+  }
+  .artv-actions .read-copy span {
+    position: absolute;
+    top: 49px;
+    right: 12px;
+    padding: 6px 10px;
+    border: var(--read-border);
+    border-radius: 7px;
+    background: var(--field);
+  }
+  .artv-actions .read-copy[data-feedback='false'] span {
+    display: none;
+  }
+  .artv-name {
+    gap: 6px;
+  }
+  .artv-name strong {
+    font-size: 13px;
+  }
+  .artv-toolbar {
+    padding-inline: 12px;
+  }
+  .artv-document {
+    padding: 24px 18px 58px;
+  }
+  .artv-source {
+    padding: 16px;
+  }
+  .read-snippet pre {
+    padding: 13px;
+    font-size: 13px;
+  }
+}

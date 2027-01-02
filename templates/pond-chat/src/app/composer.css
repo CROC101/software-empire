@@ -1,0 +1,315 @@
+.composer {
+  width: 100%;
+  position: relative;
+  container-type: inline-size;
+}
+.field {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  grid-template-rows: auto auto 36px;
+  column-gap: 8px;
+  align-items: center;
+  padding: 7px;
+  background: var(--field);
+  border: 1px solid var(--fieldEdge);
+  border-radius: 26px;
+  box-shadow: var(--shadow);
+  cursor: text;
+}
+.drag .field {
+  outline: 2px dashed var(--blue);
+}
+.field > .fileRow {
+  grid-column: 1/-1;
+  grid-row: 1;
+  padding-top: 6px;
+}
+.field textarea {
+  width: 100%;
+  height: 24px;
+  padding: 0;
+  max-height: min(240px, 29dvh);
+  resize: none;
+  background: transparent;
+  border: none;
+  outline: none;
+  display: block;
+  grid-column: 2;
+  grid-row: 3;
+  line-height: 24px;
+  font-size: 16px;
+}
+.field textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.field .addTool {
+  grid-row: 3;
+  grid-column: 1;
+}
+.field.multi textarea {
+  grid-column: 1/-1;
+  grid-row: 2;
+  margin: 6px 0 10px;
+  padding-inline: 10px;
+}
+.fieldActions {
+  gap: 8px;
+  grid-row: 3;
+  grid-column: 3;
+}
+.field .icon {
+  height: 36px;
+  width: 36px;
+  border-radius: 50%;
+}
+.field .icon svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.7;
+}
+.field .addTool svg {
+  width: 23px;
+  height: 23px;
+}
+.field .icon.send {
+  background: var(--text);
+  color: var(--bg);
+}
+.field .send svg {
+  stroke-width: 2.3;
+}
+.field .icon.voiceTrigger {
+  background: #a83a66;
+  color: white;
+}
+.field .voiceTrigger svg {
+  stroke-width: 2;
+}
+.field .voiceTrigger:hover,
+.field .send:hover {
+  opacity: 0.85;
+}
+.modelSelect {
+  flex: none;
+  gap: 5px;
+  border-radius: 22px;
+  border: 1px dashed color-mix(in srgb, var(--text) 16%, transparent);
+  height: 36px;
+  padding-inline: 12px;
+  font-size: 16px;
+  letter-spacing: -0.2px;
+  color: color-mix(in srgb, var(--text) 90%, transparent);
+}
+.modelSelect svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.5;
+}
+.pills {
+  grid-row: 3;
+  grid-column: 2;
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.toolPill {
+  flex: 0 0 auto;
+  max-width: calc(100% - 2px);
+  gap: 5px;
+  color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 9%, transparent);
+  border-radius: 24px;
+  height: 31px;
+  padding: 0 8px;
+  font-size: 13px;
+}
+.toolPill svg {
+  width: 15px;
+  height: 15px;
+}
+.field .attachment .icon {
+  height: 24px;
+  width: 24px;
+}
+.field .attachment .icon svg {
+  width: 14px;
+  height: 14px;
+}
+.popover.addPopup {
+  padding: 8px;
+  border-radius: 21px;
+  background: color-mix(in srgb, var(--menu) 98%, var(--text));
+  border-color: color-mix(in srgb, var(--menu) 88%, var(--text));
+}
+.addPopup .option {
+  gap: 12px;
+  max-width: 100%;
+  font-weight: 500;
+  height: 36px;
+  border-radius: 13px;
+  font-size: 14px;
+}
+.addPopup .option > span {
+  flex: 0 0 auto;
+}
+.addPopup .option small {
+  font-size: 14px;
+  white-space: nowrap;
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+.addPopup .option svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.8;
+}
+.popover.modelPopup {
+  border-radius: 19px;
+  padding: 10px;
+  --rule: color-mix(in srgb, var(--menu) 86%, var(--text));
+}
+.modelPopup hr {
+  border-color: var(--rule);
+  margin-inline: 1px;
+}
+.demoLabel {
+  font-size: 13px;
+  text-align: center;
+  color: var(--muted);
+  padding: 8px 0 13px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 5px;
+}
+.toggleMark {
+  margin-left: auto;
+  width: 26px;
+  background: var(--rule);
+  height: 16px;
+  padding: 2px;
+  border-radius: 12px;
+  display: flex;
+}
+.toggleMark:before {
+  content: '';
+  width: 12px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+[aria-checked='true'] .toggleMark {
+  justify-content: flex-end;
+  background: #a83a66;
+}
+[aria-checked='true'] .toggleMark:before {
+  background: white;
+}
+.modelSummary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 0 9px;
+}
+.modelSummary button:first-child {
+  flex-direction: column;
+  gap: 0;
+  font-size: 16px;
+  padding: 3px 14px;
+  border-radius: 8px;
+  background: var(--rule);
+}
+.modelSummary button span {
+  display: flex;
+  align-items: center;
+  font-size: 11px;
+  gap: 4px;
+}
+.modelSummary button span svg {
+  width: 12px;
+  height: 12px;
+}
+.modelSummary .icon {
+  position: absolute;
+  right: 0;
+}
+.power {
+  height: 24px;
+  background: var(--rule);
+  border-radius: 30px;
+  display: flex;
+  align-items: center;
+}
+.power input {
+  width: 100%;
+  accent-color: var(--text);
+  cursor: pointer;
+}
+.powerLabels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+.powerLabels button {
+  font-size: 10px;
+  color: var(--muted);
+  min-height: 24px;
+  padding: 2px 3px;
+}
+.powerLabels button[aria-pressed='true'] {
+  font-weight: 600;
+  color: var(--text);
+}
+@container (max-width:530px) {
+  .field {
+    column-gap: 4px;
+  }
+  .modelSelect {
+    font-size: 13px;
+    padding-inline: 9px;
+    height: 32px;
+  }
+  .fieldActions {
+    gap: 2px;
+  }
+  .modelSelect svg {
+    display: none;
+  }
+  .toolPill svg:first-child {
+    display: none;
+  }
+}
+@container (max-width:390px) {
+  .modelSelect {
+    padding-inline: 7px;
+    font-size: 12px;
+  }
+  .field .icon {
+    width: 32px;
+    height: 32px;
+  }
+  .field {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+  }
+  .field.multi:has(.pills:not(:empty)) .modelSelect {
+    display: none;
+  }
+  .toolPill {
+    font-size: 12px;
+  }
+}
+@container (max-width:327px) {
+  .modelSelect {
+    border: 0;
+    padding-inline: 3px;
+  }
+  .fieldActions {
+    gap: 0;
+  }
+  .field textarea::placeholder {
+    font-size: 14px;
+  }
+}
