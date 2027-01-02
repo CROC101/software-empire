@@ -282,7 +282,7 @@ function Moodboard({ go, create, open }: Props) {
     try {
       const saved = JSON.parse(localStorage.getItem("hf-echo-board") || "null");
       if (Array.isArray(saved?.pins) && typeof saved.title === "string") {
-        setPins(saved.pins.filter((n: number) => photos.includes(n)));
+        setPins(saved.pins.flatMap((n: unknown) => photos.filter((id) => id === n)));
         setTitle(saved.title);
       }
     } catch {}
@@ -473,7 +473,10 @@ function Editor({ path, go, create, onSave, prompt, item }: Props & { item?: Too
   }
   // Loaded outside the markup, so the address of a chosen file is never an attribute
   useEffect(() => {
-    if (source?.video) return;
+    if (source?.video) {
+      if (clip.current) clip.current.src = url;
+      return;
+    }
     const el = new Image();
     el.onload = () => {
       image.current = el;
@@ -765,11 +768,14 @@ function Editor({ path, go, create, onSave, prompt, item }: Props & { item?: Too
             {source?.video ? (
               <video
                 ref={clip}
-                src={url}
                 controls
                 muted
                 playsInline
-                onLoadedData={reload}
+                onLoadedData={(e) => {
+                  reload();
+                  // The first frame can be painted only after this event
+                  e.currentTarget.requestVideoFrameCallback?.(reload);
+                }}
                 onSeeked={reload}
                 onTimeUpdate={reload}
                 onError={handleError}
