@@ -34,6 +34,16 @@ type Props = {
   onSave: (item: StudioAsset) => void;
 };
 type OptionProps = { options: string[]; value: string; set: (next: string) => void };
+const mediaTypes = [
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/avif",
+  "video/mp4",
+  "video/webm",
+  "video/ogg",
+  "video/quicktime",
+];
 function Choices({ options, value, set }: OptionProps) {
   return (
     <div className="tr-options">
@@ -467,7 +477,10 @@ function Editor({ path, go, create, onSave, prompt, item }: Props & { item?: Too
       setError("Choose a supported file smaller than 150 MB.");
       return;
     }
-    setSource({ url: URL.createObjectURL(file), video: movie, name: file.name });
+    // Typed from our own list, so a chosen file can never be opened as a page
+    const type = mediaTypes.find((known) => known === file.type) ?? "video/mp4";
+    const media = new Blob([file], { type });
+    setSource({ url: URL.createObjectURL(media), video: movie, name: file.name });
     setError("");
     setView("Preview");
   }
