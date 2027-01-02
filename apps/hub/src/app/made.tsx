@@ -184,6 +184,23 @@ export function Made() {
         open="เข้าร้าน BYTEBZR"
       />
 
+      <Demo
+        className="mt-20"
+        design={design}
+        slug="croc-chat"
+        shots={
+          <Shots
+            name="croc-chat"
+            alt="Croc Chat หน้าแชตพื้นเข้ม ฝั่งซ้ายเป็นบทสนทนา ฝั่งขวาเป็นตัวอย่างหน้าเว็บสมุดเดินทาง"
+            phone="right-4 sm:right-8"
+          />
+        }
+        title="Croc Chat"
+        about="หน้าแชตภาษาไทยและอังกฤษ สั่งสร้างหน้าเว็บตัวอย่าง แก้โค้ดข้างแชต แล้วจัดแชตเป็นโปรเจกต์"
+        note="เป็นเทมเพลตหน้าจอ คำตอบเป็นตัวอย่างที่เขียนไว้ ไม่ได้ต่อ AI จริง"
+        open="เปิด Croc Chat"
+      />
+
       <h3 className="mt-24 text-3xl font-semibold tracking-tight sm:text-4xl">
         แอปที่คุ้นตา ทำขึ้นใหม่ {REMADE.length} ตัว
       </h3>
