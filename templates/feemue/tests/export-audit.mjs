@@ -13,7 +13,7 @@ const entities = { "&amp;": "&", "&quot;": '"', "&#x27;": "'", "&#39;": "'" };
 const decode = (value) => value.replace(/&(amp|quot|#x27|#39);/g, (match) => entities[match]);
 
 for (const file of pages) {
-  const html = readFileSync(join(out, file), "utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+  const html = readFileSync(join(out, file), "utf8");
   const folder = relative(out, join(out, file, "..")).replaceAll("\\", "/");
   for (const [, , value] of html.matchAll(/\s(href|src|poster)="([^"]*)"/g)) {
     const url = new URL(decode(value), `http://local.test${base}/${folder ? folder + "/" : ""}`);
