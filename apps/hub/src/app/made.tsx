@@ -235,6 +235,23 @@ export function Made() {
         open="เปิด Backlot"
       />
 
+      <Demo
+        className="mt-20"
+        design={design}
+        slug="bosona"
+        shots={
+          <Shots
+            name="bosona"
+            alt="Bosona หน้าแรกพื้นเข้ม มีแถบเมนูด้านบนและการ์ดเครื่องมือสร้างภาพกับวิดีโอ"
+            phone="right-4 sm:right-8"
+          />
+        }
+        title="Bosona"
+        about="แพลตฟอร์มสร้างภาพและวิดีโอแบบเต็มเว็บ มีสตูดิโอ แกลเลอรี ซีรีส์ ชุมชน และหน้าราคา"
+        note="จัดหน้าตาม Higgsfield (higgsfield.ai) เป็นเทมเพลตที่เราทำขึ้นใหม่ ไม่ได้เกี่ยวข้องกับเขา ชื่อกับภาพเป็นของเราเอง และไม่ได้ต่อ AI จริง"
+        open="เปิด Bosona"
+      />
+
       <h3 className="mt-24 text-3xl font-semibold tracking-tight sm:text-4xl">
         แอปที่คุ้นตา ทำขึ้นใหม่ {REMADE.length} ตัว
       </h3>

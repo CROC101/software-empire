@@ -1,0 +1,750 @@
+.tr-page {
+  --line: #29292c;
+  --soft: #96969e;
+  --well: #212125;
+  color: #f8f8fa;
+  letter-spacing: -0.018em;
+  min-width: 0;
+}
+.tr-page p,
+.tr-page small {
+  color: var(--soft);
+  line-height: 1.5;
+}
+.tr-page small {
+  font-size: 12px;
+  font-weight: 440;
+}
+.tr-page h1,
+.tr-page h2 {
+  letter-spacing: -0.05em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.tr-page button {
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.tr-page button:disabled {
+  opacity: 0.6;
+}
+.tr-page input:not([type="range"], [type="color"]),
+.tr-page textarea,
+.tr-page select {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #19191d;
+  min-width: 0;
+  width: 100%;
+  padding: 11px 12px;
+}
+.tr-page input:focus-visible,
+.tr-page textarea:focus-visible,
+.tr-page select:focus-visible {
+  outline: 1px solid var(--lime);
+}
+.tr-gallery {
+  max-width: 1892px;
+  margin: auto;
+  padding: 28px clamp(16px, 2.2vw, 48px) 60px;
+}
+.tr-heading {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  text-align: center;
+  padding: clamp(12px, 3vw, 56px) 0 28px;
+}
+.tr-heading h1 {
+  font-size: clamp(34px, 4.1vw, 76px);
+  font-weight: 670;
+}
+.tr-heading p {
+  font-size: clamp(14px, 1.1vw, 17px);
+  max-width: 616px;
+  text-wrap: balance;
+}
+.tr-heading label {
+  position: relative;
+  width: min(100%, 464px);
+  margin-top: 7px;
+}
+.tr-heading label svg {
+  position: absolute;
+  top: 15px;
+  left: 17px;
+  color: #aaa;
+}
+.tr-heading input[type="search"]:not([type="range"], [type="color"]) {
+  background: #141416;
+  padding: 0 16px 0 46px;
+  height: 48px;
+  border-radius: 99px;
+}
+.tr-pill {
+  font-size: 12px;
+  background: #26301c;
+  color: var(--lime);
+  padding: 5px 11px;
+  border-radius: 18px;
+}
+.tr-cats,
+.tr-options,
+.tr-back,
+.tr-generate,
+.tr-actions,
+.tr-crumb,
+.tr-how p,
+.tr-section,
+.tr-section > button,
+.tr-layers,
+.tr-layers button,
+.tr-layers span,
+.tr-color {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tr-cats,
+.tr-options,
+.tr-actions,
+.tr-section {
+  flex-wrap: wrap;
+}
+.tr-cats {
+  gap: 6px;
+  justify-content: center;
+  max-height: 84px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.tr-cats.expanded {
+  max-height: none;
+}
+.tr-cats button,
+.tr-show,
+.tr-back,
+.tr-options button,
+.tr-section > button,
+.tr-layers button {
+  background: #171719;
+  padding: 0 14px;
+  line-height: 36px;
+  border-radius: 10px;
+  font-weight: 540;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.tr-show {
+  display: block;
+  margin: 0 auto 24px;
+  background: none;
+  color: var(--soft);
+}
+.tr-more,
+.tr-page .tr-empty button {
+  color: var(--lime);
+}
+.tr-cats button:hover,
+.tr-back:hover,
+.tr-section > button:hover,
+.tr-layers button:hover {
+  background: #2d2d30;
+}
+.tr-cats button[aria-pressed="true"] {
+  background: #fff;
+  color: #101011;
+}
+.tr-empty {
+  display: block;
+  width: 100%;
+  text-align: center;
+  border: 1px dashed #38383a;
+  border-radius: 16px;
+  margin: 30px auto;
+  padding: 64px 0;
+}
+.tr-category {
+  margin: 52px 0;
+}
+.tr-section {
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.tr-section h2 {
+  font-size: clamp(21px, 1.65vw, 26px);
+  font-weight: 650;
+}
+.tr-section p {
+  margin-top: 6px;
+}
+.tr-cards,
+.tr-effects,
+.tr-pins {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 25px 16px;
+}
+.tr-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  text-align: left;
+  gap: 5px;
+}
+.tr-card > span,
+.tr-visual,
+.tr-pins > div {
+  position: relative;
+  background: #131316;
+  overflow: hidden;
+  border-radius: 14px;
+  width: 100%;
+}
+.tr-card > span {
+  aspect-ratio: 1.28;
+  margin-bottom: 7px;
+}
+.tr-card img,
+.tr-visual img,
+.tr-pins img,
+.tr-references img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s;
+}
+.tr-card:hover img,
+.tr-visual:hover img,
+.tr-pins > div:hover img {
+  transform: scale(1.045);
+}
+.tr-card b {
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: -0.03em;
+}
+.tr-card small {
+  font-size: 13px;
+}
+.tr-card strong,
+.tr-generate {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: #111;
+  font-weight: 600;
+  background: var(--lime);
+  padding: 7px 10px;
+  border-radius: 8px;
+}
+.tr-card strong {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+}
+.tr-effects {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.tr-visual {
+  aspect-ratio: 0.79;
+}
+.tr-visual > button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tr-visual > div {
+  pointer-events: none;
+  display: flex;
+  flex-wrap: wrap;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(transparent, #000c);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  padding: 48px 16px 16px;
+}
+.tr-visual > div button {
+  pointer-events: auto;
+}
+.tr-visual > div button:hover {
+  filter: brightness(1.15);
+}
+.tr-generate {
+  background: #ffffffed;
+}
+.tr-generate:hover {
+  background: var(--lime);
+}
+.tr-examples .tr-heading {
+  padding-top: 16px;
+}
+.tr-crumb {
+  font-size: 13px;
+  color: #bbb;
+  padding-bottom: 20px;
+}
+.tr-crumb button {
+  color: #888;
+}
+.tr-crumb button:hover {
+  color: white;
+}
+.tr-work {
+  background: #0c0c0e;
+  padding: 19px clamp(14px, 2vw, 40px) 28px;
+  min-height: calc(100dvh - var(--header, 52px));
+}
+.tr-editor {
+  display: grid;
+  grid-template-columns: clamp(320px, 25vw, 408px) minmax(0, 1fr);
+  gap: 20px;
+  max-width: 1920px;
+  margin: auto;
+}
+.tr-editor aside,
+.tr-preview {
+  background: #141417;
+  border: 1px solid #242429;
+  border-radius: 20px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.tr-editor aside {
+  align-self: start;
+}
+.tr-intro h1 {
+  font-size: 25px;
+  font-weight: 650;
+}
+.tr-intro p {
+  margin-top: 9px;
+  color: #a6a6ae;
+  font-size: 13px;
+}
+.tr-upload {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 7px;
+  border: 1px dashed #48484e;
+  background: #1c1c20;
+  border-radius: 13px;
+  padding: 20px 12px;
+  min-height: 108px;
+}
+.tr-upload b {
+  font-weight: 560;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tr-upload:hover {
+  background: #222228;
+  border-color: var(--lime);
+}
+.tr-field,
+.tr-color,
+.tr-layers {
+  font-size: 13px;
+  font-weight: 560;
+}
+.tr-field {
+  display: block;
+  line-height: 1.6;
+}
+.tr-field input,
+.tr-field textarea,
+.tr-field select,
+.tr-field .tr-options {
+  display: block;
+  margin-top: 7px;
+  font-weight: 460;
+}
+.tr-field textarea {
+  resize: vertical;
+  min-height: 74px;
+  max-height: 170px;
+}
+.tr-field input[type="range"] {
+  width: 100%;
+  margin-inline: 0;
+  accent-color: var(--lime);
+}
+.tr-field output {
+  float: right;
+  color: var(--soft);
+}
+.tr-color,
+.tr-layers {
+  justify-content: space-between;
+}
+.tr-color input {
+  border: none;
+  background: none;
+  width: 54px;
+  height: 30px;
+}
+.tr-options,
+.tr-field .tr-options {
+  display: flex;
+  gap: 3px;
+  background: #0c0c0e;
+  padding: 4px;
+  border-radius: 11px;
+}
+.tr-options button {
+  flex: auto;
+  color: #aaa;
+  background: none;
+  font-size: 12px;
+  padding: 0 9px;
+  line-height: 30px;
+  border-radius: 8px;
+}
+.tr-options button[aria-pressed="true"],
+.tr-options button:hover {
+  background: #2b2b30;
+  color: white;
+}
+.tr-bottom {
+  display: grid;
+  margin-top: auto;
+  text-align: center;
+  gap: 8px;
+}
+.tr-bottom button {
+  height: 47px;
+  width: 100%;
+}
+.tr-preview {
+  position: sticky;
+  top: calc(var(--header, 52px) + 12px);
+  align-self: start;
+  min-height: 610px;
+  height: calc(100dvh - var(--header, 52px) - 88px);
+  max-height: 1020px;
+  background: #101012;
+  gap: 14px;
+}
+.tr-preview .tr-section {
+  margin-bottom: 0;
+}
+.tr-viewer {
+  position: relative;
+  border-radius: 13px;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #080809;
+  background-image: radial-gradient(#ffffff10 0.8px, transparent 0.8px);
+  background-size: 15px 15px;
+  overflow: hidden;
+}
+.tr-viewer > img[hidden] {
+  display: none;
+}
+.tr-viewer canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.tr-viewer > small {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  padding: 5px 8px;
+  background: #0009;
+  color: white;
+  font-size: 11px;
+  border-radius: 6px;
+}
+.tr-viewer video {
+  position: absolute;
+  bottom: 0;
+  width: min(400px, 98%);
+  max-height: 60px;
+  background: #111c;
+  border-radius: 12px;
+  object-fit: contain;
+  z-index: 1;
+}
+.tr-how {
+  position: absolute;
+  inset: 0;
+  background: #111114f5;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px clamp(20px, 5vw, 110px);
+  z-index: 2;
+}
+.tr-how p {
+  color: #ccc;
+  gap: 15px;
+}
+.tr-how svg {
+  color: var(--lime);
+  width: 20px;
+}
+.tr-how button {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+.tr-preview > .tr-actions {
+  justify-content: center;
+}
+.tr-preview .hf-btn {
+  min-height: 34px;
+  font-size: 12px;
+  padding-inline: 12px;
+}
+.tr-references {
+  align-self: center;
+  width: min(100%, 580px);
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+.tr-references b {
+  font-size: 13px;
+  font-weight: 540;
+  color: #aaa;
+}
+.tr-references > div {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+  width: 100%;
+}
+.tr-references button {
+  aspect-ratio: 1;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+}
+.tr-references button[aria-pressed="true"] {
+  outline: 2px solid var(--lime);
+  outline-offset: 1px;
+}
+.tr-board input:not([type="range"], [type="color"]) {
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  padding: 0;
+  width: min(520px, 100%);
+  font-size: clamp(26px, 3vw, 46px);
+  font-weight: 620;
+  letter-spacing: -0.05em;
+}
+.tr-board .tr-section > div {
+  min-width: 0;
+}
+.tr-board .tr-options {
+  width: fit-content;
+  background: #161618;
+  margin: 28px 0 14px;
+}
+.tr-pins {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  grid-auto-flow: dense;
+}
+.tr-pins > div {
+  aspect-ratio: 1;
+}
+.tr-pins:not(.grid) > div:nth-child(6n + 1) {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+.tr-pins > div > button:first-child {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.tr-pins > div > button:last-child {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  background: #111c;
+  border-radius: 50%;
+  padding: 7px;
+}
+.tr-pins svg {
+  width: 17px;
+  height: 17px;
+}
+@media (max-width: 1120px) {
+  .tr-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .tr-effects {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .tr-cats {
+    justify-content: start;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 6px;
+    scrollbar-width: thin;
+  }
+  .tr-cats.expanded {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 850px) {
+  .tr-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .tr-preview {
+    position: relative;
+    top: 0;
+    order: -1;
+    min-height: 0;
+    width: 100%;
+    padding: 12px;
+    height: auto;
+  }
+  .tr-viewer {
+    height: clamp(270px, 40vh, 460px);
+    flex: none;
+  }
+  .tr-editor aside {
+    width: 100%;
+  }
+  .tr-preview .tr-section {
+    gap: 4px;
+  }
+  .tr-preview .tr-options button {
+    padding: 0 7px;
+  }
+  .tr-preview .tr-reset {
+    font-size: 12px;
+    padding: 0 7px;
+  }
+  .tr-references {
+    width: min(420px, 100%);
+  }
+  .tr-references b {
+    display: none;
+  }
+  .tr-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .tr-effects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tr-pins {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 580px) {
+  .tr-work {
+    padding: 12px 10px 48px;
+  }
+  .tr-crumb {
+    padding: 0 6px 12px;
+  }
+  .tr-cards,
+  .tr-effects,
+  .tr-pins {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .tr-card > span {
+    aspect-ratio: 0.86;
+  }
+  .tr-card strong {
+    right: 8px;
+    bottom: 8px;
+  }
+  .tr-visual {
+    aspect-ratio: 0.66;
+  }
+  .tr-visual > div {
+    padding: 35px 10px 10px;
+    gap: 5px;
+    align-items: start;
+    flex-direction: column;
+    font-size: 14px;
+    text-align: left;
+  }
+  .tr-section {
+    gap: 8px;
+  }
+  .tr-section > button {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  .tr-category {
+    margin: 28px 0;
+  }
+  .tr-category .tr-section > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .tr-category .tr-section p {
+    font-size: 12px;
+  }
+  .tr-card small {
+    display: none;
+  }
+  .tr-card b {
+    font-size: 14px;
+  }
+  .tr-heading h1 {
+    font-size: 31px;
+  }
+  .tr-preview .hf-btn {
+    padding-inline: 7px;
+    font-size: 11px;
+    min-height: 30px;
+    gap: 4px;
+  }
+  .tr-preview .tr-actions {
+    gap: 5px;
+  }
+  .tr-how {
+    gap: 12px;
+    font-size: 12px;
+  }
+  .tr-how h2 {
+    font-size: 17px;
+  }
+  .tr-how p {
+    gap: 9px;
+  }
+  .tr-how button {
+    top: 7px;
+  }
+  .tr-options button {
+    padding: 0 6px;
+  }
+}

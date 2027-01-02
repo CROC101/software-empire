@@ -1,0 +1,205 @@
+import { publicPages } from "./public-pages.ts";
+export const primary: Record<string, string> = {
+  Home: "/",
+  Image: "/ai/image",
+  Video: "/ai/video",
+  Audio: "/audio",
+  MCP: "/mcp",
+  Agentic: "/control-room",
+  Studios: "/generate",
+  Community: "/community",
+  Contests: "/community/contests",
+  Arena: "/arena",
+  Learn: "/academy",
+  More: "/explore",
+};
+export const shortcuts: Record<string, string> = {
+  "What's new": "/creator-hub/changelog",
+  "Create Image": "/ai/image",
+  "Edit Image": "/layers",
+  "Echo ID": "/character",
+  "AI Influencer": "/ai-influencer-studio",
+  Upscale: "/upscale",
+  "Echo Moodboard": "/moodboard",
+  Relight: "/apps/relight",
+  "Create Video": "/ai/video",
+  "Edit Video": "/ai/video/edit",
+  "Cinema Studio": "/generate",
+  Mirage: "/ai/video?model=mirage",
+  Reframe: "/ai/video/reframe",
+  Effects: "/effects/use",
+  "Text to Speech": "/audio?tab=text-to-speech",
+  "Voice Changer": "/audio?tab=voice-changer",
+  Translate: "/audio?tab=translate",
+  "Bosona MCP": "/mcp",
+  "Sound Effects": "/guides/sound-effects",
+  "MCP Guides": "/guides",
+  "Control Room": "/control-room",
+  "Short Drama": "/short-drama",
+  GPU: "/gpu",
+  "Shorts Studio": "/shorts-studio",
+  "Anime Studio": "/anime-studio",
+  "Ads Studio": "/ads-studio",
+  "Marketing Studio": "/marketing-studio",
+  "Musical Cards": "/musical-cards",
+  "Editing Room": "/editing-room",
+  "Property Studio": "/property-studio",
+  "Content Factory": "/content-factory",
+  "Faceless Studio": "/faceless-studio",
+  Creators: "/community/creators",
+  Shots: "/community/generations",
+  Projects: "/community/projects",
+  Contests: "/community/contests",
+  Originals: "/community/originals",
+  Grants: "/grants",
+  Blogs: "/community/blogs",
+  "Animation Contest": "/contests/animation-contest",
+  "Weekly Challenge": "/contests/wcc-stroke-of-midnight",
+  "Tidewall Contest": "/contests/tidewall",
+  "Runtime Sakuga": "/contests/runtime-sakuga",
+  Arena: "/arena",
+  "Video Test": "/arena/video",
+  "Image Test": "/arena/image",
+  "LLM Test": "/arena/llm",
+  Academy: "/academy",
+  "Creators Hub": "/creator-hub/help-center",
+  Blog: "/blog",
+  "Team Plan": "/team",
+  API: "/api",
+  Enterprise: "/enterprise",
+  Skills: "/control-room/skills",
+  "Agentic Apps": "/control-room/marketplace/apps",
+  Games: "/control-room/gaming",
+  Playables: "/playable",
+  "Workbench Photodesk": "/plugins/photodesk",
+  "Workbench Motiondesk": "/plugins/motiondesk",
+  "Workbench Cutdesk": "/plugins/cutdesk",
+  "Gradedesk": "/plugins/gradedesk",
+  Draftboard: "/plugins/draftboard",
+  Blender: "/plugins/blender",
+  Blockworld: "/plugins/blockworld",
+  Apps: "/apps",
+  "Visual Effects": "/effects",
+  "All routes": "/routes",
+  Library: "/library",
+  Pricing: "/pricing",
+};
+export const pluginNames = [
+  "Workbench Photodesk",
+  "Workbench Motiondesk",
+  "Workbench Cutdesk",
+  "Gradedesk",
+  "Draftboard",
+  "Blender",
+  "Blockworld",
+];
+export const brands = [4, 237, 7, 239, 5, 136, 31];
+export const posterLink: Record<number, string> = {
+  51: "/contests/animation-contest",
+  75: "/contests/animation-contest",
+  57: "/contests/tidewall",
+  61: "/mcp?tab=parley",
+  63: "/mcp?tab=sage",
+  79: "/guides/sound-effects",
+  80: "/guides/tokyo-night",
+  81: "/guides/east-reach",
+  82: "/guides/browser-game",
+  114: "/guides/visual-workflow",
+  116: "/blog/tiny-mango-3-prompt-guide",
+  118: "/guides/code-to-video",
+  119: "/blog/orrin-2-5-on-bosona",
+  111: "/gpu",
+  46: "/api",
+  39: "/arena/image",
+  37: "/arena/video",
+  40: "/arena/llm",
+};
+export const games = [
+  ["Action", 136, "Skyline Siege"],
+  ["Racing", 80, "Overdrive"],
+  ["Arcade", 134, "Signal Break"],
+  ["Endless Runner", 210, "Neon Trail"],
+  ["Fighting", 81, "Thunder Ring"],
+  ["Adventure", 83, "After Dark"],
+] as const;
+export const skills = [
+  ["Storyboard", 23, "Plan a sequence of shots from a short brief."],
+  ["Product photography", 4, "Build a tabletop lighting plan."],
+  ["Animation", 210, "Describe a character in three key poses."],
+  ["Short drama", 18, "Write a conflict and a reveal."],
+  ["Camera direction", 11, "Choose framing for the opening scene."],
+  ["Brand campaign", 26, "Prepare ideas for a product launch."],
+  ["Location scout", 318, "Compare two locations for a night scene."],
+  ["Lighting design", 191, "Sketch the light direction for a portrait."],
+] as const;
+export const agentNav = [
+  ["New chat", "/control-room"],
+  ["Projects", "/control-room/projects"],
+  ["Skills", "/control-room/skills"],
+  ["Connectors", "/control-room/connectors"],
+  ["Deploy", "/control-room/deploy"],
+  ["GPU", "/gpu"],
+  ["Apps", "/control-room/marketplace/apps"],
+  ["Games", "/control-room/gaming"],
+] as const;
+export const arenaTypes = ["Video", "Image", "LLM", "Motion", "Film", "Blender"];
+export const policies: Record<string, string> = {
+  "/cookie-notice": "Cookie Notice",
+  "/terms-of-use-agreement": "Terms of Use",
+  "/privacy-policy": "Privacy Policy",
+  "/affiliate/terms-of-use-agreement": "Affiliate Terms",
+};
+export const productPaths = [
+  "/ai/image",
+  "/ai/video",
+  "/audio",
+  "/mcp",
+  "/api",
+  "/plugins",
+  ...pluginNames.map((n) => shortcuts[n]),
+  ...agentNav.map((a) => a[1]),
+  "/gpu/all",
+  "/gpu/my-computers",
+  "/arena",
+  ...arenaTypes.map((n) => "/arena/" + n.toLowerCase()),
+  "/enterprise",
+  "/team",
+  "/pricing",
+  "/library",
+  "/library/favorites",
+  "/profile",
+  "/search",
+  "/explore",
+  "/routes",
+  ...Object.keys(policies),
+  ...Object.keys(publicPages),
+];
+export const slug = (value: string) =>
+  value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+export const modelSlugs: Record<string, string> = {
+  "Stillwater 4.5": "stillwater-4-5",
+  "Tiny Mango 3": "tiny-mango-3",
+  "Parley Image 2.6": "parley-image-2-6",
+  "Bosona Echo": "echo",
+  "Driftline 2.6": "driftline_2_6",
+  "Lyra 2": "lyra_video_2_0",
+  "Comet 4.5": "comet_4_5",
+  "Happy Tidal": "happy_tidal",
+  "ORRIN 2.5": "orrin_2_5",
+};
+export function modelName(code: string) {
+  const key = Object.keys(modelSlugs).find(
+    (k) => slug(modelSlugs[k]) === slug(code) || slug(k) === slug(code),
+  );
+  return key || code.replace(/[-_]/g, " ").replace(/\b[a-z]/g, (c) => c.toUpperCase());
+}
+export const humanize = (path: string) =>
+  path
+    .split("/")
+    .at(-1)
+    ?.replace(/^@/, "")
+    .replace(/[-_]+/g, " ")
+    .replace(/\b[a-z]/g, (m) => m.toUpperCase()) || "Home";

@@ -136,6 +136,14 @@ export const templates: readonly Template[] = [
       "สตูดิโอถ่ายภาพ วิดีโอ และเสียง มีโต๊ะปรับสีที่ใช้กับรูปของคุณได้จริง ผลลัพธ์ในสตูดิโอเป็นตัวอย่าง ไม่ได้ต่อ AI จริง",
     stack: "Next.js",
   },
+  {
+    slug: "bosona",
+    name: "Bosona",
+    about:
+      "แพลตฟอร์มสร้างภาพและวิดีโอแบบเต็มเว็บ มีสตูดิโอ แกลเลอรี ซีรีส์ ชุมชน และหน้าราคา จัดหน้าตาม Higgsfield ชื่อกับภาพเป็นของเราเอง ไม่ได้ต่อ AI จริง",
+    stack: "Next.js",
+    inspired: { name: "Higgsfield", url: "https://higgsfield.ai" },
+  },
 ];
 
 export const templateBase = (slug: string) => `/tpl/${slug}/`;
